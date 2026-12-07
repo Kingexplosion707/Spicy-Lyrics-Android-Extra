@@ -67,6 +67,7 @@ com/tx24/spicyplayer/playback/ListeningSync.kt
 com/tx24/spicyplayer/playback/LiveLyrics.kt
 com/tx24/spicyplayer/playback/NextUp.kt
 com/tx24/spicyplayer/playback/NowPlayingSession.kt
+com/tx24/spicyplayer/playback/PlayerFilter.kt
 com/tx24/spicyplayer/playback/RapidSwitchGate.kt
 com/tx24/spicyplayer/playback/SearchedSong.kt
 com/tx24/spicyplayer/playback/SessionStickiness.kt
