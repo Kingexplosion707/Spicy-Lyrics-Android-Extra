@@ -241,7 +241,12 @@ internal object NowPlayingHolder {
     }
 
     /** Listens for the players' sessions, or shows that access isn't granted. */
+    /** An app switched on or off in Media apps: pick again. */
+    private val playersChanged: () -> Unit = { refreshSessions() }
+
     private fun connect(app: Context) {
+        com.tx24.spicyplayer.playback.PlayerFilter.removeListener(playersChanged)
+        com.tx24.spicyplayer.playback.PlayerFilter.addListener(playersChanged)
         val manager = app.getSystemService(MediaSessionManager::class.java)
         val listener = ComponentName(app, SessionAccessService::class.java)
         runCatching {
@@ -263,6 +268,7 @@ internal object NowPlayingHolder {
         (app as? Application)?.unregisterActivityLifecycleCallbacks(activityCallbacks)
         visibility.appCovering = false
         app.unregisterComponentCallbacks(configCallbacks)
+        com.tx24.spicyplayer.playback.PlayerFilter.removeListener(playersChanged)
         runCatching { sessionManager?.removeOnActiveSessionsChangedListener(sessionsListener) }
         controller?.unregisterCallback(controllerCallback)
         observedSessions.forEach { (token, session) -> observedCallbacks[token]?.let(session::unregisterCallback) }

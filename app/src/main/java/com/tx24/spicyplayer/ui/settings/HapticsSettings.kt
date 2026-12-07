@@ -199,7 +199,7 @@ internal fun HapticsSection(settings: AppSettings) {
         }
         SettingRow(
             label = "HapticBeat sensitivity",
-            description = "Higher lets quieter pulses through; lower keeps only the strong ones.",
+            description = "Higher lets quieter pulses through and adds the smaller sounds (hi-hats, percussion, bass notes) as light ticks; lower keeps only the strong hits.",
             icon = Icons.Rounded.LinearScale,
             enabled = beatEnabled,
             stacked = true,
@@ -209,6 +209,22 @@ internal fun HapticsSection(settings: AppSettings) {
                 range = 0..100,
                 step = 5,
                 onValueChange = { settings.hapticBeatSensitivity = it },
+                default = 50,
+                enabled = beatEnabled,
+            )
+        }
+        SettingRow(
+            label = "Texture",
+            description = "How much of the music you feel between the hits: a soft rumble that rises and falls with it, like Apple Music's haptics. 0 plays only the hits.",
+            icon = Icons.Rounded.LinearScale,
+            enabled = beatEnabled,
+            stacked = true,
+        ) {
+            SpicyBipolarSlider(
+                value = settings.hapticBeatTexture,
+                range = 0..100,
+                step = 5,
+                onValueChange = { settings.hapticBeatTexture = it },
                 default = 50,
                 enabled = beatEnabled,
             )

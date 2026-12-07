@@ -853,8 +853,12 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         attachBestSession(it.orEmpty())
     }
 
+    /** An app switched on or off in Media apps: pick again (declared before [init], which registers it). */
+    private val playersChanged: () -> Unit = { refreshSessionSelection() }
+
     init {
         ListeningSync.addListener(listeningListener)
+        PlayerFilter.addListener(playersChanged)
         // The Spotify token that matching needs is fetched now, not by the first song.
         viewModelScope.launch(Dispatchers.IO) { lyricsBackend.warmUp() }
         startTicker()
@@ -2713,6 +2717,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
 
     override fun onCleared() {
         ListeningSync.removeListener(listeningListener)
+        PlayerFilter.removeListener(playersChanged)
         mainHandler.removeCallbacks(automixResync)
         runCatching { sessionManager.removeOnActiveSessionsChangedListener(activeSessionsListener) }
         mainHandler.removeCallbacks(sessionRecheck)

@@ -1501,6 +1501,10 @@ internal fun SourcesContent(state: PlayerUiState, viewModel: ExternalPlaybackVie
         )
     }
     SourceList(ranking, names, viewModel)
+    SubPageCard {
+        val off = com.tx24.spicyplayer.playback.PlayerFilter.seenApps().count { !com.tx24.spicyplayer.playback.PlayerFilter.allows(it) }
+        SubPageRow(SettingsPage.MediaApps, Icons.Rounded.Apps, if (off == 0) "Every app followed" else "$off ${if (off == 1) "app" else "apps"} not followed")
+    }
     SettingsSection("When no source has the song") {
         ToggleRow(
             label = "Live captions",
@@ -2371,5 +2375,50 @@ internal fun MotionLyricsContent(settings: AppSettings) {
         icon = Icons.Rounded.Refresh,
     ) {
         SpicyButton("Direct again", onClick = { com.tx24.spicyplayer.ivlyrics.MotionRedirect.request() })
+    }
+}
+
+/**
+ * Media apps: a switch for each app seen playing; one switched off is never followed, so what it
+ * plays gets no lyrics ([com.tx24.spicyplayer.playback.PlayerFilter]). Film and TV apps start off.
+ */
+@Composable
+internal fun MediaAppsContent() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val filter = com.tx24.spicyplayer.playback.PlayerFilter
+    // Redrawn when a switch flips (the filter's own listener); the names are looked up once.
+    var version by remember { mutableStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val listener: () -> Unit = { version++ }
+        filter.addListener(listener)
+        onDispose { filter.removeListener(listener) }
+    }
+    val apps = remember(version) {
+        val pm = context.packageManager
+        filter.seenApps()
+            .filter { it != context.packageName }
+            .mapNotNull { pkg ->
+                // Uninstalled apps drop out of the list.
+                val info = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull() ?: return@mapNotNull null
+                pkg to pm.getApplicationLabel(info).toString()
+            }
+            .sortedBy { it.second.lowercase() }
+    }
+    Searchable("Media apps", "Players", "Follow", "Ignore", "Video") {
+        Text(
+            "Lyrics are looked up for what these apps play. Switch one off and it's never followed, here, on the widget, " +
+                "the wallpaper, the overlay or the haptics. Apps show up once they've played something; film and TV apps start off.",
+            style = DescriptionStyle,
+            modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = SpicySpacing.S3),
+        )
+    }
+    apps.forEach { (pkg, label) ->
+        ToggleRow(
+            label = label,
+            checked = filter.allows(pkg),
+            onCheckedChange = { filter.set(pkg, it) },
+            icon = Icons.Rounded.Apps,
+            searchDescription = "media apps players follow ignore video",
+        )
     }
 }

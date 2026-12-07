@@ -27,7 +27,16 @@ class MusicHaptic(
     val strength: Float,
     val roomMs: Long = Long.MAX_VALUE,
     val sharpness: Float = Float.NaN,
+    /** The music felt after the hit until the next ([HapticBeatOptions.texture]); empty for none. */
+    val body: List<BodyPoint> = emptyList(),
 )
+
+/**
+ * A point of a pulse's [MusicHaptic.body]: [atMs] after the pulse, the music is felt at
+ * [intensity] (0..1, the motor's own scale) and [sharpness] (0..1); the motor moves smoothly
+ * from one point to the next.
+ */
+class BodyPoint(val atMs: Int, val intensity: Float, val sharpness: Float)
 
 /** How long a [MusicPulse.Drop]'s swell runs before it lands. */
 const val DROP_RISE_MS = 500L
@@ -98,6 +107,36 @@ object MusicHapticScore {
     private const val SOUND_LAG = 0.03f
     /** Notes (in sections without drums) at least this far apart, in seconds. */
     private const val NOTE_GAP = 0.15f
+    /** Detail: a smaller sound counts when its segment rises this many dB (from all detail to none)... */
+    private const val DETAIL_JUMP_DB_MIN = 3f
+    private const val DETAIL_JUMP_DB_MAX = 9f
+    /** ...and is at least this loud (0..1)... */
+    private const val DETAIL_LEVEL_MIN = 0.2f
+    private const val DETAIL_LEVEL_MAX = 0.45f
+    /** ...no closer than this to the last one, in seconds... */
+    private const val DETAIL_GAP = 0.1f
+    /** ...nor this close to a drum pulse, in milliseconds. */
+    private const val DETAIL_CLEAR_MS = 70L
+    /** A detail tick's strength: this much, plus the range at full loudness. */
+    private const val DETAIL_BASE = 0.18f
+    private const val DETAIL_RANGE = 0.3f
+
+    /** Texture: a pulse's body starts this long after it (its hit has fallen by then)... */
+    private const val BODY_START_MS = 70L
+    /** ...lasts at most this long, and ends this long before the next pulse... */
+    private const val BODY_MAX_MS = 1_500L
+    private const val BODY_END_MARGIN_MS = 20L
+    /** ...and needs at least this much room after the pulse to be worth it. */
+    private const val BODY_MIN_ROOM_MS = 140L
+    /** The music is sampled for the body this often, in milliseconds. */
+    private const val BODY_STEP_MS = 30L
+    /** Only music louder than this (0..1) is felt in the body... */
+    private const val BODY_FLOOR = 0.35f
+    /** ...from this intensity, up to this at full loudness and texture, on the motor's own scale. */
+    private const val BODY_MIN = 0.06f
+    private const val BODY_MAX = 0.5f
+    /** Body points within this of the straight line between their neighbours are left out. */
+    private const val BODY_TOLERANCE = 0.025f
 
     /** A bar's slots: sixteenths. */
     private const val SLOTS = 16
@@ -162,10 +201,14 @@ object MusicHapticScore {
     /** ...and a line's start within this much: line stamps are tapped by hand, often a little off. */
     private const val LINE_SNAP = 0.09f
 
-    fun build(analysis: AudioAnalysis, style: MusicHapticsStyle = MusicHapticsStyle.Drums): List<MusicHaptic> {
+    /**
+     * The score for [analysis] in [style]. [detail] (0..1) adds the smaller sounds around the
+     * drums (hi-hats, percussion, bass notes, stabs) as light ticks, more of them the higher it is.
+     */
+    fun build(analysis: AudioAnalysis, style: MusicHapticsStyle = MusicHapticsStyle.Drums, detail: Float = 0f): List<MusicHaptic> {
         val song = Song(analysis)
         val pulses = when (style) {
-            MusicHapticsStyle.Drums -> drums(song)
+            MusicHapticsStyle.Drums -> drums(song, detail.coerceIn(0f, 1f))
             MusicHapticsStyle.Beat -> steadyBeat(song)
         }
         return finish(withAccents(pulses, song, style), song)
@@ -201,7 +244,8 @@ object MusicHapticScore {
         if (options.mode == HapticBeatMode.Continuous) return emptyList()
         val mode = options.mode
         val song = Song(analysis)
-        var score = build(analysis, style)
+        // The sensitivity also brings in the smaller sounds: at its middle, the clear ones.
+        var score = build(analysis, style, detail = options.sensitivity.coerceIn(0, 100) / 100f)
         if (options.detection == HapticBeatDetection.Precision) {
             score = score.filter {
                 (it.pulse == MusicPulse.Kick || it.pulse == MusicPulse.Snare ||
@@ -243,12 +287,12 @@ object MusicHapticScore {
         if (includeGrid && !vocalsOnly) {
             out += grid.filter { mode.allowsScore(it.pulse) && it.strength >= cutoff }
         }
-        return finish(out.distinctBy { it.atMs to it.pulse }.toMutableList(), song)
+        return finish(out.distinctBy { it.atMs to it.pulse }.toMutableList(), song, texture = options.texture.coerceIn(0, 100) / 100f)
     }
 
     // Drums
 
-    private fun drums(song: Song): MutableList<MusicHaptic> {
+    private fun drums(song: Song, detail: Float = 0f): MutableList<MusicHaptic> {
         val rhythm = song.a.rhythm ?: return steadyBeat(song)
         val out = ArrayList<MusicHaptic>()
         val fullHits = rhythm.hits.filter { it.bandCount >= DRUM_BANDS }
@@ -303,10 +347,31 @@ object MusicHapticScore {
         out += steady
         out.removeAll { it.strength < MIN_STRENGTH }
 
-        // No drums: a light touch on each clear note.
+        // Among the drums, the smaller sounds as light ticks (with detail): what starts in fewer
+        // bands than a drum hit and rises clearly out of the mix, off the drum pulses themselves.
+        if (detail > 0f) {
+            val taken = out.map { it.atMs }.sorted().toLongArray()
+            val minJump = DETAIL_JUMP_DB_MAX - (DETAIL_JUMP_DB_MAX - DETAIL_JUMP_DB_MIN) * detail
+            val minLevel = DETAIL_LEVEL_MAX - (DETAIL_LEVEL_MAX - DETAIL_LEVEL_MIN) * detail
+            var lastDetail = Float.NEGATIVE_INFINITY
+            for (hit in rhythm.hits) {
+                if (hit.bandCount >= DRUM_BANDS || !drumsAt(hit.at) || hit.at - lastDetail < DETAIL_GAP) continue
+                val seg = song.segmentAt(hit.at + SOUND_LAG) ?: continue
+                val level = song.level(seg)
+                if (level < minLevel || song.jump(seg) < minJump) continue
+                if (near(taken, ms(hit.at), DETAIL_CLEAR_MS)) continue
+                val reach = minOf(hit.bandCount, DRUM_BANDS - 1) / (DRUM_BANDS - 1f)
+                val strength = (DETAIL_BASE + DETAIL_RANGE * level) * (0.75f + 0.25f * reach) * (0.7f + 0.3f * detail)
+                out += MusicHaptic(ms(hit.at), MusicPulse.Note, strength.coerceAtMost(1f))
+                lastDetail = hit.at
+            }
+        }
+
+        // No drums: a light touch on each clear note (more of them with detail).
+        val noteBands = if (detail >= 0.5f) NOTE_BANDS - 1 else NOTE_BANDS
         var lastNote = Float.NEGATIVE_INFINITY
         for (hit in rhythm.hits) {
-            if (hit.bandCount < NOTE_BANDS || hit.at - lastNote < NOTE_GAP || drumsAt(hit.at)) continue
+            if (hit.bandCount < noteBands || hit.at - lastNote < NOTE_GAP || drumsAt(hit.at)) continue
             val level = song.segmentAt(hit.at + SOUND_LAG)?.let(song::level) ?: continue
             if (level < 0.25f) continue
             out += MusicHaptic(ms(hit.at), MusicPulse.Note, 0.2f + 0.4f * level)
@@ -455,8 +520,11 @@ object MusicHapticScore {
 
     private class Accent(val at: Float, val strength: Float, val rise: Boolean)
 
-    /** In time order, too-close pulses thinned (the stronger stays), each told how much room it has. */
-    private fun finish(pulses: MutableList<MusicHaptic>, song: Song): List<MusicHaptic> {
+    /**
+     * In time order, too-close pulses thinned (the stronger stays), each told how much room it has,
+     * and with [texture] (0..1) the music felt after it until the next ([Song.body]).
+     */
+    private fun finish(pulses: MutableList<MusicHaptic>, song: Song, texture: Float = 0f): List<MusicHaptic> {
         pulses.sortBy { it.atMs }
         val thinned = ArrayList<MusicHaptic>(pulses.size)
         for (p in pulses) {
@@ -471,8 +539,26 @@ object MusicHapticScore {
         }
         return thinned.mapIndexed { i, p ->
             val next = thinned.getOrNull(i + 1)
-            MusicHaptic(p.atMs, p.pulse, p.strength, next?.let { it.atMs - p.atMs } ?: Long.MAX_VALUE, song.sharpnessAt(p.atMs / 1000f))
+            val room = next?.let { it.atMs - p.atMs } ?: Long.MAX_VALUE
+            // A drop's swell is its own body.
+            val body = if (texture > 0f && p.pulse != MusicPulse.Drop && room >= BODY_MIN_ROOM_MS) {
+                song.body(p.atMs, p.atMs + minOf(room - BODY_END_MARGIN_MS, BODY_MAX_MS), texture)
+            } else emptyList()
+            MusicHaptic(p.atMs, p.pulse, p.strength, room, song.sharpnessAt(p.atMs / 1000f), body)
         }
+    }
+
+    /** Whether [sorted] has a time within [window] ms of [t]. */
+    private fun near(sorted: LongArray, t: Long, window: Long): Boolean {
+        var lo = 0
+        var hi = sorted.size - 1
+        while (lo <= hi) {
+            val mid = (lo + hi) ushr 1
+            val d = sorted[mid] - t
+            if (abs(d) <= window) return true
+            if (d < 0) lo = mid + 1 else hi = mid - 1
+        }
+        return false
     }
 
     /**
@@ -555,6 +641,60 @@ object MusicHapticScore {
 
         /** The segment playing at [t], or null before the first. */
         fun segmentAt(t: Float): Int? = lastAtOrBefore(starts, t).takeIf { it >= 0 }
+
+        /**
+         * How loud it is at [t], in dB, along each segment's curve: from its start up to its peak,
+         * then down to where the next one starts. Null before the first segment.
+         */
+        fun loudnessAt(t: Float): Float? {
+            val i = segmentAt(t) ?: return null
+            val s = segments[i]
+            val peakAt = s.peakAt.coerceAtLeast(s.start)
+            if (t <= peakAt) {
+                val span = peakAt - s.start
+                return if (span <= 1e-4f) s.loudnessMax else s.loudnessStart + (s.loudnessMax - s.loudnessStart) * ((t - s.start) / span)
+            }
+            val next = segments.getOrNull(i + 1) ?: return s.loudnessMax
+            val span = next.start - peakAt
+            if (span <= 1e-4f) return next.loudnessStart
+            return s.loudnessMax + (next.loudnessStart - s.loudnessMax) * ((t - peakAt) / span).coerceIn(0f, 1f)
+        }
+
+        /**
+         * What's felt of the music from [fromMs] (a pulse) to [toMs]: from [BODY_START_MS] in, every
+         * [BODY_STEP_MS], an intensity rising with the loudness over [BODY_FLOOR] and scaled by
+         * [texture], at a sharpness a little rounder than the sound's brightness. Points on a
+         * straight line between their neighbours are left out; empty when nothing is felt.
+         */
+        fun body(fromMs: Long, toMs: Long, texture: Float): List<BodyPoint> {
+            if (toMs - fromMs < BODY_START_MS + BODY_STEP_MS) return emptyList()
+            val raw = ArrayList<BodyPoint>()
+            var t = fromMs + BODY_START_MS
+            while (t <= toMs) {
+                val seconds = t / 1000f
+                val dB = loudnessAt(seconds)
+                val shape = dB?.let { ((level(it, a.loudness) - BODY_FLOOR) / (1f - BODY_FLOOR)).coerceIn(0f, 1f) } ?: 0f
+                val intensity = if (shape <= 0f) 0f else texture * (BODY_MIN + (BODY_MAX - BODY_MIN) * shape * shape)
+                val bright = sharpnessAt(seconds).takeUnless { it.isNaN() } ?: 0.5f
+                raw += BodyPoint((t - fromMs).toInt(), intensity, (0.1f + 0.6f * bright).coerceIn(0f, 1f))
+                t += BODY_STEP_MS
+            }
+            if (raw.none { it.intensity > 0.01f }) return emptyList()
+            // Keeps the turns: a point stays when it leaves the line from the last kept to the next.
+            val kept = ArrayList<BodyPoint>(raw.size)
+            kept += raw.first()
+            for (i in 1 until raw.lastIndex) {
+                val before = kept.last()
+                val after = raw[i + 1]
+                val p = raw[i]
+                val f = (p.atMs - before.atMs).toFloat() / (after.atMs - before.atMs)
+                val lineI = before.intensity + (after.intensity - before.intensity) * f
+                val lineS = before.sharpness + (after.sharpness - before.sharpness) * f
+                if (abs(p.intensity - lineI) > BODY_TOLERANCE || abs(p.sharpness - lineS) > 4 * BODY_TOLERANCE) kept += p
+            }
+            if (raw.size > 1) kept += raw.last()
+            return kept
+        }
 
         /** The loudest segment starting within [ON_BEAT] of [t], or null. */
         fun soundAt(t: Float): Int? {
