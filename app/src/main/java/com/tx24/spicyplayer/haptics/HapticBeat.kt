@@ -64,6 +64,12 @@ data class HapticBeatOptions(
     val sensitivity: Int = 50,
     /** Apple-style only: only lyric and word pulses fire, no drums or beat. */
     val vocalsOnly: Boolean = false,
+    /**
+     * 0..100: how much of the music is felt between the hits, a soft rumble rising and falling with
+     * its loudness under each pulse (0: none, just the hits). Felt on motors that shape a
+     * vibration over time (Android 16's envelopes, or amplitude waveforms).
+     */
+    val texture: Int = 50,
 )
 
 /**

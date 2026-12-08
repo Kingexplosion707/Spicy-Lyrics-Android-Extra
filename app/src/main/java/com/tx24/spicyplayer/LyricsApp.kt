@@ -739,11 +739,13 @@ internal fun LyricsApp(
         detection = settings.hapticBeatDetection,
         sensitivity = settings.hapticBeatSensitivity,
         vocalsOnly = settings.hapticBeatVocalsOnly,
+        texture = settings.hapticBeatTexture,
     )
     LaunchedEffect(
         musicHapticsOn, state.isPlaying, state.calibratingDelay,
         settings.hapticBeatMode, settings.hapticBeatEngine, settings.hapticBeatTiming,
         settings.hapticBeatDetection, settings.hapticBeatSensitivity, settings.hapticBeatVocalsOnly,
+        settings.hapticBeatTexture,
     ) {
         if (!musicHapticsOn || !state.isPlaying || state.calibratingDelay) return@LaunchedEffect
         hapticPlayer.renderEngine = settings.hapticBeatEngine

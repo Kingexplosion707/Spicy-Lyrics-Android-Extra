@@ -19,7 +19,7 @@ open class Vibrator {
     open fun areEnvelopeEffectsSupported(): Boolean = false
     open val envelopeEffectInfo: EnvelopeInfo? get() = null
     open fun getPrimitiveDurations(vararg ids: Int): IntArray = IntArray(ids.size)
-    class EnvelopeInfo { val minControlPointDurationMillis: Long = 20; val maxControlPointDurationMillis: Long = 1000; val maxSize: Int = 16 }
+    class EnvelopeInfo { val minControlPointDurationMillis: Long = 20; val maxControlPointDurationMillis: Long = 1000; val maxDurationMillis: Long = 5000; val maxSize: Int = 16 }
 }
 class VibratorManager { val defaultVibrator: Vibrator = Vibrator(); val vibratorIds: IntArray = IntArray(0); fun getVibrator(id: Int) = defaultVibrator; fun cancel() {} }
 open class VibrationEffect {

@@ -14,6 +14,7 @@ class SpicyLyricsApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         CrashLog.install(this)
+        com.tx24.spicyplayer.playback.PlayerFilter.init(this)
         runCatching { kr.ivlis.ivlyricsandroid.SpicyBridge.init(this) }
         com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.install(this)
         UpdateNotification.cancelStale(this)

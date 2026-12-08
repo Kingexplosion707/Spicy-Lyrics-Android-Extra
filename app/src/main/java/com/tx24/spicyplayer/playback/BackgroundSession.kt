@@ -299,6 +299,7 @@ private class SessionCore(private val app: Context) {
     fun start() {
         if (sessionManager != null) return
         ListeningSync.addListener(listeningListener)
+        PlayerFilter.addListener(playersChanged)
         outputProfiles = AudioOutputProfiles(app)
         songDelays = SongDelays(app)
         playerDelays = PlayerDelays(app)
@@ -307,6 +308,7 @@ private class SessionCore(private val app: Context) {
 
     fun stop() {
         ListeningSync.removeListener(listeningListener)
+        PlayerFilter.removeListener(playersChanged)
         listeningId = null
         main.removeCallbacks(sessionRecheck)
         main.removeCallbacks(automixResync)
@@ -339,6 +341,9 @@ private class SessionCore(private val app: Context) {
             onTrack(null)
         }
     }
+
+    /** An app switched on or off in Media apps: pick again. */
+    private val playersChanged: () -> Unit = { refreshSessions() }
 
     private fun refreshSessions() {
         val manager = sessionManager ?: return

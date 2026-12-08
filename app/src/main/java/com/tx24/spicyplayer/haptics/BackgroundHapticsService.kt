@@ -236,6 +236,7 @@ class BackgroundHapticsService : Service() {
         }.getOrDefault(HapticBeatDetection.Auto),
         sensitivity = prefs.getInt("hapticBeatSensitivity", 50),
         vocalsOnly = prefs.getBoolean("hapticBeatVocalsOnly", false),
+        texture = prefs.getInt("hapticBeatTexture", 50).coerceIn(0, 100),
     )
 
     private fun hapticBeatEngine(): HapticBeatEngine = runCatching {

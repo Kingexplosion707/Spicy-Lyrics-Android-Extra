@@ -30,7 +30,7 @@ internal val IN_BETWEEN_STATES = setOf(
 )
 
 /**
- * The session to follow among [sessions]: a searched song while it is up ([searched]), else the one followed now ([currentToken]) while [stickiness]
+ * The session to follow among [sessions] (leaving out the apps switched off, [PlayerFilter]): a searched song while it is up ([searched]), else the one followed now ([currentToken]) while [stickiness]
  * keeps it, else a playing local player over a playing remote mirror, else the one followed now,
  * else a local player, else any. The caller resets [stickiness] when the pick changes.
  */
@@ -43,6 +43,8 @@ internal fun bestSession(
     searched: MediaSession.Token? = SearchedSong.token,
 ): MediaController? {
     searched?.let { token -> sessions.firstOrNull { it.sessionToken == token } }?.let { return it }
+    // Apps switched off in Media apps are never followed.
+    val sessions = PlayerFilter.followable(sessions)
     val current = sessions.firstOrNull { it.sessionToken == currentToken }
     val kept = current?.takeIf {
         val state = it.playbackState?.state

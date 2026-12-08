@@ -135,6 +135,48 @@ class MusicHapticScoreTest {
         assertTrue(score.none { it.pulse == MusicPulse.Kick || it.pulse == MusicPulse.Snare })
     }
 
+    /** [drumLoop] with its hi-hats rising clearly out of the mix (12 dB). */
+    private val loudHats = AudioAnalysis(
+        tempo = drumLoop.tempo,
+        loudness = drumLoop.loudness,
+        sections = drumLoop.sections,
+        beats = drumLoop.beats,
+        bars = drumLoop.bars,
+        segments = drumLoop.segments.map {
+            if (it.loudnessMax == -18f) AudioAnalysis.Segment(it.start, -26f, -14f, it.peakAt) else it
+        },
+        rhythm = drumLoop.rhythm,
+    )
+
+    @Test fun detailAddsTheSmallerSoundsLightly() {
+        fun at(score: List<MusicHaptic>, ms: Long) = score.firstOrNull { kotlin.math.abs(it.atMs - ms) <= 3 }
+        // Without detail, the hi-hat isn't felt; with it, it's a light tick under the drums.
+        assertEquals(null, at(MusicHapticScore.build(loudHats, detail = 0f), 4_250L))
+        val detailed = MusicHapticScore.build(loudHats, detail = 0.5f)
+        val hat = at(detailed, 4_250L)
+        assertEquals(MusicPulse.Note, hat?.pulse)
+        assertTrue(hat!!.strength < at(detailed, 4_000L)!!.strength)
+        // The drums stay what they were.
+        assertEquals(MusicPulse.Kick, at(detailed, 4_000L)?.pulse)
+        assertEquals(MusicPulse.Snare, at(detailed, 4_500L)?.pulse)
+    }
+
+    @Test fun textureFeelsTheMusicBetweenTheHits() {
+        val textured = MusicHapticScore.buildWithBeat(analysis, MusicHapticsStyle.Beat, HapticBeatOptions(texture = 100))
+        assertTrue(textured.any { it.body.isNotEmpty() })
+        textured.forEach { pulse ->
+            if (pulse.body.isEmpty()) return@forEach
+            // It never runs into the next pulse, and its points go forward in time.
+            assertTrue(pulse.body.last().atMs < pulse.roomMs)
+            pulse.body.zipWithNext { a, b -> assertTrue(b.atMs > a.atMs) }
+            assertTrue(pulse.body.all { it.intensity in 0f..1f && it.sharpness in 0f..1f })
+        }
+        // In the near-silent half there's nothing to feel.
+        assertTrue(textured.filter { it.atMs < 3_000L }.all { it.body.all { p -> p.intensity == 0f } })
+        val plain = MusicHapticScore.buildWithBeat(analysis, MusicHapticsStyle.Beat, HapticBeatOptions(texture = 0))
+        assertTrue(plain.all { it.body.isEmpty() })
+    }
+
     @Test fun eachPulseKnowsItsRoom() {
         val score = MusicHapticScore.build(drumLoop)
         score.zipWithNext { a, b -> assertEquals(b.atMs - a.atMs, a.roomMs) }

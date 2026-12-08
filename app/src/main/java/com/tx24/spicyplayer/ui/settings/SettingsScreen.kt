@@ -183,6 +183,7 @@ internal enum class SettingsPage(
     Controls("Controls"),
     Theme("Theme"),
     Sources("Sources"),
+    MediaApps("Media apps", parent = Sources),
     Device("Device"),
     FloatingLyrics("Floating lyrics", parent = Device),
     Wallpaper("Live wallpaper", parent = Device),
@@ -565,6 +566,7 @@ private fun PageContent(
         SettingsPage.Controls -> ControlsContent(settings)
         SettingsPage.Theme -> ThemeContent(settings)
         SettingsPage.Sources -> SourcesContent(state, viewModel, settings)
+        SettingsPage.MediaApps -> MediaAppsContent()
         SettingsPage.Device -> DeviceContent(settings)
         SettingsPage.FloatingLyrics -> FloatingLyricsContent(settings)
         SettingsPage.Fonts -> FontGalleryContent(settings)
@@ -662,6 +664,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Controls -> SettingsSkeleton(rows = 6)
         SettingsPage.Theme -> SettingsSkeleton(rows = 4)
         SettingsPage.Sources -> SettingsSkeleton(rows = 10, cards = true)
+        SettingsPage.MediaApps -> SettingsSkeleton(rows = 6)
         SettingsPage.Device -> SettingsSkeleton(rows = 39)
         SettingsPage.FloatingLyrics -> SettingsSkeleton(rows = 8)
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)

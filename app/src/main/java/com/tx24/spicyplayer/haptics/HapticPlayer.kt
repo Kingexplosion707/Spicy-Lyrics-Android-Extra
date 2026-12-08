@@ -50,15 +50,27 @@ class HapticPlayer(context: Context) {
      *
      * Below about a third of their scale the building blocks can't be felt, so strength is mapped
      * above that: a quiet pulse is light, never missing.
+     *
+     * [body] is the music felt after the hit until the next pulse, scaled by [bodyScale] (the
+     * strength setting): the hit falls into it instead of to nothing, and it rises and falls with
+     * the music. Envelopes and waveforms carry it; the composed building blocks can't.
      */
-    fun play(pulse: MusicPulse, strength: Float, roomMs: Long = Long.MAX_VALUE, sharpness: Float = Float.NaN) {
+    fun play(
+        pulse: MusicPulse,
+        strength: Float,
+        roomMs: Long = Long.MAX_VALUE,
+        sharpness: Float = Float.NaN,
+        body: List<BodyPoint> = emptyList(),
+        bodyScale: Float = 1f,
+    ) {
         val v = vibrator ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         if (strength <= 0f) return
         val s = FELT + (1f - FELT) * strength.coerceIn(0f, 1f)
+        val scale = bodyScale.coerceIn(0f, MAX_BODY_SCALE)
         if ((renderEngine == HapticBeatEngine.Auto || renderEngine == HapticBeatEngine.Envelope) && envelopesSupported) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-                envelope(pulse, s, roomMs, sharpness)?.let {
+                envelope(pulse, s, roomMs, sharpness, body, scale)?.let {
                     vibrate(v, it, media = true)
                     return
                 }
@@ -101,8 +113,8 @@ class HapticPlayer(context: Context) {
         }
         val effect = when (renderEngine) {
             HapticBeatEngine.Apple -> composedEffect ?: return
-            HapticBeatEngine.Waveform -> waveformEffect
-            HapticBeatEngine.Auto, HapticBeatEngine.Envelope -> composedEffect ?: waveformEffect
+            HapticBeatEngine.Waveform -> withBody(pulse, s, waveformEffect, body, scale, roomMs)
+            HapticBeatEngine.Auto, HapticBeatEngine.Envelope -> composedEffect ?: withBody(pulse, s, waveformEffect, body, scale, roomMs)
         }
         vibrate(v, effect, media = true)
     }
@@ -116,8 +128,25 @@ class HapticPlayer(context: Context) {
     /** The shortest step between an envelope's points this motor takes. */
     private val envelopeMinStepMs: Long by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            runCatching { vibrator?.envelopeEffectInfo?.minControlPointDurationMillis }.getOrNull() ?: DEFAULT_MIN_STEP_MS
+            runCatching { vibrator?.envelopeEffectInfo?.minControlPointDurationMillis }.getOrNull()?.takeIf { it > 0L } ?: DEFAULT_MIN_STEP_MS
         } else DEFAULT_MIN_STEP_MS
+    }
+
+    /** The longest step between two points, the most points and the longest envelope this motor takes (no limit: 0). */
+    private val envelopeMaxStepMs: Long by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            runCatching { vibrator?.envelopeEffectInfo?.maxControlPointDurationMillis }.getOrNull() ?: 0L
+        } else 0L
+    }
+    private val envelopeMaxPoints: Int by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            runCatching { vibrator?.envelopeEffectInfo?.maxSize }.getOrNull() ?: 0
+        } else 0
+    }
+    private val envelopeMaxMs: Long by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            runCatching { vibrator?.envelopeEffectInfo?.maxDurationMillis }.getOrNull() ?: 0L
+        } else 0L
     }
 
     /**
@@ -127,7 +156,14 @@ class HapticPlayer(context: Context) {
      * short to fit [roomMs], so a hit never smears into the next.
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun envelope(pulse: MusicPulse, s: Float, roomMs: Long, sharpness: Float): VibrationEffect? = runCatching {
+    private fun envelope(
+        pulse: MusicPulse,
+        s: Float,
+        roomMs: Long,
+        sharpness: Float,
+        body: List<BodyPoint> = emptyList(),
+        bodyScale: Float = 1f,
+    ): VibrationEffect? = runCatching {
         val own = when (pulse) {
             MusicPulse.Kick -> 0.12f
             MusicPulse.Snare -> 0.8f
@@ -152,6 +188,9 @@ class HapticPlayer(context: Context) {
                 Triple(s, sharp, 5L), Triple(0f, sharp * 0.7f, 150L),
             )
         }
+        if (body.isNotEmpty() && bodyScale > 0f && pulse != MusicPulse.Drop) {
+            withBodyEnvelope(points, sharp, body, bodyScale)?.let { return@runCatching it }
+        }
         // Fits before the next pulse: the fall is shortened, never the attack.
         val budget = (roomMs - ROOM_MARGIN_MS).coerceAtLeast(points.first().third + envelopeMinStepMs)
         val builder = VibrationEffect.BasicEnvelopeBuilder().setInitialSharpness(sharp.coerceIn(0f, 1f))
@@ -170,6 +209,106 @@ class HapticPlayer(context: Context) {
         }
         builder.build()
     }.getOrNull()
+
+    /**
+     * A pulse's hit ([hit]: its points but the last, which falls to nothing) falling into its
+     * [body] instead, then fading out: within this motor's limits on points, steps and length.
+     * Null when it can't be made, and the plain pulse plays.
+     */
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    private fun withBodyEnvelope(hit: List<Triple<Float, Float, Long>>, sharp: Float, body: List<BodyPoint>, bodyScale: Float): VibrationEffect? {
+        val minStep = envelopeMinStepMs
+        // (intensity, sharpness, at ms from the start)
+        val timeline = ArrayList<Triple<Float, Float, Long>>()
+        var at = 0L
+        for (point in hit.dropLast(1)) {
+            at += point.third.coerceAtLeast(minStep)
+            timeline += Triple(point.first, point.second, at)
+        }
+        for (point in body) {
+            if (point.atMs <= at) continue
+            timeline += Triple((point.intensity * bodyScale).coerceIn(0f, 1f), point.sharpness, point.atMs.toLong())
+            at = point.atMs.toLong()
+        }
+        if (timeline.size <= hit.size - 1) return null
+        // The most points the motor takes, counting the fade at the end: the body thinned evenly.
+        val maxPoints = envelopeMaxPoints.takeIf { it > 0 } ?: Int.MAX_VALUE
+        var points: List<Triple<Float, Float, Long>> = timeline
+        val head = hit.size - 1
+        if (points.size + 1 > maxPoints) {
+            val room = maxPoints - 1 - head
+            if (room < 1) return null
+            val tail = points.subList(head, points.size)
+            val step = tail.size.toFloat() / room
+            points = points.subList(0, head) + List(room) { i -> tail[minOf(tail.lastIndex, ((i + 1) * step).toInt() - 1).coerceAtLeast(0)] }
+        }
+        val maxMs = envelopeMaxMs.takeIf { it > 0L }
+        val maxStep = envelopeMaxStepMs.takeIf { it > 0L }
+        val builder = VibrationEffect.BasicEnvelopeBuilder().setInitialSharpness(sharp.coerceIn(0f, 1f))
+        var last = 0L
+        var count = 0
+        for ((intensity, pointSharpness, pointAt) in points) {
+            var step = (pointAt - last).coerceAtLeast(minStep)
+            if (maxStep != null) step = step.coerceAtMost(maxStep)
+            if (maxMs != null && last + step + FADE_OUT_MS > maxMs) break
+            builder.addControlPoint(intensity.coerceIn(0f, 1f), pointSharpness.coerceIn(0f, 1f), step)
+            last += step
+            count++
+        }
+        if (count == 0) return null
+        builder.addControlPoint(0f, (points.getOrNull(count - 1)?.second ?: sharp).coerceIn(0f, 1f), FADE_OUT_MS.coerceAtLeast(minStep))
+        return builder.build()
+    }
+
+    /**
+     * [plain] (a waveform pulse) followed by its [body] as amplitude steps, for motors without
+     * envelopes; [plain] itself when there's no body.
+     */
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun withBody(pulse: MusicPulse, s: Float, plain: VibrationEffect, body: List<BodyPoint>, bodyScale: Float, roomMs: Long): VibrationEffect {
+        if (body.isEmpty() || bodyScale <= 0f || pulse == MusicPulse.Drop || vibrator?.hasAmplitudeControl() != true) return plain
+        val hitMs = when (pulse) {
+            MusicPulse.Kick -> 30L
+            MusicPulse.Snare -> 12L
+            MusicPulse.Note -> 8L
+            MusicPulse.Beat -> 16L
+            MusicPulse.Downbeat -> 20L
+            MusicPulse.Accent -> 40L
+            MusicPulse.Drop -> return plain
+        }
+        val hitAmp = when (pulse) {
+            MusicPulse.Kick, MusicPulse.Downbeat -> s * 0.8f
+            MusicPulse.Note -> s * 0.5f
+            MusicPulse.Beat -> s * 0.6f
+            else -> s
+        }
+        val timings = ArrayList<Long>()
+        val amps = ArrayList<Int>()
+        timings += hitMs
+        amps += amplitude(hitAmp)
+        var at = hitMs
+        val end = (body.last().atMs.toLong()).coerceAtMost(roomMs - ROOM_MARGIN_MS)
+        while (at + WAVEFORM_STEP_MS <= end) {
+            val mid = at + WAVEFORM_STEP_MS / 2
+            val intensity = bodyIntensityAt(body, mid) * bodyScale
+            timings += WAVEFORM_STEP_MS
+            amps += if (intensity < 0.02f) 0 else amplitude(intensity.coerceAtMost(1f))
+            at += WAVEFORM_STEP_MS
+        }
+        if (timings.size == 1) return plain
+        return VibrationEffect.createWaveform(timings.toLongArray(), amps.toIntArray(), -1)
+    }
+
+    /** The body's intensity [atMs] after its pulse, between its points. */
+    private fun bodyIntensityAt(body: List<BodyPoint>, atMs: Long): Float {
+        val after = body.indexOfFirst { it.atMs >= atMs }
+        if (after < 0) return body.last().intensity
+        if (after == 0) return body.first().intensity * (atMs.toFloat() / body.first().atMs.coerceAtLeast(1))
+        val a = body[after - 1]
+        val b = body[after]
+        val f = (atMs - a.atMs).toFloat() / (b.atMs - a.atMs).coerceAtLeast(1)
+        return a.intensity + (b.intensity - a.intensity) * f
+    }
 
     /** A steady low rumble for the Continuous style: one short burst, re-issued by the loop. */
     fun playRumble(strength: Float) {
@@ -256,6 +395,12 @@ class HapticPlayer(context: Context) {
         const val DEFAULT_MIN_STEP_MS = 1L
         /** An envelope ends this long before the next pulse. */
         const val ROOM_MARGIN_MS = 12L
+        /** A body fades out over this long at its end. */
+        const val FADE_OUT_MS = 24L
+        /** A waveform body's amplitude steps. */
+        const val WAVEFORM_STEP_MS = 30L
+        /** The strength setting scales the body at most this much. */
+        const val MAX_BODY_SCALE = 1.5f
         /** A slow rise's length where the phone can't say (Android 11): about what Pixels report. */
         const val TYPICAL_SLOW_RISE_MS = 300L
     }

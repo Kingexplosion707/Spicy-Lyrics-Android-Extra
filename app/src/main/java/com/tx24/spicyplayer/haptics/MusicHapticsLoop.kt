@@ -55,7 +55,8 @@ suspend fun playMusicHaptics(
         // meanwhile counts, and the final few ms are slept precisely rather than on the
         // dispatcher's coarser timer, which can overshoot by several ms.
         if (!closeIn(event.atMs, positionMs)) continue
-        player.play(event.pulse, (event.strength * strength()).coerceAtMost(1f), event.roomMs, event.sharpness)
+        val scale = strength()
+        player.play(event.pulse, (event.strength * scale).coerceAtMost(1f), event.roomMs, event.sharpness, event.body, scale)
         lastAt = event.atMs
     }
 }

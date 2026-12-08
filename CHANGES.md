@@ -46,6 +46,8 @@ Modified by Behnoud.
 - A content provider (`com.behnoud.spicylyrics.nowplaying`, behind the `READ_NOW_PLAYING` permission) gives the song, where it is, its timed lyrics, its animated cover and its Canvas, so Kiosk Satellite Plus can show them. It follows the player only while something reads it.
 
 ### Haptics (`haptics/`)
+- **Texture**: each pulse falls into a soft rumble that rises and falls with the music's loudness until the next one (Android 16 envelopes, or amplitude waveforms), instead of stopping dead; a Texture slider sets how much.
+- The sensitivity also brings in the smaller sounds around the drums (hi-hats, percussion, bass notes, stabs) as light ticks.
 - Pulses snapped to measured drum onsets, downbeats and sung onsets; lyric pulses for line-timed lyrics laid out word by word; unsynced lyrics and interludes give none.
 - Precise last-millisecond timing in the haptics loop; drops land where the score puts them.
 - Android 16 sharpness envelopes, with each pulse's sharpness from the song's timbre.
@@ -108,6 +110,7 @@ Modified by Behnoud.
 - Its Spotify songs play through the Spotify account signed in here (`spotify/SpotifyPlayRoute.kt`, on by default): on this phone, straight in the Spotify app (started if needed) instead of streaming through the server; on another player, on the Spotify Connect device Music Assistant made for it, so Music Assistant still shows them playing. Anything else plays through Music Assistant as usual.
 
 ### Lyrics sources
+- **Media apps** (Sources): a switch for each app seen playing. One switched off is never followed anywhere in the app; film and TV apps start off, so a show gets no made-up lyrics.
 - **Live captions** (off by default): when no lyrics source has the song, the captions of its YouTube video, word-timed from YouTube's automatic captions and re-cut at sentence ends (`network/data/providers/YouTubeLiveCaptions.kt`). Turned on in Settings → Sources or from the no-lyrics notice, after a disclosure of what is sent.
 
 ### Performance
