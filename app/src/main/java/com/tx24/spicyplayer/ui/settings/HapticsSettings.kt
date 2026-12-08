@@ -125,17 +125,24 @@ internal fun HapticsSection(settings: AppSettings) {
             stacked = true,
         ) {
             val enabled = settings.musicHaptics && player.canPlayMusic
-            Row(horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2)) {
-                listOf("Kick" to MusicPulse.Kick, "Snare" to MusicPulse.Snare, "Note" to MusicPulse.Note, "Drop" to MusicPulse.Drop)
-                    .forEach { (label, pulse) ->
-                        SpicyButton(
-                            label,
-                            { player.play(pulse, (0.9f * settings.musicHapticsStrength / 100f).coerceAtMost(1f)) },
-                            Modifier.weight(1f),
-                            enabled,
-                            horizontalPadding = 0.dp,
-                        )
+            // Each kind side by side, to learn how they feel apart.
+            androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(SpicySpacing.S2)) {
+                listOf(
+                    listOf("Kick" to MusicPulse.Kick, "Snare" to MusicPulse.Snare, "Hi-hat" to MusicPulse.Hat),
+                    listOf("Vocal" to MusicPulse.Word, "Note" to MusicPulse.Note, "Drop" to MusicPulse.Drop),
+                ).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2)) {
+                        row.forEach { (label, pulse) ->
+                            SpicyButton(
+                                label,
+                                { player.play(pulse, (0.9f * settings.musicHapticsStrength / 100f).coerceAtMost(1f)) },
+                                Modifier.weight(1f),
+                                enabled,
+                                horizontalPadding = 0.dp,
+                            )
+                        }
                     }
+                }
             }
         }
         // HapticBeat, inside Spicy: its styles, engine, timing and detection, over the same

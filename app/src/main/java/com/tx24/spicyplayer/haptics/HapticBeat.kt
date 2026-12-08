@@ -82,7 +82,7 @@ internal fun HapticBeatMode.allowsScore(pulse: MusicPulse): Boolean = when (this
     HapticBeatMode.Beat -> pulse == MusicPulse.Beat || pulse == MusicPulse.Downbeat
     HapticBeatMode.BeatBass -> pulse == MusicPulse.Beat || pulse == MusicPulse.Downbeat ||
         pulse == MusicPulse.Kick
-    HapticBeatMode.Drums -> pulse == MusicPulse.Kick || pulse == MusicPulse.Snare
+    HapticBeatMode.Drums -> pulse == MusicPulse.Kick || pulse == MusicPulse.Snare || pulse == MusicPulse.Hat
     HapticBeatMode.Movie -> pulse == MusicPulse.Downbeat || pulse == MusicPulse.Accent ||
         pulse == MusicPulse.Drop
     HapticBeatMode.Continuous, HapticBeatMode.Full, HapticBeatMode.Apple, HapticBeatMode.Sources -> true

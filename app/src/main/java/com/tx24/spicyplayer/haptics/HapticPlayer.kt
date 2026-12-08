@@ -42,14 +42,18 @@ class HapticPlayer(context: Context) {
             vibrator.areAllPrimitivesSupported(primitive.id)
 
     /**
-     * One music pulse, [strength] 0..1, with [roomMs] before the next. Each drum has its own shape:
-     * - kick: a hard hit that falls away, with a thud's body behind the big ones where there's room;
-     * - snare: a crisp click with a short rattle after it; a note: a soft low tick;
-     * - beat: a short fall; downbeat: a click;
-     * - accent: a click into a thud; drop: a slow swell into a thud.
+     * One music pulse, [strength] 0..1, with [roomMs] before the next. Each kind has its own
+     * strength range and shape, so they can be told apart by feel alone:
+     * - kick: the strongest, a deep, long boom;
+     * - snare: medium, a bright crack with a second smaller one after it;
+     * - hat (hi-hats, percussion): faint, a tiny sharp tick;
+     * - note: light and rounded; word (a sung word): a soft swell with no click;
+     * - beat: a short fall; downbeat: a firmer, deeper one;
+     * - accent: a hit into a thud; drop: a slow swell into a thud.
      *
-     * Below about a third of their scale the building blocks can't be felt, so strength is mapped
-     * above that: a quiet pulse is light, never missing.
+     * The strength moves a pulse within its kind's range ([range]): a quiet kick is still firmer
+     * than a loud hi-hat. The composed building blocks can't be felt below about a third of their
+     * scale, so there no pulse goes under that.
      *
      * [body] is the music felt after the hit until the next pulse, scaled by [bodyScale] (the
      * strength setting): the hit falls into it instead of to nothing, and it rises and falls with
@@ -66,11 +70,15 @@ class HapticPlayer(context: Context) {
         val v = vibrator ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         if (strength <= 0f) return
-        val s = FELT + (1f - FELT) * strength.coerceIn(0f, 1f)
+        val (lo, hi) = range(pulse)
+        // The envelope's own intensity (felt down to near nothing)...
+        val e = lo + (hi - lo) * strength.coerceIn(0f, 1f)
+        // ...and the building blocks' scale, which fades out of feel below FELT.
+        val s = e.coerceAtLeast(FELT)
         val scale = bodyScale.coerceIn(0f, MAX_BODY_SCALE)
         if ((renderEngine == HapticBeatEngine.Auto || renderEngine == HapticBeatEngine.Envelope) && envelopesSupported) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-                envelope(pulse, s, roomMs, sharpness, body, scale)?.let {
+                envelope(pulse, e, roomMs, sharpness, body, scale)?.let {
                     vibrate(v, it, media = true)
                     return
                 }
@@ -87,7 +95,9 @@ class HapticPlayer(context: Context) {
                 composed(Part(s, Primitive.Click), Part(s * 0.5f, Primitive.Tick, RATTLE_GAP_MS), Part(s * 0.3f, Primitive.Tick, RATTLE_GAP_MS))
             } else null)
                 ?: composed(Part(s, Primitive.Click))
-            MusicPulse.Note -> composed(Part(s * 0.7f, Primitive.LowTick)) ?: composed(Part(s * 0.7f, Primitive.Tick))
+            MusicPulse.Note -> composed(Part(s, Primitive.LowTick)) ?: composed(Part(s, Primitive.Tick))
+            MusicPulse.Hat -> composed(Part(s, Primitive.Tick))
+            MusicPulse.Word -> composed(Part(s, Primitive.QuickRise)) ?: composed(Part(s, Primitive.LowTick))
             MusicPulse.Beat -> composed(Part(s * 0.8f, Primitive.QuickFall)) ?: composed(Part(s, Primitive.LowTick))
             MusicPulse.Downbeat -> composed(Part(s, Primitive.Click))
             MusicPulse.Accent -> composed(Part(s, Primitive.Click), Part(s, Primitive.Thud)) ?: composed(Part(s, Primitive.Click))
@@ -99,12 +109,14 @@ class HapticPlayer(context: Context) {
             )
         }
         val waveformEffect = when (pulse) {
-            MusicPulse.Kick -> VibrationEffect.createOneShot(30, amplitude(s * 0.8f))
-            MusicPulse.Snare -> VibrationEffect.createOneShot(12, amplitude(s))
-            MusicPulse.Note -> VibrationEffect.createOneShot(8, amplitude(s * 0.5f))
-            MusicPulse.Beat -> VibrationEffect.createOneShot(16, amplitude(s * 0.6f))
-            MusicPulse.Downbeat -> VibrationEffect.createOneShot(20, amplitude(s * 0.8f))
-            MusicPulse.Accent -> VibrationEffect.createOneShot(40, amplitude(s))
+            MusicPulse.Kick -> VibrationEffect.createWaveform(longArrayOf(0, 30, 30), intArrayOf(0, amplitude(e), amplitude(e * 0.4f)), -1)
+            MusicPulse.Snare -> VibrationEffect.createWaveform(longArrayOf(0, 8, 10, 8), intArrayOf(0, amplitude(e), 0, amplitude(e * 0.55f)), -1)
+            MusicPulse.Note -> VibrationEffect.createOneShot(10, amplitude(e))
+            MusicPulse.Hat -> VibrationEffect.createOneShot(5, amplitude(e))
+            MusicPulse.Word -> VibrationEffect.createWaveform(longArrayOf(0, 12, 14, 30), intArrayOf(0, amplitude(e * 0.5f), amplitude(e), amplitude(e * 0.3f)), -1)
+            MusicPulse.Beat -> VibrationEffect.createOneShot(16, amplitude(e))
+            MusicPulse.Downbeat -> VibrationEffect.createOneShot(24, amplitude(e))
+            MusicPulse.Accent -> VibrationEffect.createOneShot(40, amplitude(e))
             MusicPulse.Drop -> VibrationEffect.createWaveform(
                 longArrayOf(0, 100, 100, 100, 100, 100, 60),
                 intArrayOf(0, amplitude(s * 0.1f), amplitude(s * 0.2f), amplitude(s * 0.3f), amplitude(s * 0.4f), amplitude(s * 0.5f), amplitude(s)),
@@ -164,24 +176,33 @@ class HapticPlayer(context: Context) {
         body: List<BodyPoint> = emptyList(),
         bodyScale: Float = 1f,
     ): VibrationEffect? = runCatching {
-        val own = when (pulse) {
-            MusicPulse.Kick -> 0.12f
-            MusicPulse.Snare -> 0.8f
-            MusicPulse.Note -> 0.55f
-            MusicPulse.Beat -> 0.35f
+        // The music's brightness only leans the softer kinds; the drums keep their own feel.
+        fun lean(own: Float, weight: Float) = if (sharpness.isNaN()) own else own * (1f - weight) + sharpness * weight
+        val sharp = when (pulse) {
+            MusicPulse.Kick -> 0.08f
+            MusicPulse.Snare -> 0.92f
+            MusicPulse.Hat -> 1f
+            MusicPulse.Note -> lean(0.5f, 0.4f)
+            MusicPulse.Word -> lean(0.45f, 0.25f)
+            MusicPulse.Beat -> lean(0.4f, 0.3f)
             MusicPulse.Downbeat -> 0.25f
             MusicPulse.Accent -> 0.45f
             MusicPulse.Drop -> 0.3f
-        }
-        val sharp = if (sharpness.isNaN()) own else (own * 0.55f + sharpness * 0.45f)
+        }.coerceIn(0f, 1f)
         // (intensity, sharpness, ms to reach it) after the start at nothing.
         val points: List<Triple<Float, Float, Long>> = when (pulse) {
-            MusicPulse.Kick -> listOf(Triple(s, sharp, 5L), Triple(s * 0.5f, sharp * 0.8f, 22L), Triple(0f, sharp * 0.6f, 60L))
-            MusicPulse.Snare -> listOf(Triple(s, sharp, 3L), Triple(s * 0.3f, sharp, 14L), Triple(0f, sharp, 26L))
-            MusicPulse.Note -> listOf(Triple(s * 0.65f, sharp, 4L), Triple(0f, sharp, 22L))
-            MusicPulse.Beat -> listOf(Triple(s * 0.8f, sharp, 4L), Triple(0f, sharp, 36L))
-            MusicPulse.Downbeat -> listOf(Triple(s, sharp, 4L), Triple(s * 0.4f, sharp, 22L), Triple(0f, sharp * 0.8f, 44L))
-            MusicPulse.Accent -> listOf(Triple(s, sharp, 4L), Triple(s * 0.6f, sharp, 36L), Triple(0f, sharp * 0.8f, 80L))
+            // A boom: up fast, held, then a long deep fall.
+            MusicPulse.Kick -> listOf(Triple(s, sharp, 6L), Triple(s * 0.8f, 0.05f, 22L), Triple(s * 0.35f, 0.05f, 30L), Triple(0f, 0.05f, 45L))
+            // Crack, crack: a bright hit and a second smaller one.
+            MusicPulse.Snare -> listOf(Triple(s, sharp, 2L), Triple(s * 0.2f, sharp, 9L), Triple(s * 0.55f, sharp, 8L), Triple(0f, sharp, 14L))
+            // A tick, over almost at once.
+            MusicPulse.Hat -> listOf(Triple(s, sharp, 2L), Triple(0f, sharp, 6L))
+            MusicPulse.Note -> listOf(Triple(s, sharp, 6L), Triple(s * 0.4f, sharp, 18L), Triple(0f, sharp, 24L))
+            // A soft swell, no click: up over a few tens of ms and away.
+            MusicPulse.Word -> listOf(Triple(s * 0.5f, sharp, 12L), Triple(s, sharp, 14L), Triple(0f, sharp, 40L))
+            MusicPulse.Beat -> listOf(Triple(s, sharp, 4L), Triple(0f, sharp, 34L))
+            MusicPulse.Downbeat -> listOf(Triple(s, sharp, 4L), Triple(s * 0.45f, sharp, 24L), Triple(0f, sharp * 0.8f, 44L))
+            MusicPulse.Accent -> listOf(Triple(s, sharp, 4L), Triple(s * 0.65f, sharp * 0.8f, 36L), Triple(0f, sharp * 0.6f, 90L))
             // The swell builds for DROP_RISE_MS and lands where the score put the drop.
             MusicPulse.Drop -> listOf(
                 Triple(s * 0.15f, 0.1f, 60L), Triple(s * 0.6f, 0.5f, DROP_RISE_MS - 60L),
@@ -270,18 +291,15 @@ class HapticPlayer(context: Context) {
         val hitMs = when (pulse) {
             MusicPulse.Kick -> 30L
             MusicPulse.Snare -> 12L
-            MusicPulse.Note -> 8L
+            MusicPulse.Note -> 10L
+            MusicPulse.Hat -> 5L
+            MusicPulse.Word -> 40L
             MusicPulse.Beat -> 16L
             MusicPulse.Downbeat -> 20L
             MusicPulse.Accent -> 40L
             MusicPulse.Drop -> return plain
         }
-        val hitAmp = when (pulse) {
-            MusicPulse.Kick, MusicPulse.Downbeat -> s * 0.8f
-            MusicPulse.Note -> s * 0.5f
-            MusicPulse.Beat -> s * 0.6f
-            else -> s
-        }
+        val hitAmp = s
         val timings = ArrayList<Long>()
         val amps = ArrayList<Int>()
         timings += hitMs
@@ -308,6 +326,19 @@ class HapticPlayer(context: Context) {
         val b = body[after]
         val f = (atMs - a.atMs).toFloat() / (b.atMs - a.atMs).coerceAtLeast(1)
         return a.intensity + (b.intensity - a.intensity) * f
+    }
+
+    /** How strong [pulse] is felt, from its quietest to its loudest, on the motor's 0..1 scale. */
+    private fun range(pulse: MusicPulse): Pair<Float, Float> = when (pulse) {
+        MusicPulse.Kick -> 0.62f to 1f
+        MusicPulse.Accent -> 0.7f to 1f
+        MusicPulse.Drop -> 0.6f to 1f
+        MusicPulse.Downbeat -> 0.55f to 0.9f
+        MusicPulse.Snare -> 0.45f to 0.8f
+        MusicPulse.Beat -> 0.4f to 0.7f
+        MusicPulse.Note -> 0.3f to 0.55f
+        MusicPulse.Word -> 0.3f to 0.55f
+        MusicPulse.Hat -> 0.16f to 0.34f
     }
 
     /** A steady low rumble for the Continuous style: one short burst, re-issued by the loop. */
