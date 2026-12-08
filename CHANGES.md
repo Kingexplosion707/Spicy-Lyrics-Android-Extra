@@ -47,6 +47,7 @@ Modified by Behnoud.
 
 ### Haptics (`haptics/`)
 - **Texture**: each pulse falls into a soft rumble that rises and falls with the music's loudness until the next one (Android 16 envelopes, or amplitude waveforms), instead of stopping dead; a Texture slider sets how much.
+- Melodies without drums are felt note by note: every note the analysis hears start (fast arpeggios included, down to 65 ms apart), firmer the louder it is, and sharper the higher and brighter it sounds, so a line climbing or falling is felt climbing or falling.
 - The sensitivity also brings in the smaller sounds around the drums (hi-hats, percussion, bass notes, stabs) as light ticks.
 - Each kind feels different: kicks a deep, strong boom; snares a bright double crack; hi-hats a faint tick; sung words a soft swell; each in its own strength range, and only the big hits ring on into the texture, fading.
 - Pulses snapped to measured drum onsets, downbeats and sung onsets; lyric pulses for line-timed lyrics laid out word by word; unsynced lyrics and interludes give none.
