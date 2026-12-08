@@ -22,7 +22,7 @@ Spicy Lyrics Plus is licensed under the [GNU Affero General Public License, vers
 
 ## Libraries
 
-Kuromoji (Apache-2.0), OkHttp and Retrofit (Apache-2.0), Gson (Apache-2.0), Coil (Apache-2.0), Haze (Apache-2.0), Timber (Apache-2.0), Kotlin and kotlinx.coroutines (Apache-2.0), Shizuku API (Apache-2.0), AndroidX (Apache-2.0) and ML Kit GenAI (Google's ML Kit terms) are used as dependencies under their own licenses.
+Kuromoji (Apache-2.0), OkHttp and Retrofit (Apache-2.0), Gson (Apache-2.0), Coil (Apache-2.0), Haze (Apache-2.0), Timber (Apache-2.0), Kotlin and kotlinx.coroutines (Apache-2.0), Shizuku API (Apache-2.0), [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) (GPL-3.0) with Rhino (MPL-2.0), jsoup (MIT), nanojson and protobuf-javalite (BSD-3-Clause), AndroidX (Apache-2.0) and ML Kit GenAI (Google's ML Kit terms) are used as dependencies under their own licenses.
 
 ## Fonts
 

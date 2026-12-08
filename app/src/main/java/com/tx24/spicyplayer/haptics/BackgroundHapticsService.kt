@@ -49,6 +49,9 @@ class BackgroundHapticsService : Service() {
     /** The vibrations for the song playing, or null while its analysis hasn't arrived. */
     @Volatile private var score: List<MusicHaptic>? = null
     private var scoreKey: String? = null
+    /** The Spotify ID of the score's song, and whether it was built from the song's own audio. */
+    private var scoreTrackId: String? = null
+    private var scoreHeard = false
     /** The song whose vibrations are being built, if any. */
     private var building: String? = null
     /** Whether the lyrics screen is up: its own loop vibrates then, not this service. */
@@ -95,6 +98,13 @@ class BackgroundHapticsService : Service() {
             onPlayingChanged = { updateHaptics() }
         }
         session.start()
+        // The song's own audio heard after its score was built: built again from it.
+        scope.launch {
+            com.tx24.spicyplayer.haptics.heard.HeardAudioStore.updates.collect { id ->
+                val track = session.track ?: return@collect
+                if (id != null && id == scoreTrackId && !scoreHeard && building != track.key) buildScore(track)
+            }
+        }
         batterySaver.register(this)
         prefs.registerOnSharedPreferenceChangeListener(savingSettings)
     }
@@ -159,6 +169,18 @@ class BackgroundHapticsService : Service() {
             val analysis = trackId?.let {
                 runCatching { SharedSpotify.extras(cacheDir).audioAnalysis(it) }.getOrNull()
             }
+            // The song's own audio, heard ahead (this song, then the next) when allowed.
+            val store = com.tx24.spicyplayer.haptics.heard.HeardAudioStore
+            val heard = if (analysis != null && trackId != null) {
+                runCatching { store.load(trackId) }.getOrNull().also {
+                    val next = session.upcoming(1).firstOrNull()?.let { r ->
+                        HeardWant(
+                            LocalTrackMetadata(r.title, r.artist, r.album, r.durationSeconds * 1_000L), null,
+                        )
+                    }
+                    store.want(HeardWant(meta, trackId), next)
+                }
+            } else null
             // The lyrics' word and line times, when the timing or detection fuses them in.
             var times = LyricHapticTimes.NONE
             val needsLyrics = beat.timing != HapticBeatTiming.Spotify ||
@@ -173,13 +195,15 @@ class BackgroundHapticsService : Service() {
                 times = ready?.let { LyricHapticTimes.build(it) } ?: LyricHapticTimes.NONE
             }
             val built = analysis?.let {
-                MusicHapticScore.buildWithBeat(it, style, beat, times.wordTimes, times.lineTimes, times.wordsEstimated)
+                MusicHapticScore.buildWithBeat(it, style, beat, times.wordTimes, times.lineTimes, times.wordsEstimated, heard)
             }
             withContext(Dispatchers.Main) {
                 if (building == key) building = null
                 if (session.track?.key != key) return@withContext
                 score = built
                 scoreKey = key
+                scoreTrackId = trackId
+                scoreHeard = heard != null
                 updateHaptics()
             }
         }

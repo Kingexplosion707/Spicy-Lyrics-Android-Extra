@@ -130,6 +130,9 @@ object MusicHapticScore {
     private const val DETAIL_GAP = 0.1f
     /** ...nor this close to a drum pulse, in milliseconds. */
     private const val DETAIL_CLEAR_MS = 70L
+    /** Heard hi-hats and notes count from this strength (all detail to none). */
+    private const val HEARD_TICK_MIN = 0.12f
+    private const val HEARD_TICK_MAX = 0.4f
     /** A detail tick's strength: this much, plus the range at full loudness. */
     private const val DETAIL_BASE = 0.18f
     private const val DETAIL_RANGE = 0.3f
@@ -262,12 +265,15 @@ object MusicHapticScore {
         wordTimes: List<Long> = emptyList(),
         lineTimes: List<Long> = emptyList(),
         wordsEstimated: Boolean = false,
+        heard: HeardTrack? = null,
     ): List<MusicHaptic> {
         if (options.mode == HapticBeatMode.Continuous) return emptyList()
         val mode = options.mode
         val song = Song(analysis)
         // The sensitivity also brings in the smaller sounds: at its middle, the clear ones.
-        var score = build(analysis, style, detail = options.sensitivity.coerceIn(0, 100) / 100f)
+        val detail = options.sensitivity.coerceIn(0, 100) / 100f
+        var score = if (heard != null && style == MusicHapticsStyle.Drums) fromHeard(heard, song, detail)
+        else build(analysis, style, detail = detail)
         if (options.detection == HapticBeatDetection.Precision) {
             score = score.filter {
                 (it.pulse == MusicPulse.Kick || it.pulse == MusicPulse.Snare ||
@@ -314,6 +320,30 @@ object MusicHapticScore {
             out += grid.filter { mode.allowsScore(it.pulse) && it.strength >= cutoff }
         }
         return finish(out.distinctBy { it.atMs to it.pulse }.toMutableList(), song, texture = options.texture.coerceIn(0, 100) / 100f)
+    }
+
+    /**
+     * The score from what was heard in the song's own audio ([heard], already on the analysis's
+     * timeline): every kick, snare, hi-hat and note where it really starts, each as hard as it
+     * really hits and as bright as it sounds. The quieter hi-hats and notes come in with [detail];
+     * drops and big hits are marked from the analysis as always.
+     */
+    private fun fromHeard(heard: HeardTrack, song: Song, detail: Float): List<MusicHaptic> {
+        val minTick = HEARD_TICK_MAX - (HEARD_TICK_MAX - HEARD_TICK_MIN) * detail
+        val pulses = ArrayList<MusicHaptic>(heard.onsets.size)
+        for (o in heard.onsets) {
+            val pulse = when (o.kind) {
+                HeardOnset.Kind.Kick -> MusicPulse.Kick
+                HeardOnset.Kind.Snare -> MusicPulse.Snare
+                HeardOnset.Kind.Hat -> MusicPulse.Hat
+                HeardOnset.Kind.Note -> MusicPulse.Note
+            }
+            val tick = pulse == MusicPulse.Hat || pulse == MusicPulse.Note
+            if (o.strength < (if (tick) minTick else MIN_STRENGTH)) continue
+            val firmer = if (pulse == MusicPulse.Kick && song.isDownbeat(o.atMs / 1000f)) o.strength * 1.15f else o.strength
+            pulses += MusicHaptic(o.atMs, pulse, firmer.coerceAtMost(1f), sharpness = o.brightness)
+        }
+        return finish(withAccents(pulses, song, MusicHapticsStyle.Drums), song)
     }
 
     // Drums
@@ -587,7 +617,12 @@ object MusicHapticScore {
             } else emptyList()
             // A note's sharpness follows how bright it is, so a melody climbing or falling is felt
             // climbing or falling; the drums go by how snare-like they sound.
-            val sharpness = if (p.pulse == MusicPulse.Note) song.brightnessAt(p.atMs / 1000f) else song.sharpnessAt(p.atMs / 1000f)
+            val sharpness = when {
+                // Heard in the audio: its own brightness.
+                !p.sharpness.isNaN() -> p.sharpness
+                p.pulse == MusicPulse.Note -> song.brightnessAt(p.atMs / 1000f)
+                else -> song.sharpnessAt(p.atMs / 1000f)
+            }
             MusicHaptic(p.atMs, p.pulse, p.strength, room, sharpness, body)
         }
     }
@@ -603,6 +638,13 @@ object MusicHapticScore {
             if (d < 0) lo = mid + 1 else hi = mid - 1
         }
         return false
+    }
+
+    /** [analysis]'s loudness every 10 ms over [durationMs], in dB, for lining the song's own audio up with it. */
+    fun loudnessCurve(analysis: AudioAnalysis, durationMs: Long): FloatArray {
+        val song = Song(analysis)
+        val end = if (durationMs > 0) durationMs else ((analysis.sections.lastOrNull()?.let { it.start + it.duration } ?: 0f) * 1000).toLong()
+        return FloatArray((end / 10).toInt().coerceAtLeast(0)) { i -> song.loudnessAt(i / 100f) ?: -60f }
     }
 
     /**

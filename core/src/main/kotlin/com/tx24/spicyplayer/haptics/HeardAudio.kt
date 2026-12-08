@@ -416,3 +416,23 @@ object AudioOnsetAnalyzer {
         }
     }
 }
+
+/** A song to hear: its names and length, and its Spotify ID when known. */
+class HeardWant(val meta: com.tx24.spicyplayer.network.data.spotify.LocalTrackMetadata, val spotifyId: String?)
+
+/**
+ * Where the shared screens find what was heard of songs' own audio: the Android app plugs in its
+ * downloader and cache; elsewhere there is none, and the haptics follow the analysis alone.
+ */
+object HeardAudioSource {
+    interface Store {
+        /** What was heard of [trackId], if it's in memory; never touches the disk or the network. */
+        fun cached(trackId: String?): HeardTrack?
+        /** [trackId]'s heard audio from memory or disk; off the main thread. */
+        fun load(trackId: String?): HeardTrack?
+        /** Hears [current], then [next], when they haven't been, as its limits allow. */
+        fun want(current: HeardWant, next: HeardWant?)
+    }
+
+    @Volatile var store: Store? = null
+}

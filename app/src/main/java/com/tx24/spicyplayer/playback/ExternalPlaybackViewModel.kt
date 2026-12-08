@@ -753,6 +753,8 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     private var canvasTrackId: String? = null
     /** The playing song's audio analysis, for the beat-reactive background. */
     @Volatile private var audioAnalysis: AudioAnalysis? = null
+    /** The Spotify ID [audioAnalysis] is for, to find what was heard of the song itself. */
+    @Volatile private var audioAnalysisTrackId: String? = null
     private var staticPace: Pair<AudioAnalysis, StaticPace?>? = null
     /** The last music haptics built: from which analysis, in which style and HapticBeat options. */
     @Volatile private var musicHaptics: MusicHapticsCache? = null
@@ -764,6 +766,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         val wordTimes: List<Long>,
         val lineTimes: List<Long>,
         val wordsEstimated: Boolean,
+        val heard: com.tx24.spicyplayer.haptics.HeardTrack?,
         val score: List<MusicHaptic>,
     )
 
@@ -2452,15 +2455,17 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         wordsEstimated: Boolean = false,
     ): List<MusicHaptic>? {
         val analysis = audioAnalysis ?: return null
+        // What was heard of the song itself, once it's ready: the score then follows the recording.
+        val heard = com.tx24.spicyplayer.haptics.HeardAudioSource.store?.cached(audioAnalysisTrackId)
         musicHaptics?.takeIf {
-            it.analysis === analysis && it.style == style && it.beat == beat &&
+            it.analysis === analysis && it.heard === heard && it.style == style && it.beat == beat &&
                 // The same lists (one lyrics object's times) skip comparing them element by element.
                 (it.wordTimes === wordTimes || it.wordTimes == wordTimes) &&
                 (it.lineTimes === lineTimes || it.lineTimes == lineTimes) &&
                 it.wordsEstimated == wordsEstimated
         }?.let { return it.score }
-        return MusicHapticScore.buildWithBeat(analysis, style, beat, wordTimes, lineTimes, wordsEstimated)
-            .also { musicHaptics = MusicHapticsCache(analysis, style, beat, wordTimes, lineTimes, wordsEstimated, it) }
+        return MusicHapticScore.buildWithBeat(analysis, style, beat, wordTimes, lineTimes, wordsEstimated, heard)
+            .also { musicHaptics = MusicHapticsCache(analysis, style, beat, wordTimes, lineTimes, wordsEstimated, heard, it) }
     }
 
     /**
@@ -2528,6 +2533,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     private fun loadExtras() {
         extrasJob?.cancel()
         audioAnalysis = null
+        audioAnalysisTrackId = null
         val metadata = controller?.metadata
         val wanted = extrasWanted
         val sessionYear = metadata?.sessionYear()
@@ -2550,7 +2556,18 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
             val trackIds = withContext(Dispatchers.IO) { spotifyExtras.trackIds(track, request.spotifyTrackId) }
             val trackId = trackIds.firstOrNull()
             if (needAnalysis && trackId != null) launch {
-                audioAnalysis = withContext(Dispatchers.IO) { spotifyExtras.audioAnalysis(trackId) }
+                val analysis = withContext(Dispatchers.IO) { spotifyExtras.audioAnalysis(trackId) }
+                if (wanted.beats && analysis != null) {
+                    // The song's own audio, heard ahead (this song, then the next) when allowed.
+                    withContext(Dispatchers.IO) {
+                        com.tx24.spicyplayer.haptics.HeardAudioSource.store?.let { store ->
+                            store.load(trackId)
+                            store.want(com.tx24.spicyplayer.haptics.HeardWant(track, trackId), nextInQueue())
+                        }
+                    }
+                }
+                audioAnalysisTrackId = trackId
+                audioAnalysis = analysis
             }
             if (wanted.artistHeader) launch {
                 val artistId = trackId?.let { withContext(Dispatchers.IO) { spotifyExtras.details(it) } }?.artistIds?.firstOrNull()
@@ -2567,6 +2584,18 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
                 mutableState.value = mutableState.value.copy(releaseYear = year, releaseYearPending = false)
             }
         }
+    }
+
+    /** The next song in the player's queue, for hearing it ahead, or null. */
+    private fun nextInQueue(): com.tx24.spicyplayer.haptics.HeardWant? {
+        val session = controller ?: return null
+        val queue = runCatching { session.queue }.getOrNull().orEmpty()
+        val at = queue.indexOfFirst { it.queueId == session.playbackState?.activeQueueItemId }
+        val d = queue.getOrNull(at + 1)?.takeIf { at >= 0 }?.description ?: return null
+        val names = TrackNameCleaner.clean(d.title?.toString().orEmpty(), d.subtitle?.toString().orEmpty())
+        if (names.title.isBlank() || names.artist.isBlank()) return null
+        val durationMs = d.extras?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        return com.tx24.spicyplayer.haptics.HeardWant(LocalTrackMetadata(names.title, names.artist, "", durationMs), null)
     }
 
     /** The year the player itself gives for the song, if any. */

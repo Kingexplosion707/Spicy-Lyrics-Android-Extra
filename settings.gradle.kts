@@ -17,6 +17,13 @@ dependencyResolutionManagement {
         maven("https://maven.pkg.jetbrains.space/public/p/compose/dev") {
             mavenContent { includeGroupAndSubgroups("org.jetbrains") }
         }
+        // NewPipe Extractor (finds a song's official audio for the haptics) and its JSON parser.
+        maven("https://jitpack.io") {
+            content {
+                includeGroup("com.github.teamnewpipe")
+                includeGroup("com.github.TeamNewPipe")
+            }
+        }
     }
     // Music Assistant's own version catalog, for its modules.
     versionCatalogs {

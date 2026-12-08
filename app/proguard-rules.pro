@@ -44,3 +44,14 @@
 # binder interfaces are matched by name.
 -keep class com.sameerasw.island.sdk.** { *; }
 -keepclassmembers class com.sameerasw.island.sdk.** { *; }
+
+# NewPipe Extractor (haptics heard from the song's own audio): Rhino runs YouTube's player
+# script by reflection, and the extractor finds its date patterns by class name.
+-keep class org.mozilla.javascript.** { *; }
+-keep class org.mozilla.classfile.ClassFileWriter
+-keep class org.schabi.newpipe.extractor.timeago.patterns.** { *; }
+-dontwarn org.mozilla.javascript.tools.**
+-dontwarn org.mozilla.javascript.engine.**
+-dontwarn java.beans.**
+-dontwarn javax.script.**
+-dontwarn jdk.dynalink.**
