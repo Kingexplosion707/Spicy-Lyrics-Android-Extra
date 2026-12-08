@@ -224,6 +224,9 @@ class BackgroundHapticsService : Service() {
         if (run && hapticsJob == null) {
             val beat = hapticBeatOptions()
             hapticsJob = scope.launch {
+                // How the phone lies, so lying on its screen can quiet them.
+                com.tx24.spicyplayer.power.Posture.acquire(this@BackgroundHapticsService)
+                try {
                 playMusicHaptics(
                     player,
                     score = { score },
@@ -231,6 +234,9 @@ class BackgroundHapticsService : Service() {
                     strength = { prefs.getInt("musicHapticsStrength", 100) / 100f },
                     continuous = beat.mode == HapticBeatMode.Continuous,
                 )
+                } finally {
+                    com.tx24.spicyplayer.power.Posture.release()
+                }
             }
         } else if (!run && hapticsJob != null) {
             hapticsJob?.cancel()

@@ -16,6 +16,17 @@ import androidx.annotation.RequiresApi
  *
  * Music vibrations are marked as media, so Android's "Media vibration" setting mutes them.
  */
+/**
+ * What can quiet the music haptics for a while, whatever plays them: the Android app quiets them
+ * while the phone lies on its screen. Nothing does by default.
+ */
+object HapticGate {
+    @Volatile var quiet: () -> Boolean = { false }
+    /** Starts and stops following what [quiet] goes by, around music haptics playing. */
+    @Volatile var watch: () -> Unit = {}
+    @Volatile var unwatch: () -> Unit = {}
+}
+
 class HapticPlayer(context: Context) {
     private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         context.getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -69,7 +80,7 @@ class HapticPlayer(context: Context) {
     ) {
         val v = vibrator ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        if (strength <= 0f) return
+        if (strength <= 0f || HapticGate.quiet()) return
         val (lo, hi) = range(pulse)
         // The envelope's own intensity (felt down to near nothing)...
         val e = lo + (hi - lo) * strength.coerceIn(0f, 1f)
@@ -345,7 +356,7 @@ class HapticPlayer(context: Context) {
     fun playRumble(strength: Float) {
         val v = vibrator ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        if (strength <= 0f) return
+        if (strength <= 0f || HapticGate.quiet()) return
         val s = FELT + (1f - FELT) * strength.coerceIn(0f, 1f)
         vibrate(v, VibrationEffect.createOneShot(50, amplitude(s * 0.6f)), media = true)
     }

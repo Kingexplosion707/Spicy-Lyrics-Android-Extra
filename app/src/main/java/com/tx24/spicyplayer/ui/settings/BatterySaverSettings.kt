@@ -2,7 +2,11 @@ package com.tx24.spicyplayer.ui.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.Battery3Bar
+import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Nightlight
@@ -14,6 +18,7 @@ import androidx.compose.runtime.Composable
 import com.tx24.spicyplayer.power.rememberBatterySaverOn
 import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SettingsSection
+import com.tx24.spicyplayer.ui.components.SpicyBipolarSlider
 import com.tx24.spicyplayer.ui.components.ToggleRow
 
 /** The Battery saver card's one-line summary: how many things it turns off, and whether it's on now. */
@@ -21,7 +26,7 @@ internal fun batterySaverSummary(settings: AppSettings, saverOn: Boolean): Strin
     val count = listOf(
         settings.saverStopsAlwaysOn, settings.saverStopsOverlay, settings.saverStopsNotification,
         settings.saverStopsBackgroundHaptics, settings.saverStopsKeepScreenOn, settings.saverStopsHighRefreshRate,
-        settings.saverLowPerformance, settings.saverStopsListening,
+        settings.saverLowPerformance, settings.saverStopsListening, settings.saverStopsHeardAudio, settings.saverStopsFetchAhead,
     ).count { it }
     val what = if (count == 0) "Turns nothing off" else "Turns off $count ${if (count == 1) "thing" else "things"}"
     return if (saverOn) "On now · $what" else "$what while it's on"
@@ -39,10 +44,34 @@ internal fun BatterySaverContent(settings: AppSettings) {
         description = if (saverOn) {
             "On now: what's switched on below is resting until it's off."
         } else {
-            "Off now. While the phone's battery saver is on, what's switched on below rests."
+            "Off now. While the phone's battery saver is on, or when below, what's switched on below rests."
         },
         icon = Icons.Rounded.BatterySaver,
     )
+    ToggleRow(
+        label = "Always save battery",
+        checked = settings.saverAlways,
+        onCheckedChange = { settings.saverAlways = it },
+        description = "Rests what's switched on below all the time, as if the phone's battery saver were on.",
+        icon = Icons.Rounded.BatteryAlert,
+    )
+    SettingRow(
+        label = "Also save battery below",
+        description = "When the battery drops to this level and the phone isn't charging, even with the phone's battery saver off.",
+        icon = Icons.Rounded.Battery3Bar,
+        enabled = !settings.saverAlways,
+        stacked = true,
+    ) {
+        SpicyBipolarSlider(
+            value = settings.saverBelowPercent,
+            range = 0..50,
+            step = 5,
+            onValueChange = { settings.saverBelowPercent = it },
+            default = 0,
+            enabled = !settings.saverAlways,
+            valueText = { if (it == 0) "Off" else "$it %" },
+        )
+    }
     ToggleRow(
         label = "Turn off the always-on display",
         checked = settings.saverStopsAlwaysOn,
@@ -77,6 +106,20 @@ internal fun BatterySaverContent(settings: AppSettings) {
         onCheckedChange = { settings.saverStopsListening = it },
         description = "The lyrics follow the player's own position only.",
         icon = Icons.Rounded.Hearing,
+    )
+    ToggleRow(
+        label = "Stop hearing songs' audio",
+        checked = settings.saverStopsHeardAudio,
+        onCheckedChange = { settings.saverStopsHeardAudio = it },
+        description = "Haptics from the song itself downloads and analyses nothing; songs already heard still play.",
+        icon = Icons.Rounded.GraphicEq,
+    )
+    ToggleRow(
+        label = "Don't fetch lyrics ahead",
+        checked = settings.saverStopsFetchAhead,
+        onCheckedChange = { settings.saverStopsFetchAhead = it },
+        description = "Only the playing song's lyrics are looked up, not the next songs in the queue.",
+        icon = Icons.Rounded.CloudOff,
     )
     SettingsSection("Lyrics screen") {
         ToggleRow(

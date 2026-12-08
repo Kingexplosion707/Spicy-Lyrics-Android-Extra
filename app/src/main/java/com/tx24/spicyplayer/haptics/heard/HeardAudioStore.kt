@@ -117,7 +117,7 @@ object HeardAudioStore : HeardAudioSource.Store {
         if (load(trackId) != null) { updatesFlow.value = trackId; return }
         if (missedRecently(trackId)) return
         val analysis = extras.audioAnalysis(trackId) ?: return
-        if (!networkAllowed()) return
+        if (!networkAllowed() || com.tx24.spicyplayer.power.SaverRule.HeardAudio.stopsNow(app)) return
         waitForTurn() ?: return
 
         val audio = OfficialAudio(client)

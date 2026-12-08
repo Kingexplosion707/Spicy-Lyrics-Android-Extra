@@ -318,6 +318,12 @@ class AppSettings(private val prefs: SharedPreferences) {
     var aodDoubleTap by boolean("aodDoubleTap", false)
     /** It only comes up while the phone is charging. */
     var aodOnlyCharging by boolean("aodOnlyCharging", false)
+    /** The always-on display stays off in a pocket, face down, or flat on its back ([com.tx24.spicyplayer.power.Posture]). */
+    var aodHideInPocket by boolean("aodHideInPocket", true)
+    var aodHideFaceDown by boolean("aodHideFaceDown", true)
+    var aodHideOnBack by boolean("aodHideOnBack", false)
+    /** No music haptics while the phone lies on its screen. */
+    var hapticsQuietFaceDown by boolean("hapticsQuietFaceDown", true)
     /** Which of the phone's bars stay on screen. */
     var systemBars by enum("systemBars", SystemBarsMode.HideBoth)
     /** Leaving the app with a song playing shrinks the lyrics into a small floating window. */
@@ -430,6 +436,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     var saverStopsHighRefreshRate by boolean("saverStopsHighRefreshRate", true)
     var saverLowPerformance by boolean("saverLowPerformance", false)
     var saverStopsListening by boolean("saverStopsListening", true)
+    var saverStopsHeardAudio by boolean("saverStopsHeardAudio", true)
+    var saverStopsFetchAhead by boolean("saverStopsFetchAhead", true)
+    /** Save battery all the time, or below this battery level (%) while not charging (0: never). */
+    var saverAlways by boolean(com.tx24.spicyplayer.haptics.PREF_SAVER_ALWAYS, false)
+    var saverBelowPercent by int(com.tx24.spicyplayer.haptics.PREF_SAVER_BELOW, 0, 0..50)
     /** Hears the phone's playback to place the lyrics ([com.tx24.spicyplayer.playback.ListeningSync]); needs record-audio. */
     var listeningSync by boolean("listeningSync", false)
     /** Spotify's Automix: resync a moment into each new song ([com.tx24.spicyplayer.playback.AutomixResync]). */

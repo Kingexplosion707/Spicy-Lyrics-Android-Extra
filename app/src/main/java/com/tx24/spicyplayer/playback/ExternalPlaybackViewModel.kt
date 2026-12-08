@@ -1817,6 +1817,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     private fun warmAhead() {
         // A lookup that finished after the app was left doesn't start fetching ahead.
         if (!uiStarted.value) return
+        if (com.tx24.spicyplayer.power.SaverRule.FetchAhead.stopsNow(getApplication())) return
         val session = controller ?: return
         val queue = session.queue.orEmpty()
         val at = queue.indexOfFirst { it.queueId == session.playbackState?.activeQueueItemId }
