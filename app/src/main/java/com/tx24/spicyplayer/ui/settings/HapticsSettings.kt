@@ -81,6 +81,22 @@ internal fun HapticsSection(settings: AppSettings) {
             icon = Icons.Rounded.Home,
             enabled = settings.musicHaptics && player.canPlayMusic,
         )
+        ToggleRow(
+            label = "Haptics from the song itself",
+            checked = settings.hapticsFromAudio && settings.musicHaptics && player.canPlayMusic,
+            onCheckedChange = { settings.hapticsFromAudio = it },
+            description = "Downloads the playing and next song's official audio from YouTube Music, feels every hit and note in it, then deletes it. Falls back when there's no exact match.",
+            icon = Icons.Rounded.GraphicEq,
+            enabled = settings.musicHaptics && player.canPlayMusic,
+        )
+        ToggleRow(
+            label = "Over mobile data",
+            checked = settings.hapticsFromAudioOnData,
+            onCheckedChange = { settings.hapticsFromAudioOnData = it },
+            description = "About 1.5 MB a song. Off waits for Wi-Fi.",
+            icon = Icons.Rounded.Equalizer,
+            enabled = settings.hapticsFromAudio && settings.musicHaptics && player.canPlayMusic,
+        )
         LiveHapticsRows(settings, player.canPlayMusic)
         SettingRow(
             label = "Music haptics follow",

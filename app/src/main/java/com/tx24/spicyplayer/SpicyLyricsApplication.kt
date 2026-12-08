@@ -15,6 +15,7 @@ class SpicyLyricsApplication : Application() {
         super.onCreate()
         CrashLog.install(this)
         com.tx24.spicyplayer.playback.PlayerFilter.init(this)
+        com.tx24.spicyplayer.haptics.heard.HeardAudioStore.init(this)
         runCatching { kr.ivlis.ivlyricsandroid.SpicyBridge.init(this) }
         com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.install(this)
         UpdateNotification.cancelStale(this)

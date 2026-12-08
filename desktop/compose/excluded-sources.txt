@@ -12,6 +12,9 @@ update/UpdateNotification.kt
 haptics/BackgroundHapticsService.kt
 haptics/LiveHapticsService.kt
 haptics/CaptureConsentActivity.kt
+haptics/heard/AudioDecoder.kt
+haptics/heard/HeardAudioStore.kt
+haptics/heard/OfficialAudio.kt
 ui/nowplaying/MotionCover.kt
 ui/nowplaying/MotionCoverStream.kt
 ui/profile/ProfileModal.kt

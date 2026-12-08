@@ -400,6 +400,9 @@ class AppSettings(private val prefs: SharedPreferences) {
     var hapticBeatRemoteOffset by int("hapticBeatRemoteOffset", 150, -600..600)
     /** HapticBeat's vocals-only: in Apple-style, only lyric and word pulses fire. */
     var hapticBeatVocalsOnly by boolean("hapticBeatVocalsOnly", false)
+    /** Haptics heard from the song's own audio (`HeardAudioStore`), and whether over mobile data. */
+    var hapticsFromAudio by boolean("hapticsFromAudio", false)
+    var hapticsFromAudioOnData by boolean("hapticsFromAudioOnData", true)
     /** How much of the music is felt between the hits, 0..100 ([com.tx24.spicyplayer.haptics.HapticBeatOptions.texture]). */
     var hapticBeatTexture by int("hapticBeatTexture", 50, 0..100)
     /** The live wallpaper draws the word-synced lyrics over the moving picture. */

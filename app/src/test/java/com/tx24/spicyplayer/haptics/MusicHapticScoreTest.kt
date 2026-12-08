@@ -159,6 +159,29 @@ class MusicHapticScoreTest {
         assertTrue(top.sharpness > bottom.sharpness + 0.3f)
     }
 
+    @Test fun theSongsOwnAudioDrivesTheScoreWhenHeard() {
+        // What was heard: a kick, a hat, a note, each where it really was, as hard as it was.
+        val heard = HeardTrack(listOf(
+            HeardOnset(4_000, HeardOnset.Kind.Kick, 0.9f, 0.1f),
+            HeardOnset(4_250, HeardOnset.Kind.Hat, 0.3f, 0.9f),
+            HeardOnset(4_500, HeardOnset.Kind.Note, 0.5f, 0.7f),
+            HeardOnset(4_750, HeardOnset.Kind.Snare, 0.8f, 0.6f),
+        ))
+        val score = MusicHapticScore.buildWithBeat(drumLoop, options = HapticBeatOptions(sensitivity = 50), heard = heard)
+        fun at(ms: Long) = score.firstOrNull { kotlin.math.abs(it.atMs - ms) <= 3 }
+        assertEquals(MusicPulse.Kick, at(4_000)?.pulse)
+        assertEquals(MusicPulse.Hat, at(4_250)?.pulse)
+        assertEquals(MusicPulse.Note, at(4_500)?.pulse)
+        assertEquals(MusicPulse.Snare, at(4_750)?.pulse)
+        // Each as bright as it sounded.
+        assertEquals(0.9f, at(4_250)!!.sharpness, 1e-6f)
+        // The analysis's own guesses are left out: nothing at 5 s, where nothing was heard.
+        assertEquals(null, at(5_000))
+        // The heard track survives the disk cache.
+        val back = HeardTrack.decode(heard.encode())!!
+        assertEquals(heard.onsets.map { it.atMs to it.kind }, back.onsets.map { it.atMs to it.kind })
+    }
+
     /** [drumLoop] with its hi-hats rising clearly out of the mix (12 dB). */
     private val loudHats = AudioAnalysis(
         tempo = drumLoop.tempo,
