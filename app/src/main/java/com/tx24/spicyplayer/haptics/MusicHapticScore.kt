@@ -6,11 +6,13 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
- * What a music haptic marks. The first three follow the drums ([MusicHapticsStyle.Drums]), [Note]
- * the notes where there are no drums; [Beat] and [Downbeat] are the steady beat
- * ([MusicHapticsStyle.Beat]); [Accent] and [Drop] are the big moments in either.
+ * What a music haptic marks. [Kick] and [Snare] follow the drums ([MusicHapticsStyle.Drums]),
+ * [Hat] the small sounds around them (hi-hats, percussion), [Note] a played note (where there are
+ * no drums, or a bass note among them); [Beat] and [Downbeat] are the steady beat
+ * ([MusicHapticsStyle.Beat]); [Accent] and [Drop] are the big moments in either; [Word] is a sung
+ * word from the synced lyrics. Each feels different on the motor ([HapticPlayer.play]).
  */
-enum class MusicPulse { Kick, Snare, Note, Beat, Downbeat, Accent, Drop }
+enum class MusicPulse { Kick, Snare, Note, Beat, Downbeat, Accent, Drop, Hat, Word }
 
 /** What the music haptics follow. */
 enum class MusicHapticsStyle(val label: String) { Drums("The drums"), Beat("The beat") }
@@ -127,14 +129,18 @@ object MusicHapticScore {
     private const val BODY_MAX_MS = 1_500L
     private const val BODY_END_MARGIN_MS = 20L
     /** ...and needs at least this much room after the pulse to be worth it. */
-    private const val BODY_MIN_ROOM_MS = 140L
+    private const val BODY_MIN_ROOM_MS = 200L
+    /** The pulses that ring on into a body: the big hits. */
+    private val BODY_PULSES = setOf(MusicPulse.Kick, MusicPulse.Downbeat, MusicPulse.Accent)
+    /** A body fades as it goes: to 1/e of its start this long after its pulse. */
+    private const val BODY_DECAY_MS = 350f
     /** The music is sampled for the body this often, in milliseconds. */
     private const val BODY_STEP_MS = 30L
     /** Only music louder than this (0..1) is felt in the body... */
     private const val BODY_FLOOR = 0.35f
     /** ...from this intensity, up to this at full loudness and texture, on the motor's own scale. */
-    private const val BODY_MIN = 0.06f
-    private const val BODY_MAX = 0.5f
+    private const val BODY_MIN = 0.05f
+    private const val BODY_MAX = 0.3f
     /** Body points within this of the straight line between their neighbours are left out. */
     private const val BODY_TOLERANCE = 0.025f
 
@@ -254,7 +260,11 @@ object MusicHapticScore {
             }
         }
         val wordSnap = if (wordsEstimated) ESTIMATED_WORD_SNAP else WORD_SNAP
-        val words = wordTimes.map { MusicHaptic(song.snapVocal(it, wordSnap), MusicPulse.Note, WORD_STRENGTH) }
+        // A word sung louder is felt firmer.
+        val words = wordTimes.map {
+            val at = song.snapVocal(it, wordSnap)
+            MusicHaptic(at, MusicPulse.Word, (WORD_STRENGTH * (0.6f + 0.8f * song.levelAt(at / 1000f))).coerceIn(0.2f, 0.9f))
+        }
         val lines = lineTimes.map { MusicHaptic(song.snapVocal(it, LINE_SNAP), MusicPulse.Accent, LINE_STRENGTH) }
         val grid = analysis.beats.filter { it.confidence >= MIN_BEAT_CONFIDENCE }.map { beat ->
             val atMs = ms(song.snapBeat(beat.start))
@@ -362,7 +372,9 @@ object MusicHapticScore {
                 if (near(taken, ms(hit.at), DETAIL_CLEAR_MS)) continue
                 val reach = minOf(hit.bandCount, DRUM_BANDS - 1) / (DRUM_BANDS - 1f)
                 val strength = (DETAIL_BASE + DETAIL_RANGE * level) * (0.75f + 0.25f * reach) * (0.7f + 0.3f * detail)
-                out += MusicHaptic(ms(hit.at), MusicPulse.Note, strength.coerceAtMost(1f))
+                // A sound starting in the lowest band is a bass note; any other a hi-hat or percussion.
+                val kind = if (hit.bands and 1 != 0) MusicPulse.Note else MusicPulse.Hat
+                out += MusicHaptic(ms(hit.at), kind, strength.coerceAtMost(1f))
                 lastDetail = hit.at
             }
         }
@@ -540,8 +552,8 @@ object MusicHapticScore {
         return thinned.mapIndexed { i, p ->
             val next = thinned.getOrNull(i + 1)
             val room = next?.let { it.atMs - p.atMs } ?: Long.MAX_VALUE
-            // A drop's swell is its own body.
-            val body = if (texture > 0f && p.pulse != MusicPulse.Drop && room >= BODY_MIN_ROOM_MS) {
+            // Only the big hits ring on; the small ones stay crisp, and a drop's swell is its own body.
+            val body = if (texture > 0f && p.pulse in BODY_PULSES && room >= BODY_MIN_ROOM_MS) {
                 song.body(p.atMs, p.atMs + minOf(room - BODY_END_MARGIN_MS, BODY_MAX_MS), texture)
             } else emptyList()
             MusicHaptic(p.atMs, p.pulse, p.strength, room, song.sharpnessAt(p.atMs / 1000f), body)
@@ -674,9 +686,11 @@ object MusicHapticScore {
                 val seconds = t / 1000f
                 val dB = loudnessAt(seconds)
                 val shape = dB?.let { ((level(it, a.loudness) - BODY_FLOOR) / (1f - BODY_FLOOR)).coerceIn(0f, 1f) } ?: 0f
-                val intensity = if (shape <= 0f) 0f else texture * (BODY_MIN + (BODY_MAX - BODY_MIN) * shape * shape)
+                val fade = kotlin.math.exp(-(t - fromMs) / BODY_DECAY_MS)
+                val intensity = if (shape <= 0f) 0f else texture * fade * (BODY_MIN + (BODY_MAX - BODY_MIN) * shape * shape)
                 val bright = sharpnessAt(seconds).takeUnless { it.isNaN() } ?: 0.5f
-                raw += BodyPoint((t - fromMs).toInt(), intensity, (0.1f + 0.6f * bright).coerceIn(0f, 1f))
+                // A deep rumble, well under the hits' sharpness, so it never reads as one.
+                raw += BodyPoint((t - fromMs).toInt(), intensity, (0.05f + 0.25f * bright).coerceIn(0f, 1f))
                 t += BODY_STEP_MS
             }
             if (raw.none { it.intensity > 0.01f }) return emptyList()

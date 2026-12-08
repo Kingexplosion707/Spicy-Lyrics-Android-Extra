@@ -154,11 +154,24 @@ class MusicHapticScoreTest {
         assertEquals(null, at(MusicHapticScore.build(loudHats, detail = 0f), 4_250L))
         val detailed = MusicHapticScore.build(loudHats, detail = 0.5f)
         val hat = at(detailed, 4_250L)
-        assertEquals(MusicPulse.Note, hat?.pulse)
+        assertEquals(MusicPulse.Hat, hat?.pulse)
         assertTrue(hat!!.strength < at(detailed, 4_000L)!!.strength)
         // The drums stay what they were.
         assertEquals(MusicPulse.Kick, at(detailed, 4_000L)?.pulse)
         assertEquals(MusicPulse.Snare, at(detailed, 4_500L)?.pulse)
+    }
+
+    @Test fun sungWordsAreTheirOwnKind() {
+        val score = MusicHapticScore.buildWithBeat(analysis, MusicHapticsStyle.Beat, HapticBeatOptions(), wordTimes = listOf(6_250L))
+        val word = score.firstOrNull { kotlin.math.abs(it.atMs - 6_250L) <= 40 }
+        assertEquals(MusicPulse.Word, word?.pulse)
+    }
+
+    @Test fun onlyTheBigHitsRingOn() {
+        val textured = MusicHapticScore.buildWithBeat(analysis, MusicHapticsStyle.Beat, HapticBeatOptions(texture = 100))
+        assertTrue(textured.filter { it.body.isNotEmpty() }.all { it.pulse == MusicPulse.Downbeat || it.pulse == MusicPulse.Kick || it.pulse == MusicPulse.Accent })
+        // A body fades as it goes.
+        textured.firstOrNull { it.body.size >= 2 }?.let { assertTrue(it.body.last().intensity <= it.body.first().intensity) }
     }
 
     @Test fun textureFeelsTheMusicBetweenTheHits() {
