@@ -107,8 +107,19 @@ object MusicHapticScore {
     private const val SNARE_WINDOW = 4f
     /** A hit takes the segment starting up to this long after it as its sound, in seconds. */
     private const val SOUND_LAG = 0.03f
-    /** Notes (in sections without drums) at least this far apart, in seconds. */
-    private const val NOTE_GAP = 0.15f
+    /** Notes (in sections without drums) at least this far apart, in seconds (no detail to all)... */
+    private const val NOTE_GAP = 0.12f
+    private const val NOTE_GAP_MIN = 0.07f
+    /** ...starting with a rise of this many dB, unless the rhythm bands hear them start... */
+    private const val NOTE_JUMP_DB_MIN = 1.5f
+    private const val NOTE_JUMP_DB_MAX = 5f
+    /** ...and at least this loud (0..1). */
+    private const val NOTE_LEVEL_MIN = 0.15f
+    private const val NOTE_LEVEL_MAX = 0.3f
+    /** A note's strength: this much, plus the range at full loudness, a little firmer the sharper its attack. */
+    private const val NOTE_BASE = 0.2f
+    private const val NOTE_RANGE = 0.45f
+    private const val NOTE_FULL_ATTACK_DB = 12f
     /** Detail: a smaller sound counts when its segment rises this many dB (from all detail to none)... */
     private const val DETAIL_JUMP_DB_MIN = 3f
     private const val DETAIL_JUMP_DB_MAX = 9f
@@ -175,8 +186,11 @@ object MusicHapticScore {
     private const val MIN_ACCENT_GAP = 3f
     /** An accent takes the place of a pulse this close, in seconds. */
     private const val ACCENT_SNAP = 0.12f
-    /** Pulses closer together than this blur on the motor; the weaker goes, in milliseconds. */
+    /** Pulses closer together than this blur on the motor; the weaker goes, in milliseconds... */
     private const val MIN_GAP_MS = 90L
+    /** ...but two light ticks (notes, hi-hats), short on the motor, can follow each other this fast. */
+    private const val MIN_TICK_GAP_MS = 65L
+    private val TICKS = setOf(MusicPulse.Note, MusicPulse.Hat)
     /** HapticBeat's fused streams: a lyric word's tick, a lyric line's thump, the beat grid. */
     private const val WORD_STRENGTH = 0.5f
     private const val LINE_STRENGTH = 0.95f
@@ -184,6 +198,8 @@ object MusicHapticScore {
     private const val GRID_DOWNBEAT_STRENGTH = 0.9f
     /** A pulse's sharpness moves this much per standard deviation of the sound's brightness. */
     private const val SHARPNESS_PER_SD = 0.18f
+    /** A note's sharpness per standard deviation of brightness: wide, so a melody's shape shows. */
+    private const val NOTE_SHARPNESS_PER_SD = 0.25f
 
     /** Precision keeps only onsets at least this strong. */
     private const val PRECISION_MIN_STRENGTH = 0.30f
@@ -379,15 +395,27 @@ object MusicHapticScore {
             }
         }
 
-        // No drums: a light touch on each clear note (more of them with detail).
+        // No drums: the melody, note by note. Each segment is one sound (a stretch even in timbre
+        // and harmony), so a segment that starts with an attack is a note starting; a fast
+        // arpeggio is felt as every one of its notes, not just the ones loud enough to light up
+        // the rhythm bands. More of the softer ones with detail.
         val noteBands = if (detail >= 0.5f) NOTE_BANDS - 1 else NOTE_BANDS
+        val noteHits = rhythm.hits.filter { it.bandCount >= noteBands }.map { it.at }.toFloatArray()
+        val noteJump = NOTE_JUMP_DB_MAX - (NOTE_JUMP_DB_MAX - NOTE_JUMP_DB_MIN) * detail
+        val noteLevel = NOTE_LEVEL_MAX - (NOTE_LEVEL_MAX - NOTE_LEVEL_MIN) * detail
+        val noteGap = NOTE_GAP - (NOTE_GAP - NOTE_GAP_MIN) * detail
         var lastNote = Float.NEGATIVE_INFINITY
-        for (hit in rhythm.hits) {
-            if (hit.bandCount < noteBands || hit.at - lastNote < NOTE_GAP || drumsAt(hit.at)) continue
-            val level = song.segmentAt(hit.at + SOUND_LAG)?.let(song::level) ?: continue
-            if (level < 0.25f) continue
-            out += MusicHaptic(ms(hit.at), MusicPulse.Note, 0.2f + 0.4f * level)
-            lastNote = hit.at
+        song.segments.forEachIndexed { i, seg ->
+            val t = seg.start
+            if (t - lastNote < noteGap || drumsAt(t)) return@forEachIndexed
+            val level = song.level(i)
+            if (level < noteLevel) return@forEachIndexed
+            val jump = song.jump(i)
+            // Its own attack, or one the rhythm bands heard start right there.
+            if (jump < noteJump && !song.hasNear(noteHits, t, SOUND_LAG)) return@forEachIndexed
+            val attack = (jump / NOTE_FULL_ATTACK_DB).coerceIn(0f, 1f)
+            out += MusicHaptic(ms(t), MusicPulse.Note, (NOTE_BASE + NOTE_RANGE * level) * (0.8f + 0.2f * attack))
+            lastNote = t
         }
         return out
     }
@@ -543,8 +571,9 @@ object MusicHapticScore {
             val last = thinned.lastOrNull()
             // A drop's swell keeps its place; what follows it too closely goes.
             val lastEnd = last?.let { if (it.pulse == MusicPulse.Drop) it.atMs + DROP_RISE_MS else it.atMs }
+            val gap = if (last != null && last.pulse in TICKS && p.pulse in TICKS) MIN_TICK_GAP_MS else MIN_GAP_MS
             when {
-                last == null || p.atMs - lastEnd!! >= MIN_GAP_MS -> thinned += p
+                last == null || p.atMs - lastEnd!! >= gap -> thinned += p
                 last.pulse != MusicPulse.Drop && p.pulse != MusicPulse.Drop && p.strength > last.strength -> thinned[thinned.lastIndex] = p
                 p.pulse == MusicPulse.Drop -> thinned[thinned.lastIndex] = p
             }
@@ -556,7 +585,10 @@ object MusicHapticScore {
             val body = if (texture > 0f && p.pulse in BODY_PULSES && room >= BODY_MIN_ROOM_MS) {
                 song.body(p.atMs, p.atMs + minOf(room - BODY_END_MARGIN_MS, BODY_MAX_MS), texture)
             } else emptyList()
-            MusicHaptic(p.atMs, p.pulse, p.strength, room, song.sharpnessAt(p.atMs / 1000f), body)
+            // A note's sharpness follows how bright it is, so a melody climbing or falling is felt
+            // climbing or falling; the drums go by how snare-like they sound.
+            val sharpness = if (p.pulse == MusicPulse.Note) song.brightnessAt(p.atMs / 1000f) else song.sharpnessAt(p.atMs / 1000f)
+            MusicHaptic(p.atMs, p.pulse, p.strength, room, sharpness, body)
         }
     }
 
@@ -650,6 +682,18 @@ object MusicHapticScore {
         }
 
         private val hasTimbre = segments.any { it.brightness != 0f }
+
+        private val brightness = standardised { it.brightness }
+
+        /**
+         * How bright the segment starting at (or playing at) [t] is, 0..1, against the whole song:
+         * a higher note or a brighter sound is sharper. NaN without timbre.
+         */
+        fun brightnessAt(t: Float): Float {
+            if (!hasTimbre) return Float.NaN
+            val i = lastAtOrBefore(starts, t + SOUND_LAG).takeIf { it >= 0 } ?: return Float.NaN
+            return (0.5f + NOTE_SHARPNESS_PER_SD * brightness[i]).coerceIn(0.05f, 0.95f)
+        }
 
         /** The segment playing at [t], or null before the first. */
         fun segmentAt(t: Float): Int? = lastAtOrBefore(starts, t).takeIf { it >= 0 }

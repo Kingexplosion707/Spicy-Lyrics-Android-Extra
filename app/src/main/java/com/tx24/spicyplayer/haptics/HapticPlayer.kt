@@ -182,7 +182,7 @@ class HapticPlayer(context: Context) {
             MusicPulse.Kick -> 0.08f
             MusicPulse.Snare -> 0.92f
             MusicPulse.Hat -> 1f
-            MusicPulse.Note -> lean(0.5f, 0.4f)
+            MusicPulse.Note -> lean(0.5f, 0.8f)
             MusicPulse.Word -> lean(0.45f, 0.25f)
             MusicPulse.Beat -> lean(0.4f, 0.3f)
             MusicPulse.Downbeat -> 0.25f

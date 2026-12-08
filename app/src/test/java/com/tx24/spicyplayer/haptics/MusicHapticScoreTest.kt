@@ -135,6 +135,30 @@ class MusicHapticScoreTest {
         assertTrue(score.none { it.pulse == MusicPulse.Kick || it.pulse == MusicPulse.Snare })
     }
 
+    @Test fun aFastMelodyIsFeltNoteByNote() {
+        // A synth arpeggio, a note every 125 ms climbing and falling, no drums: each note is felt,
+        // and the climb is felt sharper than the fall's bottom.
+        val notes = (0 until 32).map { it * 0.125f }
+        val climb = notes.indices.map { i -> listOf(0f, 10f, 20f, 30f, 20f, 10f, 0f, -10f)[i % 8] }
+        val melody = AudioAnalysis(
+            tempo = 120f,
+            loudness = -12f,
+            sections = listOf(AudioAnalysis.Section(start = 0f, duration = 4f, loudness = -12f, tempo = 120f)),
+            beats = (0 until 8).map { AudioAnalysis.Beat(start = it * 0.5f, duration = 0.5f, confidence = 0.8f) },
+            bars = listOf(0f, 2f),
+            segments = notes.mapIndexed { i, t ->
+                AudioAnalysis.Segment(t, -16f, -10f, t + 0.01f, brightness = climb[i])
+            },
+            // Only the odd loud one reaches a rhythm band.
+            rhythm = Rhythm.parse(rhythmString(listOf(listOf(0f, 1f), emptyList(), emptyList())))!!,
+        )
+        val score = MusicHapticScore.build(melody, detail = 0.5f)
+        assertEquals(notes.size, score.count { it.pulse == MusicPulse.Note })
+        val top = score.first { it.atMs == 375L }
+        val bottom = score.first { it.atMs == 875L }
+        assertTrue(top.sharpness > bottom.sharpness + 0.3f)
+    }
+
     /** [drumLoop] with its hi-hats rising clearly out of the mix (12 dB). */
     private val loudHats = AudioAnalysis(
         tempo = drumLoop.tempo,
