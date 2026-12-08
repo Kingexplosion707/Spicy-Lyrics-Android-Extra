@@ -1,5 +1,8 @@
 package com.tx24.spicyplayer.aod
 
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -44,7 +47,7 @@ class AlwaysOnService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 // Back on before the display came up: whoever turned it on wants the screen.
-                Intent.ACTION_SCREEN_ON -> main.removeCallbacks(launch)
+                Intent.ACTION_SCREEN_ON -> { main.removeCallbacks(launch); stopWaiting() }
                 Intent.ACTION_SCREEN_OFF -> onScreenOff()
             }
         }
@@ -73,8 +76,11 @@ class AlwaysOnService : Service() {
     private fun onScreenOff() {
         main.removeCallbacks(launch)
         if (AlwaysOnActivity.showing) {
+            val pocketed = AlwaysOnActivity.hiddenByPosture
             // Turned off on the display itself: off for real this time.
             AlwaysOnActivity.dismissAll()
+            // It timed out hidden in a pocket or face down: it comes back once the phone is out.
+            if (pocketed) waitForPosture()
             return
         }
         if (inCall() || SaverRule.AlwaysOn.stopsNow(this)) return
@@ -82,7 +88,43 @@ class AlwaysOnService : Service() {
         if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean(AlwaysOnActivity.PREF_ONLY_CHARGING, false) &&
             getSystemService(android.os.BatteryManager::class.java)?.isCharging != true
         ) return
-        main.postDelayed(launch, LAUNCH_DELAY_MS)
+        // In a pocket or face down, it waits until the phone is out (Posture).
+        if (com.tx24.spicyplayer.power.Posture.wantedByAlwaysOn(this)) waitForPosture()
+        else main.postDelayed(launch, LAUNCH_DELAY_MS)
+    }
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+    private var waiting: kotlinx.coroutines.Job? = null
+
+    /**
+     * Follows how the phone lies while the screen is off, and brings the display up once it's
+     * neither in a pocket nor on its screen; gives up after [MAX_WAIT_MS] to spare the sensors.
+     */
+    private fun waitForPosture() {
+        if (waiting != null) return
+        val posture = com.tx24.spicyplayer.power.Posture
+        posture.acquire(this)
+        waiting = scope.launch {
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(MAX_WAIT_MS) {
+                    // The sensors answer within a moment of starting; until then nothing's known.
+                    kotlinx.coroutines.delay(LAUNCH_DELAY_MS)
+                    posture.state.first { s ->
+                        s.known && !posture.hidesAlwaysOn(this@AlwaysOnService, s)
+                    }
+                    if (getSystemService(PowerManager::class.java)?.isInteractive != true &&
+                        !SaverRule.AlwaysOn.stopsNow(this@AlwaysOnService) && !inCall()
+                    ) showDisplay()
+                }
+            } finally {
+                posture.release()
+                waiting = null
+            }
+        }
+    }
+
+    private fun stopWaiting() {
+        waiting?.cancel()
     }
 
     /**
@@ -119,6 +161,7 @@ class AlwaysOnService : Service() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
+        scope.cancel()
         runCatching { unregisterReceiver(screenReceiver) }
         batterySaver.unregister(this)
         getSharedPreferences("ui", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(saverSettings)
@@ -197,6 +240,8 @@ class AlwaysOnService : Service() {
          * to finish turning it off.
          */
         private const val LAUNCH_DELAY_MS = 500L
+        /** How long it waits for the phone to come out of a pocket or be turned over. */
+        private const val MAX_WAIT_MS = 30 * 60_000L
         private const val LAUNCH_NOTIFICATION_TIMEOUT_MS = 5_000L
 
         fun enabled(context: Context): Boolean =

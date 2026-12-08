@@ -87,6 +87,7 @@ class AlwaysOnActivity : ComponentActivity() {
         // Opened by another app as its screensaver (Kiosk Satellite Plus): the screen keeps its
         // own brightness instead of dimming to the always-on level.
         screensaver = intent?.action == ACTION_SHOW_AOD
+        hiddenByPosture = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -151,8 +152,15 @@ class AlwaysOnActivity : ComponentActivity() {
             val level by androidx.compose.animation.core.animateFloatAsState(
                 levelState.floatValue, androidx.compose.animation.core.tween(BRIGHTNESS_EASE_MS), label = "aodLevel",
             )
-            LaunchedEffect(level) { setWindowBrightness(AodBrightness.windowBrightness(level)) }
-            Box(Modifier.fillMaxSize().background(Color.Black).graphicsLayer { alpha = if (screensaver) 1f else AodBrightness.contentAlpha(level) }) {
+            val hidden = hiddenState.value
+            LaunchedEffect(level, hidden) { setWindowBrightness(if (hidden) 0.004f else AodBrightness.windowBrightness(level)) }
+            Box(Modifier.fillMaxSize().background(Color.Black).graphicsLayer {
+                alpha = when {
+                    hidden -> 0f
+                    screensaver -> 1f
+                    else -> AodBrightness.contentAlpha(level)
+                }
+            }) {
                 AlwaysOnContent(live, settings, canvas, controls, extras, onDismiss = ::tapToLeave)
             }
         }
@@ -185,6 +193,37 @@ class AlwaysOnActivity : ComponentActivity() {
     }
 
     private var screensaver = false
+
+    /**
+     * In a pocket, on its screen or on its back (Settings → Device → Always-on display): nothing
+     * drawn, the screen at its lowest and allowed to time out; it all comes back when it's out.
+     */
+    private val hiddenState = androidx.compose.runtime.mutableStateOf(false)
+    private var postureJob: kotlinx.coroutines.Job? = null
+    private var postureHeld = false
+
+    private fun watchPosture() {
+        if (screensaver || !com.tx24.spicyplayer.power.Posture.wantedByAlwaysOn(this)) return
+        com.tx24.spicyplayer.power.Posture.acquire(this)
+        postureHeld = true
+        postureJob = lifecycleScope.launch {
+            com.tx24.spicyplayer.power.Posture.state.collect { s ->
+                val hide = com.tx24.spicyplayer.power.Posture.hidesAlwaysOn(this@AlwaysOnActivity, s)
+                if (hide == hiddenState.value) return@collect
+                hiddenState.value = hide
+                hiddenByPosture = hide
+                if (hide) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+    }
+
+    private fun stopWatchingPosture() {
+        postureJob?.cancel()
+        postureJob = null
+        if (postureHeld) com.tx24.spicyplayer.power.Posture.release()
+        postureHeld = false
+    }
 
     private fun setWindowBrightness(value: Float) {
         val attrs = window.attributes
@@ -275,6 +314,7 @@ class AlwaysOnActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         shownState.value = true
+        watchPosture()
         if (autoBrightness) {
             light.start()
             handler.removeCallbacks(lightTick)
@@ -291,6 +331,7 @@ class AlwaysOnActivity : ComponentActivity() {
         super.onPause()
         shownState.value = false
         light.stop()
+        stopWatchingPosture()
         handler.removeCallbacks(lightTick)
         if (autoBrightness) getSharedPreferences("ui", MODE_PRIVATE).edit().putFloat(AodBrightness.PREF_LAST_LUX, adaptive.lux).apply()
         cancelHold()
@@ -440,6 +481,9 @@ class AlwaysOnActivity : ComponentActivity() {
         private val shownState = mutableStateOf(false)
         /** Whether it's on screen now: the screen turning off then means the power button on it. */
         val showing: Boolean get() = shownState.value
+        /** Whether the open display is hidden by how the phone lies ([Posture]). */
+        @Volatile var hiddenByPosture = false
+            private set
         private var current: WeakReference<AlwaysOnActivity>? = null
         private const val MIN_REFRESH_HZ = 30f
         /** Until the light sensor first answers, it starts as dim as for a dark room. */

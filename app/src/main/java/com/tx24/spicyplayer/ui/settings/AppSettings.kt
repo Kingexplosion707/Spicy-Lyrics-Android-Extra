@@ -318,6 +318,12 @@ class AppSettings(private val prefs: SharedPreferences) {
     var aodDoubleTap by boolean("aodDoubleTap", false)
     /** It only comes up while the phone is charging. */
     var aodOnlyCharging by boolean("aodOnlyCharging", false)
+    /** The always-on display stays off in a pocket, face down, or flat on its back ([com.tx24.spicyplayer.power.Posture]). */
+    var aodHideInPocket by boolean("aodHideInPocket", true)
+    var aodHideFaceDown by boolean("aodHideFaceDown", true)
+    var aodHideOnBack by boolean("aodHideOnBack", false)
+    /** No music haptics while the phone lies on its screen. */
+    var hapticsQuietFaceDown by boolean("hapticsQuietFaceDown", true)
     /** Which of the phone's bars stay on screen. */
     var systemBars by enum("systemBars", SystemBarsMode.HideBoth)
     /** Leaving the app with a song playing shrinks the lyrics into a small floating window. */

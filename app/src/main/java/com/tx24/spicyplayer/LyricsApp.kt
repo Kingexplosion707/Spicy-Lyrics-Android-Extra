@@ -750,6 +750,9 @@ internal fun LyricsApp(
         if (!musicHapticsOn || !state.isPlaying || state.calibratingDelay) return@LaunchedEffect
         hapticPlayer.renderEngine = settings.hapticBeatEngine
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // How the phone lies, so lying on its screen can quiet them.
+            com.tx24.spicyplayer.haptics.HapticGate.watch()
+            try {
             playMusicHaptics(
                 hapticPlayer,
                 score = {
@@ -762,6 +765,9 @@ internal fun LyricsApp(
                 strength = { settings.musicHapticsStrength / 100f },
                 continuous = beatOptions.mode == HapticBeatMode.Continuous,
             )
+            } finally {
+                com.tx24.spicyplayer.haptics.HapticGate.unwatch()
+            }
         }
     }
     // Off the lyrics screen, the background haptics service takes over the same vibrations; it

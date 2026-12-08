@@ -172,7 +172,11 @@ class LiveHapticsService : Service() {
         return START_STICKY
     }
 
+    private var postureHeld = false
+
     override fun onDestroy() {
+        if (postureHeld) com.tx24.spicyplayer.power.Posture.release()
+        postureHeld = false
         main.removeCallbacks(watchdog)
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         wakeLock = null
@@ -209,6 +213,11 @@ class LiveHapticsService : Service() {
             source = wanted?.let { start(it) }
         }
         holdAwake(source != null)
+        // How the phone lies while a source runs, so lying on its screen can quiet the haptics.
+        if ((source != null) != postureHeld) {
+            postureHeld = source != null
+            if (postureHeld) com.tx24.spicyplayer.power.Posture.acquire(this) else com.tx24.spicyplayer.power.Posture.release()
+        }
         postNotification()
     }
 

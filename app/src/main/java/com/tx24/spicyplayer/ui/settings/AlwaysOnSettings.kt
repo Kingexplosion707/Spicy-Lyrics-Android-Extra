@@ -20,7 +20,10 @@ import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.SmartDisplay
+import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.VerticalAlignBottom
+import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.runtime.Composable
@@ -271,6 +274,30 @@ internal fun AlwaysOnContent(settings: AppSettings) {
             onCheckedChange = { settings.aodOnlyCharging = it },
             description = "It comes up only when the phone is plugged in or on a charger; on battery the screen just turns off.",
             icon = Icons.Rounded.BatteryChargingFull,
+            enabled = on,
+        )
+        ToggleRow(
+            label = "Off in a pocket",
+            checked = settings.aodHideInPocket,
+            onCheckedChange = { settings.aodHideInPocket = it },
+            description = "Covered up close (a pocket or a bag), it goes dark and lets the screen turn off, and comes back when the phone is out.",
+            icon = Icons.Rounded.Sensors,
+            enabled = on,
+        )
+        ToggleRow(
+            label = "Off face down",
+            checked = settings.aodHideFaceDown,
+            onCheckedChange = { settings.aodHideFaceDown = it },
+            description = "Lying on its screen, it goes dark and lets the screen turn off; turn it over to bring it back.",
+            icon = Icons.Rounded.VerticalAlignBottom,
+            enabled = on,
+        )
+        ToggleRow(
+            label = "Off lying on its back",
+            checked = settings.aodHideOnBack,
+            onCheckedChange = { settings.aodHideOnBack = it },
+            description = "Flat on its camera (on a table, screen up), it goes dark too. Leave off to keep it up on a desk.",
+            icon = Icons.Rounded.VerticalAlignTop,
             enabled = on,
         )
     }

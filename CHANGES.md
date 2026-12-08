@@ -22,6 +22,7 @@ Modified by Behnoud.
 - Colour (presets or from the cover), glow and glow strength, text brightness, lyrics and backdrop opacity, size, width; hides in landscape and on the home screen.
 
 ### Always-on display (`aod/`)
+- **Off in a pocket** and **off face down** (on by default), and **off lying on its back** (off by default): the display goes dark and lets the screen turn off, and comes back by itself once the phone is out or turned over (the proximity and gravity sensors run only while the screen is off and it's waiting, for half an hour at most).
 - Smarter auto brightness: opens at the light it last settled on, brightens within a second when the light rises, dims only after the room has stayed darker for a few seconds (a hand over the sensor or a passing shadow no longer dims it), ignores small flickers, and while saving battery never goes past 60%.
 - The lyrics, time and song on black over the lock screen when the screen turns off, with burn-in shift, dim levels, optional Canvas background and playback controls.
 - The lyrics screen's own always-on mode works without ambient mode, playing or paused.
@@ -51,6 +52,7 @@ Modified by Behnoud.
 - Two more things it can rest: **hearing songs' audio** for the haptics, and **fetching lyrics ahead** for the next songs in the queue.
 
 ### Haptics (`haptics/`)
+- **Quiet face down** (on by default): no music vibrations while the phone lies on its screen.
 - **Texture**: each pulse falls into a soft rumble that rises and falls with the music's loudness until the next one (Android 16 envelopes, or amplitude waveforms), instead of stopping dead; a Texture slider sets how much.
 - **Haptics from the song itself** (off by default; Settings → Device → Haptics): downloads the playing and next song's official audio from YouTube Music (the label's own track, or the official video at the exact same length), hears every kick, snare, hi-hat and note in it with its real strength and brightness, lines it up with the Spotify analysis (dropping it when it doesn't fit: another recording, an intro, cuts), keeps only what was heard and deletes the audio. About 1.5 MB a song, over mobile data unless turned off. Gentle on YouTube so it never gets blocked: one song at a time, 25–40 s apart, at most 20 an hour and 150 a day, only the playing and next song, songs without a match not retried for two weeks, and a refusal rests it for half an hour, doubling up to a day (`haptics/heard/`, `AudioOnsetAnalyzer` in `:core`).
 - Melodies without drums are felt note by note: every note the analysis hears start (fast arpeggios included, down to 65 ms apart), firmer the louder it is, and sharper the higher and brighter it sounds, so a line climbing or falling is felt climbing or falling.

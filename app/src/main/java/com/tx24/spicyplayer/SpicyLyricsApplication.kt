@@ -16,6 +16,11 @@ class SpicyLyricsApplication : Application() {
         CrashLog.install(this)
         com.tx24.spicyplayer.playback.PlayerFilter.init(this)
         com.tx24.spicyplayer.haptics.heard.HeardAudioStore.init(this)
+        // Lying on its screen quiets the music haptics (Settings → Device → Haptics).
+        val app = this
+        com.tx24.spicyplayer.haptics.HapticGate.quiet = { com.tx24.spicyplayer.power.Posture.quietsHaptics(app) }
+        com.tx24.spicyplayer.haptics.HapticGate.watch = { com.tx24.spicyplayer.power.Posture.acquire(app) }
+        com.tx24.spicyplayer.haptics.HapticGate.unwatch = { com.tx24.spicyplayer.power.Posture.release() }
         runCatching { kr.ivlis.ivlyricsandroid.SpicyBridge.init(this) }
         com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.install(this)
         UpdateNotification.cancelStale(this)

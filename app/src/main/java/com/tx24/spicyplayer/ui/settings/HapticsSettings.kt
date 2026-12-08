@@ -97,6 +97,14 @@ internal fun HapticsSection(settings: AppSettings) {
             icon = Icons.Rounded.Equalizer,
             enabled = settings.hapticsFromAudio && settings.musicHaptics && player.canPlayMusic,
         )
+        ToggleRow(
+            label = "Quiet face down",
+            checked = settings.hapticsQuietFaceDown,
+            onCheckedChange = { settings.hapticsQuietFaceDown = it },
+            description = "No music vibrations while the phone lies on its screen, so it doesn't buzz across the table.",
+            icon = Icons.Rounded.Vibration,
+            enabled = settings.musicHaptics && player.canPlayMusic,
+        )
         LiveHapticsRows(settings, player.canPlayMusic)
         SettingRow(
             label = "Music haptics follow",
