@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.max
 
@@ -76,21 +77,93 @@ internal object AodBrightness {
         20_000f to 100f,
     )
 
+    /** The light last settled on, kept so the next always-on screen starts there. */
+    const val PREF_LAST_LUX = "aodLastLux"
+    /** Lower than this many lux counts as darkness for [Adaptive]'s darkening wait. */
+    const val DARK_LUX = 5f
+
     /**
-     * Follows the light sensor while started, telling [onLux] the light now. Reports are
-     * batched, and a change under a fifth either way is let go, so a sensor that jitters
-     * doesn't keep the screen moving.
+     * Auto brightness that settles like the phone's own: the light is smoothed on a log scale,
+     * quickly when it gets brighter (about [BRIGHTEN_TAU_MS]) and slowly when it gets darker
+     * ([DARKEN_TAU_MS]), and the screen only moves once the smoothed light has left the one it
+     * settled on by a quarter brighter, or stayed more than a third darker for [DARKEN_WAIT_MS]. A hand passing over the
+     * sensor, or a shadow, doesn't dim it; walking outside brightens it within a second or two.
+     */
+    class Adaptive(startLux: Float) {
+        private var filtered = ln(max(startLux, 0f) + 1f)
+        private var settled = filtered
+        private var lastMs = -1L
+        private var seeded = false
+        private var darkerSince = -1L
+
+        /** The light the screen is set for now, in lux. */
+        val lux: Float get() = kotlin.math.exp(settled) - 1f
+
+        /**
+         * Takes the sensor's latest [rawLux] at [nowMs]; the light to set the screen for when it
+         * should move, or null to stay. The first reading is taken as it is.
+         */
+        fun step(rawLux: Float, nowMs: Long): Float? {
+            val x = ln(max(rawLux, 0f) + 1f)
+            if (!seeded) {
+                seeded = true
+                lastMs = nowMs
+                filtered = x
+                if (abs(x - settled) < SAME) return null
+                settled = x
+                return lux
+            }
+            val dt = (nowMs - lastMs).coerceIn(0L, 5_000L)
+            lastMs = nowMs
+            val tau = if (x > filtered) BRIGHTEN_TAU_MS else DARKEN_TAU_MS
+            filtered += (x - filtered) * (1f - kotlin.math.exp(-dt / tau))
+            val moved = filtered - settled
+            if (moved > BRIGHTER) {
+                darkerSince = -1L
+                settled = filtered
+                return lux
+            }
+            // Darker only once it has stayed darker a while: not for a hand or a passing shadow.
+            if (moved < -DARKER) {
+                if (darkerSince < 0) darkerSince = nowMs
+                if (nowMs - darkerSince >= DARKEN_WAIT_MS) {
+                    darkerSince = -1L
+                    settled = filtered
+                    return lux
+                }
+            } else darkerSince = -1L
+            return null
+        }
+
+        private companion object {
+            const val BRIGHTEN_TAU_MS = 700f
+            const val DARKEN_TAU_MS = 4_000f
+            const val DARKEN_WAIT_MS = 2_500L
+            /** ln(1.25): a quarter brighter. */
+            const val BRIGHTER = 0.223f
+            /** ln(1.6): more than a third darker. */
+            const val DARKER = 0.47f
+            const val SAME = 0.05f
+        }
+    }
+
+    /**
+     * Follows the light sensor while started, telling [onLux] each reading (batched up to a
+     * second) and keeping the [latest]; [Adaptive] decides when the screen moves.
      */
     class LightFollower(context: Context, private val onLux: (Float) -> Unit) : SensorEventListener {
         private val sensors = context.getSystemService(SensorManager::class.java)
         private val light: Sensor? = sensors?.getDefaultSensor(Sensor.TYPE_LIGHT)
-        private var last = -1f
+
+        /** The sensor's latest reading, or a negative number before the first. */
+        @Volatile var latest = -1f
+            private set
 
         val available: Boolean get() = light != null
 
         fun start() {
             val sensor = light ?: return
-            last = -1f
+            latest = -1f
             sensors?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL, BATCH_US)
         }
 
@@ -100,15 +173,14 @@ internal object AodBrightness {
 
         override fun onSensorChanged(event: SensorEvent) {
             val lux = event.values.firstOrNull() ?: return
-            if (last >= 0f && lux in last * 0.8f..last * 1.25f && kotlin.math.abs(lux - last) < 3f) return
-            last = lux
+            latest = lux
             onLux(lux)
         }
 
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
         private companion object {
-            const val BATCH_US = 2_000_000
+            const val BATCH_US = 1_000_000
         }
     }
 }

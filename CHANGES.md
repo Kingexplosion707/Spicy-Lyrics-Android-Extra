@@ -22,6 +22,7 @@ Modified by Behnoud.
 - Colour (presets or from the cover), glow and glow strength, text brightness, lyrics and backdrop opacity, size, width; hides in landscape and on the home screen.
 
 ### Always-on display (`aod/`)
+- Smarter auto brightness: opens at the light it last settled on, brightens within a second when the light rises, dims only after the room has stayed darker for a few seconds (a hand over the sensor or a passing shadow no longer dims it), ignores small flickers, and while saving battery never goes past 60%.
 - The lyrics, time and song on black over the lock screen when the screen turns off, with burn-in shift, dim levels, optional Canvas background and playback controls.
 - The lyrics screen's own always-on mode works without ambient mode, playing or paused.
 - **Player look** (Settings → Device → Always-on display → Look): the lyrics screen's player, dimmed: the cover blurred behind (or the Canvas), a small clock, the cover beside the song, the lyrics in the app's own look, and the progress bar.
@@ -44,6 +45,10 @@ Modified by Behnoud.
 
 ### Now playing for other apps (`kiosk/NowPlayingProvider.kt`)
 - A content provider (`com.behnoud.spicylyrics.nowplaying`, behind the `READ_NOW_PLAYING` permission) gives the song, where it is, its timed lyrics, its animated cover and its Canvas, so Kiosk Satellite Plus can show them. It follows the player only while something reads it.
+
+### Battery saving (`power/`)
+- The battery saver's rules can also kick in **below a battery level** you pick (while not charging) or **always**, not just with the phone's battery saver; the wallpaper's and always-on display's battery saving follow the same switch.
+- Two more things it can rest: **hearing songs' audio** for the haptics, and **fetching lyrics ahead** for the next songs in the queue.
 
 ### Haptics (`haptics/`)
 - **Texture**: each pulse falls into a soft rumble that rises and falls with the music's loudness until the next one (Android 16 envelopes, or amplitude waveforms), instead of stopping dead; a Texture slider sets how much.

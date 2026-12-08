@@ -99,8 +99,10 @@ class AlwaysOnActivity : ComponentActivity() {
         // By the light sensor, or the level asked for (Settings → Device → Always-on display).
         autoBrightness = prefs.getBoolean(AodBrightness.PREF_AUTO, true) && light.available
         bias = prefs.getInt(AodBrightness.PREF_BIAS, 0).coerceIn(-40, 40)
+        // Auto starts from the light it last settled on, not a guess, so it opens at the right level.
+        adaptive = AodBrightness.Adaptive(prefs.getFloat(AodBrightness.PREF_LAST_LUX, DARK_ROOM_LUX))
         levelState.floatValue = if (autoBrightness) {
-            AodBrightness.levelForLux(DARK_ROOM_LUX, bias)
+            autoLevel(adaptive.lux)
         } else {
             prefs.getInt(AodBrightness.PREF_LEVEL, AodBrightness.DEFAULT_LEVEL).coerceIn(0, 100).toFloat()
         }
@@ -120,7 +122,7 @@ class AlwaysOnActivity : ComponentActivity() {
         live = LiveLyrics(this)
         live.start()
         // The Canvas stays off while the phone's battery saver is on.
-        val batterySaver = getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+        val batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(this)
         val canvas = prefs.getBoolean(PREF_CANVAS, false) && !batterySaver
         controls = prefs.getBoolean(PREF_CONTROLS, false)
         doubleTap = prefs.getBoolean(PREF_DOUBLE_TAP, false)
@@ -160,7 +162,27 @@ class AlwaysOnActivity : ComponentActivity() {
     private val levelState = androidx.compose.runtime.mutableFloatStateOf(AodBrightness.DEFAULT_LEVEL.toFloat())
     private var autoBrightness = false
     private var bias = 0
-    private val light by lazy { AodBrightness.LightFollower(this) { lux -> levelState.floatValue = AodBrightness.levelForLux(lux, bias) } }
+    private var adaptive = AodBrightness.Adaptive(DARK_ROOM_LUX)
+    // Each reading goes through the smoothing at once; [lightTick] keeps it settling between readings.
+    private val light by lazy { AodBrightness.LightFollower(this) { lux -> stepLight(lux) } }
+
+    private fun stepLight(lux: Float) {
+        adaptive.step(lux, android.os.SystemClock.elapsedRealtime())?.let { levelState.floatValue = autoLevel(it) }
+    }
+
+    /** The level for [lux]; while saving battery, never past [SAVER_MAX_LEVEL] (the screen's brightness costs most). */
+    private fun autoLevel(lux: Float): Float {
+        val level = AodBrightness.levelForLux(lux, bias)
+        return if (com.tx24.spicyplayer.haptics.batterySaverOn(this)) level.coerceAtMost(SAVER_MAX_LEVEL) else level
+    }
+
+    /** The light sensor only reports changes: this lets the smoothing finish settling between them. */
+    private val lightTick = object : Runnable {
+        override fun run() {
+            light.latest.takeIf { it >= 0f }?.let(::stepLight)
+            handler.postDelayed(this, LIGHT_TICK_MS)
+        }
+    }
 
     private var screensaver = false
 
@@ -253,7 +275,11 @@ class AlwaysOnActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         shownState.value = true
-        if (autoBrightness) light.start()
+        if (autoBrightness) {
+            light.start()
+            handler.removeCallbacks(lightTick)
+            handler.postDelayed(lightTick, LIGHT_TICK_MS)
+        }
         handler.removeCallbacks(lockCheck)
         handler.post(lockCheck)
         // The notification icons and the weather as they are now.
@@ -265,6 +291,8 @@ class AlwaysOnActivity : ComponentActivity() {
         super.onPause()
         shownState.value = false
         light.stop()
+        handler.removeCallbacks(lightTick)
+        if (autoBrightness) getSharedPreferences("ui", MODE_PRIVATE).edit().putFloat(AodBrightness.PREF_LAST_LUX, adaptive.lux).apply()
         cancelHold()
         handler.removeCallbacks(lockCheck)
     }
@@ -417,6 +445,8 @@ class AlwaysOnActivity : ComponentActivity() {
         /** Until the light sensor first answers, it starts as dim as for a dark room. */
         private const val DARK_ROOM_LUX = 5f
         private const val BRIGHTNESS_EASE_MS = 900
+        private const val LIGHT_TICK_MS = 400L
+        private const val SAVER_MAX_LEVEL = 60f
         /** How long a finger rests on the fingerprint sensor before it leaves. */
         private const val HOLD_MS = 250L
         private const val UNLOCK_CHECK_MS = 500L
@@ -665,7 +695,7 @@ private fun AodCover(
     corner: androidx.compose.ui.unit.Dp = 12.dp,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val batterySaver = remember { context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true }
+    val batterySaver = remember { com.tx24.spicyplayer.haptics.batterySaverOn(context) }
     val animated = settings.animatedCover && !settings.lowPerformance && !batterySaver
     val url = com.tx24.spicyplayer.ui.nowplaying.rememberMotionCoverUrl(
         animated,

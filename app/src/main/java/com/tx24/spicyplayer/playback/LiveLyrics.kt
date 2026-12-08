@@ -126,7 +126,7 @@ internal class LiveLyrics(context: Context) {
             settled = true
             onChange()
             // The next songs in the queue, found and rendered while this one plays.
-            lookup.prepareAhead(session.upcoming(AHEAD), romanize)
+            if (!com.tx24.spicyplayer.power.SaverRule.FetchAhead.stopsNow(app, prefs)) lookup.prepareAhead(session.upcoming(AHEAD), romanize)
             if (found == null) return@launch
             val translated = withContext(Dispatchers.IO) {
                 translations.translate(found.lyrics, next.title, next.artist, found.sourceId) { target ->

@@ -156,12 +156,8 @@ class SpicyWallpaperService : WallpaperService() {
             session.onPlayingChanged = { playing -> onPlayingChanged(playing) }
             session.start()
             // Power saving can follow the phone's battery saver.
-            ui.batterySaver = app.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
-            androidx.core.content.ContextCompat.registerReceiver(
-                app, batterySaverReceiver,
-                android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
-                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
-            )
+            ui.batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(app)
+            batterySaverReceiver.register(app)
             // The unlock animation: locked with the screen off, unlocked once the phone is.
             ui.unlockStyle = readUnlockStyle()
             ui.locked = keyguardLocked()
@@ -205,10 +201,8 @@ class SpicyWallpaperService : WallpaperService() {
 
         private val settleHost = Runnable { host?.setActive(visible && session.isPlaying) }
 
-        private val batterySaverReceiver = object : android.content.BroadcastReceiver() {
-            override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
-                ui.batterySaver = app.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
-            }
+        private val batterySaverReceiver = com.tx24.spicyplayer.haptics.BatterySaverReceiver {
+            ui.batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(app)
         }
 
         override fun onDestroy() {
@@ -216,7 +210,7 @@ class SpicyWallpaperService : WallpaperService() {
             main.removeCallbacks(drawRunnable)
             releaseHost()
             releaseVisuals()
-            runCatching { app.unregisterReceiver(batterySaverReceiver) }
+            batterySaverReceiver.unregister(app)
             runCatching { app.unregisterReceiver(lockReceiver) }
             prefs.unregisterOnSharedPreferenceChangeListener(unlockStyleListener)
             main.removeCallbacks(settleHost)

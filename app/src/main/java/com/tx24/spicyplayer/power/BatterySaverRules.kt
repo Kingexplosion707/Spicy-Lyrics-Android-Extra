@@ -13,7 +13,8 @@ import com.tx24.spicyplayer.haptics.BatterySaverReceiver
 import com.tx24.spicyplayer.haptics.batterySaverOn
 
 /**
- * What the phone's battery saver turns off in the app while it's on, each its own switch in
+ * What saving battery ([batterySaverOn]: the phone's battery saver, a low battery, or always)
+ * turns off in the app while it's on, each its own switch in
  * Settings → Device → Battery saver (all on by default). The features themselves stay switched on:
  * they rest while the battery saver is on and come back by themselves once it's off.
  */
@@ -32,6 +33,10 @@ internal enum class SaverRule(val pref: String, val default: Boolean = true) {
     HighRefreshRate("saverStopsHighRefreshRate"),
     /** Listening to stay in sync ([com.tx24.spicyplayer.playback.ListeningSync]). */
     Listening("saverStopsListening"),
+    /** Haptics from the song itself: no song audio downloaded or heard. */
+    HeardAudio("saverStopsHeardAudio"),
+    /** Lyrics for the next songs in the queue, looked up ahead: only the playing song's. */
+    FetchAhead("saverStopsFetchAhead"),
     ;
 
     fun enabled(prefs: SharedPreferences): Boolean = prefs.getBoolean(pref, default)

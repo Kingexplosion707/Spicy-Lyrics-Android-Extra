@@ -30,3 +30,54 @@ class AodBrightnessTest {
         assertEquals(0f, AodBrightness.levelForLux(0f, -40), 1e-4f)
     }
 }
+
+class AodAdaptiveBrightnessTest {
+    @Test
+    fun `the first reading is taken at once`() {
+        val a = AodBrightness.Adaptive(5f)
+        assertEquals(200f, a.step(200f, 0L)!!, 1f)
+    }
+
+    @Test
+    fun `brighter light brightens within a second or two`() {
+        val a = AodBrightness.Adaptive(5f)
+        a.step(20f, 0L)
+        var moved: Float? = null
+        var t = 0L
+        while (moved == null && t < 3_000L) { t += 400L; moved = a.step(2_000f, t) }
+        assertTrue("took $t ms", moved != null && t <= 1_200L)
+    }
+
+    @Test
+    fun `a hand passing over the sensor doesn't dim it`() {
+        val a = AodBrightness.Adaptive(5f)
+        a.step(300f, 0L)
+        // A second of darkness, then the light back.
+        assertEquals(null, a.step(1f, 400L))
+        assertEquals(null, a.step(1f, 800L))
+        assertEquals(null, a.step(1f, 1_200L))
+        assertEquals(null, a.step(300f, 1_600L))
+        assertEquals(300f, a.lux, 1f)
+    }
+
+    @Test
+    fun `a dark room dims it after a few seconds`() {
+        val a = AodBrightness.Adaptive(5f)
+        a.step(300f, 0L)
+        var t = 0L
+        var moved: Float? = null
+        while (moved == null && t < 20_000L) { t += 400L; moved = a.step(2f, t) }
+        assertTrue("took $t ms", moved != null && t in 1_500L..6_000L)
+        // and keeps settling down to the dark.
+        while (t < 30_000L) { t += 400L; a.step(2f, t) }
+        assertTrue(a.lux < 5f)
+    }
+
+    @Test
+    fun `small wobbles leave it alone`() {
+        val a = AodBrightness.Adaptive(5f)
+        a.step(100f, 0L)
+        var t = 0L
+        repeat(50) { t += 400L; assertEquals(null, a.step(if (it % 2 == 0) 110f else 92f, t)) }
+    }
+}

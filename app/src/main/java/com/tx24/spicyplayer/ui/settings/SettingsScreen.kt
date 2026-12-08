@@ -670,7 +670,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
-        SettingsPage.BatterySaver -> SettingsSkeleton(rows = 9)
+        SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 12)
         SettingsPage.Stats -> SettingsSkeleton(rows = 8)
         SettingsPage.SavedLines -> SettingsSkeleton(rows = 5)
