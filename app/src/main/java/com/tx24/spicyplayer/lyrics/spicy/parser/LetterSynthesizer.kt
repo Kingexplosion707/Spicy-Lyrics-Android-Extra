@@ -154,13 +154,15 @@ object LetterSynthesizer {
 
     private val WORD_JOINERS = "-‐‑‒–—―/".map(Char::code).toSet()
 
-    // Chinese and Japanese (Han, kana, "ー"), Thai, Lao, Myanmar and Khmer, by code point
-    // (Character.UnicodeScript needs Android 7).
+    // Chinese and Japanese (Han, kana, "ー" and their punctuation: 、。「」 and the like), Thai,
+    // Lao, Myanmar and Khmer, by code point (Character.UnicodeScript needs Android 7, and it
+    // files the punctuation under Common).
     private val UNSPACED_RANGES = listOf(
         0x0E00..0x0EFF, 0x1000..0x109F, 0x1780..0x17FF,
-        0x2E80..0x2FDF, 0x3005..0x3007, 0x3021..0x3029, 0x3038..0x303B,
+        0x2E80..0x2FDF, 0x3001..0x3003, 0x3005..0x3011, 0x3013..0x301F, 0x3021..0x302D,
+        0x3030..0x3035, 0x3037..0x303F,
         0x3040..0x30FF, 0x31F0..0x31FF, 0x3400..0x4DBF, 0x4E00..0x9FFF,
-        0xF900..0xFAFF, 0xFF66..0xFF9F, 0x20000..0x323AF,
+        0xF900..0xFAFF, 0xFE45..0xFE46, 0xFF61..0xFF9F, 0x20000..0x323AF,
     )
 
     private fun isUnspaced(codePoint: Int) = UNSPACED_RANGES.any { codePoint in it }

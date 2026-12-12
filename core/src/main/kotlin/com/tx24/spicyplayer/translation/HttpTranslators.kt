@@ -123,15 +123,14 @@ class DeepLTranslator(private val client: OkHttpClient, private val key: String)
  * never translated or billed.
  */
 fun deepLRequest(request: TranslatorRequest, key: String): Request {
-    fun code(language: String): String = if (languageCode(language) == "no") "NB" else language.uppercase(java.util.Locale.ROOT)
     if (!TranslationLanguages.supports(TranslationProvider.DeepL, request.target)) {
         throw TranslationFailure("DeepL can't translate into ${TranslationLanguages.name(request.target)}. Pick another target language or use Google.")
     }
     val body = FormBody.Builder().apply {
         request.lines.forEach { add("text", it) }
-        add("target_lang", code(request.target))
+        add("target_lang", TranslationLanguages.deepLCode(request.target, target = true))
         // A song language DeepL doesn't know is left for it to detect line by line.
-        request.source?.takeIf { TranslationLanguages.supports(TranslationProvider.DeepL, it) }?.let { add("source_lang", code(it)) }
+        request.source?.takeIf { TranslationLanguages.supports(TranslationProvider.DeepL, it) }?.let { add("source_lang", TranslationLanguages.deepLCode(it, target = false)) }
         if (request.context.isNotBlank()) add("context", request.context)
         add("split_sentences", "nonewlines")
         add("preserve_formatting", "1")

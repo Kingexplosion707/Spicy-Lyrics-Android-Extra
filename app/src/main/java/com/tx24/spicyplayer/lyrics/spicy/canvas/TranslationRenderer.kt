@@ -80,10 +80,10 @@ internal fun DrawScope.drawTranslationText(
                         val glow = letter?.glow ?: state.glow
                         // Bloom's glow is made up for the row's opacity, so it reads as strongly as the line's.
                         val glowAlpha = if (config.isBloom) glow.coerceIn(0f, 1f) * animation.opacity
-                            else (glow * if (letter != null) 1.85f else 0.35f).coerceIn(0f, 1f) * ROW_OPACITY * animation.opacity
+                            else (glow * if (letter != null) 0.8f else 0.35f).coerceIn(0f, 1f) * ROW_OPACITY * animation.opacity
                         val shadow = if (!animation.suppressShadows && glowAlpha > 0.02f) Shadow(Color.White.copy(alpha = glowAlpha),
                             blurRadius = if (config.isBloom) (letter?.glowRadius ?: 0f) * size
-                                else (4f + (if (letter != null) 12f else 2f) * glow) * size / 56f) else null
+                                else (4f + (if (letter != null) 8f else 2f) * glow) * size / 56f) else null
                         withTransform({
                             scale(boostedScale(state.scale, boost), boostedScale(state.scale, boost), wordPivot)
                             translate(top = boostedLift(state.yOffset, boost) * size)

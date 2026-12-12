@@ -77,11 +77,11 @@ object RemoteLyricsAdapter {
                 if (line.role != LineRole.BACKGROUND) line
                 else line.copy(words = WrappingParens.stripRomanization(line.words), translation = line.translation?.let(WrappingParens::strip))
             }
-        // Lines timed only as a whole are drawn as line-synced, which wraps between words. They
-        // are split after romanizing, so a line read as one span keeps its romaji's spaces.
-        val lineTimed = if (selection.quality == RemoteLyricsQuality.WORD_SYNCED) MixedSync.lineTimed(romanized) else null
-        val lines = if (lineTimed == null || true !in lineTimed) romanized
-            else romanized.mapIndexed { l, line -> if (lineTimed[l]) wrappable(line).copy(lineTimed = true) else line }
+        // A word-synced song's line with no timing of its own is drawn as line-synced, lit whole,
+        // which wraps between words. Split after romanizing, so the line keeps its romaji's spaces.
+        val wordSynced = selection.quality == RemoteLyricsQuality.WORD_SYNCED
+        val lines = if (!wordSynced || romanized.none { it.untimed }) romanized
+            else romanized.map { line -> if (line.untimed) wrappable(line).copy(lineTimed = true) else line }
         return LyricsState.Ready(
             lines = lines,
             provider = attribution?.providerName ?: selection.source.displayName,

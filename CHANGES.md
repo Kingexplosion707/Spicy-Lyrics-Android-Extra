@@ -1,6 +1,6 @@
 # Changes in Spicy Lyrics Plus
 
-Spicy Lyrics Plus is a modified version of [Spicy Lyrics Mobile](https://github.com/spicylyrics/mobile) 0.20.0 by TheX24 and contributors. As the [AGPL-3.0](LICENSE) asks of modified versions, this file lists what was changed and when. The original's own history is in its [releases](https://github.com/spicylyrics/mobile/releases).
+Spicy Lyrics Plus is a modified version of [Spicy Lyrics Mobile](https://github.com/spicylyrics/mobile) 0.20.1 by TheX24 and contributors. As the [AGPL-3.0](LICENSE) asks of modified versions, this file lists what was changed and when. The original's own history is in its [releases](https://github.com/spicylyrics/mobile/releases).
 
 ## November 2026 — based on Spicy Lyrics Mobile 0.19.0
 
@@ -158,5 +158,6 @@ Modified by Behnoud.
 
 ## Updates from Spicy Lyrics Mobile
 
+- 2026-12-12: Spicy Lyrics Mobile 0.20.1 merged in, with every Plus change kept.
 - 2026-11-15: Spicy Lyrics Mobile 0.20.0 merged in, with every Plus change kept.
 - **Follow your Spotify account**: with a Spotify sign-in (Settings → Sources), the app shows what the account plays even when Spotify is not open on the phone, such as on another device, with play, pause, skip and seek.

@@ -17,7 +17,7 @@ data class TimedLine(
     val groupId: Int? = null,
     val agent: String? = null,
     val oppositeAligned: Boolean = false,
-    /** Word-synced lyrics' line that is timed only as a whole ([MixedSync]); drawn as line-synced. */
+    /** Word-synced lyrics' line drawn as line-synced: one with no timing of its own ([untimed]). */
     val lineTimed: Boolean = false,
     /** The source's own translation of this line. */
     val translation: String? = null,

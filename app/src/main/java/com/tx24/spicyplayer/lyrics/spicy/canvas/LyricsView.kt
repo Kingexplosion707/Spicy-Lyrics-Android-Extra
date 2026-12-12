@@ -527,10 +527,12 @@ fun LyricsView(
                             val half = when {
                                 alignTopUpdated -> if (currentLayouts[index].isInterlude) -interludeCentreOf(currentLayouts[index]) else 0f
                                 currentLayouts[index].isInterlude -> 0f
-                                // A line whose translation or romanization rows make it taller
-                                // than the room above the focus point (a small window) keeps its
-                                // own text in view: its top stops a line gap below the edge.
-                                else -> minOf(currentLayouts[index].height / 2f, (centerYUpdated - lineGapUpdated).coerceAtLeast(0f))
+                                else -> focusLift(
+                                    lineHeight = currentLayouts[index].height,
+                                    focusY = centerYUpdated,
+                                    viewBottom = canvasHeightUpdated - maskBottomUpdated() - bottomFadeUpdated,
+                                    gap = lineGapUpdated,
+                                )
                             }
                             -(settledYScratch[index] + half)
                         }
@@ -862,6 +864,18 @@ private class ShownLyrics(
 private const val REST_AFTER_STILL_FRAMES = 30
 /** How often a resting frame loop looks for a change (a seek while paused). */
 private const val REST_POLL_MS = 150L
+
+/**
+ * How far above the focus point [focusY] a line's top goes: half its height, so it's centred there.
+ * A line too tall for the room below (long lines wrapping at a large text size) is lifted until its
+ * bottom stops a [gap] above [viewBottom], where the controls and the fade start. A line too tall
+ * for the room above (translation or romanization rows in a small window) keeps its top a [gap]
+ * below the edge, and that wins: the start of a line too tall for the view stays readable.
+ */
+internal fun focusLift(lineHeight: Float, focusY: Float, viewBottom: Float, gap: Float): Float {
+    val clearBottom = lineHeight - (viewBottom - gap - focusY)
+    return minOf(maxOf(lineHeight / 2f, clearBottom), (focusY - gap).coerceAtLeast(0f))
+}
 
 /** The nominal frame interval in seconds for a display refresh rate; 60 Hz when it's unknown. */
 internal fun nominalFrameIntervalS(refreshRate: Float?): Float =

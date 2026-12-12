@@ -13,6 +13,7 @@ class Window {
     fun clearFlags(f: Int) { if (f and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0) DesktopWindow.keepAwake = false }
     fun setFlags(f: Int, mask: Int) = addFlags(f and mask)
     fun setFrameRate(hz: Float, compat: Int) {}
+    var isFrameRatePowerSavingsBalanced: Boolean = true
 }
 
 class WindowManager {

@@ -22,7 +22,7 @@ data class Line(
     val oppositeAligned: Boolean = false,
     /** Display-only text with no word timings. The original document is kept separately. */
     val translationReplaces: Boolean = false,
-    /** Timed only as a whole inside word-synced lyrics: animated and drawn as line-synced. */
+    /** A line with no timing of its own inside word-synced lyrics: animated and drawn as line-synced. */
     val lineTimed: Boolean = false,
     /** The source's own translation of this line (TTML `x-translation` or the head's entry). */
     val translation: String? = null,

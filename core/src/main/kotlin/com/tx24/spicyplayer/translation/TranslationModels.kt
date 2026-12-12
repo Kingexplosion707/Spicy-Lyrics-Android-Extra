@@ -49,7 +49,7 @@ object TranslationConsent {
 }
 
 data class TranslationPreferences(
-    val targetLanguage: String = languageCode(Locale.getDefault().language) ?: "en",
+    val targetLanguage: String = languageCode(Locale.getDefault().toLanguageTag()) ?: "en",
     val automatic: Boolean = false,
     val provider: TranslationProvider = TranslationProvider.Google,
     val excludedLanguages: Set<String> = emptySet(),
@@ -116,11 +116,29 @@ private val INSTRUMENTAL_MARKER = Regex("(?:\\[(?:instrumental|interlude|music)]
 
 /**
  * The one code a language goes by everywhere: in the pickers, in stored settings and in what a
- * provider detects. The region is dropped (`zh-TW` is `zh`) and an old or alternative code becomes
+ * provider detects. The region is dropped (`pt-BR` is `pt`) and an old or alternative code becomes
  * the listed one, so excluding Filipino (`tl`) also catches lyrics detected as `fil`.
+ *
+ * Chinese keeps its script, since the two are written differently: Traditional ([CHINESE_TRADITIONAL],
+ * from `zh-Hant`, `zh-TW`, `zh-HK` or `zh-MO`) and Simplified (`zh`, from any other `zh`).
  */
-fun languageCode(code: String?): String? = code?.trim()?.lowercase(Locale.ROOT)
-    ?.replace('_', '-')?.substringBefore('-')?.let { LANGUAGE_ALIASES[it] ?: it }?.takeUnless { it in NO_LANGUAGE }
+fun languageCode(code: String?): String? {
+    val tag = code?.trim()?.lowercase(Locale.ROOT)?.replace('_', '-') ?: return null
+    val base = tag.substringBefore('-').let { LANGUAGE_ALIASES[it] ?: it }.takeUnless { it in NO_LANGUAGE } ?: return null
+    if (base == "zh" && tag.split('-').drop(1).any { it in TRADITIONAL_CHINESE_SUBTAGS }) return CHINESE_TRADITIONAL
+    return base
+}
+
+/**
+ * What a language left untranslated is matched by: its [languageCode], except that Chinese is one
+ * language here. Someone who reads one script reads the other, and the song's language is often
+ * told from its characters alone, which can't say which script it is.
+ */
+fun exclusionCode(code: String?): String? = languageCode(code)?.let { if (it == CHINESE_TRADITIONAL) "zh" else it }
+
+/** Traditional Chinese's [languageCode]. */
+const val CHINESE_TRADITIONAL = "zh-hant"
+private val TRADITIONAL_CHINESE_SUBTAGS = setOf("hant", "tw", "hk", "mo")
 
 private val LANGUAGE_ALIASES = mapOf(
     "iw" to "he", "in" to "id", "ji" to "yi", "jw" to "jv", "mo" to "ro",
@@ -130,7 +148,7 @@ private val NO_LANGUAGE = setOf("und", "auto", "")
 
 fun skipTranslation(source: String?, target: String, excluded: Set<String>): Boolean {
     val language = languageCode(source) ?: return false
-    return language == languageCode(target) || excluded.any { languageCode(it) == language }
+    return language == languageCode(target) || excluded.any { exclusionCode(it) == exclusionCode(language) }
 }
 
 /**
@@ -197,9 +215,9 @@ data class TranslationResult(
 ) {
     /** Without the lines in a language that is now [excluded]; a line of unknown language goes by the song's. */
     fun without(excluded: Set<String>): TranslationResult {
-        val codes = excluded.mapNotNull(::languageCode).toSet()
+        val codes = excluded.mapNotNull(::exclusionCode).toSet()
         if (codes.isEmpty()) return this
-        val dropped = texts.indices.filter { languageCode(languages.getOrNull(it) ?: detectedLanguage) in codes }
+        val dropped = texts.indices.filter { exclusionCode(languages.getOrNull(it) ?: detectedLanguage) in codes }
         if (dropped.isEmpty()) return this
         return copy(texts = texts.mapIndexed { i, text -> text.takeIf { i !in dropped } },
             origins = origins.mapIndexed { i, origin -> origin.takeIf { i !in dropped } })
@@ -273,7 +291,7 @@ object TranslationLanguages {
         "af" to "Afrikaans", "sq" to "Albanian", "am" to "Amharic", "ar" to "Arabic",
         "hy" to "Armenian", "az" to "Azerbaijani", "eu" to "Basque", "bn" to "Bengali",
         "bs" to "Bosnian", "bg" to "Bulgarian", "my" to "Burmese", "ca" to "Catalan",
-        "ceb" to "Cebuano", "zh" to "Chinese", "hr" to "Croatian", "cs" to "Czech",
+        "ceb" to "Cebuano", "zh" to "Chinese (Simplified)", CHINESE_TRADITIONAL to "Chinese (Traditional)", "hr" to "Croatian", "cs" to "Czech",
         "da" to "Danish", "nl" to "Dutch", "en" to "English", "et" to "Estonian",
         "tl" to "Filipino", "fi" to "Finnish", "fr" to "French", "ka" to "Georgian",
         "de" to "German", "el" to "Greek", "gu" to "Gujarati", "ha" to "Hausa",
@@ -314,11 +332,24 @@ object TranslationLanguages {
         (languages + current.mapNotNull(::languageCode).filter { it !in languages }.associateWith(::name))
             .toList().sortedBy { it.second }
 
-    /** [code] as Google's endpoints take it: they still use the old codes for Hebrew and Javanese. */
+    /** [code] as Google's endpoints take it: the old codes for Hebrew and Javanese, and Chinese by its region. */
     fun googleCode(code: String): String = when (val language = languageCode(code)) {
         null -> code
         "he" -> "iw"
         "jv" -> "jw"
+        "zh" -> "zh-CN"
+        CHINESE_TRADITIONAL -> "zh-TW"
         else -> language
+    }
+
+    /**
+     * [code] as DeepL takes it: Norwegian as `NB`, and Chinese by its script when translating
+     * into it ([target]); a song's language is plain `ZH` either way.
+     */
+    fun deepLCode(code: String, target: Boolean): String = when (val language = languageCode(code)) {
+        "no" -> "NB"
+        "zh" -> if (target) "ZH-HANS" else "ZH"
+        CHINESE_TRADITIONAL -> if (target) "ZH-HANT" else "ZH"
+        else -> (language ?: code).uppercase(Locale.ROOT)
     }
 }
