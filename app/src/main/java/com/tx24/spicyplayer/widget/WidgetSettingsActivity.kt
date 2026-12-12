@@ -198,7 +198,7 @@ private val SAMPLE = LyricsWidget.Content(
     artist = "Artist",
     lines = WidgetLines(
         before = listOf(
-            WidgetLines.Lead(0, 0, "空を見上げて", "sora wo miagete"),
+            WidgetLines.Lead(0, 0, "空を見上げて", "sora o miagete"),
             WidgetLines.Lead(0, 0, "星が見えるよ", "hoshi ga mieru yo"),
         ),
         current = WidgetLines.Lead(0, 0, "ここにいるよ", "koko ni iru yo", "I'm right here"),

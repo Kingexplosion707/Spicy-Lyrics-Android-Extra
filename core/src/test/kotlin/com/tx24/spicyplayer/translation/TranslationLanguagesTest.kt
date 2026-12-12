@@ -17,7 +17,9 @@ class TranslationLanguagesTest {
             "fil" to "tl", "FIL" to "tl", "fil-PH" to "tl", "fil_PH" to "tl", "tl" to "tl", "tgl" to "tl",
             "iw" to "he", "he" to "he", "in" to "id", "ji" to "yi", "jw" to "jv", "mo" to "ro",
             "nb" to "no", "nn" to "no", "NB" to "no", "prs" to "fa",
-            "zh-CN" to "zh", "zh-TW" to "zh", "zh-Hant" to "zh", "EN-us" to "en", " pt-BR " to "pt",
+            "zh-CN" to "zh", "zh-Hans" to "zh", "zh-SG" to "zh", "EN-us" to "en", " pt-BR " to "pt",
+            // Chinese keeps its script: Traditional by name or by the regions that write it.
+            "zh-TW" to "zh-hant", "zh-Hant" to "zh-hant", "zh_HK" to "zh-hant", "zh-MO" to "zh-hant", "zh-Hant-TW" to "zh-hant",
         ).forEach { (code, listed) -> assertEquals(code, listed, languageCode(code)) }
         listOf(null, "", " ", "und", "auto", "AUTO").forEach { assertNull(it, languageCode(it)) }
     }
@@ -130,5 +132,27 @@ class TranslationLanguagesTest {
     private object NoCache : TranslationCache {
         override fun read(key: TranslationKey, lineCount: Int): TranslationResult? = null
         override fun write(result: TranslationResult) = Unit
+    }
+
+    @Test fun `Traditional Chinese is its own target, sent as each provider names it`() {
+        assertEquals("Chinese (Traditional)", TranslationLanguages.name("zh-TW"))
+        assertEquals("Chinese (Simplified)", TranslationLanguages.name("zh"))
+        assertEquals("zh-TW", TranslationLanguages.googleCode("zh-Hant"))
+        assertEquals("zh-CN", TranslationLanguages.googleCode("zh"))
+        assertEquals("ZH-HANT", TranslationLanguages.deepLCode(CHINESE_TRADITIONAL, target = true))
+        assertEquals("ZH-HANS", TranslationLanguages.deepLCode("zh", target = true))
+        // DeepL takes a song's language as plain Chinese.
+        assertEquals("ZH", TranslationLanguages.deepLCode(CHINESE_TRADITIONAL, target = false))
+        assertEquals("NB", TranslationLanguages.deepLCode("nn", target = true))
+        assertEquals("DE", TranslationLanguages.deepLCode("de", target = false))
+    }
+
+    @Test fun `Simplified lyrics are still translated into Traditional, and Traditional ones are not`() {
+        assertFalse(skipTranslation("zh-CN", CHINESE_TRADITIONAL, emptySet()))
+        assertTrue(skipTranslation("zh-TW", CHINESE_TRADITIONAL, emptySet()))
+        assertTrue(skipTranslation("zh", "zh", emptySet()))
+        // Leaving either script untranslated leaves both.
+        assertTrue(skipTranslation("zh-CN", "en", setOf(CHINESE_TRADITIONAL)))
+        assertTrue(skipTranslation("zh-TW", "en", setOf("zh")))
     }
 }

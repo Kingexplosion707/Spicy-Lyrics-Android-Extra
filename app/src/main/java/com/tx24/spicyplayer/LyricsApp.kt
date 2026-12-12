@@ -344,8 +344,18 @@ internal fun LyricsApp(
     val highRefreshRate = settings.highRefreshRate && !(batterySaver && settings.saverStopsHighRefreshRate)
     DisposableEffect(activity, highRefreshRate) {
         val window = activity?.window
-        window?.let { setPreferredRefreshRate(it, if (highRefreshRate) null else 60f) }
-        onDispose { window?.let { setPreferredRefreshRate(it, null) } }
+        // Smoother motion asks for the top rate outright: left to the system, Samsung's adaptive
+        // mode drops back to 60 Hz a moment after the last touch, animation or not.
+        window?.let { setPreferredRefreshRate(it, if (highRefreshRate) Float.MAX_VALUE else 60f) }
+        // Android 15+ also lowers the rate on its own to save power, going by what each view
+        // draws: a playing Canvas reads as video and brings the lyrics down with it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window?.isFrameRatePowerSavingsBalanced = !highRefreshRate
+        }
+        onDispose {
+            window?.let { setPreferredRefreshRate(it, null) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.isFrameRatePowerSavingsBalanced = true
+        }
     }
     // The big cover: the button (or a tap on the cover) asks for it; the setting brings it up on
     // its own while a song has no lyrics, until it's put away for that song. Errors stay in view.
@@ -1185,13 +1195,13 @@ internal fun LyricsApp(
                             },
                     ) {
                         Spacer(Modifier.height(with(LocalDensity.current) { lyricsTopPx.toDp() }))
-                        // Landscape lyrics scroll like the full page: centred, 30px high against lyrics
+                        // Landscape lyrics scroll like the full page: centred, 60px high against lyrics
                         // at their size here, on the whole page (the low bar comes and goes over it).
                         val centredLiftPx = if (landscape) {
                             val lyricSp = landscapeMetrics.lyricFontSizeSp * settings.lyricsScale(landscape = true)
-                            30f * lyricSp / 56f * density
+                            60f * lyricSp / 56f * density
                         } else {
-                            30f * headerMetrics.lyricsScale * headerMetrics.density + controlsHeightPx / 2f
+                            60f * headerMetrics.lyricsScale * headerMetrics.density + controlsHeightPx / 2f
                         }
                         LyricsPanel(
                             lyrics = state.lyrics,
@@ -1207,11 +1217,11 @@ internal fun LyricsApp(
                             romanizationCredit = rememberRomanizationCredit(state, romanize, settings.textCredits),
                             romanizationMode = settings.romanizationMode,
                             currentTimeMs = viewModel::currentLyricPositionMs,
-                            onSeek = viewModel::seekTo,
+                            onSeek = viewModel::seekToLyricPosition,
                             romanize = romanize,
                             isPlaying = state.isPlaying,
                             // Compact scrolling keeps the active line near the top; without the
-                            // header, full-page scrolling centres it, 30px high (`GetScrollType`), in the
+                            // header, full-page scrolling centres it, 60px high, in the
                             // space above the controls (whether or not they are showing, so it holds still).
                             activeLineTopPx = headerMetrics.activeLineTopPx.takeUnless { lyricsFullPage || landscape },
                             centredLiftPx = centredLiftPx,
@@ -1824,15 +1834,20 @@ private fun PipLyrics(
     }
 }
 
-/** Asks for the display mode nearest [hz] at the current resolution, or the system's choice for null. */
+/**
+ * Asks for the display mode nearest [hz] at the current resolution ([Float.MAX_VALUE]: the fastest),
+ * or the system's choice for null.
+ */
 private fun setPreferredRefreshRate(window: Window, hz: Float?) {
     @Suppress("DEPRECATION")
     val display = window.windowManager.defaultDisplay
     val current = display.mode
     val modeId = hz?.let {
-        display.supportedModes
+        val modes = display.supportedModes
             .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
-            .minByOrNull { mode -> abs(mode.refreshRate - hz) }?.modeId
+        // Measured outright: the distance to MAX_VALUE is the same float for every rate.
+        if (hz == Float.MAX_VALUE) modes.maxByOrNull { mode -> mode.refreshRate }?.modeId
+        else modes.minByOrNull { mode -> abs(mode.refreshRate - hz) }?.modeId
     } ?: 0
     if (window.attributes.preferredDisplayModeId != modeId) {
         window.attributes = window.attributes.apply { preferredDisplayModeId = modeId }

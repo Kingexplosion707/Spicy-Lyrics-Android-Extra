@@ -42,3 +42,10 @@ internal fun clampDelay(delayMs: Int): Int = delayMs.coerceIn(-MAX_DELAY_MS, MAX
 /** Where the lyrics are: the player's position held back by every delay, never before the start. */
 internal fun lyricPositionMs(playerPositionMs: Long, outputDelayMs: Int, songDelayMs: Int, playerDelayMs: Int = 0): Long =
     (playerPositionMs - outputDelayMs - songDelayMs - playerDelayMs).coerceAtLeast(0L)
+
+/**
+ * Where the player has to be for the lyrics to be at [lyricPositionMs]: the inverse of
+ * [lyricPositionMs]. A tap on a line names a lyric time, but the player seeks in its own.
+ */
+internal fun playerPositionForLyricMs(lyricPositionMs: Long, outputDelayMs: Int, songDelayMs: Int, playerDelayMs: Int = 0): Long =
+    (lyricPositionMs + outputDelayMs + songDelayMs + playerDelayMs).coerceAtLeast(0L)

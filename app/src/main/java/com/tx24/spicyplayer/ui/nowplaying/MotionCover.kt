@@ -3,9 +3,11 @@ package com.tx24.spicyplayer.ui.nowplaying
 import android.content.Context
 import android.graphics.Paint
 import android.graphics.SurfaceTexture
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.TextureView
+import android.view.View
 import androidx.annotation.OptIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -183,6 +185,11 @@ fun MotionCoverVideo(
     AndroidView(
         factory = {
             TextureView(it).apply {
+                // A large view updating at the video's 24-30 fps votes the screen down to 60 Hz on
+                // Android 15+, over the lyrics' own rate. The loop takes whatever rate the screen runs at.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_NO_PREFERENCE)
+                }
                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                     override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
                         stream.addView(surface) {
@@ -386,6 +393,8 @@ internal object MotionCovers {
             .build()
         playerHandler.post {
             player.apply {
+                // The loop never asks the screen for its own frame rate.
+                videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
                 // Never asks for audio focus (the default), so the music app is left alone.
                 volume = 0f
                 repeatMode = Player.REPEAT_MODE_ONE

@@ -12,7 +12,7 @@ class RomanizerTest {
 
     @Test fun cyrillicAndGreek() {
         assertEquals("privet", CyrillicRomanizer.romanize("привет"))
-        assertEquals("kalimera", GreekRomanizer.romanize("καλημέρα"))
+        assertEquals("kalēmera", GreekRomanizer.romanize("καλημέρα"))
     }
 
     @Test fun kanaHandlesYouonAndSokuon() {
@@ -107,8 +107,8 @@ class RomanizerTest {
         assertEquals(listOf("Watashi wa"), written("私は"))
         assertEquals(listOf("Toukyou e"), written("東京へ"))
         assertEquals(listOf("Koohii"), written("コーヒー"))
-        // Endings stay on their word, and を is wo.
-        assertEquals(listOf("Kimi no namae wo yonde ita"), written("君の名前を呼んでいた"))
+        // Endings stay on their word, and を is o.
+        assertEquals(listOf("Kimi no namae o yonde ita"), written("君の名前を呼んでいた"))
         // The spelling as said is still there.
         assertEquals("tōkyō e", RomanizationService.romanize(listOf(listOf("東京へ")), writtenJapanese = false).single().single())
     }

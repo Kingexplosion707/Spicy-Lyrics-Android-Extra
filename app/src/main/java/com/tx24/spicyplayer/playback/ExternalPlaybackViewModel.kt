@@ -1022,6 +1022,14 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
 
     fun seekTo(targetMs: Long) = seekTo(targetMs, resync = false)
 
+    /**
+     * Seeks so the lyrics land on [lyricMs] (a tapped line's start). The lyrics run off the player
+     * by every delay, so the player is sent to the lyric time with the delays put back.
+     */
+    fun seekToLyricPosition(lyricMs: Long) = mutableState.value.let {
+        seekTo(playerPositionForLyricMs(lyricMs, it.lyricDelayMs, it.songDelayMs, it.playerDelayMs))
+    }
+
     private fun seekTo(targetMs: Long, resync: Boolean) {
         val active = controller ?: return
         if (((active.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) == 0L) {

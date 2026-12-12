@@ -26,7 +26,9 @@ object TrackNameCleaner {
     // YouTube channel names that video players report as the artist: "RickAstleyVEVO", "Artist - Topic".
     private val channelSuffix = Regex("(?:VEVO|\\s+-\\s+Topic)$")
 
-    fun clean(title: String, artist: String): Names {
+    fun clean(title: String, artist: String): Names = names(title, artist).let { it.copy(title = withoutRomanizedTitle(it.title)) }
+
+    private fun names(title: String, artist: String): Names {
         val rawTitle = title.trim()
         val artistKnown = artist.trim().lowercase() !in unknownArtists
         val fileName = extension.containsMatchIn(rawTitle)
@@ -62,4 +64,28 @@ object TrackNameCleaner {
     }
 
     private fun squashed(value: String) = value.lowercase().filter(Char::isLetterOrDigit)
+
+    // A last bracket of Latin letters only: "夜に駆ける (Yoru ni Kakeru)", "群青 [Gunjou]".
+    private val latinBracket = Regex("""\s*[(\[（［]([A-Za-z0-9\s'’.,!?&:~-]*[A-Za-z][A-Za-z0-9\s'’.,!?&:~-]*)[)\]）］]$""")
+    private val cjk = Regex("[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]")
+    // What a Latin bracket says when it isn't the title spelled out: a version or a credit.
+    private val versionNote = Regex(
+        """\b(?:feat|ft|with|prod|from|remix|mix|ver|version|edit|live|acoustic|inst|instrumental|off\s+vocal|""" +
+            """tv|size|cover|remaster(?:ed)?|english|eng|japanese|korean|chinese|op|ed|opening|ending|ost|theme|""" +
+            """soundtrack|demo|bonus|radio|extended|short|full|piano|orchestra|self|re-?recorded|sped|slowed|nightcore)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * Without a romanized copy of the title that some players (YouTube Music) put after the
+     * original: "夜に駆ける (Yoru ni Kakeru)" is searched as "夜に駆ける", the name the sources file it
+     * under. Only after a title in Japanese, Chinese or Korean script, and never a version or a
+     * credit ("(TV Size)", "(feat. X)", "(From "Show")").
+     */
+    internal fun withoutRomanizedTitle(title: String): String {
+        val bracket = latinBracket.find(title) ?: return title
+        val rest = title.substring(0, bracket.range.first).trim()
+        if (!cjk.containsMatchIn(rest) || versionNote.containsMatchIn(bracket.groupValues[1])) return title
+        return rest
+    }
 }

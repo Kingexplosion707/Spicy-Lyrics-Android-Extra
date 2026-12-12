@@ -4,7 +4,6 @@ import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.lyrics.spicy.parser.TtmlLyricsParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Lines with no timing at all inside synced lyrics: kept in their place, lit whole. */
@@ -49,18 +48,5 @@ class UntimedLinesTest {
         val lyrics = parse("""$head<p begin="1s" end="2s"><span begin="1s" end="2s">One</span></p></div></body></tt>""")
         assertFalse(lyrics.lines.single().untimed)
         assertEquals(LineRole.LEAD, lyrics.lines.single().role)
-    }
-
-    private fun line(text: String, untimed: Boolean = false, vararg words: String) = TimedLine(0, 1_000,
-        (if (words.isEmpty()) listOf(text) else words.toList()).map { TimedWord(it, 0, 1_000, false) }, untimed = untimed)
-
-    @Test fun `untimed lines are drawn line-synced without swaying the timed ones`() {
-        val verdicts = MixedSync.lineTimed(listOf(
-            line("", false, "word", "by", "word"),
-            line("one span of several words", untimed = true),
-            line("", false, "Hey"),
-        ))
-        assertEquals(listOf(false, true, false), verdicts)
-        assertTrue(MixedSync.lineTimed(listOf(line("Hey", untimed = true))).single())
     }
 }

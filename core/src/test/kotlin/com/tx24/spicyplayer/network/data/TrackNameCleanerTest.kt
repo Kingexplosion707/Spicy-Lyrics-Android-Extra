@@ -35,4 +35,19 @@ class TrackNameCleanerTest {
     @Test fun titleWithoutSeparatorStaysArtistless() {
         assertEquals(Names("Some Song", ""), TrackNameCleaner.clean("Some Song.mp3", ""))
     }
+
+    @Test fun romanizedCopyOfTheTitleIsDropped() {
+        // Issue #115: YouTube Music puts the romanized title after the original.
+        assertEquals(Names("夜に駆ける", "YOASOBI"), TrackNameCleaner.clean("夜に駆ける (Yoru ni Kakeru)", "YOASOBI"))
+        assertEquals("群青", TrackNameCleaner.withoutRomanizedTitle("群青 [Gunjou]"))
+        assertEquals("残酷な天使のテーゼ", TrackNameCleaner.withoutRomanizedTitle("残酷な天使のテーゼ（Zankoku na Tenshi no Thesis）"))
+        assertEquals("아로하", TrackNameCleaner.withoutRomanizedTitle("아로하 (Aloha)"))
+    }
+
+    @Test fun versionsCreditsAndLatinTitlesKeepTheirBrackets() {
+        listOf(
+            "残響散歌 (From \"Demon Slayer\")", "怪物 (TV Size)", "うっせぇわ (Remix)", "紅蓮華 (feat. LiSA)",
+            "unravel (Acoustic Version)", "Lemon (レモン)", "Lemon (Live)", "白日 (Off Vocal)", "Song (Yoru)",
+        ).forEach { assertEquals(it, it, TrackNameCleaner.withoutRomanizedTitle(it)) }
+    }
 }

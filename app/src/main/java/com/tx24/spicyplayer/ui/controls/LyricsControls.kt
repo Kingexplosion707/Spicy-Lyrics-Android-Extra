@@ -599,7 +599,15 @@ private fun floatingActions(
                     0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "translatingTurn",
                 )
                 Canvas(Modifier.size(icon(22f))) {
-                    drawArc(Color.White, turn, 270f, useCenter = false, style = Stroke(size.minDimension * 0.1f, cap = StrokeCap.Round))
+                    // Inset by half the stroke, so the ring stays inside the glyph's bounds: the capsule's
+                    // knocked-out disc cuts the glyph out only within them.
+                    val stroke = size.minDimension * 0.1f
+                    drawArc(
+                        Color.White, turn, 270f, useCenter = false,
+                        topLeft = Offset(stroke / 2, stroke / 2),
+                        size = Size(size.width - stroke, size.height - stroke),
+                        style = Stroke(stroke, cap = StrokeCap.Round),
+                    )
                 }
             } else {
                 TranslateGlyph(Modifier.size(icon(23f)))

@@ -64,6 +64,14 @@ class LetterSynthesizerTest {
     }
 
     @Test
+    fun `japanese punctuation keeps an english word beside it apart`() {
+        assertEquals(listOf("愛", "、", "hello"), mergeTexts("愛", "、", "hello"))
+        assertEquals(listOf("hello", "。", "愛"), mergeTexts("hello", "。", "愛"))
+        assertEquals(listOf("「", "hello", "」"), mergeTexts("「", "hello", "」"))
+        assertEquals(listOf("hello"), mergeTexts("hel", "lo"))
+    }
+
+    @Test
     fun `korean spaces its words so its syllables merge`() {
         assertEquals(listOf("사랑해"), mergeTexts("사", "랑", "해"))
     }
