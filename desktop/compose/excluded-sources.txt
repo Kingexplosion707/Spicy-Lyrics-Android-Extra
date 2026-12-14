@@ -31,3 +31,4 @@ update/UpdateViewModel.kt
 flipper/FlipperService.kt
 flipper/FlipperBleLink.kt
 power/Posture.kt
+power/FlipToPause.kt

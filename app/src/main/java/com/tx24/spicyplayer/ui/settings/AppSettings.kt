@@ -171,6 +171,10 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shareButton by boolean("shareButton", true)
     /** The sleep timer's button among the floating buttons (or under More). */
     var sleepTimerButton by boolean("sleepTimerButton", true)
+    /** The button that jumps to the next chorus, found in the lyrics ([com.tx24.spicyplayer.lyrics.ChorusFinder]). */
+    var chorusButton by boolean("chorusButton", true)
+    /** Laying the phone on its screen pauses the music; turning it over plays it again ([com.tx24.spicyplayer.power.FlipToPause]). */
+    var flipToPause by boolean("flipToPause", false)
     /** The lyrics' colour on the lyrics screen, the live wallpaper and the always-on display. */
     internal var lyricsColor by enum("lyricsColor", com.tx24.spicyplayer.overlay.OverlayColor.White)
     /** Drops the costliest effects: the moving background, animated cover, glass blur, and lyric blur and glow. */

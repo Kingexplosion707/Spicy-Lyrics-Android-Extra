@@ -55,3 +55,8 @@
 -dontwarn java.beans.**
 -dontwarn javax.script.**
 -dontwarn jdk.dynalink.**
+
+# The native library (native/) finds its functions by these names.
+-keepclasseswithmembernames class com.tx24.spicyplayer.nativecore.SpicyNative {
+    native <methods>;
+}

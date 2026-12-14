@@ -665,7 +665,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Theme -> SettingsSkeleton(rows = 4)
         SettingsPage.Sources -> SettingsSkeleton(rows = 10, cards = true)
         SettingsPage.MediaApps -> SettingsSkeleton(rows = 6)
-        SettingsPage.Device -> SettingsSkeleton(rows = 42)
+        SettingsPage.Device -> SettingsSkeleton(rows = 43)
         SettingsPage.FloatingLyrics -> SettingsSkeleton(rows = 8)
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
@@ -760,7 +760,7 @@ private fun HomeGroups(state: PlayerUiState, settings: AppSettings, updater: Upd
             SettingsPage.Controls.title,
             listOf(
                 if (settings.autoHideControls) "Hide after ${settings.controlsHideDelay.label}" else "Always shown",
-                "${listOf(settings.playerButtons, settings.resyncButton, settings.expandButton, settings.quickSettingsButton, settings.rotateButton, settings.pipButton, settings.lyricsManagerButton, settings.queueButton, settings.sourceButton, settings.shareButton, settings.sleepTimerButton).count { it }} of 11 extra buttons",
+                "${listOf(settings.playerButtons, settings.resyncButton, settings.expandButton, settings.quickSettingsButton, settings.rotateButton, settings.pipButton, settings.lyricsManagerButton, settings.queueButton, settings.sourceButton, settings.shareButton, settings.sleepTimerButton, settings.chorusButton).count { it }} of 12 extra buttons",
             ).joinToString(),
         ) { onOpen(SettingsPage.Controls) }
         GroupDivider()

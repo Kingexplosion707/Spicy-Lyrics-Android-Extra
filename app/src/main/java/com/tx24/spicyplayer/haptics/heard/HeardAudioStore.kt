@@ -139,7 +139,8 @@ object HeardAudioStore : HeardAudioSource.Store {
             prefs.edit().putInt("refusals", 0).apply()
             val pcm = AudioDecoder.decode(temp) ?: run { miss(trackId, retryDays = 1); return }
             temp.delete()
-            val heard = AudioOnsetAnalyzer.hear(pcm.samples, pcm.sampleRate)
+            // The number crunching natively (Rust) when the library loaded, else in Kotlin: same result.
+            val heard = AudioOnsetAnalyzer.hear(pcm.samples, pcm.sampleRate, com.tx24.spicyplayer.nativecore.SpicyNative::audioFeatures)
             val reference = MusicHapticScore.loudnessCurve(analysis, want.meta.durationMs)
             val offset = AudioOnsetAnalyzer.align(heard, reference) ?: run { miss(trackId); return }
             val track = AudioOnsetAnalyzer.aligned(heard, offset)

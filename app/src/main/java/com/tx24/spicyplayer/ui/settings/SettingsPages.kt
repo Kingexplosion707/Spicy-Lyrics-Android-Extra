@@ -1189,6 +1189,13 @@ internal fun ControlsContent(settings: AppSettings) {
                 description = "Pause the music after a while or at the end of the song, fading it out first.",
                 icon = Icons.Rounded.Bedtime,
             )
+            ToggleRow(
+                label = "Chorus button",
+                checked = settings.chorusButton,
+                onCheckedChange = { settings.chorusButton = it },
+                description = "Jump to the next chorus, found from the lines the song repeats. Its spots show on the timeline.",
+                icon = Icons.Rounded.Lyrics,
+            )
         }
     }
 }
@@ -1325,6 +1332,13 @@ internal fun DeviceContent(settings: AppSettings) {
             batterySaverSummary(settings, com.tx24.spicyplayer.power.rememberBatterySaverOn()),
         )
     }
+    ToggleRow(
+        label = "Flip to pause",
+        checked = settings.flipToPause,
+        onCheckedChange = { settings.flipToPause = it },
+        description = "Lay the phone on its screen to pause the music, and turn it back over within half an hour to play it again.",
+        icon = Icons.Rounded.ScreenRotation,
+    )
     LyricsNotificationSection(settings)
     LyricsOverlaySection(settings)
     HapticsSection(settings)

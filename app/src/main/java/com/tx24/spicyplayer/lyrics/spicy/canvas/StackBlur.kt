@@ -5,7 +5,8 @@ import android.graphics.Bitmap
 /**
  * Simple box blur implementation for pre-blurring small bitmaps.
  * Applied iteratively (3 passes) to approximate a Gaussian blur.
- * Designed for use on small, downscaled bitmaps (e.g. 128×128).
+ * Designed for use on small, downscaled bitmaps (e.g. 128×128). The native library
+ * ([com.tx24.spicyplayer.nativecore.SpicyNative]) does the same passes faster when it's loaded.
  */
 object StackBlur {
 
@@ -25,8 +26,28 @@ object StackBlur {
         val pixels = IntArray(w * h)
         val copy = source.copy(Bitmap.Config.ARGB_8888, true)
         copy.getPixels(pixels, 0, w, 0, 0, w, h)
+        blurInPlace(pixels, w, h, radius, iterations)
+        copy.setPixels(pixels, 0, w, 0, 0, w, h)
+        return copy
+    }
 
+    /** [blurPixels], natively when the library is loaded (the same result, faster). */
+    fun blurInPlace(pixels: IntArray, w: Int, h: Int, radius: Int, iterations: Int = 3) {
+        if (!com.tx24.spicyplayer.nativecore.SpicyNative.blurPixels(pixels, w, h, radius, iterations)) {
+            blurPixels(pixels, w, h, radius, iterations)
+        }
+    }
+
+    /**
+     * Blurs [pixels] (ARGB, [w] by [h], row by row) in place: [iterations] passes of a box
+     * `2 * radius + 1` wide, across then down, edges repeating.
+     */
+    fun blurPixels(pixels: IntArray, w: Int, h: Int, radius: Int, iterations: Int = 3) {
+        if (radius <= 0 || w <= 0 || h <= 0) return
         val buffer = IntArray(w * h)
+        // div[sum] is sum / window: a lookup instead of four divisions a pixel.
+        val window = 2 * radius + 1
+        val div = IntArray(255 * window + 1) { (it / window).coerceAtMost(255) }
 
         repeat(iterations) {
             // Horizontal pass
@@ -34,9 +55,8 @@ object StackBlur {
                 val rowOffset = y * w
                 // Sliding window sums
                 var rSum = 0L; var gSum = 0L; var bSum = 0L; var aSum = 0L
-                val windowSize = (2 * radius + 1)
 
-                // Seed the window with (radius+1) leftmost pixels
+                // Seed the window with the leftmost pixels (the edge repeating)
                 for (ix in -radius..radius) {
                     val px = pixels[rowOffset + ix.coerceIn(0, w - 1)]
                     aSum += (px ushr 24) and 0xFF
@@ -46,12 +66,8 @@ object StackBlur {
                 }
 
                 for (x in 0 until w) {
-                    buffer[rowOffset + x] = (
-                        ((aSum / windowSize).toInt().coerceIn(0, 255) shl 24) or
-                        ((rSum / windowSize).toInt().coerceIn(0, 255) shl 16) or
-                        ((gSum / windowSize).toInt().coerceIn(0, 255) shl 8) or
-                        (bSum / windowSize).toInt().coerceIn(0, 255)
-                    )
+                    buffer[rowOffset + x] = (div[aSum.toInt()] shl 24) or (div[rSum.toInt()] shl 16) or
+                        (div[gSum.toInt()] shl 8) or div[bSum.toInt()]
 
                     // Remove the leftmost pixel of the window
                     val removeX = (x - radius).coerceIn(0, w - 1)
@@ -71,45 +87,35 @@ object StackBlur {
                 }
             }
 
-            // Vertical pass
-            for (x in 0 until w) {
-                var rSum = 0L; var gSum = 0L; var bSum = 0L; var aSum = 0L
-                val windowSize = (2 * radius + 1)
-
-                for (iy in -radius..radius) {
-                    val px = buffer[iy.coerceIn(0, h - 1) * w + x]
-                    aSum += (px ushr 24) and 0xFF
-                    rSum += (px shr 16) and 0xFF
-                    gSum += (px shr 8) and 0xFF
-                    bSum += px and 0xFF
+            // Vertical pass, a whole row at a time (every column's sums side by side) so memory is
+            // read in order rather than a column at a time.
+            val sums = IntArray(4 * w)
+            for (iy in -radius..radius) {
+                val row = iy.coerceIn(0, h - 1) * w
+                for (x in 0 until w) {
+                    val px = buffer[row + x]
+                    sums[4 * x] += (px ushr 24) and 0xFF
+                    sums[4 * x + 1] += (px shr 16) and 0xFF
+                    sums[4 * x + 2] += (px shr 8) and 0xFF
+                    sums[4 * x + 3] += px and 0xFF
                 }
-
-                for (y in 0 until h) {
-                    pixels[y * w + x] = (
-                        ((aSum / windowSize).toInt().coerceIn(0, 255) shl 24) or
-                        ((rSum / windowSize).toInt().coerceIn(0, 255) shl 16) or
-                        ((gSum / windowSize).toInt().coerceIn(0, 255) shl 8) or
-                        (bSum / windowSize).toInt().coerceIn(0, 255)
-                    )
-
-                    val removeY = (y - radius).coerceIn(0, h - 1)
-                    val removePx = buffer[removeY * w + x]
-                    aSum -= (removePx ushr 24) and 0xFF
-                    rSum -= (removePx shr 16) and 0xFF
-                    gSum -= (removePx shr 8) and 0xFF
-                    bSum -= removePx and 0xFF
-
-                    val addY = (y + radius + 1).coerceIn(0, h - 1)
-                    val addPx = buffer[addY * w + x]
-                    aSum += (addPx ushr 24) and 0xFF
-                    rSum += (addPx shr 16) and 0xFF
-                    gSum += (addPx shr 8) and 0xFF
-                    bSum += addPx and 0xFF
+            }
+            for (y in 0 until h) {
+                val out = y * w
+                val gone = (y - radius).coerceIn(0, h - 1) * w
+                val next = (y + radius + 1).coerceIn(0, h - 1) * w
+                for (x in 0 until w) {
+                    val s = 4 * x
+                    pixels[out + x] = (div[sums[s]] shl 24) or (div[sums[s + 1]] shl 16) or
+                        (div[sums[s + 2]] shl 8) or div[sums[s + 3]]
+                    val g = buffer[gone + x]
+                    val n = buffer[next + x]
+                    sums[s] += ((n ushr 24) and 0xFF) - ((g ushr 24) and 0xFF)
+                    sums[s + 1] += ((n shr 16) and 0xFF) - ((g shr 16) and 0xFF)
+                    sums[s + 2] += ((n shr 8) and 0xFF) - ((g shr 8) and 0xFF)
+                    sums[s + 3] += (n and 0xFF) - (g and 0xFF)
                 }
             }
         }
-
-        copy.setPixels(pixels, 0, w, 0, 0, w, h)
-        return copy
     }
 }

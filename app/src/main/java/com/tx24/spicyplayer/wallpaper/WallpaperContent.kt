@@ -739,7 +739,11 @@ private fun SampledBlurredVideo(url: String, onFailed: () -> Unit, modifier: Mod
         var live = true
         val stop = stream.addSampler(SAMPLE_LONG_SIDE, SAMPLE_INTERVAL_MS) { sample ->
             val bitmap = runCatching {
-                StackBlur.blur(Bitmap.createBitmap(sample.pixels, sample.width, sample.height, Bitmap.Config.ARGB_8888), SAMPLE_BLUR_RADIUS)
+                // Blurred as pixels (natively where it can), a copy since every sampler shares the
+                // frame, and made a bitmap once.
+                val pixels = sample.pixels.copyOf()
+                StackBlur.blurInPlace(pixels, sample.width, sample.height, SAMPLE_BLUR_RADIUS)
+                Bitmap.createBitmap(pixels, sample.width, sample.height, Bitmap.Config.ARGB_8888)
             }.getOrNull() ?: return@addSampler
             main.post { if (live) frame = bitmap }
         }

@@ -96,6 +96,8 @@ class SpicyWallpaperService : WallpaperService() {
          */
         /** The background video's latest frame, blurred lightly (see [BG_BLUR_RADIUS]). */
         @Volatile private var bgFrame: Bitmap? = null
+        /** A video frame is being blurred for [bgFrame]. */
+        private val bgBlurring = java.util.concurrent.atomic.AtomicBoolean(false)
         /** The animated cover's latest frame, drawn sharp as the cover. */
         @Volatile private var coverFrame: Bitmap? = null
         private var bgStream: MotionCoverStream? = null
@@ -451,18 +453,37 @@ class SpicyWallpaperService : WallpaperService() {
                 if (isBackground) BG_LONG_SIDE else COVER_LONG_SIDE,
                 VIDEO_INTERVAL_MS,
             ) { sample ->
+                if (isBackground) {
+                    // Blurred off the video's GL thread and the main thread (natively where it can);
+                    // a frame that comes while the last is still blurring is skipped.
+                    if (!bgBlurring.compareAndSet(false, true)) return@addSampler
+                    scope.launch(Dispatchers.Default) {
+                        try {
+                            // A copy: the stream hands the same frame to every layer sampling it.
+                            val pixels = sample.pixels.copyOf()
+                            StackBlur.blurInPlace(pixels, sample.width, sample.height, BG_BLUR_RADIUS)
+                            val frame = runCatching {
+                                Bitmap.createBitmap(pixels, sample.width, sample.height, Bitmap.Config.ARGB_8888)
+                            }.getOrNull() ?: return@launch
+                            main.post {
+                                // A frame a dead stream already posted must not land after its release.
+                                if (bgGeneration != generation) return@post
+                                bgFrame = frame
+                                requestDraw()
+                            }
+                        } finally {
+                            bgBlurring.set(false)
+                        }
+                    }
+                    return@addSampler
+                }
                 val frame = runCatching {
                     Bitmap.createBitmap(sample.pixels, sample.width, sample.height, Bitmap.Config.ARGB_8888)
                 }.getOrNull() ?: return@addSampler
                 main.post {
                     // A frame a dead stream already posted must not land after its release.
-                    val current = if (isBackground) bgGeneration else coverGeneration
-                    if (current != generation) return@post
-                    if (isBackground) {
-                        bgFrame = StackBlur.blur(frame, BG_BLUR_RADIUS)
-                    } else {
-                        coverFrame = frame
-                    }
+                    if (coverGeneration != generation) return@post
+                    coverFrame = frame
                     requestDraw()
                 }
             }
