@@ -86,6 +86,8 @@ Modified by Behnoud.
 - Version **0.20.0**.
 
 ### Lyrics screen
+- **Jump to the chorus** (Controls → More Buttons → Chorus button, on by default): a button that jumps to the next chorus (a moment before it), found in the synced lyrics as the run of lines the song repeats most, matching lines sung a little differently ("we're" for "we are", an added "yeah"); each time it's sung shows as a faint span on the timeline (`ChorusFinder` in `:core`).
+- **Flip to pause** (Device, off by default): laying the phone on its screen pauses the music, turning it back over within half an hour plays it again. Only a flip counts, never music started face down; the sensors run only while music plays or it may play again (`power/FlipToPause.kt`).
 - **Share lyrics**: pick up to eight lines and share them as a 4:5 card (blurred cover, the song, the lines in large type), or copy them as text (`ui/share/`).
 - **Sleep timer**: pauses the player after a set time or at the end of the song, fading the music out first (`playback/SleepTimerService.kt`, `ui/sleep/`).
 - **Lyrics colour** for the lyrics screen, wallpaper and always-on display, and a **Glow strength** setting (50–300%).
@@ -124,6 +126,8 @@ Modified by Behnoud.
 - **Live captions** (off by default): when no lyrics source has the song, the captions of its YouTube video, word-timed from YouTube's automatic captions and re-cut at sentence ends (`network/data/providers/YouTubeLiveCaptions.kt`). Turned on in Settings → Sources or from the no-lyrics notice, after a disclosure of what is sent.
 
 ### Performance
+- **Native code in Rust** (`native/`, the `spicy_native` library in the APK for arm64, 32-bit ARM and x86_64, 16 KB pages): the haptics' song-audio analysis and the background blur run there, called through JNI from `nativecore/SpicyNative.kt`. Each has a Kotlin twin with the same results (a test compares them on every build), used when the library isn't loaded. A three-minute song is analysed about 5× faster than before (the Kotlin twin, also used by the desktop app, about 2×: a half-size FFT for the real-valued audio, no sort or exp per frame), and the blur runs row by row with a lookup in place of divisions (about 2–3×).
+- The live wallpaper's video background is blurred off the main thread (and off the video's own thread), and each sampled video frame is read four bytes at a time instead of one.
 - The wallpaper, overlay, always-on display, notification and background haptics share one media-session follower instead of each running its own.
 - The lyric clock outside the app no longer asks the system for the audio output on every frame; the delays are looked up when the song or player changes, or once a second.
 - The overlay keeps its window (and its laid-out lyrics) for a while after hiding and rests completely while hidden. It draws at the screen's full rate with Smoother motion on, and at most 60 frames a second without it or while the battery saver caps it.

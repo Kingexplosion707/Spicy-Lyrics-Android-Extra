@@ -20,6 +20,7 @@ class SessionAccessService : NotificationListenerService() {
         runCatching { com.tx24.spicyplayer.stats.ListeningTracker.sync(this, reconnect = true) }
         com.tx24.spicyplayer.aod.AodNotifications.refresher = { refreshAodIcons() }
         refreshAodIcons()
+        com.tx24.spicyplayer.power.FlipToPause.sync(this)
     }
 
     // The always-on display's notification icons; nothing is gathered while it doesn't show them.

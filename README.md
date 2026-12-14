@@ -33,6 +33,8 @@ Plus takes those lyrics out of the app and onto the rest of your phone.
 | **Haptics** | Feel the music: pulses locked to the drum hits and sung words, timed to the millisecond. On Android 16 phones with envelope support (Pixel 9 and later), each pulse is shaped in strength *and* sharpness over time, with sharpness taken from the song's timbre — crisp snares, deep kicks — the way Apple Music's haptics feel. Runs in the background too, and power saving can stop it with the phone's battery saver. |
 | **Lyrics notification** | The line being sung, live, in a silent notification — for dynamic-island apps such as Essentials, and Android 16's Live Updates chip. |
 | **Share lyrics** | Pick a few lines and share them as a card with the song's cover, blurred behind big bold lyrics — or copy them as text. |
+| **Jump to the chorus** | A button that jumps to the next chorus, found from the lines the song repeats, with each chorus marked on the timeline. |
+| **Flip to pause** | Lay the phone on its screen to pause the music; turn it back over to play it again. Off until you turn it on. |
 | **Sleep timer** | Pause the music after 15 minutes to an hour and a half, or at the end of the song. It fades out first and puts the volume back after. |
 | **Lyrics colour and glow** | Colour the lyrics on the lyrics screen, wallpaper and always-on display (presets or taken from the cover), and turn the glow up to 300%. The overlay has its own colour, glow and text brightness. |
 | **Quick Settings tiles** | Turn the overlay, motion lyrics, the always-on display and music haptics on and off from the notification shade. They come back by themselves after a restart or an update. |
@@ -43,6 +45,7 @@ Plus takes those lyrics out of the app and onto the rest of your phone.
 | **Staying in sync** | A resync two seconds into each Spotify song, since after a song change Spotify can report a position that isn't where its audio is. Or, experimental and off by default, listening to the phone's own playback to place the lyrics with no skip. |
 | **Little things** | Copy the lyrics or save them as an .lrc file, share the song or look it up on Genius or YouTube, hold a line to copy it, the volume in quick settings, keep the screen on only while charging, and a landscape layout for the live wallpaper. |
 | **Always current** | New Spicy Lyrics Mobile releases are merged in automatically with every Plus feature kept, and each change ships as an optimised build that the app offers as an update. |
+| **Native speed** | The heavy number crunching (the haptics' analysis of a song's audio, the background blur) runs in a small Rust library, several times faster than before, with the same results as the Kotlin it replaces. |
 | **Lighter on the phone** | Everything outside the app shares one connection to the music app and one set of lyrics lookups, the overlay keeps its lyrics ready while hidden and can be held to 60 fps, and the always-on display runs at the screen's lowest refresh rate. With the phone's battery saver on, the always-on display, overlay, lyrics notification and background haptics rest until it's off (Settings → Device → Battery saver). |
 
 Everything else is the original app: many lyric sources, TTML word timing kept all the way to the screen, Apple Music and Simple styles, romanization, translation, animated backgrounds, picture-in-picture, a widget and more.
@@ -89,6 +92,8 @@ You need JDK 17+ and the Android SDK for API 37 (Android Studio installs both).
 ```sh
 ./gradlew assembleDebug testDebugUnitTest :core:test lintDebug
 ```
+
+The native library (`native/`, in Rust) builds with the rest when [Rust](https://rustup.rs) (`cargo`) and the Android NDK (SDK Manager → NDK) are installed; the build adds Rust's Android targets itself. Without them the build still works and the app uses the Kotlin versions of the same code, a little slower. CI builds always include it.
 
 On Windows use `.\gradlew.bat`. The APK lands in `app/build/outputs/apk/debug/`. The app ID is `com.behnoud.spicylyrics`; debug builds install beside it as `com.behnoud.spicylyrics.debug` ("Spicy Lyrics Plus Debug").
 

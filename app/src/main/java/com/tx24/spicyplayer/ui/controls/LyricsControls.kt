@@ -90,6 +90,7 @@ import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BedtimeOff
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -213,6 +214,10 @@ class PlaybackControlsState(
     val onSleepTimer: (() -> Unit)? = null,
     /** A sleep timer is running: its button says so. */
     val sleepTimerOn: Boolean = false,
+    /** Jumps to the next chorus; null hides the button. */
+    val onChorus: (() -> Unit)? = null,
+    /** Each time the chorus is sung, in ms, marked on the timeline. */
+    val choruses: List<LongRange> = emptyList(),
     /** Opens Music Assistant ([com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant]); null hides the button. */
     val onMusicAssistant: (() -> Unit)? = null,
 )
@@ -645,6 +650,11 @@ private fun floatingActions(
     controls.onSleepTimer?.let { open ->
         add(FloatingAction(if (controls.sleepTimerOn) "Sleep timer (on)" else "Sleep timer", keep = 12, open) { icon ->
             Icon(if (controls.sleepTimerOn) Icons.Rounded.Bedtime else Icons.Rounded.BedtimeOff, null, Modifier.size(icon(22f)), tint = Color.White)
+        })
+    }
+    controls.onChorus?.let { jump ->
+        add(FloatingAction("Jump to the chorus", keep = 14, jump) { icon ->
+            Icon(Icons.Rounded.Lyrics, null, Modifier.size(icon(22f)), tint = Color.White)
         })
     }
     controls.onRotate?.let { rotate ->
@@ -1319,6 +1329,12 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
             val capsule = Path().apply { addRoundRect(RoundRect(0f, top, size.width, top + barHeight, radius)) }
             val progress = if (duration > 0L) (shownMs().toFloat() / duration).coerceIn(0f, 1f) else 0f
             clipPath(capsule) {
+                // Each time the chorus is sung, a faint span under the fill.
+                if (duration > 0L) for (chorus in current.choruses) {
+                    val from = size.width * (chorus.first.toFloat() / duration).coerceIn(0f, 1f)
+                    val to = size.width * (chorus.last.toFloat() / duration).coerceIn(0f, 1f)
+                    if (to > from) drawRect(Color.White.copy(alpha = CHORUS_ALPHA), Offset(from, top), Size(to - from, barHeight))
+                }
                 drawRect(Color.White, Offset(0f, top), Size(size.width * progress, barHeight))
             }
         }
@@ -1364,6 +1380,8 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
 }
 
 private const val HIDDEN_UPDATE_MS = 250L
+/** How strongly the chorus shows on the timeline. */
+private const val CHORUS_ALPHA = 0.24f
 private val BAR_HEIGHT = 10.dp
 private val BAR_HEIGHT_DRAGGING = 14.dp
 private val BAR_TOUCH_HEIGHT = 32.dp

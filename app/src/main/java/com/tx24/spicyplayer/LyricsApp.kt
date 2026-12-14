@@ -307,6 +307,13 @@ internal fun LyricsApp(
         ready.lines.any { line -> line.words.any { it.romanized != null } }
     } == true
     val romanize = settings.romanize && romanizationAvailable
+    // Each time the chorus is sung, found from the lines the song repeats, off the main thread.
+    val readyLines = (state.lyrics as? LyricsState.Ready)?.lines
+    val choruses by androidx.compose.runtime.produceState(emptyList<LongRange>(), readyLines) {
+        value = if (readyLines == null) emptyList() else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.tx24.spicyplayer.lyrics.ChorusFinder.find(readyLines)
+        }
+    }
     // The lyrics font: ours, the phone's, or the file picked in settings (ours again if it's gone).
     // With its weight, line spacing and alignment, as the wallpaper and the overlay set them.
     com.tx24.spicyplayer.wallpaper.LyricsFontSetup(settings)
@@ -975,6 +982,14 @@ internal fun LyricsApp(
                     onShareLyrics = { whenUnlocked { showShareLyrics = true } }.takeIf { settings.shareButton && state.lyrics is LyricsState.Ready },
                     onSleepTimer = { showSleepTimer = true }.takeIf { settings.sleepTimerButton && state.sourcePackage != null },
                     sleepTimerOn = SleepTimerService.state.value != null,
+                    // A moment before it, so its first word isn't clipped.
+                    onChorus = {
+                        com.tx24.spicyplayer.lyrics.ChorusFinder.next(choruses, viewModel.currentPositionMs())?.let { chorus ->
+                            viewModel.seekTo((chorus.first - CHORUS_LEAD_MS).coerceAtLeast(0L))
+                        }
+                        Unit
+                    }.takeIf { settings.chorusButton && choruses.isNotEmpty() && state.canSeek },
+                    choruses = if (settings.chorusButton && state.canSeek) choruses else emptyList(),
                     onMusicAssistant = { com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.open(maContext) }
                         .takeIf { settings.musicAssistantButton && com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.supported() },
                     hideSettings = settingsPeeking,
@@ -1865,6 +1880,8 @@ private val PIP_LINE_TOP = 14.dp
 /** Pinned credits' distance above the controls or the screen's edge (20px + 1.25rem). */
 private val PINNED_FOOTER_GAP = 20.dp
 private const val NEXT_UP_TICK_MS = 500L
+/** The chorus button lands this long before the chorus, so its first word is heard whole. */
+private const val CHORUS_LEAD_MS = 400L
 /** The cover stage's side swap: out, then in, drifting this share of the screen's width. */
 private const val STAGE_SWAP_OUT_MS = 160
 private const val STAGE_SWAP_IN_MS = 420

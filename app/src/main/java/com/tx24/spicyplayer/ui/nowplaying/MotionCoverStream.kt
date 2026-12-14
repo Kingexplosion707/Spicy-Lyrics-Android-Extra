@@ -143,6 +143,18 @@ internal class MotionCoverStream(val url: String, private val player: ExoPlayer)
     }
 }
 
+/**
+ * [buffer]'s RGBA bytes (from its start) as opaque ARGB [pixels]: read four bytes at a time (as
+ * little-endian ints, A B G R from the top byte down), not one at a time, then red and blue swapped.
+ */
+internal fun rgbaToArgb(buffer: ByteBuffer, pixels: IntArray) {
+    buffer.duplicate().also { it.position(0) }.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(pixels)
+    for (i in pixels.indices) {
+        val v = pixels[i]
+        pixels[i] = (0xFF shl 24) or ((v and 0xFF) shl 16) or (v and 0xFF00) or ((v ushr 16) and 0xFF)
+    }
+}
+
 /** A small copy of one frame: [width]×[height] ARGB pixels, top row first. */
 internal class MotionSample(val pixels: IntArray, val width: Int, val height: Int, val copyNanos: Long)
 
@@ -347,12 +359,7 @@ private class VideoFanOut {
         GLES20.glReadPixels(0, 0, small.width, small.height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer)
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         val pixels = IntArray(small.width * small.height)
-        for (i in pixels.indices) {
-            val r = buffer.get(i * 4).toInt() and 0xFF
-            val g = buffer.get(i * 4 + 1).toInt() and 0xFF
-            val b = buffer.get(i * 4 + 2).toInt() and 0xFF
-            pixels[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
-        }
+        rgbaToArgb(buffer, pixels)
         val frame = MotionSample(pixels, small.width, small.height, System.nanoTime() - started)
         for (sampler in due) {
             sampler.lastMs = now

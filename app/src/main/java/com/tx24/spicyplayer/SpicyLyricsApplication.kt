@@ -21,6 +21,7 @@ class SpicyLyricsApplication : Application() {
         com.tx24.spicyplayer.haptics.HapticGate.quiet = { com.tx24.spicyplayer.power.Posture.quietsHaptics(app) }
         com.tx24.spicyplayer.haptics.HapticGate.watch = { com.tx24.spicyplayer.power.Posture.acquire(app) }
         com.tx24.spicyplayer.haptics.HapticGate.unwatch = { com.tx24.spicyplayer.power.Posture.release() }
+        com.tx24.spicyplayer.power.FlipToPause.init(this)
         runCatching { kr.ivlis.ivlyricsandroid.SpicyBridge.init(this) }
         com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.install(this)
         UpdateNotification.cancelStale(this)
