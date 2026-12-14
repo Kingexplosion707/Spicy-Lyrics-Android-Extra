@@ -97,16 +97,66 @@ object AudioOnsetAnalyzer {
     fun framesPerSecond(sampleRate: Int) = sampleRate.toFloat() / HOP
 
     /**
-     * What [pcm] (mono, -1..1, at [sampleRate]) holds: its onsets, times in ms from the audio's
-     * own start, and its loudness every [HOP] samples, in dB.
+     * The per-frame measurements [hear] decides from, every [HOP] samples: loudness (dB), spectral
+     * centroid (Hz), and of the rise since the frame before its centroid (Hz), share in the lows,
+     * share in its top few bins (tonal) and total energy; and per band its flux and level (dB).
+     * The number crunching, done here in Kotlin or (on Android) natively, to the same values.
      */
-    fun hear(pcm: FloatArray, sampleRate: Int): Heard {
-        val frames = if (pcm.size < FRAME) 0 else (pcm.size - FRAME) / HOP + 1
+    class Features(
+        val frames: Int,
+        val loudness: FloatArray,
+        val centroid: FloatArray,
+        val riseCentroid: FloatArray,
+        val riseLowShare: FloatArray,
+        val riseTonal: FloatArray,
+        val riseEnergy: FloatArray,
+        val flux: Array<FloatArray>,
+        val bandDb: Array<FloatArray>,
+    ) {
+        /** All of it in one array, [ARRAYS] runs of [frames] values, in the order above. */
+        fun packed(): FloatArray {
+            val out = FloatArray(ARRAYS * frames)
+            val all = listOf(loudness, centroid, riseCentroid, riseLowShare, riseTonal, riseEnergy) + flux + bandDb
+            for ((i, a) in all.withIndex()) a.copyInto(out, i * frames)
+            return out
+        }
+
+        companion object {
+            /** How many arrays [packed] holds: six, then four bands' flux and four bands' level. */
+            const val ARRAYS = 14
+
+            /** [packed]'s arrays back, or null when it isn't [ARRAYS] runs of the same length. */
+            fun unpack(packed: FloatArray): Features? {
+                if (packed.size % ARRAYS != 0) return null
+                val n = packed.size / ARRAYS
+                fun run(i: Int) = packed.copyOfRange(i * n, (i + 1) * n)
+                return Features(n, run(0), run(1), run(2), run(3), run(4), run(5), Array(4) { run(6 + it) }, Array(4) { run(10 + it) })
+            }
+        }
+    }
+
+    /** The frames [features] measures in [samples] samples. */
+    fun frameCount(samples: Int): Int = if (samples < FRAME) 0 else (samples - FRAME) / HOP + 1
+
+    /**
+     * What [pcm] (mono, -1..1, at [sampleRate]) holds: its onsets, times in ms from the audio's
+     * own start, and its loudness every [HOP] samples, in dB. [engine] measures the frames when
+     * given (the Android app's native one); otherwise, or when it can't, [features] does.
+     */
+    fun hear(pcm: FloatArray, sampleRate: Int, engine: ((FloatArray, Int) -> Features?)? = null): Heard {
+        val measured = engine?.let { runCatching { it(pcm, sampleRate) }.getOrNull() }
+            ?.takeIf { it.frames == frameCount(pcm.size) }
+            ?: features(pcm, sampleRate)
+        return decide(measured, sampleRate)
+    }
+
+    /** [Features] of [pcm] at [sampleRate], in Kotlin. */
+    fun features(pcm: FloatArray, sampleRate: Int): Features {
+        val frames = frameCount(pcm.size)
         val window = FloatArray(FRAME) { (0.5 - 0.5 * cos(2 * PI * it / (FRAME - 1))).toFloat() }
         val binHz = sampleRate.toFloat() / FRAME
-        val bandBins = IntArray(BAND_HZ.size) { (BAND_HZ[it] / binHz).toInt().coerceIn(1, FRAME / 2) }
-        // Lows, low mids, mids, highs: [BAND_HZ] 0-1, 1-2, 2-3, 4-5 (3-4 is left out between snares and hats).
-        val bands = arrayOf(0 to 1, 1 to 2, 2 to 3, 4 to 5).map { (a, b) -> bandBins[a] until bandBins[b] }
+        val bandBins = bandBins(sampleRate)
+        val bands = bandRanges(bandBins)
         val flux = Array(bands.size) { FloatArray(frames) }
         val bandDb = Array(bands.size) { FloatArray(frames) }
         val loudness = FloatArray(frames)
@@ -116,27 +166,32 @@ object AudioOnsetAnalyzer {
         val riseTonal = FloatArray(frames)
         val riseEnergy = FloatArray(frames)
         val rises = FloatArray(FRAME / 2)
-        val re = FloatArray(FRAME)
-        val im = FloatArray(FRAME)
+        val windowed = FloatArray(FRAME)
+        val re = FloatArray(FRAME / 2)
+        val im = FloatArray(FRAME / 2)
+        // Each bin's log magnitude, and its magnitude, now and in the frame before.
         var last = FloatArray(FRAME / 2)
         var now = FloatArray(FRAME / 2)
-        val fft = Fft(FRAME)
+        var lastMag = FloatArray(FRAME / 2)
+        var nowMag = FloatArray(FRAME / 2)
+        val fft = RealFft(FRAME)
         for (f in 0 until frames) {
             val start = f * HOP
             var energy = 0.0
             for (i in 0 until FRAME) {
                 val x = pcm[start + i]
                 energy += x * x
-                re[i] = x * window[i]
-                im[i] = 0f
+                windowed[i] = x * window[i]
             }
             loudness[f] = (10 * log10(energy / FRAME + 1e-10)).toFloat()
-            fft.transform(re, im)
+            fft.transform(windowed, re, im)
             var weighted = 0.0
             var total = 0.0
             for (k in 0 until FRAME / 2) {
                 val power = re[k] * re[k] + im[k] * im[k]
-                now[k] = ln(1f + 100f * sqrt(power))
+                val mag = sqrt(power)
+                nowMag[k] = mag
+                now[k] = ln(1f + 100f * mag)
                 weighted += k * power
                 total += power
             }
@@ -150,7 +205,7 @@ object AudioOnsetAnalyzer {
                 var riseLow = 0.0
                 var upper = 0
                 for (k in 1 until FRAME / 2) {
-                    val r = max(0f, (exp(now[k]) - exp(last[k])) / 100f)
+                    val r = max(0f, nowMag[k] - lastMag[k])
                     val p = (r * r).toDouble()
                     riseTotal += p
                     riseWeighted += k * p
@@ -160,11 +215,9 @@ object AudioOnsetAnalyzer {
                 if (riseTotal > 0) {
                     riseCentroid[f] = (riseWeighted / riseTotal * binHz).toFloat()
                     riseLowShare[f] = (riseLow / riseTotal).toFloat()
-                    java.util.Arrays.sort(rises, 0, upper)
-                    val top = max(1, upper / 20)
-                    var topSum = 0.0
                     var upperSum = 0.0
-                    for (k in 0 until upper) { upperSum += rises[k]; if (k >= upper - top) topSum += rises[k] }
+                    for (k in 0 until upper) upperSum += rises[k]
+                    val topSum = sumOfLargest(rises, upper, max(1, upper / 20))
                     riseTonal[f] = if (upperSum > 0) (topSum / upperSum).toFloat() else 0f
                 }
             }
@@ -177,15 +230,65 @@ object AudioOnsetAnalyzer {
                 for ((b, range) in bands.withIndex()) {
                     var rise = 0f
                     for (k in range) rise += max(0f, now[k] - last[k])
-                    flux[b][f] = rise / (range.last - range.first + 1)
+                    flux[b][f] = rise / max(1, range.last - range.first + 1)
                 }
             }
-            val t = last; last = now; now = t
+            var t = last; last = now; now = t
+            t = lastMag; lastMag = nowMag; nowMag = t
         }
+        return Features(frames, loudness, centroid, riseCentroid, riseLowShare, riseTonal, riseEnergy, flux, bandDb)
+    }
 
+    /** The FFT bins at [BAND_HZ]'s edges for [sampleRate]. */
+    fun bandBins(sampleRate: Int): IntArray {
+        val binHz = sampleRate.toFloat() / FRAME
+        return IntArray(BAND_HZ.size) { (BAND_HZ[it] / binHz).toInt().coerceIn(1, FRAME / 2) }
+    }
+
+    // Lows, low mids, mids, highs: [BAND_HZ] 0-1, 1-2, 2-3, 4-5 (3-4 is left out between snares and hats).
+    private fun bandRanges(bandBins: IntArray): List<IntRange> =
+        arrayOf(0 to 1, 1 to 2, 2 to 3, 4 to 5).map { (a, b) -> bandBins[a] until bandBins[b] }
+
+    /** The sum of the [k] largest of [a]'s first [n] values (which it reorders), by selection, not a sort. */
+    private fun sumOfLargest(a: FloatArray, n: Int, k: Int): Double {
+        if (n <= 0) return 0.0
+        val want = (n - k).coerceIn(0, n - 1)
+        var lo = 0
+        var hi = n - 1
+        // Quickselect: afterwards a[want] is where a sort would put it, the larger ones after it.
+        while (lo < hi) {
+            val pivot = a[(lo + hi) ushr 1]
+            var i = lo
+            var j = hi
+            while (i <= j) {
+                while (a[i] < pivot) i++
+                while (a[j] > pivot) j--
+                if (i <= j) {
+                    val t = a[i]; a[i] = a[j]; a[j] = t
+                    i++; j--
+                }
+            }
+            if (want <= j) hi = j else if (want >= i) lo = i else break
+        }
+        var sum = 0.0
+        for (x in want until n) sum += a[x]
+        return sum
+    }
+
+    /** The onsets in [m]'s measurements of audio at [sampleRate]. */
+    private fun decide(m: Features, sampleRate: Int): Heard {
+        val frames = m.frames
+        val loudness = m.loudness
+        val riseCentroid = m.riseCentroid
+        val riseLowShare = m.riseLowShare
+        val riseTonal = m.riseTonal
+        val riseEnergy = m.riseEnergy
+        val bands = m.flux.indices
+        // A frame's loudness is measured at its middle: its start plus half a frame.
+        val offsetMs = 1000f * FRAME / 2 / sampleRate
         val loud = percentile(loudness, 0.95f)
-        val brightZ = standardised(centroid)
-        val peaks = Array(bands.size) { b -> peaks(flux[b], bandDb[b]) }
+        val brightZ = standardised(m.centroid)
+        val peaks = Array(bands.count()) { b -> peaks(m.flux[b], m.bandDb[b]) }
         val marks = ArrayList<Pair<Int, HeardOnset.Kind>>()
         fun level(f: Int) = ((loudness[f] - (loud - QUIET_DB)) / QUIET_DB).coerceIn(0f, 1f)
         // Every frame some band starts a sound in, sorted; one a frame after another is the same sound.
@@ -209,8 +312,6 @@ object AudioOnsetAnalyzer {
         marks.sortWith(compareBy({ it.first }, { it.second.ordinal }))
 
         val msPerFrame = 1000f * HOP / sampleRate
-        // The middle of the frame is where its sound is: its start plus half a frame.
-        val offsetMs = 1000f * FRAME / 2 / sampleRate
         val onsetLagMs = ONSET_LAG * 1000f / sampleRate
         val onsets = ArrayList<HeardOnset>()
         for ((f, kind) in marks) {
@@ -376,6 +477,39 @@ object AudioOnsetAnalyzer {
         for (e in x) v += (e - mean) * (e - mean)
         val sd = sqrt(v / x.size).takeIf { it > 1e-9 } ?: 1.0
         return FloatArray(x.size) { ((x[it] - mean) / sd).toFloat() }
+    }
+
+    /**
+     * The spectrum of [n] real samples from a complex FFT half the size: the samples packed two to
+     * a point (even ones real, odd ones imaginary), transformed, then unpacked into the first
+     * `n / 2` bins. The same bins a full complex FFT gives, for half the work.
+     */
+    private class RealFft(n: Int) {
+        private val m = n / 2
+        private val half = Fft(m)
+        private val wr = FloatArray(m) { cos(2 * PI * it / n).toFloat() }
+        private val wi = FloatArray(m) { sin(2 * PI * it / n).toFloat() }
+        private val zr = FloatArray(m)
+        private val zi = FloatArray(m)
+
+        /** Bins `0 until n / 2` of [x]'s spectrum into [re] and [im]. */
+        fun transform(x: FloatArray, re: FloatArray, im: FloatArray) {
+            for (i in 0 until m) {
+                zr[i] = x[2 * i]
+                zi[i] = x[2 * i + 1]
+            }
+            half.transform(zr, zi)
+            for (k in 0 until m) {
+                val j = if (k == 0) 0 else m - k
+                // The even samples' spectrum, and the odd ones', from the packed one.
+                val er = 0.5f * (zr[k] + zr[j])
+                val ei = 0.5f * (zi[k] - zi[j])
+                val or = 0.5f * (zi[k] + zi[j])
+                val oi = -0.5f * (zr[k] - zr[j])
+                re[k] = er + wr[k] * or + wi[k] * oi
+                im[k] = ei + wr[k] * oi - wi[k] * or
+            }
+        }
     }
 
     /** An in-place radix-2 FFT of a fixed power-of-two size. */

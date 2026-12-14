@@ -54,6 +54,7 @@ com/tx24/spicyplayer/lyrics/spicy/canvas/kawarp/KawarpBackground.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/kawarp/KawarpBlurCore.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/kawarp/KawarpEngine.kt
 com/tx24/spicyplayer/lyrics/spicy/parser/LetterSynthesizer.kt
+com/tx24/spicyplayer/nativecore/SpicyNative.kt
 com/tx24/spicyplayer/overlay/OverlayColor.kt
 com/tx24/spicyplayer/overlay/OverlayContent.kt
 com/tx24/spicyplayer/overlay/StatusBarLyrics.kt

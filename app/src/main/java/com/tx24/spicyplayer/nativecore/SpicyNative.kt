@@ -1,0 +1,66 @@
+package com.tx24.spicyplayer.nativecore
+
+import com.tx24.spicyplayer.haptics.AudioOnsetAnalyzer
+import timber.log.Timber
+
+/**
+ * The app's native library (Rust, in `native/`): the number crunching worth doing outside the
+ * Java runtime. Every function here has a Kotlin twin giving the same results, so when the
+ * library isn't in the APK or won't load (a build without Rust, an odd device), callers get
+ * null or false and use the twin.
+ */
+object SpicyNative {
+    /** The library version these calls expect: `VERSION` in `native/src/lib.rs`. */
+    private const val EXPECTED_VERSION = 1
+
+    @Volatile private var state: Boolean? = null
+
+    /** Whether the library loaded (tried once, on first use). */
+    val available: Boolean
+        get() = state ?: synchronized(this) { state ?: tryLoad(null).also { state = it } }
+
+    /**
+     * Loads the library from [path] instead of the APK: for tests on a computer, which build it
+     * for themselves. Returns whether it loaded.
+     */
+    fun loadFrom(path: String): Boolean = synchronized(this) { tryLoad(path).also { state = it } }
+
+    private fun tryLoad(path: String?): Boolean = try {
+        if (path == null) System.loadLibrary("spicy_native") else System.load(path)
+        val version = version()
+        if (version != EXPECTED_VERSION) Timber.tag("SpicyNative").w("library is version %d, wanted %d", version, EXPECTED_VERSION)
+        version == EXPECTED_VERSION
+    } catch (e: Throwable) {
+        // UnsatisfiedLinkError (no library for this phone) or a library from another build.
+        Timber.tag("SpicyNative").i("native library not used: %s", e.message)
+        false
+    }
+
+    /** [AudioOnsetAnalyzer.Features] of [pcm] at [sampleRate], natively; null to use the Kotlin. */
+    fun audioFeatures(pcm: FloatArray, sampleRate: Int): AudioOnsetAnalyzer.Features? {
+        if (!available) return null
+        val packed = try {
+            features(pcm, sampleRate)
+        } catch (e: Throwable) {
+            Timber.tag("SpicyNative").w(e, "features failed")
+            null
+        } ?: return null
+        return AudioOnsetAnalyzer.Features.unpack(packed)
+    }
+
+    /** Blurs [pixels] (ARGB) in place as `StackBlur` does; false to use the Kotlin. */
+    fun blurPixels(pixels: IntArray, width: Int, height: Int, radius: Int, iterations: Int): Boolean {
+        if (!available) return false
+        return try {
+            boxBlur(pixels, width, height, radius, iterations)
+        } catch (e: Throwable) {
+            Timber.tag("SpicyNative").w(e, "boxBlur failed")
+            false
+        }
+    }
+
+    // The library's functions, named as `native/src/lib.rs` exports them.
+    @JvmStatic private external fun version(): Int
+    @JvmStatic private external fun features(pcm: FloatArray, sampleRate: Int): FloatArray?
+    @JvmStatic private external fun boxBlur(pixels: IntArray, width: Int, height: Int, radius: Int, iterations: Int): Boolean
+}

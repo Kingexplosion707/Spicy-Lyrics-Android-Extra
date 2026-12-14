@@ -1,3 +1,6 @@
+import java.io.ByteArrayOutputStream
+import javax.inject.Inject
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -7,6 +10,131 @@ plugins {
 val BASE_VERSION_CODE = 34
 /** The run number of an optimised build from main (android-ci.yml), else null. */
 val plusBuild: Int? = System.getenv("PLUS_BUILD")?.toIntOrNull()
+
+// The native library (Rust, in native/): the number crunching for the haptics heard from a song's
+// own audio and for the background blur. Built for each phone ABI into build/rust/jniLibs and
+// packed into the APK; every function has a Kotlin twin, so a build without Rust (no cargo or
+// no NDK on this computer) still works, only slower. CI builds must include it.
+val rustJniLibs = layout.buildDirectory.dir("rust/jniLibs")
+val rustRequired = System.getenv("CI") != null
+
+/** Builds `native/` with Cargo: for each phone ABI, or for this computer (the unit tests). */
+abstract class CargoBuild @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val sources: ConfigurableFileCollection
+    @get:Internal abstract val crateDir: DirectoryProperty
+    @get:Internal abstract val targetDir: DirectoryProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    /** Android ABI to Rust target; empty builds for this computer (and runs the Rust tests). */
+    @get:Input abstract val abis: MapProperty<String, String>
+    @get:Input abstract val minSdk: Property<Int>
+    @get:Input abstract val required: Property<Boolean>
+    @get:Internal abstract val sdkDir: Property<String>
+
+    private fun fail(message: String) {
+        if (required.get()) throw GradleException("$message (needed for CI builds)")
+        logger.warn("Spicy native library skipped: $message. The app uses its Kotlin versions instead.")
+    }
+
+    private fun tool(name: String): String? {
+        val exe = if (System.getProperty("os.name").startsWith("Windows")) "$name.exe" else name
+        val home = File(System.getProperty("user.home"), ".cargo/bin/$exe")
+        if (home.isFile) return home.path
+        return System.getenv("PATH").orEmpty().split(File.pathSeparator).map { File(it, exe) }.firstOrNull { it.isFile }?.path
+    }
+
+    /** The NDK: the environment's (CI images set these), else the newest under the SDK. */
+    private fun ndk(): File? {
+        listOf("ANDROID_NDK_HOME", "ANDROID_NDK_ROOT", "ANDROID_NDK_LATEST_HOME", "ANDROID_NDK")
+            .mapNotNull { System.getenv(it)?.takeIf(String::isNotBlank) }.map(::File).firstOrNull { it.isDirectory }?.let { return it }
+        return File(sdkDir.get(), "ndk").listFiles()?.filter { it.isDirectory }
+            ?.maxByOrNull { dir -> dir.name.split('.').map { it.toIntOrNull() ?: 0 }.fold(0L) { acc, part -> acc * 100_000 + part } }
+    }
+
+    @TaskAction fun build() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        val cargo = tool("cargo") ?: return fail("cargo not found")
+        val manifest = crateDir.file("Cargo.toml").get().asFile.path
+        val target = targetDir.get().asFile.path
+        if (abis.get().isEmpty()) {
+            // This computer: the Rust tests, then the library the Kotlin tests compare against.
+            for (args in listOf(listOf("test"), listOf("build"))) {
+                exec.exec { commandLine(listOf(cargo) + args + listOf("--release", "--locked", "--manifest-path", manifest, "--target-dir", target)) }
+            }
+            val name = System.mapLibraryName("spicy_native")
+            File(target, "release/$name").copyTo(File(out, name), overwrite = true)
+            return
+        }
+        val ndk = ndk() ?: return fail("Android NDK not found (install it from the SDK Manager)")
+        val host = when {
+            System.getProperty("os.name").startsWith("Windows") -> "windows-x86_64"
+            System.getProperty("os.name").startsWith("Mac") -> "darwin-x86_64"
+            else -> "linux-x86_64"
+        }
+        val bin = File(ndk, "toolchains/llvm/prebuilt/$host/bin")
+        if (!bin.isDirectory) return fail("no LLVM toolchain in ${ndk.path}")
+        // Rust's Android targets, added once.
+        tool("rustup")?.let { rustup ->
+            val installed = ByteArrayOutputStream()
+            exec.exec { commandLine(rustup, "target", "list", "--installed"); standardOutput = installed }
+            val missing = abis.get().values.filter { it !in installed.toString().lines() }
+            if (missing.isNotEmpty()) exec.exec { commandLine(listOf(rustup, "target", "add") + missing) }
+        }
+        for ((abi, triple) in abis.get()) {
+            val clangTriple = if (triple.startsWith("armv7")) "armv7a-linux-androideabi" else triple
+            val suffix = if (host.startsWith("windows")) ".cmd" else ""
+            val linker = File(bin, "$clangTriple${minSdk.get()}-clang$suffix")
+            if (!linker.isFile) return fail("no ${linker.name} in the NDK")
+            val key = triple.uppercase().replace('-', '_')
+            exec.exec {
+                commandLine(cargo, "build", "--release", "--locked", "--manifest-path", manifest, "--target-dir", target, "--target", triple)
+                environment("CARGO_TARGET_${key}_LINKER", linker.path)
+                // 16 KB pages: Android 15+ phones may use them, and a library aligned for 4 KB won't load there.
+                environment("CARGO_TARGET_${key}_RUSTFLAGS", "-C link-arg=-Wl,-z,max-page-size=16384")
+            }
+            File(target, "$triple/release/libspicy_native.so").copyTo(File(out, "$abi/libspicy_native.so"), overwrite = true)
+        }
+    }
+}
+
+val nativeSources = rootProject.fileTree("native") { include("Cargo.toml", "Cargo.lock", "src/**") }
+val sdkDirectory = providers.provider {
+    val local = rootProject.file("local.properties")
+    val fromFile = if (!local.isFile) null else local.readLines().firstOrNull { it.startsWith("sdk.dir=") }?.substringAfter('=')
+    fromFile ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: ""
+}
+
+val buildRustLibs = tasks.register<CargoBuild>("buildRustLibs") {
+    description = "Builds the native library (native/) for each phone ABI."
+    sources.from(nativeSources)
+    crateDir.set(rootProject.layout.projectDirectory.dir("native"))
+    targetDir.set(layout.buildDirectory.dir("rust/target"))
+    outputDir.set(rustJniLibs)
+    abis.set(mapOf("arm64-v8a" to "aarch64-linux-android", "armeabi-v7a" to "armv7-linux-androideabi", "x86_64" to "x86_64-linux-android"))
+    minSdk.set(23)
+    required.set(rustRequired)
+    sdkDir.set(sdkDirectory)
+}
+
+val buildRustHost = tasks.register<CargoBuild>("buildRustHost") {
+    description = "Runs the native library's tests and builds it for this computer, for the Kotlin tests."
+    sources.from(nativeSources)
+    crateDir.set(rootProject.layout.projectDirectory.dir("native"))
+    targetDir.set(layout.buildDirectory.dir("rust/target"))
+    outputDir.set(layout.buildDirectory.dir("rust/host"))
+    abis.set(emptyMap())
+    minSdk.set(23)
+    required.set(rustRequired)
+    sdkDir.set(sdkDirectory)
+}
+
+tasks.named("preBuild") { dependsOn(buildRustLibs) }
+tasks.withType<Test>().configureEach {
+    dependsOn(buildRustHost)
+    // NativeParityTest loads it from here; without it (no cargo) that test skips.
+    systemProperty("spicy.native.host", layout.buildDirectory.dir("rust/host").get().asFile.path)
+}
 
 android {
     namespace = "com.tx24.spicyplayer"
@@ -129,6 +257,9 @@ android {
     }
 
     packaging.resources.excludes += "/META-INF/{CONTRIBUTORS.md,LICENSE.md,NOTICE.md,README.md}"
+    // The native library comes out of Cargo already stripped: nothing for the NDK to do.
+    packaging.jniLibs.keepDebugSymbols += "**/libspicy_native.so"
+    sourceSets.getByName("main").jniLibs.directories.add(rustJniLibs.get().asFile.path)
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true

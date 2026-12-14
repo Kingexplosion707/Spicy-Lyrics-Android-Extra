@@ -1,0 +1,22 @@
+[package]
+name = "spicy-native"
+version = "0.1.0"
+edition = "2021"
+description = "Spicy Lyrics Plus's native number crunching: the song-audio analysis behind the haptics, and the background blur."
+license = "AGPL-3.0-only"
+publish = false
+
+[lib]
+name = "spicy_native"
+# cdylib: the shared library the Android app loads; rlib: so the tests below can call it.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Plain bindings to jni.h, nothing else.
+jni-sys = "=0.3.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
