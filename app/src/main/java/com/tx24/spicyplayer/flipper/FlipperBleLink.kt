@@ -29,6 +29,10 @@ import java.util.UUID
  * link counts as connected only once the Spicy Lyrics app on the Flipper has the channel: then the
  * Flipper reports its remote control as off. Otherwise it lets go and looks again a little later.
  *
+ * A known Flipper that doesn't answer (off, or out of reach) is left to Android's background
+ * connection, which waits at little cost and connects once it's back, rather than trying again
+ * and again, each try holding the radio for half a minute.
+ *
  * Needs the nearby devices permission ([FlipperService.permissions]). Callbacks on the main thread.
  */
 @SuppressLint("MissingPermission")
@@ -50,6 +54,10 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
     private var writing = false
     private val incoming = StringBuilder()
     private var retryMs = RETRY_MIN_MS
+    /** The open connection was made with autoConnect: Android waits for the Flipper to come back. */
+    private var waiting = false
+    /** The open connection got as far as connected at least once. */
+    private var reached = false
 
     private val retry = Runnable { connect() }
     private val stopScan = Runnable { endScan(); scheduleRetry() }
@@ -138,12 +146,25 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
         runCatching { adapter?.bluetoothLeScanner?.stopScan(scanCallback) }
     }
 
-    private fun open(target: BluetoothDevice) {
+    private fun open(target: BluetoothDevice, auto: Boolean = false) {
         val opened = runCatching {
-            if (Build.VERSION.SDK_INT >= 23) target.connectGatt(app, false, callback, BluetoothDevice.TRANSPORT_LE)
-            else target.connectGatt(app, false, callback)
+            if (Build.VERSION.SDK_INT >= 23) target.connectGatt(app, auto, callback, BluetoothDevice.TRANSPORT_LE)
+            else target.connectGatt(app, auto, callback)
         }.getOrNull()
-        if (opened == null) scheduleRetry() else gatt = opened
+        if (opened == null) {
+            scheduleRetry()
+        } else {
+            gatt = opened
+            waiting = auto
+            reached = false
+        }
+    }
+
+    /** The Flipper didn't answer: let Android connect to it in the background whenever it's back. */
+    private fun waitFor(target: BluetoothDevice) {
+        close()
+        main.removeCallbacks(retry)
+        open(target, auto = true)
     }
 
     private fun scheduleRetry() {
@@ -163,6 +184,8 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
         runCatching { gatt?.disconnect() }
         runCatching { gatt?.close() }
         gatt = null
+        waiting = false
+        reached = false
         if (wasReady) onConnected(false)
     }
 
@@ -180,9 +203,15 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
             main.post {
                 if (g != gatt) return@post
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    reached = true
                     if (!g.requestMtu(MTU)) g.discoverServices()
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                    letGo(slowly = false)
+                    if (!reached && !waiting && adapter?.isEnabled == true) {
+                        Log.i(TAG, "Flipper not answering (status $status); waiting for it in the background")
+                        waitFor(g.device)
+                    } else {
+                        letGo(slowly = false)
+                    }
                 }
             }
         }

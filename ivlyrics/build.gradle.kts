@@ -1,6 +1,8 @@
 // ivLyrics Android's shared library (github.com/ivLis-Studio/ivLyrics-Android, shared/), brought in
 // as it is. Spicy calls it only through SpicyBridge. Local changes: this build file (no Local AI
-// native build step), no src/main/cpp, no launcher icons. IVLYRICS_REF in .github/ivlyrics.env is
+// native build step), no src/main/cpp, no launcher icons, and every connection opened through
+// IvLisBackend.open(), which refuses ivLis Studio's own servers as they asked (issue #61;
+// IvLisBackendTest checks it). IVLYRICS_REF in .github/ivlyrics.env is
 // the release it was taken from.
 plugins {
     id("com.android.library")

@@ -165,7 +165,7 @@ final class CloudSettingsRepository {
             String languageTag,
             String appVersion
     ) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(endpoint));
         connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
         connection.setReadTimeout(READ_TIMEOUT_MS);
         connection.setRequestMethod(method);

@@ -3784,7 +3784,7 @@ final class AiLyricsRepository {
     }
 
     private String getText(String endpoint, Map<String, String> headers) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(endpoint));
         connection.setRequestMethod("GET");
         connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
         connection.setReadTimeout(READ_TIMEOUT_MS);
@@ -3912,7 +3912,7 @@ final class AiLyricsRepository {
             Map<String, String> headers,
             boolean sse
     ) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(endpoint));
         connection.setRequestMethod("POST");
         connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
         connection.setReadTimeout(READ_TIMEOUT_MS);

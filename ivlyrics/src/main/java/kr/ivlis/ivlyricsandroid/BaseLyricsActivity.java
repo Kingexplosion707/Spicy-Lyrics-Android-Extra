@@ -14205,7 +14205,7 @@ public class BaseLyricsActivity extends Activity implements
         HttpURLConnection connection = null;
         try {
             URL releaseUrl = UpdatePackageVerifier.requireReleaseAssetUrl(info.apkDownloadUrl);
-            connection = (HttpURLConnection) releaseUrl.openConnection();
+            connection = (HttpURLConnection) IvLisBackend.open(releaseUrl);
             connection.setConnectTimeout(10_000);
             connection.setReadTimeout(30_000);
             connection.setRequestMethod("GET");
@@ -14945,7 +14945,7 @@ public class BaseLyricsActivity extends Activity implements
             try {
                 URL url = new URL(rawUrl.trim());
                 if (!"https".equalsIgnoreCase(url.getProtocol()) && !"http".equalsIgnoreCase(url.getProtocol())) return;
-                connection = (HttpURLConnection) url.openConnection();
+                connection = (HttpURLConnection) IvLisBackend.open(url);
                 connection.setConnectTimeout(8_000);
                 connection.setReadTimeout(12_000);
                 connection.setInstanceFollowRedirects(true);
@@ -16783,7 +16783,7 @@ public class BaseLyricsActivity extends Activity implements
 
     private String fetchSyncContributorProfileUrl(String userHash, String fallbackUrl) throws Exception {
         URL endpoint = new URL(CREATOR_PROFILE_ENDPOINT + "?userHash=" + Uri.encode(userHash));
-        HttpURLConnection connection = (HttpURLConnection) endpoint.openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(endpoint);
         connection.setConnectTimeout(8_000);
         connection.setReadTimeout(12_000);
         connection.setRequestMethod("GET");

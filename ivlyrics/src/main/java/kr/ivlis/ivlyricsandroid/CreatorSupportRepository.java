@@ -199,7 +199,7 @@ final class CreatorSupportRepository {
     }
 
     private JSONObject getJson(String endpoint) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(endpoint));
         connection.setConnectTimeout(4_000);
         connection.setReadTimeout(6_000);
         connection.setRequestMethod("GET");

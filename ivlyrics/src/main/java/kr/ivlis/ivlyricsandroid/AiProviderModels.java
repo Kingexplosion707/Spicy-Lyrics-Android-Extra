@@ -91,7 +91,7 @@ final class AiProviderModels {
     }
 
     private static JSONObject request(String provider, String endpoint, String apiKey) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(endpoint));
         connection.setRequestMethod("GET");
         connection.setConnectTimeout(12_000);
         connection.setReadTimeout(12_000);

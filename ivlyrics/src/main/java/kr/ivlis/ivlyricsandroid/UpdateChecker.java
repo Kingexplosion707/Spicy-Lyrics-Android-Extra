@@ -174,7 +174,7 @@ final class UpdateChecker {
     private String readUrl(String url) throws IOException {
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(url).openConnection();
+            connection = (HttpURLConnection) IvLisBackend.open(new URL(url));
             connection.setConnectTimeout(10_000);
             connection.setReadTimeout(20_000);
             connection.setRequestMethod("GET");

@@ -422,7 +422,7 @@ final class KeylessTranslationProviders {
             Map<String, String> headers,
             String body
     ) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(endpoint));
         connection.setConnectTimeout(REQUEST_TIMEOUT_MS);
         connection.setReadTimeout(REQUEST_TIMEOUT_MS);
         connection.setInstanceFollowRedirects(true);

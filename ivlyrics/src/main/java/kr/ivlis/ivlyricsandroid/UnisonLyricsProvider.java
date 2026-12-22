@@ -188,7 +188,7 @@ final class UnisonLyricsProvider {
     private static HttpResult get(String endpoint) throws Exception {
         URL url = URI.create(endpoint).toURL();
         RequestCancellation.check();
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(url);
         try (RequestCancellation.AutoCloseableConnection registration = RequestCancellation.register(connection)) {
             connection.setConnectTimeout(REQUEST_TIMEOUT_MS);
             connection.setReadTimeout(REQUEST_TIMEOUT_MS);

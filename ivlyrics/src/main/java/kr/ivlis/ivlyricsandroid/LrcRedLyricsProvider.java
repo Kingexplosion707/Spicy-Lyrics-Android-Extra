@@ -184,8 +184,8 @@ final class LrcRedLyricsProvider {
     static List<LyricsLine> requestWordSync(String recordIsrc) throws Exception {
         String isrc = normalizeIsrc(recordIsrc);
         if (isrc.isEmpty()) throw new IllegalArgumentException("Missing lrc.red recording");
-        HttpURLConnection connection = (HttpURLConnection) URI.create(API_BASE + "/s/" + urlEncode(isrc) + "/sync")
-                .toURL().openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(URI.create(API_BASE + "/s/" + urlEncode(isrc) + "/sync")
+                .toURL());
         try {
             connection.setConnectTimeout(REQUEST_TIMEOUT_MS);
             connection.setReadTimeout(WORD_SYNC_TIMEOUT_MS);
@@ -427,7 +427,7 @@ final class LrcRedLyricsProvider {
 
     private static HttpResult get(String endpoint) throws Exception {
         RequestCancellation.check();
-        HttpURLConnection connection = (HttpURLConnection) URI.create(endpoint).toURL().openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(URI.create(endpoint).toURL());
         try (RequestCancellation.AutoCloseableConnection registration = RequestCancellation.register(connection)) {
             connection.setConnectTimeout(REQUEST_TIMEOUT_MS);
             connection.setReadTimeout(REQUEST_TIMEOUT_MS);

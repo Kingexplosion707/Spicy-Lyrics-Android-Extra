@@ -43,7 +43,7 @@ final class LocalAiDownloader {
     private volatile HttpURLConnection active;
 
     LocalAiDownloader(Connector connector) {
-        this.connector = connector == null ? url -> (HttpURLConnection) url.openConnection() : connector;
+        this.connector = connector == null ? url -> (HttpURLConnection) IvLisBackend.open(url) : connector;
     }
 
     static File partialFile(File target) {

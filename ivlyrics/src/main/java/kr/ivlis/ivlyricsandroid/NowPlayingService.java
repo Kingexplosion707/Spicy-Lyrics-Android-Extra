@@ -687,7 +687,7 @@ public final class NowPlayingService extends NotificationListenerService {
         HttpURLConnection connection = null;
         try {
             URL url = new URL(urlValue);
-            connection = (HttpURLConnection) url.openConnection();
+            connection = (HttpURLConnection) IvLisBackend.open(url);
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(7000);
             connection.setInstanceFollowRedirects(true);

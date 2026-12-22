@@ -1440,7 +1440,7 @@ final class OpenLyricsProvider {
     private static HttpResult get(String endpoint) throws Exception {
         URL url = URI.create(endpoint).toURL();
         RequestCancellation.check();
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(url);
         try (RequestCancellation.AutoCloseableConnection registration = RequestCancellation.register(connection)) {
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(REQUEST_TIMEOUT_MS);

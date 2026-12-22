@@ -124,6 +124,7 @@ Modified by Behnoud.
 ### Lyrics sources
 - **Media apps** (Sources): a switch for each app seen playing. One switched off is never followed anywhere in the app; film and TV apps start off, so a show gets no made-up lyrics.
 - **Live captions** (off by default): when no lyrics source has the song, the captions of its YouTube video, word-timed from YouTube's automatic captions and re-cut at sentence ends (`network/data/providers/YouTubeLiveCaptions.kt`). Turned on in Settings → Sources or from the no-lyrics notice, after a disclosure of what is sent.
+- The ivLyrics source no longer contacts ivLis Studio's servers (`lyrics.api.ivl.is`, `discord.ivl.is`, `ivlis.kr`), as they asked: its community syncs, OpenDB, creator profiles, cloud settings and music-video lookups are off, and its other sources still work (`ivlyrics/.../IvLisBackend.java`).
 
 ### Performance
 - **Native code in Rust** (`native/`, the `spicy_native` library in the APK for arm64, 32-bit ARM and x86_64, 16 KB pages): the haptics' song-audio analysis and the background blur run there, called through JNI from `nativecore/SpicyNative.kt`. Each has a Kotlin twin with the same results (a test compares them on every build), used when the library isn't loaded. A three-minute song is analysed about 5× faster than before (the Kotlin twin, also used by the desktop app, about 2×: a half-size FFT for the real-valued audio, no sort or exp per frame), and the blur runs row by row with a lookup in place of divisions (about 2–3×).

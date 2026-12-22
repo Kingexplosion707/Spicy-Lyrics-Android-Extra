@@ -206,7 +206,7 @@ final class YouTubeBackgroundRepository {
     }
 
     private String get(String url) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(url));
         connection.setConnectTimeout(10_000);
         connection.setReadTimeout(16_000);
         connection.setRequestMethod("GET");

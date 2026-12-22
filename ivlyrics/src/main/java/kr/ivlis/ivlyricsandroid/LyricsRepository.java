@@ -3863,7 +3863,7 @@ final class LyricsRepository {
     private String get(String url, Map<String, String> headers, Map<String, String> responseHeaders) throws IOException {
         URL parsedUrl = URI.create(url).toURL();
         RequestCancellation.check();
-        HttpURLConnection connection = (HttpURLConnection) parsedUrl.openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(parsedUrl);
         try (RequestCancellation.AutoCloseableConnection registration = RequestCancellation.register(connection)) {
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
@@ -3899,7 +3899,7 @@ final class LyricsRepository {
         byte[] body = encodeParams(params).getBytes(StandardCharsets.UTF_8);
         URL parsedUrl = URI.create(url).toURL();
         RequestCancellation.check();
-        HttpURLConnection connection = (HttpURLConnection) parsedUrl.openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(parsedUrl);
         try (RequestCancellation.AutoCloseableConnection registration = RequestCancellation.register(connection)) {
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
@@ -3941,7 +3941,7 @@ final class LyricsRepository {
 
         URL parsedUrl = URI.create(url).toURL();
         RequestCancellation.check();
-        HttpURLConnection connection = (HttpURLConnection) parsedUrl.openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(parsedUrl);
         try (RequestCancellation.AutoCloseableConnection registration = RequestCancellation.register(connection)) {
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);

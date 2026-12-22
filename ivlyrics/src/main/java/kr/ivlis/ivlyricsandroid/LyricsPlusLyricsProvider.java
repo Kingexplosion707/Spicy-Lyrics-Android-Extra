@@ -340,7 +340,7 @@ final class LyricsPlusLyricsProvider {
         long deadline = Math.min(stageDeadline,
                 System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(REQUEST_TIMEOUT_MS));
         checkRequest(request, attempt, deadline);
-        HttpURLConnection connection = (HttpURLConnection) new URL(requestUrl).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(requestUrl));
         ScheduledFuture<?> timeout = DEADLINES.schedule(attempt::cancel, remainingMs(deadline), TimeUnit.MILLISECONDS);
         try (RequestCancellation.AutoCloseableConnection registration = RequestCancellation.register(request, connection);
              RequestCancellation.AutoCloseableConnection mirrorRegistration = RequestCancellation.register(attempt, connection)) {

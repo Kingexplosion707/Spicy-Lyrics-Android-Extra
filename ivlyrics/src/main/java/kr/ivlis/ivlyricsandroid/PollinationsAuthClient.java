@@ -162,7 +162,7 @@ final class PollinationsAuthClient {
     }
 
     private HttpURLConnection openConnection(String endpoint, String method, String bearerToken) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) IvLisBackend.open(new URL(endpoint));
         connection.setConnectTimeout(10_000);
         connection.setReadTimeout(20_000);
         connection.setRequestMethod(method);
