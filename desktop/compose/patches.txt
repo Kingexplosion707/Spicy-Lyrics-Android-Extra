@@ -3,6 +3,9 @@
 # A pair whose text is no longer found fails the build.
 
 ## lyrics/spicy/canvas/kawarp/KawarpBackground.kt
+# FramePace: see the end of this file.
+-             withFrameNanos { now ->
++             com.tx24.spicyplayer.desktop.platform.FramePace.await()\n            withFrameNanos { now ->
 # A Skia runtime shader is rebuilt from its uniforms each frame.
 -     val shaderBrush = remember(shader) { ShaderBrush(shader) }
 +
@@ -13,6 +16,8 @@
 
 # Android's Canvas over a Compose canvas: androidCanvas (a desktop helper) in place of nativeCanvas.
 ## lyrics/spicy/canvas/DynamicBackgroundView.kt
+-             withFrameNanos { frameTimeNanos ->
++             com.tx24.spicyplayer.desktop.platform.FramePace.await()\n            withFrameNanos { frameTimeNanos ->
 - import androidx.compose.ui.graphics.nativeCanvas
 + import androidx.compose.ui.graphics.androidCanvas
 - canvas.nativeCanvas
@@ -92,3 +97,8 @@
 +         val name = if (rawName.isBlank() || rawName.equals("Phone", ignoreCase = true)) "this computer" else rawName
 -             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Phone speaker"
 +             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "this computer"
+
+# While the screen saver shows, everything draws on one 60-a-second pulse (FramePace).
+## lyrics/spicy/canvas/LyricsView.kt
+-                 withFrameNanos { frameTimeNanos ->
++                 com.tx24.spicyplayer.desktop.platform.FramePace.await()\n                withFrameNanos { frameTimeNanos ->

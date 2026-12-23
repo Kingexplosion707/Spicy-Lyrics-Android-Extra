@@ -21,6 +21,12 @@ Modified by Behnoud.
 - A status bar style that fills word by word; with Shizuku, the status bar clock hides while it shows.
 - Colour (presets or from the cover), glow and glow strength, text brightness, lyrics and backdrop opacity, size, width; hides in landscape and on the home screen.
 
+### Windows screen saver (`desktop/compose` `desktop/saver/`, `desktop/native/`) (December 2026)
+- Left alone for 5 minutes (adjustable) while music plays, the lyrics, cover and a dim clock fill the main screen over bars that follow the sound playing; the other screens show a big visualizer in the cover's colours. A key or the mouse ends it, or a minute without music. Not on battery (unless allowed), and never over something full screen.
+- Keeps the screen and computer awake while music plays, up to a minute after; opens quietly at sign-in; closing the window leaves the app in the tray. Each can be switched off under Settings → Device → Screen saver (the tray goes with the screen saver).
+- `desktop/native` is a small Rust library (sound capture, idle time, full-screen and battery checks). Building without Rust leaves the screen saver out.
+- Fixed: covers from Windows players weren't read (`media-sessions.ps1`).
+
 ### Always-on display (`aod/`)
 - **Off in a pocket** and **off face down** (on by default), and **off lying on its back** (off by default): the display goes dark and lets the screen turn off, and comes back by itself once the phone is out or turned over (the proximity and gravity sensors run only while the screen is off and it's waiting, for half an hour at most).
 - Smarter auto brightness: opens at the light it last settled on, brightens within a second when the light rises, dims only after the room has stayed darker for a few seconds (a hand over the sensor or a passing shadow no longer dims it), ignores small flickers, and while saving battery never goes past 60%.
