@@ -11,7 +11,7 @@ use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORI
 use windows::Win32::System::Power::*;
 use windows::Win32::System::StationsAndDesktops::{CloseDesktop, OpenInputDesktop, DESKTOP_CONTROL_FLAGS, DESKTOP_READOBJECTS};
 use windows::Win32::System::SystemServices::POWER_REQUEST_CONTEXT_VERSION;
-use windows::Win32::System::Threading::{GetCurrentProcessId, POWER_REQUEST_CONTEXT_SIMPLE_STRING, REASON_CONTEXT, REASON_CONTEXT_0};
+use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentProcessId, GetCurrentThreadId, POWER_REQUEST_CONTEXT_SIMPLE_STRING, REASON_CONTEXT, REASON_CONTEXT_0};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
 use windows::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -140,8 +140,23 @@ static BEFORE: AtomicIsize = AtomicIsize::new(0);
 #[no_mangle]
 pub extern "C" fn sl_take_focus(window: isize) {
     unsafe {
-        BEFORE.store(GetForegroundWindow().0 as isize, Ordering::Relaxed);
-        let _ = SetForegroundWindow(HWND(window as *mut _));
+        let front = GetForegroundWindow();
+        BEFORE.store(front.0 as isize, Ordering::Relaxed);
+        to_front(HWND(window as *mut _), front);
+    }
+}
+
+/// Windows refuses the front to a program nobody has just used (for some minutes after the last
+/// input), leaving the keys with the old window and the taskbar on top. Sharing the front
+/// window's input for a moment, it's allowed.
+unsafe fn to_front(window: HWND, front: HWND) {
+    if SetForegroundWindow(window).as_bool() && GetForegroundWindow() == window { return }
+    let (me, theirs) = (GetCurrentThreadId(), GetWindowThreadProcessId(front, None));
+    if theirs == 0 || theirs == me || IsHungAppWindow(front).as_bool() { return }
+    if AttachThreadInput(me, theirs, true).as_bool() {
+        let _ = BringWindowToTop(window);
+        let _ = SetForegroundWindow(window);
+        let _ = AttachThreadInput(me, theirs, false);
     }
 }
 

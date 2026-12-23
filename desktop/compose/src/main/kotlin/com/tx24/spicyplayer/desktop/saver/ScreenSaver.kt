@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 /**
  * The screen saver: once nobody has touched the computer for a while and music plays, the lyrics
  * fill the main screen and a visualizer the others ([SaverWindows]), until a key or the mouse.
+ * It only ever watches the music: it never plays, pauses or skips anything.
  * Also keeps the screen on while music plays. [run] does it all, for as long as the app is open.
  */
 internal class ScreenSaver(private val settings: SaverSettings = SaverSettings.shared) {
@@ -56,7 +57,7 @@ internal class ScreenSaver(private val settings: SaverSettings = SaverSettings.s
         }
     }
 
-    /** Shows it until it's touched or the music has been off a minute; false if there was no song to show. */
+    /** Shows it until it's touched or the music has been off a minute; false if nothing was playing. */
     private suspend fun show(native: SaverNative, byHand: Boolean): Boolean {
         val touch = SaverRules.Touch(native.sl_last_input(), native.sl_mouse())
         val live = LiveLyrics(DesktopPlatform.context)
@@ -68,7 +69,7 @@ internal class ScreenSaver(private val settings: SaverSettings = SaverSettings.s
                 if (waited >= SONG_WAIT_MS || touch.touched(native.sl_last_input(), native.sl_mouse())) break
                 delay(50); waited += 50
             }
-            if (live.track == null || (!live.playing && !byHand)) {
+            if (live.track == null || !live.playing) {
                 if (byHand) DesktopPlatform.toast("Play some music first")
                 return false
             }

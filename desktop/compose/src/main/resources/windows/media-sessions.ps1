@@ -41,11 +41,12 @@ function Get-Cover($props) {
     # By the interface: PowerShell sees no Size on the stream itself, so every cover read as empty.
     $access = [Windows.Storage.Streams.IRandomAccessStream]
     $size = [uint32]$access.GetProperty('Size').GetValue($stream)
-    if ($size -le 0 -or $size -gt 4MB) { $stream.Dispose(); return '' }
+    if ($size -le 0 -or $size -gt 4MB) { return '' }
     $dr = New-Object Windows.Storage.Streams.DataReader($access.GetMethod('GetInputStreamAt').Invoke($stream, @([uint64]0)))
     $null = Await ($dr.LoadAsync($size)) ([uint32])
     $bytes = New-Object byte[] $size
-    $dr.ReadBytes($bytes); $dr.Dispose(); $stream.Dispose()
+    $dr.ReadBytes($bytes)
+    # No Dispose: PowerShell doesn't see it on these either, and the error lost the cover. They go when collected.
     return [Convert]::ToBase64String($bytes)
   } catch { return '' }
 }
