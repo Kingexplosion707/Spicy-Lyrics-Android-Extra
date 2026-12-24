@@ -26,7 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.Notification
+import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import com.tx24.spicyplayer.LyricsApp
 import com.tx24.spicyplayer.desktop.platform.BackDispatcher
@@ -36,6 +39,10 @@ import com.tx24.spicyplayer.desktop.platform.FilePicker
 import com.tx24.spicyplayer.desktop.platform.FilePreferences
 import com.tx24.spicyplayer.desktop.platform.SingleInstance
 import com.tx24.spicyplayer.desktop.platform.WindowsTheme
+import com.tx24.spicyplayer.desktop.saver.SaverNative
+import com.tx24.spicyplayer.desktop.saver.SaverSettings
+import com.tx24.spicyplayer.desktop.saver.SaverWindows
+import com.tx24.spicyplayer.desktop.saver.ScreenSaver
 import com.tx24.spicyplayer.haptics.ProvideTouchHaptics
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.SleepTimerService
@@ -64,6 +71,7 @@ fun main(args: Array<String>) {
         // A second start hands its arguments (a Spotify sign-in's answer) to the running app and ends.
         if (!SingleInstance.claim(args)) return
         com.tx24.spicyplayer.desktop.platform.WindowsIntegration.register()
+        com.tx24.spicyplayer.desktop.platform.WindowsIntegration.openAtSignIn(SaverSettings.shared.openAtSignIn && SaverNative.instance != null)
     }
     System.setProperty("compose.interop.blending", "true")
     val app = DesktopPlatform.application
@@ -84,7 +92,10 @@ fun main(args: Array<String>) {
         val s = playback.state.value
         if (s.durationMs > 0) s.durationMs - playback.currentPositionMs() else null
     }
+    val saverSettings = SaverSettings.shared
+    val saver = ScreenSaver(saverSettings)
     if (!wallpaper) {
+        DesktopLinks.startScreenSaver = saver::startNow
         SingleInstance.onArguments = { DesktopLinks.handle(it) }
         args.forEach(DesktopLinks::handle)
     }
@@ -103,14 +114,45 @@ fun main(args: Array<String>) {
             position = if (prefs.contains("x")) WindowPosition(prefs.getFloat("x", 0f).dp, prefs.getFloat("y", 0f).dp) else WindowPosition.PlatformDefault,
             placement = if (prefs.getBoolean("maximized", false)) WindowPlacement.Maximized else WindowPlacement.Floating,
         )
+        // Opened at sign-in it has no window until asked for: only the screen saver waits.
+        var windowOpen by remember { mutableStateOf(wallpaper || "--background" !in args || SaverNative.instance == null) }
+        DesktopLinks.openWindow = { windowOpen = true }
+        if (!wallpaper && SaverNative.instance != null) {
+            LaunchedEffect(Unit) { saver.run() }
+            saver.showing?.let { SaverWindows(it, saver.side, saverSettings) }
+        }
+        val tray = rememberTrayState()
+        val staysInTray = !wallpaper && SaverNative.instance != null && saverSettings.enabled
+        if (staysInTray || !windowOpen) Tray(
+            icon = painterResource("icon.png"),
+            state = tray,
+            tooltip = "Spicy Lyrics Plus",
+            onAction = { DesktopLinks.handle("--show") },
+        ) {
+            Item("Open Spicy Lyrics Plus", onClick = { DesktopLinks.handle("--show") })
+            Item("Start the screen saver", onClick = { saver.startNow() })
+            Separator()
+            Item("Quit", onClick = { DesktopPlatform.quit() })
+        }
         var alwaysOnTop by remember { mutableStateOf(prefs.getBoolean("onTop", false)) }
         DesktopPlatform.onQuit = {
             if (!wallpaper) saveWindow(prefs, windowState)
             FilePreferences.flush()
             exitApplication()
         }
-        Window(
-            onCloseRequest = { DesktopPlatform.quit() },
+        // Closed to the tray, it stays for the screen saver to start.
+        val close = {
+            if (staysInTray) {
+                saveWindow(prefs, windowState)
+                windowOpen = false
+                if (!saverSettings.toldAboutTray) {
+                    saverSettings.toldAboutTray = true
+                    tray.sendNotification(Notification("Spicy Lyrics Plus is still running", "It waits by the clock for the screen saver. Right-click its icon to quit."))
+                }
+            } else DesktopPlatform.quit()
+        }
+        if (windowOpen) Window(
+            onCloseRequest = close,
             state = windowState,
             title = if (wallpaper) "Spicy Lyrics Plus Wallpaper" else "Spicy Lyrics Plus",
             icon = painterResource("icon.png"),

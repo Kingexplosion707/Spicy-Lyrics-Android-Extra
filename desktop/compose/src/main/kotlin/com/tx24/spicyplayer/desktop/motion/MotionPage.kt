@@ -249,8 +249,10 @@ class MotionPage {
         val css = String.format(Locale.US,
             ".ivlyrics-motion-scrim{opacity:%.2f!important;%s}.ivlyrics-motion-hud{display:none!important}#ivlyrics-motion-root{%s}",
             maxOf(0f, minOf(1f, shade)), mask, mask)
+        // With no shade nothing may show where the page ends: its wash of colour does, as a box.
+        val wash = if (shade <= 0f) ".ivlyrics-motion-wash{display:none!important}" else ""
         val script = "(function(){if(!document.head)return;var s=document.getElementById('spicy-look');" +
-            "if(!s){s=document.createElement('style');s.id='spicy-look';document.head.appendChild(s);}s.textContent='$css';})()"
+            "if(!s){s=document.createElement('style');s.id='spicy-look';document.head.appendChild(s);}s.textContent='$css$wash';})()"
         look = script
         run(script)
     }

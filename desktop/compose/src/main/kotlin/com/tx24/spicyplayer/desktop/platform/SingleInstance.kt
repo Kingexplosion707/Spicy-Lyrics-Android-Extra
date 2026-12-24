@@ -18,7 +18,7 @@ object SingleInstance {
             val port = portFile.readText().trim().toInt()
             Socket(InetAddress.getLoopbackAddress(), port).use { s ->
                 s.soTimeout = 1500
-                s.getOutputStream().bufferedWriter().apply { write((args.toList() + "--show").joinToString("\n") + "\n\u0000\n"); flush() }
+                s.getOutputStream().bufferedWriter().apply { write((if ("--background" in args || "--screensaver" in args) args.toList() else args.toList() + "--show").joinToString("\n") + "\n\u0000\n"); flush() }
                 if (s.getInputStream().read() == 'K'.code) return false
             }
         }

@@ -142,7 +142,33 @@ fun writeResources(out: File, sharedFiles: List<String>) {
         |""".trimMargin())
 }
 
+/**
+ * desktop/native (Rust), the screen saver's Windows side, as JNA finds it in the jar. Without
+ * cargo (or off Windows) the app is built without the screen saver; CI on Windows needs it.
+ */
+val nativeDir = rootProject.file("desktop/native")
+val nativeOut = layout.buildDirectory.dir("generated/native")
+val buildDesktopNative by tasks.registering {
+    inputs.files(fileTree(nativeDir) { include("src/**", "Cargo.*", ".cargo/**") })
+    outputs.dir(nativeOut)
+    doLast {
+        val out = nativeOut.get().asFile.apply { deleteRecursively(); mkdirs() }
+        if (!System.getProperty("os.name").startsWith("Windows")) return@doLast
+        val built = runCatching {
+            ProcessBuilder("cargo", "build", "--release", "--lib", "--locked", "--target", "x86_64-pc-windows-msvc")
+                .directory(nativeDir).inheritIO().start().waitFor() == 0
+        }.getOrDefault(false)
+        if (!built) {
+            if (System.getenv("CI") != null) error("desktop/native didn't build")
+            logger.warn("desktop/native didn't build (is Rust installed?): no screen saver in this build")
+            return@doLast
+        }
+        File(nativeDir, "target/x86_64-pc-windows-msvc/release/spicy_desktop.dll").copyTo(File(out, "win32-x86-64/spicy_desktop.dll"))
+    }
+}
+
 sourceSets.main {
+    resources.srcDir(buildDesktopNative)
     kotlin.srcDir("src/main/kotlin")
     kotlin.srcDir("src/shim/kotlin")
     kotlin.srcDir(syncShared)
