@@ -131,6 +131,7 @@ Modified by Behnoud.
 - **Media apps** (Sources): a switch for each app seen playing. One switched off is never followed anywhere in the app; film and TV apps start off, so a show gets no made-up lyrics.
 - **Live captions** (off by default): when no lyrics source has the song, the captions of its YouTube video, word-timed from YouTube's automatic captions and re-cut at sentence ends (`network/data/providers/YouTubeLiveCaptions.kt`). Turned on in Settings → Sources or from the no-lyrics notice, after a disclosure of what is sent.
 - The ivLyrics source no longer contacts ivLis Studio's servers (`lyrics.api.ivl.is`, `discord.ivl.is`, `ivlis.kr`), as they asked: its community syncs, OpenDB, creator profiles, cloud settings and music-video lookups are off, and its other sources still work (`ivlyrics/.../IvLisBackend.java`).
+- Translation: when Bing refuses a request, it's left alone for an hour, so each song goes straight to Google Translate instead of asking Bing again first.
 
 ### Performance
 - **Native code in Rust** (`native/`, the `spicy_native` library in the APK for arm64, 32-bit ARM and x86_64, 16 KB pages): the haptics' song-audio analysis and the background blur run there, called through JNI from `nativecore/SpicyNative.kt`. Each has a Kotlin twin with the same results (a test compares them on every build), used when the library isn't loaded. A three-minute song is analysed about 5× faster than before (the Kotlin twin, also used by the desktop app, about 2×: a half-size FFT for the real-valued audio, no sort or exp per frame), and the blur runs row by row with a lookup in place of divisions (about 2–3×).
@@ -164,7 +165,7 @@ Modified by Behnoud.
 - A new song no longer starts its lyrics late when the player reports its start before naming it (Spotify): the lyrics screen, wallpaper, overlay, always-on display, haptics and widget keep that report instead of starting the song from 0 when its name arrives.
 - CI builds share one signing key and count their version up, so they install as updates: from the DEBUG_KEYSTORE_BASE64 secret, or else one made once and kept in the repository's Actions cache (kept from expiring by the scheduled update check).
 - Every change to main is also published as an optimised (R8) build, a prerelease the in-app updater offers (`android-ci.yml`).
-- New ivLyrics Android releases are watched by `ivlyrics-watch.yml`, which opens an issue labelled ivlyrics-update so their new code and features are brought in.
+- New ivLyrics Android releases are watched by `ivlyrics-watch.yml`, which keeps one issue labelled ivlyrics-update open with their release notes, for ideas only: the licence from v2.0.27 on forbids copying their code.
 - New Spicy Lyrics Mobile releases are merged in by `tools/upstream_sync.sh`, run every six hours by `upstream-sync.yml`, which opens an issue when one needs a hand.
 
 ## Updates from Spicy Lyrics Mobile
