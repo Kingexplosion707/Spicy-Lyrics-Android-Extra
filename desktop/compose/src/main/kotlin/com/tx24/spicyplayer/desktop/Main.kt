@@ -119,7 +119,7 @@ fun main(args: Array<String>) {
         DesktopLinks.openWindow = { windowOpen = true }
         if (!wallpaper && SaverNative.instance != null) {
             LaunchedEffect(Unit) { saver.run() }
-            saver.showing?.let { SaverWindows(it, saverSettings) }
+            saver.showing?.let { SaverWindows(it, saver.side, saverSettings) }
         }
         val tray = rememberTrayState()
         val staysInTray = !wallpaper && SaverNative.instance != null && saverSettings.enabled

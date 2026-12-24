@@ -114,7 +114,7 @@ pub extern "C" fn sl_keep_awake(on: i32) -> i32 {
     let Ok(mut awake) = AWAKE.lock() else { return 0 };
     unsafe {
         if on != 0 && awake.is_none() {
-            let mut why: Vec<u16> = "Spicy Lyrics Plus: music is playing\0".encode_utf16().collect();
+            let mut why: Vec<u16> = "Spicy Lyrics Plus: music or other sound is playing\0".encode_utf16().collect();
             let context = REASON_CONTEXT {
                 Version: POWER_REQUEST_CONTEXT_VERSION,
                 Flags: POWER_REQUEST_CONTEXT_SIMPLE_STRING,

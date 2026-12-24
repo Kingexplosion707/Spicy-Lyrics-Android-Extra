@@ -15,8 +15,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.tx24.spicyplayer.desktop.platform.FramePace
+import kotlinx.coroutines.delay
 
 private const val BANDS = 64
+/** Bars lower than this look flat. */
+private const val FLAT = 1e-3f
 
 /**
  * Bars that follow the sound the computer plays, [count] of them across the width in [colors].
@@ -32,6 +35,13 @@ internal fun SoundBars(count: Int, colors: List<Color>, alpha: Float, glow: Bool
         val native = SaverNative.instance ?: return@LaunchedEffect
         var last = 0L
         while (true) {
+            // All flat in a silence, which can last for hours: nothing to draw until there's sound.
+            native.sl_sound_bars(bands, BANDS)
+            if (bands.all { it < FLAT } && shown.all { it < FLAT } && caps.all { it < FLAT }) {
+                last = 0L
+                delay(30)
+                continue
+            }
             FramePace.await()
             withFrameNanos { now ->
                 val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceIn(0f, 0.1f)

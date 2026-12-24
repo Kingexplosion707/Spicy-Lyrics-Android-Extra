@@ -12,6 +12,9 @@ use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::*;
 
 const QUIET: f32 = 1e-4;
+/// After this long without a sound it stops recording, which keeps Windows from sleeping, and
+/// only watches the outputs' meters until there is one.
+const LET_GO: Duration = Duration::from_secs(20);
 static LEVELS: Mutex<[f32; BANDS]> = Mutex::new([0.0; BANDS]);
 static LISTENER: Mutex<Option<(Arc<AtomicBool>, JoinHandle<()>)>> = Mutex::new(None);
 
@@ -50,7 +53,10 @@ fn listen(run: &AtomicBool) {
         if CoInitializeEx(None, COINIT_MULTITHREADED).is_err() { return }
         while run.load(Ordering::Relaxed) {
             // An output unplugged or changed ends the round; the next one finds what there is now.
-            let _ = follow(run);
+            if matches!(follow(run), Ok(Ended::Silent)) {
+                wait_for_sound(run);
+                continue;
+            }
             for _ in 0..25 {
                 if run.load(Ordering::Relaxed) { sleep(Duration::from_millis(20)) }
             }
@@ -59,7 +65,17 @@ fn listen(run: &AtomicBool) {
     }
 }
 
-unsafe fn follow(run: &AtomicBool) -> Result<()> {
+enum Ended { Moved, Silent }
+
+/// Until any output has sound (or, on an error, for a moment: [`follow`] then looks again).
+unsafe fn wait_for_sound(run: &AtomicBool) {
+    let Ok(outputs) = CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL) else { return };
+    while run.load(Ordering::Relaxed) && matches!(loudest(&outputs), Ok(None)) {
+        sleep(Duration::from_millis(100));
+    }
+}
+
+unsafe fn follow(run: &AtomicBool) -> Result<Ended> {
     let outputs: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
     let output = match loudest(&outputs)? {
         Some(d) => d,
@@ -86,11 +102,13 @@ unsafe fn follow(run: &AtomicBool) -> Result<()> {
             looked = Instant::now();
             // Quiet here: is it playing somewhere else?
             if let Some(other) = loudest(&outputs)? {
-                if id(&other)? != id(&output)? { return Ok(()) }
+                if id(&other)? != id(&output)? { return Ok(Ended::Moved) }
+            } else if heard.elapsed() > LET_GO {
+                return Ok(Ended::Silent);
             }
         }
     }
-    Ok(())
+    Ok(Ended::Moved)
 }
 
 unsafe fn id(device: &IMMDevice) -> Result<String> {

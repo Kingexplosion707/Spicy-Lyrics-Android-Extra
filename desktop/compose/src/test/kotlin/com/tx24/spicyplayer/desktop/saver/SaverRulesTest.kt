@@ -18,7 +18,6 @@ class SaverRulesTest {
         val s = settings()
         assertTrue(SaverRules.idleLongEnough(s, playing = true, idleMs = five, onBattery = false))
         assertFalse(SaverRules.idleLongEnough(s, playing = true, idleMs = five - 1, onBattery = false))
-        assertFalse(SaverRules.idleLongEnough(s, playing = false, idleMs = five, onBattery = false))
         assertFalse(SaverRules.idleLongEnough(s, playing = true, idleMs = five, onBattery = true))
         s.afterMinutes = 1
         assertTrue(SaverRules.idleLongEnough(s, playing = true, idleMs = 60_000, onBattery = false))
@@ -36,6 +35,42 @@ class SaverRulesTest {
         assertFalse(SaverRules.stayAwake(s, 0, onBattery = true))
         s.keepAwake = false
         assertFalse(SaverRules.stayAwake(s, 0, onBattery = false))
+    }
+
+    @Test
+    fun `without music it starts for the visualizer, by the same rules`() {
+        val s = settings()
+        assertTrue(SaverRules.idleLongEnough(s, playing = false, idleMs = five, onBattery = false))
+        assertFalse(SaverRules.idleLongEnough(s, playing = false, idleMs = five - 1, onBattery = false))
+        assertFalse(SaverRules.idleLongEnough(s, playing = false, idleMs = five, onBattery = true))
+        // No visualizer, nothing to show without music.
+        s.visualizer = false
+        assertFalse(SaverRules.idleLongEnough(s, playing = false, idleMs = five, onBattery = false))
+        assertTrue(SaverRules.idleLongEnough(s, playing = true, idleMs = five, onBattery = false))
+        s.visualizer = true
+        s.enabled = false
+        assertFalse(SaverRules.idleLongEnough(s, playing = false, idleMs = five, onBattery = false))
+    }
+
+    @Test
+    fun `the lyrics give way to the visualizer a minute after the music`() {
+        val s = settings()
+        assertEquals(SaverRules.Side.LYRICS, SaverRules.side(s, song = true, sincePlayingMs = 0))
+        assertEquals(SaverRules.Side.LYRICS, SaverRules.side(s, song = true, sincePlayingMs = 59_999))
+        assertEquals(SaverRules.Side.VISUALIZER, SaverRules.side(s, song = true, sincePlayingMs = 60_000))
+        // The player closed; but not in the moment between two songs.
+        assertEquals(SaverRules.Side.VISUALIZER, SaverRules.side(s, song = false, sincePlayingMs = 5_000))
+        assertEquals(SaverRules.Side.LYRICS, SaverRules.side(s, song = false, sincePlayingMs = 4_999))
+        s.visualizer = false
+        assertEquals(SaverRules.Side.LYRICS, SaverRules.side(s, song = true, sincePlayingMs = 59_999))
+        assertEquals(null, SaverRules.side(s, song = true, sincePlayingMs = 60_000))
+    }
+
+    @Test
+    fun `sound counts once a bar really rises`() {
+        assertFalse(SaverRules.heard(FloatArray(64)))
+        assertFalse(SaverRules.heard(FloatArray(64) { 0.01f }))
+        assertTrue(SaverRules.heard(FloatArray(64).also { it[40] = 0.5f }))
     }
 
     private fun at(x: Int, y: Int) = (x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFFL)

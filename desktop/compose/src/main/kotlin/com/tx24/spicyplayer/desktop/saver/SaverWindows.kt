@@ -87,9 +87,9 @@ private class NoShade(prefs: SharedPreferences) : SharedPreferences by prefs {
     override fun getInt(key: String, def: Int): Int = if (key == "motionShade") 0 else prefs.getInt(key, def)
 }
 
-/** The screen saver on every screen: the lyrics on the main one, the visualizer on the others. */
+/** The screen saver on every screen: the lyrics on the main one while there's music, the visualizer on the others. */
 @Composable
-internal fun SaverWindows(live: LiveLyrics, saver: SaverSettings) {
+internal fun SaverWindows(live: LiveLyrics, side: SaverRules.Side, saver: SaverSettings) {
     val screens = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().run { screenDevices.sortedBy { it != defaultScreenDevice } } }
     val settings = remember { AppSettings(NoShade(DesktopPlatform.context.getSharedPreferences("ui", Context.MODE_PRIVATE))) }
     val colors by produceState(CoverPalette.of(null as Bitmap?), live.track?.key, live.track?.cover) {
@@ -98,7 +98,14 @@ internal fun SaverWindows(live: LiveLyrics, saver: SaverSettings) {
     }
     screens.forEachIndexed { index, screen ->
         FullScreen(screen, main = index == 0) {
-            if (index == 0) LyricsSide(live, settings, saver, colors) else if (saver.visualizer) VisualizerSide(live, colors)
+            if (index > 0) { if (saver.visualizer) VisualizerSide(live, colors) }
+            else if (side == SaverRules.Side.LYRICS) LyricsSide(live, settings, saver, colors)
+            else FadeIn {
+                VisualizerSide(live, colors)
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    Box(Modifier.padding(start = maxHeight * 0.07f, top = maxHeight * 0.05f)) { Clock(settings, centred = false) }
+                }
+            }
         }
     }
 }
@@ -129,8 +136,6 @@ private fun FullScreen(screen: GraphicsDevice, main: Boolean, content: @Composab
             window.toFront()
             if (main) SaverNative.instance?.sl_take_focus(Pointer.nativeValue(Native.getComponentPointer(window)))
         }
-        val shown = remember { Animatable(0f) }
-        LaunchedEffect(Unit) { shown.animateTo(1f, tween(900)) }
         val noMouse = remember {
             PointerIcon(Toolkit.getDefaultToolkit().createCustomCursor(BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB), Point(0, 0), "none"))
         }
@@ -145,11 +150,18 @@ private fun FullScreen(screen: GraphicsDevice, main: Boolean, content: @Composab
         MaterialTheme(colorScheme = darkColorScheme()) {
             CompositionLocalProvider(LocalConfiguration provides configuration, LocalUiAnimations provides true) {
                 Box(Modifier.fillMaxSize().background(Color.Black).pointerHoverIcon(noMouse, overrideDescendants = true)) {
-                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }) { content() }
+                    FadeIn(content)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun FadeIn(content: @Composable () -> Unit) {
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(900)) }
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }) { content() }
 }
 
 /** The clock, cover and song on the left, the lyrics on the right, the bars under both. */
@@ -258,7 +270,7 @@ private fun Lyrics(live: LiveLyrics, settings: AppSettings, modifier: Modifier) 
     }
 }
 
-/** The other screens: big bars over the cover, blurred to its colours and darkened. */
+/** The other screens, and the main one without music: big bars over the cover, blurred to its colours and darkened. */
 @Composable
 private fun VisualizerSide(live: LiveLyrics, colors: List<Color>) {
     val cover = live.track?.cover

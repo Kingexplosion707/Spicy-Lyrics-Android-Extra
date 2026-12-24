@@ -97,7 +97,7 @@ private fun ScreenSaverSection() {
             label = "Screen saver",
             checked = saver.enabled,
             onCheckedChange = { saver.enabled = it },
-            description = "Left alone while music plays, the lyrics fill your main screen and a visualizer the others. A key or the mouse ends it. Never starts over a full-screen game or video. Closing the window keeps the app by the clock for it.",
+            description = "Left alone while music plays, the lyrics fill your main screen and a visualizer the others. Without music the visualizer fills them all and follows any other sound. It never starts your music. A key or the mouse ends it. Never starts over a full-screen game or video. Closing the window keeps the app by the clock for it.",
             icon = androidx.compose.material.icons.Icons.Rounded.DarkMode,
         )
         com.tx24.spicyplayer.ui.components.SettingRow(
@@ -119,7 +119,7 @@ private fun ScreenSaverSection() {
             label = "Visualizer",
             checked = saver.visualizer,
             onCheckedChange = { saver.visualizer = it },
-            description = "Bars that follow the sound playing, under the lyrics and big on your other screens. Off leaves the other screens black.",
+            description = "Bars that follow the sound playing, under the lyrics and big on your other screens, or on all of them without music. Off leaves the other screens black, and the screen saver only starts with music.",
             icon = androidx.compose.material.icons.Icons.Rounded.GraphicEq,
             enabled = saver.enabled,
         )
@@ -127,7 +127,7 @@ private fun ScreenSaverSection() {
             label = "Keep the screen on while music plays",
             checked = saver.keepAwake,
             onCheckedChange = { saver.keepAwake = it },
-            description = "The screen and computer stay awake. Windows' own timers take over a minute after the music stops.",
+            description = "The screen and computer stay awake. So does other sound while the screen saver shows. Windows' own timers take over a minute after it stops.",
             icon = androidx.compose.material.icons.Icons.Rounded.LightMode,
         )
         com.tx24.spicyplayer.ui.components.ToggleRow(
@@ -146,7 +146,7 @@ private fun ScreenSaverSection() {
         )
         com.tx24.spicyplayer.ui.components.SettingRow(
             label = "Try it",
-            description = "Shows the screen saver now, with music playing.",
+            description = "Shows the screen saver now: the lyrics with music playing, else the visualizer.",
             icon = androidx.compose.material.icons.Icons.Rounded.PlayArrow,
         ) {
             com.tx24.spicyplayer.ui.components.SpicyButton("Start", onClick = { com.tx24.spicyplayer.desktop.DesktopLinks.startScreenSaver() })
