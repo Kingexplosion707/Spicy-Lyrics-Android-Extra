@@ -1,0 +1,59 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity }
+Starting: Intent { cmp=com.google.android.deskclock/com.android.deskclock.DeskClock }
+  * ServiceRecord{c891fba u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.overlay.LyricsOverlayService c:com.behnoud.spicylyrics.debug}
+    isForeground=true foregroundId=4203 types=0x40000000 foregroundNoti=Notification(channel=lyrics_overlay shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|SILENT color=0x00000000 category=service actions=3 vis=PRIVATE)
+  * ServiceRecord{cc8f274 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.playback.SessionAccessService c:android}
+DisplayCutout{insets=Rect(0, 136 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0}
+/sdcard/spring.mp4: 1 file pulled, 0 skipped. 12.1 MB/s (565418 bytes in 0.045s)
+ 4472 u0_a216      16  -4  16G 410M 112M R 26.9  10.4   0:09.53 RenderThread    com.behnoud.spicylyrics.debug
+ 4378 u0_a216      24   4  16G 410M 112M R 11.5  10.4   0:00.39 HeapTaskDaemon  com.behnoud.spicylyrics.debug
+ 4366 u0_a216      20   0  16G 410M 112M S 11.5  10.4   0:05.74 icylyrics.debug com.behnoud.spicylyrics.debug
+ 4812 u0_a216      20   0  16G 410M 112M S  0.0  10.4   0:00.10 DefaultExecutor com.behnoud.spicylyrics.debug
+ 4808 u0_a216       4 -16  16G 410M 112M S  0.0  10.4   0:00.00 AudioTrack      com.behnoud.spicylyrics.debug
+grep: write error: Broken pipe
+[word effects 100%] cpu ticks (10 ms) in 16 s: 880
+ 4472 u0_a216      16  -4  16G 373M 113M R 19.2   9.5   0:15.64 RenderThread    com.behnoud.spicylyrics.debug
+ 4812 u0_a216      20   0  16G 373M 113M S  0.0   9.5   0:00.25 DefaultExecutor com.behnoud.spicylyrics.debug
+ 4808 u0_a216       4 -16  16G 373M 113M S  0.0   9.5   0:00.00 AudioTrack      com.behnoud.spicylyrics.debug
+ 4805 u0_a216      20   0  16G 373M 113M S  0.0   9.5   0:00.00 DefaultDispatch com.behnoud.spicylyrics.debug
+ 4790 u0_a216      20   0  16G 373M 113M S  0.0   9.5   0:00.06 music.apple.com com.behnoud.spicylyrics.debug
+[word effects off] cpu ticks (10 ms) in 16 s: 646
+/sdcard/strong.mp4: 1 file pulled, 0 skipped. 37.6 MB/s (622735 bytes in 0.016s)
+ 4472 u0_a216      16  -4  16G 373M 113M R 61.5   9.5   0:24.53 RenderThread    com.behnoud.spicylyrics.debug
+ 4366 u0_a216      20   0  16G 373M 113M S  7.6   9.5   0:09.34 icylyrics.debug com.behnoud.spicylyrics.debug
+ 4812 u0_a216      20   0  16G 373M 113M S  3.8   9.5   0:00.45 DefaultExecutor com.behnoud.spicylyrics.debug
+ 4808 u0_a216       4 -16  16G 373M 113M S  0.0   9.5   0:00.01 AudioTrack      com.behnoud.spicylyrics.debug
+ 4790 u0_a216      20   0  16G 373M 113M S  0.0   9.5   0:00.06 music.apple.com com.behnoud.spicylyrics.debug
+[word effects 200%] cpu ticks (10 ms) in 16 s: 1041
+/sdcard/bloom.mp4: 1 file pulled, 0 skipped. 60.4 MB/s (400118 bytes in 0.006s)
+ 4472 u0_a216      16  -4  16G 374M 113M S 46.1   9.5   0:34.58 RenderThread    com.behnoud.spicylyrics.debug
+ 4366 u0_a216      20   0  16G 374M 113M S 11.5   9.5   0:11.61 icylyrics.debug com.behnoud.spicylyrics.debug
+ 4377 u0_a216      29   9  16G 374M 113M S  7.6   9.5   0:03.25 Jit thread pool com.behnoud.spicylyrics.debug
+ 4393 u0_a216      20   0  16G 374M 113M S  3.8   9.5   0:00.09 binder:4366_1   com.behnoud.spicylyrics.debug
+ 4812 u0_a216      20   0  16G 374M 113M R  0.0   9.5   0:00.70 DefaultExecutor com.behnoud.spicylyrics.debug
+[Bloom] cpu ticks (10 ms) in 16 s: 984
+/sdcard/colour.mp4: 1 file pulled, 0 skipped. 143.7 MB/s (642137 bytes in 0.004s)
+ 5860 u0_a216      20   0  16G 372M 114M S  0.0   9.4   0:00.00 binder:4366_6   com.behnoud.spicylyrics.debug
+ 4812 u0_a216      20   0  16G 372M 114M S  0.0   9.4   0:00.87 DefaultExecutor com.behnoud.spicylyrics.debug
+ 4808 u0_a216       4 -16  16G 372M 114M S  0.0   9.4   0:00.02 AudioTrack      com.behnoud.spicylyrics.debug
+ 4790 u0_a216      20   0  16G 372M 114M S  0.0   9.4   0:00.06 music.apple.com com.behnoud.spicylyrics.debug
+ 4781 u0_a216      20   0  16G 372M 114M S  0.0   9.4   0:00.00 InteractionJank com.behnoud.spicylyrics.debug
+[paused] cpu ticks (10 ms) in 16 s: 7
+Starting: Intent { cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+== crashes
