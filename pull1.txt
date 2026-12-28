@@ -1,0 +1,1317 @@
+--------- beginning of main
+12-28 22:02:02.605 D/b/387844520( 1428): getOutlineOffsetX: measured width = 104, mNormalizedIconSize = 96, last updated width = 104
+12-28 22:02:02.650 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:02.650 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:02.659 I/SP.AiAi ( 1971): GC for 'captions_i18n_v0_mandatory' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-28 22:02:02.660 I/AiAiNowPlaying( 1971): Superpacks changed. Refreshing FA controller
+12-28 22:02:02.665 I/AiAiCaptions( 1971): downloadSuperpack(): Successfully downloaded superpack 'captions_i18n_v0_mandatory' version 20210623.
+12-28 22:02:02.699 I/.gms.persistent( 1477): Compiler allocated 4754KB to compile void ezjk.run()
+12-28 22:02:02.710 I/Icing   ( 1613): doRemovePackageData com.google.android.nfc
+12-28 22:02:02.722 W/ndroid.systemui( 1142): Suspending all threads took: 14.740ms
+12-28 22:02:02.738 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardFastRefreshGmsTaskBoundService started execution. cause:7 exec_start_elapsed_seconds: 107 [CONTEXT service_id=218 ]
+12-28 22:02:02.738 I/ChimeraConfigurator( 1613): Detected pending changes for urgent request: [tflite_dynamite]. Pending module sets: container:2611369260800,tflite_dynamite:2640104055100800+tflite_dynamite
+12-28 22:02:02.741 I/Fitness ( 1477): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 22:02:02.748 I/adbd    ( 2401): adbd service requested 'shell,v2,raw:input swipe 480 18 480 900 260'
+12-28 22:02:02.750 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:02.787 I/InputDispatcher(  667): injectInputEvent: targetUid=<not set>, syncMode=WAIT_FOR_FINISHED, timeout=30000ms, policyFlags=0x8000000, event=MotionEvent { action=DOWN, id[0]=0, x[0]=480, y[0]=18, eventTime=109518000000ns, downTime=109518000000ns, deviceId=4, source=TOUCHSCREEN, displayId=0, eventId=0xc0297b5d}
+12-28 22:02:02.790 I/netd    (  455): tetherGetStats() -> {[]} <0.33ms>
+12-28 22:02:02.803 I/Surface ( 1428): Creating surface for consumer unnamed-1428-98 with slotExpansion=1 for 64 slots
+12-28 22:02:02.805 I/netd    (  455): bandwidthSetGlobalAlert(2097152) <0.10ms>
+12-28 22:02:02.831 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-91] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:02.833 I/ChangeFmdSettings( 1613): FMD on [CONTEXT service_id=284 ]
+12-28 22:02:02.840 I/Fitness ( 1477): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 22:02:02.841 W/Pay     ( 1613): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-28 22:02:02.841 W/Pay     ( 1613): DownloadSePrepaidCardOnWearOperation: Active account not found! [CONTEXT service_id=198 ]
+12-28 22:02:02.846 D/QuickstepModelDelegate( 1428): notifyAppTargetEvent action=1 launchLocation=workspace/0/[-1,-1]/[1,1]
+12-28 22:02:02.851 I/HeterodyneSyncScheduler( 1477): Scheduling Phenotype for a PhenotypeSyncImmediately(16, null) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-28 22:02:02.862 D/BoundBrokerSvc( 1613): onRebind: Intent { act=com.google.android.gms.onboardingconsent.api.ConsentManagerApiService.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 22:02:02.867 W/Pay     ( 1613): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-28 22:02:02.867 I/Pay     ( 1613): Requested immediate check to see whether to show pay module downloading complete notification. [CONTEXT service_id=198 ]
+12-28 22:02:02.867 I/GmsDebugLogger( 1613): [73] 1801
+12-28 22:02:02.868 W/ZappDownloader( 1613): No successful Zapp module downloads for requested modules [TfliteDynamiteDynamite.integ:264010405100800:permitMetered].
+12-28 22:02:02.868 I/GmsDebugLogger( 1613): [30] [TfliteDynamiteDynamite.integ:264010405100800]
+--------- beginning of system
+12-28 22:02:02.872 I/PackageManager(  667): getInstalledPackages: callingUid=10230 flags=0 updatedFlags=786432 userId=0
+12-28 22:02:02.876 W/ChimeraConfigService( 1613): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-28 22:02:02.876 I/GmsDebugLogger( 1613): [83] 1 [tflite_dynamite]
+12-28 22:02:02.883 I/Fitness ( 1477): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 22:02:02.898 D/WearableService( 1477): Creating wearable service asynchronously.
+12-28 22:02:02.969 W/libc    ( 3103): Access denied finding property "persist.adb.tls_server.enable"
+12-28 22:02:02.978 I/DropBoxManagerService(  667): add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-28 22:02:02.983 W/libc    ( 3103): Access denied finding property "service.adb.tls.port"
+12-28 22:02:02.992 W/NetworkScheduler( 1477): Immediate task was not started com.google.android.gms/.pay.gcmtask.PayGcmTaskService{u=0 tag="hceserviceinitoneoff.sync" trigger=window{start=0s,end=1s,earliest=0s,latest=0s} requirements=[NET_ANY,PREFERRED_CHARGING] attributes=[PERSISTED] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=PENDING retries=0 client_lib=GMS_TASK_SCHEDULER-261136000}. Rescheduling immediate tasks can cause excessive battery drain.
+12-28 22:02:02.992 I/netd    (  455): tetherGetStats() -> {[]} <0.29ms>
+12-28 22:02:03.006 I/Wear_Controller( 1477): Wearable module requires a companion app to be installed.
+12-28 22:02:03.006 I/WearableService( 1477): onCreate: Wearable Services not starting. Wear is not available on this device.
+12-28 22:02:03.007 I/Fitness ( 1477): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 22:02:03.007 I/Fitness ( 1477): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 22:02:03.032 I/PackageManager(  667): getInstalledPackages: callingUid=10230 flags=0 updatedFlags=786432 userId=0
+12-28 22:02:03.057 D/ActivityManager(  667): freezing 2577 com.google.android.photopicker
+12-28 22:02:03.059 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 22:02:03.060 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 22:02:03.060 D/InetDiagMessage(  667): Destroyed live tcp sockets for uids={10209} in 1ms
+12-28 22:02:03.068 I/resolv  (  455): GetAddrInfoHandler::run: {101 786533 101 983141 10230 0}
+12-28 22:02:03.077 I/PhenotypeResourceReader( 1477): unable to find any Phenotype resource metadata for com.google.android.apps.wallpaper
+12-28 22:02:03.084 I/Checkin ( 1613): [AndroidCheckinProtoModule] Checkin reason type: 1 attempt count: 1.
+12-28 22:02:03.092 I/PackageManager(  667): getInstalledPackages: callingUid=10230 flags=0 updatedFlags=786432 userId=0
+12-28 22:02:03.104 D/FileUtils(  667): Rounded bytes from 4102324224 to 8000000000
+12-28 22:02:03.116 I/Fitness ( 1477): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 22:02:03.119 I/Fitness ( 1477): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 22:02:03.126 W/Pay     ( 1613): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-28 22:02:03.126 W/Pay     ( 1613): [eMoney txn sync] exiting without init: active tapandpay account not found! [CONTEXT service_id=198 ]
+12-28 22:02:03.152 W/Pay     ( 1613): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-28 22:02:03.152 W/Pay     ( 1613): No active account found, skipping injection [CONTEXT service_id=198 ]
+12-28 22:02:03.162 I/PhenotypeResourceReader( 1477): unable to find any Phenotype resource metadata for com.android.systemui
+12-28 22:02:03.178 W/ctxmgr  ( 1477): [Modules]returning null anonymousZwiebackToken [CONTEXT service_id=47 ]
+12-28 22:02:03.178 W/ctxmgr  ( 1477): java.lang.RuntimeException
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at abma.d(:com.google.android.gms@261136038@26.11.36 (260800-892401869):3)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at abpx.af(:com.google.android.gms@261136038@26.11.36 (260800-892401869):13)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at ablg.m(:com.google.android.gms@261136038@26.11.36 (260800-892401869):102)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at ablx.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):266)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at ablg.f(:com.google.android.gms@261136038@26.11.36 (260800-892401869):29)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at cvgk.fD(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at cvgw.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):118)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at gxmk.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):19)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at bikh.c(:com.google.android.gms@261136038@26.11.36 (260800-892401869):50)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at bikh.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):73)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at bipy.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):8)
+12-28 22:02:03.178 W/ctxmgr  ( 1477): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:03.188 E/ctxmgr  ( 1477): [ShushGestureSensor] Context hub handle not found [CONTEXT service_id=47 ]
+12-28 22:02:03.192 W/ConsentManagerApiServic( 1613): Consent Manager API is not enabled. [CONTEXT service_id=460 ]
+12-28 22:02:03.194 W/ctxmgr  ( 1477): [UpdateFenceRegistrationOperation] Gesture nano app is not available. [CONTEXT service_id=47 ]
+12-28 22:02:03.202 V/ContactsProvider( 1736): Scheduled notifyChange started.
+12-28 22:02:03.204 I/RemoteProvisionSysSvc(  667): getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+--------- beginning of kernel
+12-28 22:02:03.387 I/servicemanager(    0): Caller(pid=317,uid=1017,sid=u:r:keystore:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+12-28 22:02:03.210 W/WearableService( 1477): onGetService: Wear is not available on this device.
+12-28 22:02:03.215 D/PackageManager(  667): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-28 22:02:03.215 D/PackageManager(  667): Clear ephemeral installer activity
+12-28 22:02:03.217 I/RegistrationProxy(  667): onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-28 22:02:03.219 I/WM-WorkerWrapper( 1894): Worker result SUCCESS for Work [ id=9a5f7d3f-6163-4d6b-b0c2-b423ee99b292, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker,TikTokWorker#com.google.android.apps.wellbeing.autodnd.SettingsInjectionWorker } ]
+12-28 22:02:03.239 I/RegistrationProxy(  667): IGetRegistrationCallback.onSuccess
+12-28 22:02:03.414 I/servicemanager(    0): Caller(pid=2846,uid=10229,sid=u:r:rkpdapp:s0:c229,c256,c512,c768) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+12-28 22:02:03.242 I/Fitness ( 1477): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 22:02:03.255 I/RemoteProvisionSysSvc(  667): Fetching key 10230 for client 178629446
+12-28 22:02:03.255 I/RegistrationProxy(  667): getKeyAsync operation started with callback 14512391
+12-28 22:02:03.255 I/RkpdRegistrationBinder( 2846): Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10230, callback: 214234181
+12-28 22:02:03.256 I/RkpdRegistrationBinder( 2846): Key successfully assigned to client
+12-28 22:02:03.256 I/RemoteProvisionSysSvc(  667): Successfully fetched key for client 178629446
+12-28 22:02:03.260 W/NotifRow( 1142): cancelAppearDrawing childKey: 0|com.behnoud.spicylyrics.debug|7|null|10234 wasDrawing:false
+12-28 22:02:03.263 W/NotifRow( 1142): cancelAppearDrawing childKey: 0|com.behnoud.spicylyrics.debug|5|null|10234 wasDrawing:false
+12-28 22:02:03.266 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 148: Using TAG_CERTIFICATE_NOT_BEFORE: 1798495263195
+12-28 22:02:03.267 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 154: Using TAG_CERTIFICATE_NOT_AFTER: 1798495863195
+12-28 22:02:03.267 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 159: Got certificate date params:  NotBefore = 1798495263195, NotAfter = 1798495863195
+12-28 22:02:03.267 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 273: Setting notBefore to 1798495263
+12-28 22:02:03.267 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 282: Setting notAfter to 1798495863
+12-28 22:02:03.450 I/servicemanager(    0): Caller(pid=317,uid=1017,sid=u:r:keystore:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+12-28 22:02:03.270 W/NotifRow( 1142): cancelAppearDrawing childKey: 0|com.behnoud.spicylyrics.debug|4|null|10234 wasDrawing:false
+12-28 22:02:03.276 W/NotifRow( 1142): cancelAppearDrawing childKey: 0|com.behnoud.spicylyrics.debug|3|null|10234 wasDrawing:false
+12-28 22:02:03.277 D/InsetsController( 1142): hide(ime())
+12-28 22:02:03.279 I/ImeTracker( 1142): com.android.systemui:19375c46: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false userId 0 displayId 0
+12-28 22:02:03.279 I/ImeTracker( 1142): com.android.systemui:19375c46: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-28 22:02:03.281 W/NotifRow( 1142): cancelAppearDrawing childKey: 0|com.behnoud.spicylyrics.debug|2|null|10234 wasDrawing:false
+12-28 22:02:03.285 D/InsetsController( 1142): hide(ime())
+12-28 22:02:03.286 I/ImeTracker( 1142): com.android.systemui:3abe8af7: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false userId 0 displayId 0
+12-28 22:02:03.286 I/ImeTracker( 1142): com.android.systemui:3abe8af7: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-28 22:02:03.287 W/NotifRow( 1142): cancelAppearDrawing childKey: 0|com.behnoud.spicylyrics.debug|1|null|10234 wasDrawing:false
+12-28 22:02:03.288 W/Pay     ( 1613): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-28 22:02:03.303 W/Pay     ( 1613): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-28 22:02:03.303 I/Pay     ( 1613): PendingSeProvisioningTaskOperation: Active account not found! [CONTEXT service_id=198 ]
+12-28 22:02:03.306 W/Pay     ( 1613): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-28 22:02:03.306 W/Pay     ( 1613): [eMoney card recovery task] exiting without init: active tapandpay account not found! [CONTEXT service_id=198 ]
+12-28 22:02:03.310 I/PackageManager(  667): getInstalledPackages: callingUid=10230 flags=0 updatedFlags=786432 userId=0
+12-28 22:02:03.336 I/Surface ( 1428): Creating surface for consumer unnamed-1428-99 with slotExpansion=1 for 64 slots
+12-28 22:02:03.353 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-92] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:03.374 I/libbinder.AidlLazyServiceRegistrar( 3117): Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-28 22:02:03.374 I/libbinder.AidlLazyServiceRegistrar( 3117): Trying to shut down the service. No clients in use for any service in process.
+12-28 22:02:03.556 I/servicemanager(    0): Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-28 22:02:03.565 I/servicemanager(    0): Caller(pid=3117,uid=1082,sid=u:r:artd:s0) Unregistering artd
+12-28 22:02:03.571 I/libbinder.BpBinder(    0): onLastStrongRef automatically unlinking death recipients for binder (0x725b34c18d90) with descriptor: '(not cached)'
+12-28 22:02:03.386 I/libbinder.AidlLazyServiceRegistrar( 3117): Unregistered all clients and exiting
+12-28 22:02:03.400 W/NetworkScheduler( 1477): Immediate task was not started com.google.android.gms/.pay.gcmtask.PayGcmTaskService{u=0 tag="issuerlocationsoneoff.sync" trigger=window{start=0s,end=1s,earliest=0s,latest=0s} requirements=[NET_UNMETERED,PREFERRED_NET_UNMETERED,PREFERRED_CHARGING] attributes=[] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=PENDING retries=0 client_lib=GMS_TASK_SCHEDULER-261136000}. Rescheduling immediate tasks can cause excessive battery drain.
+12-28 22:02:03.584 I/init    (    0): Service 'artd' (pid 3117) exited with status 0 oneshot service took 48.598000 seconds in background
+12-28 22:02:03.598 I/init    (    0): Sending SIGKILL to service 'artd' (pid 3117) process group...
+12-28 22:02:03.601 I/libprocessgroup(    0): Removed cgroup /sys/fs/cgroup/system/uid_1082/pid_3117
+12-28 22:02:03.415 W/KeyAttestationHandler( 1613): Certificate chain has 3 numbers of certificates [CONTEXT service_id=130 ]
+12-28 22:02:03.455 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:03.455 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:03.469 I/s.nexuslauncher( 1428): NativeAlloc concurrent mark compact GC freed 2483KB AllocSpace bytes, 38(1648KB) LOS objects, 49% free, 6582KB/12MB, paused 407us,5.023ms total 68.223ms
+12-28 22:02:03.483 W/KeyAttestationHandler( 1613): Certificate chain has payload byte size 1714 [CONTEXT service_id=130 ]
+12-28 22:02:03.740 I/system_server(  667): Background young concurrent mark compact GC freed 25MB AllocSpace bytes, 20(512KB) LOS objects, 41% free, 33MB/57MB, paused 13.963ms,4.557ms total 699.844ms
+12-28 22:02:03.745 I/Icing   ( 1613): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-28 22:02:03.775 I/libbinder.BpBinder(  667): onLastStrongRef automatically unlinking death recipients for binder (0x716335102b10) with descriptor: '(not cached)'
+12-28 22:02:03.782 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:03.782 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:03.838 I/Icing   ( 1613): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-28 22:02:03.864 D/ActivityManager(  667): freezing 3799 com.google.android.federatedcompute
+12-28 22:02:03.867 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 22:02:03.871 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:03.871 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:03.905 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 22:02:03.905 D/InetDiagMessage(  667): Destroyed live tcp sockets for uids={10227} in 38ms
+12-28 22:02:03.929 W/NetworkScheduler( 1477): Immediate task was not started com.google.android.gms/.pay.gcmtask.PayGcmTaskService{u=0 tag="accountfreshener.oneoff" trigger=window{start=0s,end=1s,earliest=0s,latest=0s} requirements=[NET_ANY,PREFERRED_CHARGING] attributes=[] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=PENDING retries=0 client_lib=GMS_TASK_SCHEDULER-261136000}. Rescheduling immediate tasks can cause excessive battery drain.
+12-28 22:02:04.006 I/resolv  (  455): GetAddrInfoHandler::run: {101 786533 101 983141 10230 0}
+12-28 22:02:04.007 I/resolv  (  455): res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:02:04.007 I/resolv  (  455): resolv_cache_lookup: FOUND IN CACHE entry=0x7d6d37612110
+12-28 22:02:04.007 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=264
+12-28 22:02:04.007 I/resolv  (  455): res_nmkquery: (QUERY, IN, A)
+12-28 22:02:04.007 I/resolv  (  455): resolv_cache_lookup: FOUND IN CACHE entry=0x7d6e87615af0
+12-28 22:02:04.007 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=168
+12-28 22:02:04.015 W/Conscrypt( 1613): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-28 22:02:04.015 W/Conscrypt( 1613): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@261136038@26.11.36 (260800-892401869):204)
+12-28 22:02:04.015 W/Conscrypt( 1613): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@261136038@26.11.36 (260800-892401869):4)
+12-28 22:02:04.071 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:04.081 W/Conscrypt( 1613): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-28 22:02:04.081 W/Conscrypt( 1613): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@261136038@26.11.36 (260800-892401869):204)
+12-28 22:02:04.081 W/Conscrypt( 1613): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@261136038@26.11.36 (260800-892401869):4)
+12-28 22:02:04.118 I/Icing   ( 1613): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-28 22:02:04.119 W/gle.android.gms( 1613): Suspending all threads took: 9.704ms
+12-28 22:02:04.130 I/Icing   ( 1613): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-28 22:02:04.131 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:04.153 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.153 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.165 D/WifiClientModeImpl[32658:wlan0](  667): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=1 freq=2437 RxLinkSpeed=2
+12-28 22:02:04.168 D/WifiDataStall(  667): tx tput in kbps: 37000
+12-28 22:02:04.168 D/WifiDataStall(  667): rx tput in kbps: 37000
+12-28 22:02:04.168 V/WifiConfigManager(  667): Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-28 22:02:04.168 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:04.169 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:04.169 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:04.170 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:04.171 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:04.172 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:04.172 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:04.172 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:04.173 I/HalDevMgr(  667): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-28 22:02:04.174 D/WifiScoreCard(  667): BSSID update SIGNAL_POLL ID: 1115636219 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-28 22:02:04.175 D/WifiScoreCard(  667): txRate: 332 txSpeed: 1
+12-28 22:02:04.178 D/WifiScoreCard(  667): network update SIGNAL_POLL "AndroidWifi" ID: 479492490 RSSI -50 txSpeed 1
+12-28 22:02:04.178 D/WifiClientModeImpl[32658:wlan0](  667):  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=1 tx=331.2, 0.0, 0.0 rx=2616.0 bcn=0 [on:0 tx:0 rx:0 period:3040] from screen [on:0 period:-1095972846] score=100
+12-28 22:02:04.204 I/Icing   ( 1613): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-28 22:02:04.204 I/Icing   ( 1613): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-28 22:02:04.204 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:04.205 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:04.210 W/NetworkScheduler( 1477): Immediate task was not started com.google.android.gms/.pay.gcmtask.PayGcmTaskService{u=0 tag="passnotification.reschedule.oneoff" trigger=window{start=0s,end=1s,earliest=0s,latest=0s} requirements=[NET_ANY,PREFERRED_CHARGING] attributes=[] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=PENDING retries=0 client_lib=GMS_TASK_SCHEDULER-261136000}. Rescheduling immediate tasks can cause excessive battery drain.
+12-28 22:02:04.213 I/netd    (  455): tetherGetStats() -> {[]} <0.30ms>
+12-28 22:02:04.223 I/SatelliteAppTracker( 1294): onPackageModified : com.google.android.apps.wellbeing
+12-28 22:02:04.224 D/SatelliteAppTracker( 1294): packageName: com.google.android.apps.wellbeing, value: null
+12-28 22:02:04.227 D/ShortcutService(  667): received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 (has extras) }
+12-28 22:02:04.227 D/ShortcutService(  667): changing package: com.google.android.apps.wellbeing userId=0
+12-28 22:02:04.227 V/MessagingReadRestrictionAllowlistMonitor( 1294): onBroadcastReceived: No AppOp changes for package: com.google.android.apps.wellbeing
+12-28 22:02:04.233 I/AppWidgetServiceImpl(  667): Received broadcast: android.intent.action.PACKAGE_CHANGED on user 0
+12-28 22:02:04.233 D/AppWidgetServiceImpl(  667): Trying to notify widget providers changed
+12-28 22:02:04.234 D/AppWidgetServiceImpl(  667): Trying to notify widget providers changed
+12-28 22:02:04.234 I/PermissionControllerServiceImpl( 1143): Updating user sensitive for uid 10160
+12-28 22:02:04.236 I/netd    (  455): bandwidthSetGlobalAlert(2097152) <0.13ms>
+12-28 22:02:04.253 W/ApplicationInfo(  667): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:04.256 I/RoleService(  667): Granting default roles...
+12-28 22:02:04.267 I/Icing   ( 1613): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-28 22:02:04.277 I/Icing   ( 1613): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-28 22:02:04.278 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-28 22:02:04.278 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-28 22:02:04.278 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-28 22:02:04.278 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-28 22:02:04.278 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-28 22:02:04.279 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_top_row_key_targets, current:{}, new:{}
+12-28 22:02:04.279 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_quick_access_targets, current:{}, new:{}
+12-28 22:02:04.279 V/AccessibilityManagerService(  667): onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-28 22:02:04.279 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-28 22:02:04.281 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-28 22:02:04.281 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-28 22:02:04.282 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-28 22:02:04.282 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-28 22:02:04.282 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_top_row_key_targets, current:{}, new:{}
+12-28 22:02:04.282 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_quick_access_targets, current:{}, new:{}
+12-28 22:02:04.282 W/MagnificationConnectionManager(  667): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 22:02:04.282 V/AccessibilityManagerService(  667): onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-28 22:02:04.283 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-28 22:02:04.283 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-28 22:02:04.283 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-28 22:02:04.284 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-28 22:02:04.284 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-28 22:02:04.284 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_top_row_key_targets, current:{}, new:{}
+12-28 22:02:04.284 V/AccessibilityUserState(  667): updateShortcutTargets: type:accessibility_quick_access_targets, current:{}, new:{}
+12-28 22:02:04.284 W/MagnificationConnectionManager(  667): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 22:02:04.284 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:04.284 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:04.290 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:04.290 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:04.301 I/ShadeLog( 3318): touch 0 480,18 Waiting
+12-28 22:02:04.302 D/WindowManager(  667): captureDisplay
+12-28 22:02:04.305 I/Choreographer( 3318): Skipped 135 frames!  The application may be doing too much work on its main thread.
+12-28 22:02:04.312 I/InputDispatcher(  667): injectInputEvent: targetUid=<not set>, syncMode=WAIT_FOR_FINISHED, timeout=30000ms, policyFlags=0x8000000, event=MotionEvent { action=UP, id[0]=0, x[0]=480, y[0]=900, eventTime=111043000000ns, downTime=109518000000ns, deviceId=4, source=TOUCHSCREEN, displayId=0, eventId=0xedc28b1e}
+12-28 22:02:04.323 I/Icing   ( 1613): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-28 22:02:04.324 I/Icing   ( 1613): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-28 22:02:04.348 I/Choreographer( 1142): Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-28 22:02:04.353 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.353 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.353 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.353 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.353 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.363 W/SignedPackage(  667): Package doesn't have required signing certificate: com.google.android.retaildemo
+12-28 22:02:04.363 E/RoleControllerServiceImpl(  667): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION, user: 0
+12-28 22:02:04.382 D/CarrierSvcBindHelper( 1294): onPackageModified: com.google.android.apps.wellbeing
+12-28 22:02:04.382 D/CarrierSvcBindHelper( 1294): No carrier app for: 0
+12-28 22:02:04.384 E/SmsApplication( 1294): com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-28 22:02:04.390 I/HWUI    ( 1142): Davey! duration=798ms; Flags=0, FrameTimelineVsyncId=16221, IntendedVsync=110280803071, Vsync=110280803071, InputEventId=0, HandleInputStart=110284103735, AnimationStart=110284108113, PerformTraversalsStart=110284246552, DrawStart=110284331730, FrameDeadline=110297469737, FrameStartTime=110284098865, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=110280803071, SyncQueued=110284555248, SyncStart=110284578491, IssueDrawCommandsStart=110284648311, SwapBuffers=111074975707, FrameCompleted=111079449935, DequeueBufferDuration=2074, QueueBufferDuration=1493466, GpuCompleted=111079371037, SwapBuffersCompleted=111079449935, DisplayPresentTime=0, CommandSubmissionCompleted=111074975707, 
+12-28 22:02:04.392 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.392 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.402 D/ImsResolver( 1294): maybeAddedImsService, packageName: com.google.android.apps.wellbeing
+12-28 22:02:04.402 V/ImsResolver( 1294): searchForImsServices: package=com.google.android.apps.wellbeing, users=[UserHandle{0}]
+12-28 22:02:04.402 V/ImsResolver( 1294): searchForImsServices: package=com.google.android.apps.wellbeing, users=[UserHandle{0}]
+12-28 22:02:04.404 D/SatelliteController( 1294): packageStateChanged: package:com.google.android.apps.wellbeing defaultSmsPackageName: com.google.android.apps.messaging satelliteGatewayServicePackageName: 
+12-28 22:02:04.410 E/SmsApplication( 1294): com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-28 22:02:04.411 D/SatelliteAccessController( 1294): Current default SMS app:ComponentInfo{com.google.android.apps.messaging/com.google.android.apps.messaging.shared.receiver.SmsDeliverReceiver}
+12-28 22:02:04.411 D/SatelliteController( 1294): getSelectedSatelliteSubId: subId=-1
+12-28 22:02:04.412 D/SatelliteAccessController( 1294): supportedMsgApps:com.google.android.apps.messaging
+12-28 22:02:04.417 I/netd    (  455): bandwidthRemoveInterfaceQuota(eth0) <0.66ms>
+12-28 22:02:04.418 I/netd    (  455): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.41ms>
+12-28 22:02:04.421 W/SignedPackage(  667): Package doesn't have required signing certificate: com.google.android.apps.work.clouddpc
+12-28 22:02:04.426 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:04.433 I/AppBindingService(  667): [Supervision app] feature disabled
+12-28 22:02:04.433 I/Icing   ( 1613): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-28 22:02:04.436 I/Icing   ( 1613): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-28 22:02:04.436 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:04.440 I/AiAiEcho( 1971): AppIndexer Package:[com.google.android.apps.wellbeing] UserProfile:[0] Enabled:[true].
+12-28 22:02:04.440 I/AiAiEcho( 1971): AppFetcherImplV2 updateApps package:[com.google.android.apps.wellbeing], userId:[0], reason:[package is updated.].
+12-28 22:02:04.450 I/ShadeLog( 3318): touch 1 480,900 Waiting
+12-28 22:02:04.454 I/ShadeLog( 3318): strip flags touchable=false
+12-28 22:02:04.467 W/libbinder.Binder(  667): Binder transaction to android.hardware.input.IInputManager, function: UNKNOWN_FUNCTION_NAME, code: 1598246212, took 1680ms. Data bytes: 208 Reply bytes: 4 Flags: 16
+12-28 22:02:04.494 I/Surface ( 1428): Creating surface for consumer unnamed-1428-100 with slotExpansion=1 for 64 slots
+12-28 22:02:04.498 I/InputDispatcher(  667): injectInputEvent: targetUid=<not set>, syncMode=NONE, timeout=0ms, policyFlags=0x44020000, event=MotionEvent { action=DOWN, id[0]=0, x[0]=480, y[0]=900, toolType[0]=UNKNOWN, eventTime=111229000000ns, downTime=111229000000ns, deviceId=-1, source=TOUCHSCREEN, displayId=0, eventId=0xe9c06256}
+12-28 22:02:04.499 D/RecentsView( 1428): Not swiping down, Recents not interactive.
+12-28 22:02:04.500 I/Role    (  667): com.google.android.gms not qualified for android.app.role.SYSTEM_DEPENDENCY_INSTALLER due to missing RequiredComponent{mFlags='0', mIntentFilterData=IntentFilterData{mAction='android.content.pm.action.INSTALL_DEPENDENCY', mCategories='[]', mDataScheme='null', mDataType='null'}, mMetaData=[], mPermission='android.permission.BIND_DEPENDENCY_INSTALLER', mQueryFlags=0} Requirement{mFeatureFlag=null, mMinTargetSdkVersion=1}
+12-28 22:02:04.500 D/TaskViewDismissTouchController( 1428): Not intercepting touch, recents not interactive.
+12-28 22:02:04.501 E/RoleControllerServiceImpl(  667): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_DEPENDENCY_INSTALLER, user: 0
+12-28 22:02:04.515 E/RoleControllerServiceImpl(  667): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET, user: 0
+12-28 22:02:04.521 W/SignedPackage(  667): Cannot get ApplicationInfo for package: com.google.android.devicelockcontroller
+12-28 22:02:04.538 I/InputDispatcher(  667): injectInputEvent: targetUid=<not set>, syncMode=NONE, timeout=0ms, policyFlags=0x44020000, event=MotionEvent { action=UP, id[0]=0, x[0]=480, y[0]=900, toolType[0]=UNKNOWN, eventTime=111269000000ns, downTime=111229000000ns, deviceId=-1, source=TOUCHSCREEN, displayId=0, eventId=0xc6a067b8}
+12-28 22:02:04.550 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:04.553 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:04.632 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:04.633 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:04.642 D/nativeloader( 3318): Load /data/app/~~WC8bWYPuo74j99x7cBEmRA==/com.behnoud.spicylyrics.debug-P_z27i6aCwCTgTzbvsIxow==/base.apk!/lib/x86_64/libspicy_native.so using class loader ns clns-9 (caller=/data/app/~~WC8bWYPuo74j99x7cBEmRA==/com.behnoud.spicylyrics.debug-P_z27i6aCwCTgTzbvsIxow==/base.apk!classes6.dex): ok
+12-28 22:02:04.651 W/ContextImpl( 1613): Failed to ensure /data/user/0/com.google.android.gsf/shared_prefs
+12-28 22:02:04.651 W/ContextImpl( 1613): android.system.ErrnoException: mkdir failed: EACCES (Permission denied)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at libcore.io.Linux.mkdir(Native Method)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at libcore.io.BlockGuardOs.mkdir(BlockGuardOs.java:257)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at android.system.Os.mkdir(Os.java:489)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:871)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:857)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at android.app.ContextImpl.getPreferencesDir(ContextImpl.java:809)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at android.app.ContextImpl.getSharedPreferencesPath(ContextImpl.java:1046)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:641)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at bbri.f(:com.google.android.gms@261136038@26.11.36 (260800-892401869):10)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at bbqo.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1722)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at bbry.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):824)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):30)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at bcff.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):84)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at aaur.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):64)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at aauq.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):132)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at gxmk.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):19)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:04.651 W/ContextImpl( 1613): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:04.659 W/ContextImpl( 1613): Failed to ensure /data/user/0/com.google.android.gsf/files
+12-28 22:02:04.659 W/ContextImpl( 1613): android.system.ErrnoException: mkdir failed: EACCES (Permission denied)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at libcore.io.Linux.mkdir(Native Method)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at libcore.io.BlockGuardOs.mkdir(BlockGuardOs.java:257)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at android.system.Os.mkdir(Os.java:489)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:871)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:857)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at android.app.ContextImpl.getFilesDir(ContextImpl.java:905)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at android.app.ContextImpl.openFileOutput(ContextImpl.java:826)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at bbqo.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1738)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at bbry.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):824)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):30)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at bcff.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):84)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at aaur.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):64)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at aauq.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):132)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at gxmk.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):19)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:04.659 W/ContextImpl( 1613): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:04.665 W/FileUtils( 1613): Failed to chmod(/data/user/0/com.google.android.gsf/files)
+12-28 22:02:04.665 W/FileUtils( 1613): android.system.ErrnoException: chmod failed: EACCES (Permission denied)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at libcore.io.Linux.chmod(Native Method)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:166)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:166)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at android.system.Os.chmod(Os.java:119)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at android.os.FileUtils.setPermissions(FileUtils.java:189)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at android.app.ContextImpl.openFileOutput(ContextImpl.java:836)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at bbqo.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1738)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at bbry.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):824)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):30)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at bcff.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):84)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at aaur.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):64)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at aauq.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):132)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at gxmk.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):19)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:04.665 W/FileUtils( 1613): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): Cannot write token, exception in Context lookup [CONTEXT service_id=130 ]
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): java.io.FileNotFoundException: /data/user/0/com.google.android.gsf/files/security_token: open failed: EACCES (Permission denied)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at android.app.ContextImpl.openFileOutput(ContextImpl.java:840)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at bbqo.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1738)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at bbry.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):824)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):30)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at bcff.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):84)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at aaur.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):64)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at aauq.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):132)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at gxmk.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):19)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): Caused by: android.system.ErrnoException: open failed: EACCES (Permission denied)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at libcore.io.Linux.open(Native Method)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:579)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:579)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:120)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-28 22:02:04.684 E/GoogleSettingsUtils( 1613): 	... 13 more
+12-28 22:02:04.721 D/PluginActionManager[com.android.systemui.action.PLUGIN_CLOCK_PROVIDER]( 2897): queryPkg(com.google.android.apps.wellbeing)
+12-28 22:02:04.721 D/PluginActionManager[com.android.systemui.action.PLUGIN_CLOCK_PROVIDER]( 2897): Found 0 plugins (PluginEnvironment(variant=UserDebug, isDebuggable=true, isTestHarness=false, isDebugPropSet=false))
+12-28 22:02:04.724 I/CheckinResponseProcess( 1613): From server: 1372 gservices [full] [CONTEXT service_id=130 ]
+12-28 22:02:04.749 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:04.750 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:04.765 I/ShadeLog( 3318): strip flags touchable=true
+12-28 22:02:04.767 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-93] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:04.773 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.773 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.777 D/ControlsListingControllerImpl( 1142): ServiceConfig reloaded, count: 0
+12-28 22:02:04.794 I/AppWidgetServiceImpl(  667): getInstalledProvidersForProfiles() 0
+12-28 22:02:04.877 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:04.878 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:04.878 W/ApplicationInfo(  667): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:04.878 W/ParceledListSlice(  667): Element #29 is 18668 bytes.
+12-28 22:02:04.878 W/ApplicationInfo(  667): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:04.878 W/ParceledListSlice(  667): Element #30 is 18848 bytes.
+12-28 22:02:04.878 W/ApplicationInfo(  667): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:04.878 W/ParceledListSlice(  667): Element #31 is 19060 bytes.
+12-28 22:02:04.878 I/.gms.persistent( 1477): IncrementDisableThreadFlip blocked for 22.239ms
+12-28 22:02:04.882 I/Icing   ( 1613): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-28 22:02:04.882 W/ApplicationInfo(  667): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:04.882 W/ParceledListSlice(  667): Element #32 is 18572 bytes.
+12-28 22:02:04.883 I/Icing   ( 1613): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-28 22:02:04.956 I/ShadeLog( 3318): look shade=false bar=true open=false 3:null:648x82@0, 1:Home:648x1440@0
+12-28 22:02:04.971 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.971 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:04.978 W/icylyrics.debug( 3318): Suspending all threads took: 19.176ms
+12-28 22:02:05.014 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/autofill_user_data_max_category_count
+12-28 22:02:05.015 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.015 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.015 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.015 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.015 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.016 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.016 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.016 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.016 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.021 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.021 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.021 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.021 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.021 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.021 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.022 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.028 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.029 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.030 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.030 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/config_update_certificate
+12-28 22:02:05.033 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:05.035 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.035 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.035 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.035 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.036 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.036 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:05.036 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:05.036 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:05.037 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:05.037 W/libbinder.IPCThreadState(  667): Sending oneway calls to frozen process.
+12-28 22:02:05.037 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.037 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.037 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.037 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.037 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.037 I/GservicesProvider( 1477): main update completed
+12-28 22:02:05.040 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.041 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.041 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.041 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.041 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.041 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.042 W/ChimeraProxyRslvr( 1613): No registered Chimera impl for com.google.android.gms.backup.GmsBackupStatusChangeReceiver
+12-28 22:02:05.042 E/ChimeraRcvrProxy( 1613): com.google.android.gms.backup.GmsBackupStatusChangeReceiver dropping broadcast com.google.gservices.intent.action.GSERVICES_CHANGED
+12-28 22:02:05.043 W/JobInfo ( 2264): Job 'com.google.android.partnersetup/.AppHidingJobService#12288' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-28 22:02:05.044 W/JobInfo (  667): Job 'com.google.android.partnersetup/.AppHidingJobService#12288' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-28 22:02:05.045 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.045 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.048 W/JobInfo ( 2264): Job 'com.google.android.partnersetup/.ClientIdJobService#8192' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-28 22:02:05.049 W/JobInfo (  667): Job 'com.google.android.partnersetup/.ClientIdJobService#8192' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-28 22:02:05.049 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.052 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.052 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.052 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.052 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.052 I/SsBaseTemplateCard( 1428): Secondary card pane is null
+12-28 22:02:05.056 I/AlarmManager( 1477): setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 118787]
+12-28 22:02:05.069 I/Auth    ( 1477): [AuthManaged, PasswordComplexityHelperImpl] Updating password complexity components state.
+12-28 22:02:05.069 I/Auth    ( 1477): [AuthManaged, PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-28 22:02:05.069 I/Auth    ( 1477): [AuthManaged, PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-28 22:02:05.071 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.071 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.071 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.071 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.071 I/SsBaseTemplateCard( 1428): Secondary card pane is null
+12-28 22:02:05.072 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/print_service_search_uri
+12-28 22:02:05.073 I/Checkin ( 1613): [CheckinRequestProcessor] Default Task : Checkin Succeeded: https://android.googleapis.com/checkin (fragment #1).
+12-28 22:02:05.074 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.074 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.074 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.074 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.074 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.074 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.074 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.074 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.079 I/GmsModuleFndr( 1613): Beginning GMS chimera module scan
+12-28 22:02:05.082 I/ModuleSetResolution( 1613): Computing pending module set with APKs: [[AdsFdrDynamite.integ:253405700100000], [Cronetdynamite:261136260800], [Dynamiteloader:261136260000], [Dynamitemodulesa:261136260000], [Dynamitemodulesc:261136260000], [Googlecertificates:261136260000], [Mapsdynamite:261136260000], [Measurementdynamite:261136260000]]
+12-28 22:02:05.087 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.093 I/netd    (  455): tetherGetStats() -> {[]} <0.33ms>
+12-28 22:02:05.096 I/ModuleSetResolution( 1613): Pending container module APKs: []
+12-28 22:02:05.106 I/ShadeLog( 3318): look shade=false bar=true open=false 4:Spicy Lyrics status bar:648x82@0, 3:null:648x82@0, 1:Home:648x1440@0
+12-28 22:02:05.108 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/autofill_service_search_uri
+12-28 22:02:05.109 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/facelock_detection_threshold
+12-28 22:02:05.109 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/pubkey_blacklist
+12-28 22:02:05.109 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/serial_blacklist
+12-28 22:02:05.109 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/facelock_liveliness_recognition_threshold
+12-28 22:02:05.109 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/autofill_field_classification
+12-28 22:02:05.109 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-28 22:02:05.110 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/lockscreen.options
+12-28 22:02:05.111 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/ssl_session_cache
+12-28 22:02:05.111 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/dropbox:data_app_wtf
+12-28 22:02:05.111 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/send_action_app_error
+12-28 22:02:05.111 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/dropbox:data_app_anr
+12-28 22:02:05.111 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/facelock_max_center_movement
+12-28 22:02:05.115 I/Surface ( 1428): Creating surface for consumer unnamed-1428-101 with slotExpansion=1 for 64 slots
+12-28 22:02:05.116 W/ActivityManager(  667): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10230, TargetPkg: com.google.android.gms
+12-28 22:02:05.124 I/ModuleSetResolution( 1613): Pending non-container module APKs: []
+12-28 22:02:05.132 I/CertBlocklister(  667): Certificate blocklist changed, updating...
+12-28 22:02:05.132 W/CertBlocklister(  667): The certificate blocklist based on serials is deprecated. Please use the pubkey blocklist instead.
+12-28 22:02:05.136 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-94] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:05.136 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.136 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.136 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.136 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.136 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.136 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.136 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.136 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.136 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.136 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.137 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.137 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.137 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.137 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.137 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.137 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.137 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.137 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.137 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.137 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.137 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.137 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.137 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.137 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.138 I/CertBlocklister(  667): Certificate blocklist changed, updating...
+12-28 22:02:05.140 I/Surface ( 1428): Creating surface for consumer unnamed-1428-102 with slotExpansion=1 for 64 slots
+12-28 22:02:05.141 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.141 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.141 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.141 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.141 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.141 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.146 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.146 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.146 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.146 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.146 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.152 I/CertBlocklister(  667): Certificate blocklist updated
+12-28 22:02:05.155 I/CertBlocklister(  667): Certificate blocklist updated
+12-28 22:02:05.158 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-95] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:05.163 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.167 I/Surface ( 1428): Creating surface for consumer unnamed-1428-103 with slotExpansion=1 for 64 slots
+12-28 22:02:05.167 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.167 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.167 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.167 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.167 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.167 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.167 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.167 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.167 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.167 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.167 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.167 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.167 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.168 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.178 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.178 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.178 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.178 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.182 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.183 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.183 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.183 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.183 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.183 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.183 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.183 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.183 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.183 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.185 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-96] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:05.186 I/Checkin ( 1613): [CheckinOperation] Checkin Operation finished with result: SUCCESS finish time: 111917.
+12-28 22:02:05.186 W/ContextImpl( 1613): Failed to ensure /data/user/0/com.google.android.gsf/files
+12-28 22:02:05.186 W/ContextImpl( 1613): android.system.ErrnoException: mkdir failed: EACCES (Permission denied)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at libcore.io.Linux.mkdir(Native Method)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at libcore.io.BlockGuardOs.mkdir(BlockGuardOs.java:257)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at android.system.Os.mkdir(Os.java:489)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:871)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:857)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at android.app.ContextImpl.getFilesDir(ContextImpl.java:905)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at android.app.ContextImpl.openFileInput(ContextImpl.java:817)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at bbqr.c(:com.google.android.gms@261136038@26.11.36 (260800-892401869):11)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at bbti.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):187)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at bbry.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):2116)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):30)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at bcff.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):84)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at aaur.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):64)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at aauq.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):132)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at gxmk.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):19)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:05.186 W/ContextImpl( 1613): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:05.187 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.187 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.188 W/ContextImpl( 1613): Failed to ensure /data/user/0/com.google.android.gsf/shared_prefs
+12-28 22:02:05.188 W/ContextImpl( 1613): android.system.ErrnoException: mkdir failed: EACCES (Permission denied)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at libcore.io.Linux.mkdir(Native Method)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at libcore.io.BlockGuardOs.mkdir(BlockGuardOs.java:257)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at libcore.io.ForwardingOs.mkdir(ForwardingOs.java:507)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at android.system.Os.mkdir(Os.java:489)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:871)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at android.app.ContextImpl.ensurePrivateDirExists(ContextImpl.java:857)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at android.app.ContextImpl.getPreferencesDir(ContextImpl.java:809)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at android.app.ContextImpl.getSharedPreferencesPath(ContextImpl.java:1046)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at android.app.ContextImpl.getSharedPreferences(ContextImpl.java:641)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at bbqr.e(:com.google.android.gms@261136038@26.11.36 (260800-892401869):10)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at bbti.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):221)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at bbry.a(:com.google.android.gms@261136038@26.11.36 (260800-892401869):2116)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):30)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):1)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at bcff.onHandleIntent(:com.google.android.gms@261136038@26.11.36 (260800-892401869):84)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at aaur.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):64)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at aauq.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):132)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at gxmk.run(:com.google.android.gms@261136038@26.11.36 (260800-892401869):19)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:05.188 W/ContextImpl( 1613): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:05.193 W/ModuleInitIntentOp( 1613): Dropping unexpected action com.google.android.checkin.CHECKIN_COMPLETE
+12-28 22:02:05.195 I/EnterpriseLoader( 1613): [ConditionsChecker] ZT config not present. [CONTEXT service_id=225 ]
+12-28 22:02:05.198 I/AccountSeedingPrefetchI( 1613): AccountSeedingPrefetchInit intent operation started. [CONTEXT service_id=42 ]
+12-28 22:02:05.204 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.204 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.204 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.204 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.204 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.204 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.205 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.205 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.205 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.205 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.205 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.205 I/Surface ( 1428): Creating surface for consumer unnamed-1428-104 with slotExpansion=1 for 64 slots
+12-28 22:02:05.205 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.205 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.205 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.205 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.205 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.205 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.205 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.205 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.206 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.206 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.206 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.206 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.206 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.208 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.208 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.208 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.208 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.208 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.208 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.208 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.209 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.209 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:05.210 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:05.212 W/ActivityManager(  667): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10230, TargetPkg: com.google.android.gms
+12-28 22:02:05.217 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.217 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.217 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.217 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.217 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.217 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.217 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.218 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.218 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.218 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.218 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.218 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.218 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.218 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.218 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.220 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-97] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:05.222 W/ApplicationInfo( 1428): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:05.223 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.224 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.224 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.224 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.224 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.224 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.227 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.227 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.227 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.227 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.227 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.227 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.227 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.228 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.228 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.228 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.228 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.228 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.228 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.228 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:05.229 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:05.229 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:05.229 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:05.232 W/ApplicationInfo( 1428): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:05.233 W/ApplicationInfo( 1428): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:05.233 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:05.234 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:05.234 W/ApplicationInfo( 1428): Large ApplicationInfo parcel: size=17500 package=com.google.android.googlequicksearchbox sharedLibs=3 resDirs=2 overlayPaths=2
+12-28 22:02:05.235 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:05.237 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.237 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.239 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.239 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.240 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.241 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.243 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.243 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.244 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.244 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.244 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.246 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.246 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.246 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.247 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.248 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.248 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.248 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.249 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.249 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.249 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.250 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.250 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.250 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.250 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.250 I/SsBaseTemplateCard( 1428): Secondary card pane is null
+12-28 22:02:05.251 D/FileUtils(  667): Rounded bytes from 4102324224 to 8000000000
+12-28 22:02:05.254 W/PackageInfo(  667): Large parcel: size=35704 pkg=com.android.shell uid=2000 perm=188(1) reqPerm=30436(624) sig=1208(1) prevAllowSquashing=false
+12-28 22:02:05.254 W/PackageInfo(  667): Large parcel: size=19584 pkg=com.android.systemui uid=10189 perm=2796(15) reqPerm=11808(241) sig=1208(1) prevAllowSquashing=false
+12-28 22:02:05.259 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.259 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.260 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.260 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.260 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.261 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.261 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.261 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.262 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.266 I/AutofillFlagChangeInten( 1613): onHandleIntent() [CONTEXT service_id=177 ]
+12-28 22:02:05.271 W/PackageInfo(  667): Large parcel: size=182780 pkg=android uid=1000 perm=178240(1104) reqPerm=1920(38) sig=1208(1) prevAllowSquashing=false
+12-28 22:02:05.272 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.272 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.272 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.276 W/PackageInfo(  667): Large parcel: size=44156 pkg=com.google.android.gms uid=10230 perm=18140(95) reqPerm=19940(381) sig=1208(1) prevAllowSquashing=false
+12-28 22:02:05.276 W/ParceledListSlice(  667): Element #15 is 44156 bytes.
+12-28 22:02:05.279 W/PackageInfo(  667): Large parcel: size=35704 pkg=com.android.shell uid=2000 perm=188(1) reqPerm=30436(624) sig=1208(1) prevAllowSquashing=false
+12-28 22:02:05.279 W/ParceledListSlice(  667): Element #22 is 35704 bytes.
+12-28 22:02:05.280 I/MS_Utils( 1613): version of com.google.android.apps.maps = 1068516954
+12-28 22:02:05.280 I/MdiSyncModule( 1613): flag handling is skipping irrelevant intent.
+12-28 22:02:05.282 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.282 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.282 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.283 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.283 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.283 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.284 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.284 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.284 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.284 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.284 I/SsBaseTemplateCard( 1428): Secondary card pane is null
+12-28 22:02:05.284 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.284 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.285 I/SystemUpdate( 1613): [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.gservices.intent.action.GSERVICES_CHANGED flg=0x1000010 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-28 22:02:05.290 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.290 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.290 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.290 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.291 I/GmsSyncPolicyEngine( 1613): Periodic sync 1 disabled by policy, cancelled.
+12-28 22:02:05.291 I/GmsSyncPolicyEngine( 1613): Periodic sync 2 disabled by policy, cancelled.
+12-28 22:02:05.291 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.291 I/GmsSyncPolicyEngine( 1613): Periodic sync 3 disabled by policy, cancelled.
+12-28 22:02:05.291 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.291 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-28 22:02:05.291 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:02:05.291 I/AiAiEcho( 1971): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:02:05.293 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.293 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.293 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.293 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.293 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.294 I/AmbientCueRepository( 1142): Receiving SmartSpace targets # 0
+12-28 22:02:05.310 I/SyncIntentOperation( 1613): Handling the intent: Intent { act=com.google.gservices.intent.action.GSERVICES_CHANGED flg=0x1000010 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-28 22:02:05.320 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.321 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.321 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.321 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.321 I/SsBaseTemplateCard( 1428): Secondary card pane is null
+12-28 22:02:05.328 I/SystemUpdate( 1613): [UUC,UucEnabler] Disabled UucNotificationReceiverService proxy service
+12-28 22:02:05.334 I/GCoreUlr( 1477): Unbound from all signal providers.
+12-28 22:02:05.334 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:05.335 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:05.342 I/Icing   ( 1613): Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 22:02:05.343 I/Icing   ( 1613): Indexing done com.google.android.gms-apps
+12-28 22:02:05.351 I/SystemUpdate( 1613): [Execution,InstallationEventIntentOperation] Handling event of type 2.
+12-28 22:02:05.370 I/SystemUpdate( 1613): [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] xflg=0x4 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-28 22:02:05.374 I/GmsModuleFndr( 1613): Beginning GMS chimera module scan
+12-28 22:02:05.378 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.378 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.378 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.378 D/SsBaseTemplateCard( 1428): Passed-in item info is null
+12-28 22:02:05.378 I/SsBaseTemplateCard( 1428): Secondary card pane is null
+12-28 22:02:05.378 W/ActivityManager(  667): Skipping manifest association check for null package. SourceUid: 10230, SourcePkg: null, TargetUid: 10230, TargetPkg: com.google.android.gms
+12-28 22:02:05.379 D/BoundBrokerSvc( 1613): onBind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-28 22:02:05.381 D/BoundBrokerSvc( 1613): Loading bound service for intent: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-28 22:02:05.405 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.405 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.410 I/GCoreUlr( 1477): Unbound from all signal providers.
+12-28 22:02:05.410 I/GCoreUlr( 1477): Stopping handler for UlrDispSvcFast
+12-28 22:02:05.416 I/SystemUpdate( 1613): [Execution,ExecutionManager] Start action execution: finished-execution
+12-28 22:02:05.416 I/SystemUpdate( 1613): [Execution,ExecutionManager] Action finished-execution executed for 0.00 seconds.
+12-28 22:02:05.461 I/ModuleSetResolution( 1613): Computing pending module set with APKs: [[AdsFdrDynamite.integ:253405700100000], [Cronetdynamite:261136260800], [Dynamiteloader:261136260000], [Dynamitemodulesa:261136260000], [Dynamitemodulesc:261136260000], [Googlecertificates:261136260000], [Mapsdynamite:261136260000], [Measurementdynamite:261136260000]]
+12-28 22:02:05.477 I/ModuleSetResolution( 1613): Pending container module APKs: []
+12-28 22:02:05.477 I/ModuleSetResolution( 1613): Pending non-container module APKs: []
+12-28 22:02:05.508 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.508 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:05.553 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 22:02:05.554 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Settings sectionName: S
+12-28 22:02:05.554 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Photos sectionName: P
+12-28 22:02:05.554 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Battery sectionName: B
+12-28 22:02:05.555 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Chrome sectionName: C
+12-28 22:02:05.555 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Gmail sectionName: G
+12-28 22:02:05.555 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Gemini sectionName: G
+12-28 22:02:05.555 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Drive sectionName: D
+12-28 22:02:05.556 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Clock sectionName: C
+12-28 22:02:05.556 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Contacts sectionName: C
+12-28 22:02:05.556 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Calendar sectionName: C
+12-28 22:02:05.557 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Maps sectionName: M
+12-28 22:02:05.557 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 22:02:05.557 D/InetDiagMessage(  667): Destroyed live tcp sockets for uids={10155} in 6ms
+12-28 22:02:05.557 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: YouTube Music sectionName: Y
+12-28 22:02:05.557 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: YouTube sectionName: Y
+12-28 22:02:05.557 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Spicy Lyrics Plus Debug sectionName: S
+12-28 22:02:05.558 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Google sectionName: G
+12-28 22:02:05.558 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Digital Wellbeing sectionName: D
+12-28 22:02:05.558 D/AlphabeticIndexCompat( 1428): computeSectionName: cs: Conversations sectionName: C
+12-28 22:02:05.565 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 22:02:05.582 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 22:02:05.645 D/InetDiagMessage(  667): Destroyed live tcp sockets for uids={20155} in 88ms
+12-28 22:02:05.695 I/SQLiteConnection( 1477): Long db operation: /data/user/0/com.google.android.gms/databases/phenotype.db
+12-28 22:02:05.696 I/HeterodyneSyncScheduler( 1477): Scheduling Phenotype for a PhenotypeSyncImmediately(6, null) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-28 22:02:05.702 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 148: Using TAG_CERTIFICATE_NOT_BEFORE: 0
+12-28 22:02:05.702 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 154: Using TAG_CERTIFICATE_NOT_AFTER: 2461449600000
+12-28 22:02:05.702 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 159: Got certificate date params:  NotBefore = 0, NotAfter = 2461449600000
+12-28 22:02:05.702 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 273: Setting notBefore to 0
+12-28 22:02:05.702 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 282: Setting notAfter to 2461449600
+12-28 22:02:05.717 I/HeterodyneSyncer( 1477): Removed 0 invalid users [CONTEXT service_id=51 ]
+12-28 22:02:05.759 I/HeterodyneSyncer( 1477): Syncing with Heterodyne. Reason: 6 [CONTEXT service_id=51 ]
+12-28 22:02:05.768 W/PackageInfo(  667): Large parcel: size=44156 pkg=com.google.android.gms uid=10230 perm=18140(95) reqPerm=19940(381) sig=1208(1) prevAllowSquashing=false
+12-28 22:02:05.777 D/ActivityManager(  667): freezing 3937 com.google.android.ondevicepersonalization.services
+12-28 22:02:05.778 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 22:02:05.782 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 22:02:05.782 D/InetDiagMessage(  667): Destroyed live tcp sockets for uids={10226} in 5ms
+12-28 22:02:05.869 I/Surface ( 1428): Creating surface for consumer unnamed-1428-105 with slotExpansion=1 for 64 slots
+12-28 22:02:05.898 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-98] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:05.914 D/OomAdjuster(  667): Not killing cached processes
+12-28 22:02:05.915 D/BoundBrokerSvc( 3103): onUnbind: Intent { act=com.google.android.gms.droidguard.DroidGuardFastRefreshGmsTaskBoundService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.UnstableInternalBoundBrokerService }
+12-28 22:02:05.917 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardFastRefreshGmsTaskBoundService finished executing. cause:7 result: 1 elapsed_millis: 5510 uptime_millis: 5510 exec_start_elapsed_seconds: 107 [CONTEXT service_id=218 ]
+12-28 22:02:05.954 D/ActivityManager(  667): freezing 3961 com.google.android.projection.gearhead:car
+12-28 22:02:05.959 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-28 22:02:05.968 I/Surface ( 1428): Creating surface for consumer unnamed-1428-106 with slotExpansion=1 for 64 slots
+12-28 22:02:05.973 D/InetDiagMessage(  667): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-28 22:02:05.973 D/InetDiagMessage(  667): Destroyed live tcp sockets for uids={10152} in 15ms
+12-28 22:02:05.978 D/BoundBrokerSvc( 1613): onBind: Intent { act=com.google.android.gms.usagereporting.service.UsageReportingChimeraService$CheckboxRestoringTaskBoundService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:05.979 D/BoundBrokerSvc( 1613): Loading bound service for intent: Intent { act=com.google.android.gms.usagereporting.service.UsageReportingChimeraService$CheckboxRestoringTaskBoundService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:05.979 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-99] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:05.982 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.usagereporting.service.UsageReportingChimeraService$CheckboxRestoringTaskBoundService started execution. cause:5 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.002 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.usagereporting.service.UsageReportingChimeraService$CheckboxRestoringTaskBoundService finished executing. cause:5 result: 1 elapsed_millis: 26 uptime_millis: 26 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.013 D/BoundBrokerSvc( 1613): onUnbind: Intent { act=com.google.android.gms.usagereporting.service.UsageReportingChimeraService$CheckboxRestoringTaskBoundService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:06.080 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.119 I/adbd    ( 2401): adbd service requested 'shell,v2,raw:dumpsys window windows'
+12-28 22:02:06.132 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 64 uptime_millis: 64 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.173 D/SdkSandboxManager(  667): Property sdksandbox_next_activity_allowlist is empty.
+12-28 22:02:06.173 D/SdkSandboxManager(  667): Property sdksandbox_next_contentprovider_allowlist is empty.
+12-28 22:02:06.173 D/SdkSandboxManager(  667): Property sdksandbox_activity_allowlist_per_targetSdkVersion is empty.
+12-28 22:02:06.173 D/SdkSandboxManager(  667): Property contentprovider_allowlist_per_targetSdkVersion is empty.
+12-28 22:02:06.173 D/SdkSandboxManager(  667): Property services_allowlist_per_targetSdkVersion is empty.
+12-28 22:02:06.186 I/Surface ( 1428): Creating surface for consumer unnamed-1428-107 with slotExpansion=1 for 64 slots
+12-28 22:02:06.194 D/BoundBrokerSvc( 1477): onBind: Intent { act=com.google.android.gms.auth.aang.impl.deviceaccount.DeviceAccountTaskService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-28 22:02:06.195 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-100] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:06.196 D/BoundBrokerSvc( 1477): Loading bound service for intent: Intent { act=com.google.android.gms.auth.aang.impl.deviceaccount.DeviceAccountTaskService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-28 22:02:06.198 I/PackageManager(  667): getInstalledPackages: callingUid=1000 flags=1073741824 updatedFlags=1074528256 userId=0
+12-28 22:02:06.198 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.auth.aang.impl.deviceaccount.DeviceAccountTaskService started execution. cause:5 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.208 I/adbd    ( 2401): adbd service requested 'exec:screencap '-p''
+12-28 22:02:06.222 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.auth.aang.impl.deviceaccount.DeviceAccountTaskService finished executing. cause:5 result: 1 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.225 D/BoundBrokerSvc( 1477): onUnbind: Intent { act=com.google.android.gms.auth.aang.impl.deviceaccount.DeviceAccountTaskService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-28 22:02:06.259 D/BoundBrokerSvc( 1613): onBind: Intent { act=com.google.android.gms.intrusiondetection.service.BackupService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:06.260 D/BoundBrokerSvc( 1613): Loading bound service for intent: Intent { act=com.google.android.gms.intrusiondetection.service.BackupService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:06.265 D/BoundBrokerSvc( 1613): onBind: Intent { act=com.google.android.gms.auth.key.retrieval.service.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 22:02:06.265 D/BoundBrokerSvc( 1613): Loading bound service for intent: Intent { act=com.google.android.gms.auth.key.retrieval.service.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 22:02:06.267 I/netd    (  455): tetherGetStats() -> {[]} <0.30ms>
+12-28 22:02:06.272 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.intrusiondetection.service.BackupService started execution. cause:5 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.275 I/netd    (  455): bandwidthSetGlobalAlert(2097152) <0.08ms>
+12-28 22:02:06.276 W/IntrusionDetectionBacku( 1613): backup is triggered...
+12-28 22:02:06.278 W/.gms.persistent( 1477): Suspending all threads took: 7.266ms
+12-28 22:02:06.308 V/TextClassificationManagerService(  667): Unbinding ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.textclassifier.service.QAiaiTextClassifierService} for 0
+12-28 22:02:06.309 I/AiAiTextClassifier( 1971): AiaiTextClassifierService.onDestroy()
+12-28 22:02:06.310 I/AiAiTextClassifier( 1971): AiaiTextClassifierServiceConnector.onDestroy()
+12-28 22:02:06.330 I/Surface ( 1428): Creating surface for consumer unnamed-1428-108 with slotExpansion=1 for 64 slots
+12-28 22:02:06.524 I/init    (    0): processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:53)
+12-28 22:02:06.532 I/init    (    0): processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-28 22:02:06.537 I/init    (    0): starting service 'exec 21 (/system/bin/lmkd --reinit)'...
+12-28 22:02:06.351 E/ConsumerBase( 1428): [ImageReader-104x104f1u2816m2-1428-101] abandonLocked: ConsumerBase is abandoned!
+12-28 22:02:06.542 I/libprocessgroup(    0): Created cgroup /sys/fs/cgroup/system/uid_0/pid_4631
+12-28 22:02:06.551 I/init    (    0): ... started service 'exec 21 (/system/bin/lmkd --reinit)' has pid 4631
+12-28 22:02:06.365 E/IntrusionDetectionBacku( 1613): accountName is null
+12-28 22:02:06.368 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.intrusiondetection.service.BackupService finished executing. cause:5 result: 2 elapsed_millis: 109 uptime_millis: 109 exec_start_elapsed_seconds: 112 [CONTEXT service_id=218 ]
+12-28 22:02:06.375 D/BoundBrokerSvc( 1613): onUnbind: Intent { act=com.google.android.gms.intrusiondetection.service.BackupService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:06.385 W/libbinder.BackendUnifiedServiceManager( 4629): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-28 22:02:06.386 W/libbinder.BpBinder( 4629): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 22:02:06.386 I/lowmemorykiller(  291): lmkd data connection established
+12-28 22:02:06.386 W/libbinder.ProcessState( 4629): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 22:02:06.395 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:06.396 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:06.396 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:06.396 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:06.396 W/skia    (  521): AGTM parsing failed flags.readFromStream(s) at 159
+12-28 22:02:06.408 I/lowmemorykiller(  291): Wakeup counter is reset from 11 to 0
+12-28 22:02:06.408 I/lowmemorykiller(  291): Using psi monitors for memory pressure detection
+12-28 22:02:06.408 I/lowmemorykiller(  291): Properties reinitilized
+12-28 22:02:06.408 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.gass.chimera.SchedulePeriodicTasksService started execution. cause:5 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:06.419 I/lowmemorykiller( 4631): lmkd updated properties successfully
+12-28 22:02:06.419 I/lowmemorykiller(  291): lmkd data connection dropped
+12-28 22:02:06.419 I/lowmemorykiller(  291): closing lmkd data connection
+12-28 22:02:06.599 I/servicemanager(    0): Caller(pid=4629,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-28 22:02:06.610 I/init    (    0): Service 'exec 21 (/system/bin/lmkd --reinit)' (pid 4631) exited with status 0 oneshot service took 0.068000 seconds in background
+12-28 22:02:06.613 I/servicemanager(    0): Caller(pid=4629,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-28 22:02:06.614 I/init    (    0): Sending SIGKILL to service 'exec 21 (/system/bin/lmkd --reinit)' (pid 4631) process group...
+12-28 22:02:06.618 I/servicemanager(    0): Caller(pid=4629,uid=0,sid=u:r:su:s0) Found mapper/ranchu in device VINTF manifest.
+12-28 22:02:06.624 I/libprocessgroup(    0): Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4631
+12-28 22:02:06.503 V/GrammaticalInflectionUtils(  667): AttributionSource: AttributionSource { uid = 10206, packageName = null, attributionTag = null, token = android.os.Binder@fb3b141, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-28 22:02:06.517 D/Zygote  (  460): Forked child process 4636
+12-28 22:02:06.519 I/resolv  (  455): GetAddrInfoHandler::run: {101 786533 101 983141 10230 0}
+12-28 22:02:06.520 I/resolv  (  455): res_nmkquery: (QUERY, IN, A)
+12-28 22:02:06.522 I/resolv  (  455): GetAddrInfoHandler::run: {101 786533 101 983141 10230 0}
+12-28 22:02:06.522 I/resolv  (  455): res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:02:06.522 I/resolv  (  455): res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:02:06.522 I/resolv  (  455): resolv_cache_lookup: Waiting for previous request
+12-28 22:02:06.522 I/resolv  (  455): res_nmkquery: (QUERY, IN, A)
+12-28 22:02:06.522 I/resolv  (  455): resolv_cache_lookup: Waiting for previous request
+12-28 22:02:06.524 I/ActivityManager(  667): Start proc 4636:com.google.android.adservices.api/u0a206 for bound-service {com.google.android.adservices.api/com.android.adservices.common.AdServicesCommonService}
+12-28 22:02:06.535 I/libprocessgroup( 4636): Created cgroup /sys/fs/cgroup/apps/uid_10206
+12-28 22:02:06.536 I/libprocessgroup( 4636): Created cgroup /sys/fs/cgroup/apps/uid_10206/pid_4636
+12-28 22:02:06.538 I/resolv  (  455): res_nsend: used send_dg 175 terrno: 0
+12-28 22:02:06.538 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=175
+12-28 22:02:06.541 I/resolv  (  455): resolv_cache_lookup: FOUND IN CACHE entry=0x7d6e87615410
+12-28 22:02:06.541 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=175
+12-28 22:02:06.548 I/resolv  (  455): res_nsend: used send_dg 271 terrno: 0
+12-28 22:02:06.548 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=271
+12-28 22:02:06.548 I/resolv  (  455): resolv_cache_lookup: FOUND IN CACHE entry=0x7d6d37610350
+12-28 22:02:06.548 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=271
+12-28 22:02:06.553 I/Zygote  ( 4636): Process 4636 created for com.google.android.adservices.api
+12-28 22:02:06.553 I/.adservices.api( 4636): Using generational CollectorTypeCMC GC.
+12-28 22:02:06.554 W/.adservices.api( 4636): Unexpected CPU variant for x86: x86_64.
+12-28 22:02:06.554 W/.adservices.api( 4636): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-28 22:02:06.563 D/nativeloader( 4636): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-28 22:02:06.564 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.gass.chimera.SchedulePeriodicTasksService finished executing. cause:5 result: 1 elapsed_millis: 160 uptime_millis: 160 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:06.588 D/CompatChangeReporter( 4636): Compat change id reported: 333566037; UID 10206; state: ENABLED
+12-28 22:02:06.589 D/ApplicationLoaders( 4636): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-28 22:02:06.589 D/ApplicationLoaders( 4636): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-28 22:02:06.606 D/nativeloader( 4636): Configuring clns-shared-9 for other apk /apex/com.android.adservices/priv-app/AdServicesApkGoogle@370546200/AdServicesApkGoogle.apk. target_sdk_version=37, uses_libraries=, library_path=/apex/com.android.adservices/priv-app/AdServicesApkGoogle@370546200/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.adservices.api:/apex/com.android.adservices/priv-app/AdServicesApkGoogle@370546200:/system/lib64:/system_ext/lib64
+12-28 22:02:06.607 D/nativeloader( 4636): InitApexLibraries:
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_adservices: libhpke_jni.so:libtflite_support_classifiers_native.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_appsearch: libappsearchservice.so:libicing_anywhere.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_art: libartservice.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_bt: libbluetooth_jni.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_conscrypt: libjavacrypto.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_mediaprovider: libpdfclient.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_nfcservices: libnfc_nci_jni.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_npumanager: libnpumanager_service_jni.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_ondevicepersonalization: libfcp_cpp_dep_jni.so:libfcp_hpke_jni.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_os_statsd: libstats_jni.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libandroid_net_connectivity_com_android_net_module_util_jni_CommonConnectivityJni.so:libcrypto_httpengine.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libhttpengine.so:libservice-connectivity.so:libservice-thread-jni.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_uwb: libuwb_uci_jni_rust.so
+12-28 22:02:06.607 D/nativeloader( 4636):   com_android_virt: MicrodroidExitNativeLib.so:libvirtualizationservice_jni.so:libvirtual
+12-28 22:02:06.641 D/BoundBrokerSvc( 1613): onBind: Intent { act=com.google.android.gms.checkin.internal.scheduler.ScheduledCheckinGmsTaskService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:06.641 D/BoundBrokerSvc( 1613): Loading bound service for intent: Intent { act=com.google.android.gms.checkin.internal.scheduler.ScheduledCheckinGmsTaskService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:06.641 I/AutofillManagerService(  667): Ignoring change on android.service.autofill.enable_autofill_ui_service
+12-28 22:02:06.641 I/AutofillManagerService(  667): Ignoring change on package_deny_list_for_unimportant_view
+12-28 22:02:06.641 I/AutofillManagerService(  667): Ignoring change on android.service.autofill.fill_event_history_session_focused_ids
+12-28 22:02:06.642 D/AutofillUI(  667): destroySaveUiUiThread(): already destroyed
+12-28 22:02:06.644 D/AutofillManagerServiceImpl(  667): Set component for user 0 as ComponentInfo{com.google.android.gms/com.google.android.gms.autofill.service.AutofillService} and info as ServiceInfo{bb63cd7 com.google.android.gms.autofill.service.AutofillService}
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on android.service.autofill.autofill_rich_widget_support
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on trigger_fill_request_on_filtered_important_views
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on android.service.autofill.disable_in_headless_system_user
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on package_and_activity_allowlist_for_triggering_fill_request
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on multiline_filter_enabled
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on augmented_autofill_mode
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on include_all_views_in_assist_structure
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on should_enable_autofill_on_all_view_types
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on autofill_save_dialog_landscape_body_height_max_percent
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on android.service.autofill.autofill_ui_decoupling
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on android.service.autofill.save_dialog_customization
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on non_autofillable_ime_action_ids
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on autofill_save_dialog_portrait_body_height_max_percent
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on include_all_autofill_type_not_none_views_in_assist_structure
+12-28 22:02:06.652 I/AutofillManagerService(  667): Ignoring change on trigger_fill_request_on_unimportant_view
+12-28 22:02:06.653 W/RemoteAugmentedAutofillService$DefaultInjector$1(  667): mayInterruptIfRunning not supported - ignoring
+12-28 22:02:06.659 D/AugmentedAutofillService( 1971): handleOnConnected(): debug=true, verbose=false
+12-28 22:02:06.677 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.checkin.internal.scheduler.ScheduledCheckinGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:06.678 I/Checkin ( 1613): [ScheduledCheckinGmsTaskService] onRunTask
+12-28 22:02:06.679 I/WakefulBroadcastRcvr( 1613): Processing wakeful broadcast: com.google.android.gms.checkin.CHECKIN_START_ACTION
+12-28 22:02:06.679 I/Checkin ( 1613): [CheckinIntentOperation] onHandleIntent, Intent { act=com.google.android.gms.checkin.CHECKIN_START_ACTION cat=[targeted_intent_op_prefix:.checkin.CheckinIntentOperation] xflg=0x4 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-28 22:02:06.685 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.checkin.internal.scheduler.ScheduledCheckinGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 51 uptime_millis: 51 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:06.690 D/BoundBrokerSvc( 1613): onUnbind: Intent { act=com.google.android.gms.checkin.internal.scheduler.ScheduledCheckinGmsTaskService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+12-28 22:02:06.694 I/RemoteProvisionSysSvc(  667): getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-28 22:02:06.868 I/servicemanager(    0): Caller(pid=317,uid=1017,sid=u:r:keystore:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+12-28 22:02:06.698 I/AiAiAutofill( 1971): Disconnected AiAiAugmentedAutofillService.
+12-28 22:02:06.713 I/AiAiAutofill( 1971): Connected AiAiAugmentedAutofillService.
+12-28 22:02:06.713 I/RegistrationProxy(  667): onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-28 22:02:06.724 I/RegistrationProxy(  667): IGetRegistrationCallback.onSuccess
+12-28 22:02:06.907 I/servicemanager(    0): Caller(pid=2846,uid=10229,sid=u:r:rkpdapp:s0:c229,c256,c512,c768) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+12-28 22:02:06.733 I/RemoteProvisionSysSvc(  667): Fetching key 10230 for client 90052830
+12-28 22:02:06.733 I/RegistrationProxy(  667): getKeyAsync operation started with callback 240675519
+12-28 22:02:06.734 I/RkpdRegistrationBinder( 2846): Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10230, callback: 50431828
+12-28 22:02:06.735 I/RkpdRegistrationBinder( 2846): Key successfully assigned to client
+12-28 22:02:06.735 I/RemoteProvisionSysSvc(  667): Successfully fetched key for client 90052830
+12-28 22:02:06.749 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 148: Using TAG_CERTIFICATE_NOT_BEFORE: 0
+12-28 22:02:06.749 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 154: Using TAG_CERTIFICATE_NOT_AFTER: 2461449600000
+12-28 22:02:06.749 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 159: Got certificate date params:  NotBefore = 0, NotAfter = 2461449600000
+12-28 22:02:06.749 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 273: Setting notBefore to 0
+12-28 22:02:06.749 D/SoftKeymaster(  319): system/keymaster/km_openssl/certificate_utils.cpp, Line 282: Setting notAfter to 2461449600
+12-28 22:02:06.928 I/servicemanager(    0): Caller(pid=317,uid=1017,sid=u:r:keystore:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+12-28 22:02:06.762 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:06.764 I/TapAndPay( 1477): deviceSupportsHce has detected emulator [CONTEXT service_id=79 ]
+12-28 22:02:06.770 I/TapAndPay( 1477): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-28 22:02:06.783 V/GraphicsEnvironment( 4636): Currently set values for:
+12-28 22:02:06.783 V/GraphicsEnvironment( 4636):   angle_gl_driver_selection_pkgs=[]
+12-28 22:02:06.783 V/GraphicsEnvironment( 4636):   angle_gl_driver_selection_values=[]
+12-28 22:02:06.783 V/GraphicsEnvironment( 4636): com.google.android.adservices.api is not listed in per-application setting
+12-28 22:02:06.783 V/GraphicsEnvironment( 4636): No special selections for ANGLE, returning default driver choice
+12-28 22:02:06.791 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 3 elapsed_millis: 67 uptime_millis: 67 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:06.795 V/GraphicsEnvironment( 4636): Neither updatable production driver nor prerelease driver is supported.
+12-28 22:02:06.803 D/CompatChangeReporter( 4636): Compat change id reported: 407952621; UID 10206; state: ENABLED
+12-28 22:02:06.803 D/CompatChangeReporter( 4636): Compat change id reported: 419020719; UID 10206; state: ENABLED
+12-28 22:02:06.806 W/libc    ( 3103): Access denied finding property "persist.adb.tls_server.enable"
+12-28 22:02:06.806 W/libc    ( 3103): Access denied finding property "service.adb.tls.port"
+12-28 22:02:06.844 D/FileUtils(  667): Rounded bytes from 4102324224 to 8000000000
+12-28 22:02:06.860 I/PrivateInferenceConfigReader( 2527): computeConfig: isEvt: false, isUserDebug: true
+12-28 22:02:06.866 W/.gms.persistent( 1477): Suspending all threads took: 11.175ms
+12-28 22:02:06.867 D/BoundBrokerSvc( 1613): onBind: Intent { act=com.google.android.gms.safetynet.service.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-28 22:02:06.867 D/BoundBrokerSvc( 1613): Loading bound service for intent: Intent { act=com.google.android.gms.safetynet.service.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-28 22:02:06.892 I/ApplicationContextProvider( 4636): onCreate(): setting application context from android.app.Application@9c76e7f
+12-28 22:02:06.899 E/AiAiEcho( 1971): Reading elements from Geller failed with cause
+12-28 22:02:06.899 E/AiAiEcho( 1971): ilw: Code: UNKNOWN, Message: Geller data fetch is not enabled
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at imn.a(PG:17)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at lhh.b(PG:20)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at abge.g(PG:11)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at kotlinx.coroutines.DispatchedTask.run(PG:112)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at xjo.a(PG:3)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at xir.run(PG:19)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at xjp.run(PG:5)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:323)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at hxw.run(PG:221)
+12-28 22:02:06.899 E/AiAiEcho( 1971): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:06.900 I/adservices-shared( 4636): set(): set singleton context as android.app.Application@9c76e7f
+12-28 22:02:06.903 I/AiAiCaptions( 1971): TtsLangFetcherImpl::fetch(). Fetching locales en_US
+12-28 22:02:06.905 I/TextToSpeech( 1971): Sucessfully bound to com.google.android.tts
+12-28 22:02:06.905 I/AiAiCaptions( 1971): TtsLangFetcherImpl::fetch(). Fetching locales en_US
+12-28 22:02:06.905 W/AiAiCaptions( 1971): TtsSynthesizerImpl::initialize(): TTS engine is initializing
+12-28 22:02:06.905 D/TextToSpeechManagerPerUserService(  667): Trying to start connection to TTS engine: com.google.android.tts
+12-28 22:02:06.908 D/AudioFlinger(  517): onStateChanged: pid:2918  uid:10181  state:unfrozen - no freeze activity
+12-28 22:02:06.923 I/AiAiTextClassifier( 1971): [KnowledgeGraphCollectionsTableDownloaderImpl] Config changed, triggering a sync of KnowledgeGraphCollectionsTable
+12-28 22:02:06.923 I/AiAiTextClassifier( 1971): Updating text classifier flags in CutoffProvider.
+12-28 22:02:06.924 D/ActivityManager(  667): sync unfroze 2918 com.google.android.tts for 6
+12-28 22:02:06.933 I/AiAiNowPlaying( 1971): Now Playing config changed. Refreshing FA controller
+12-28 22:02:06.933 I/AiAiNowPlaying( 1971): Now Playing config changed. Refreshing FA controller.
+12-28 22:02:06.933 I/AiAiNowPlaying( 1971): Registering Now Playing population: NOW_PLAYING_USAGE
+12-28 22:02:06.933 I/AiAiNowPlaying( 1971): Registering Now Playing population: NOW_PLAYING_USAGE_WEEKLY
+12-28 22:02:06.947 D/PackageManager(  667): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-28 22:02:06.949 D/PackageManager(  667): Clear ephemeral installer activity
+12-28 22:02:06.954 W/ActivityManager(  667): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10181, TargetPkg: com.google.android.tts
+12-28 22:02:06.955 D/CompatChangeReporter( 4636): Compat change id reported: 458413887; UID 10206; state: ENABLED
+12-28 22:02:06.956 D/PackageManager(  667): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-28 22:02:06.956 D/PackageManager(  667): Clear ephemeral installer activity
+12-28 22:02:06.958 I/GoogleTtsServicePeer( 2918): Creating Google TTS service, version googletts.google-speech-apk_20251028.02_p2.827711934
+12-28 22:02:06.962 I/ExoPlayerImpl( 2918): Init 9630e7c [AndroidXMedia3/1.9.0-alpha01] [emu64xa, sdk_gphone64_x86_64, Google, 37]
+12-28 22:02:06.972 D/MediaMetricsManagerService(  667): failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 22:02:06.972 V/MediaMetricsManagerService(  667): Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 22:02:06.974 I/ExoPlayerImpl( 2918): Init d7f2305 [AndroidXMedia3/1.9.0-alpha01] [emu64xa, sdk_gphone64_x86_64, Google, 37]
+12-28 22:02:06.975 I/VoiceDataManager( 2918): checkData: Refreshing list of all available voices...
+12-28 22:02:06.976 D/MediaMetricsManagerService(  667): failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 22:02:06.976 V/MediaMetricsManagerService(  667): Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 22:02:06.976 I/ModelReloader( 1971): Cancelled all jobs.
+12-28 22:02:06.976 I/AmbientMusicServiceMana( 1971): Unloading model 9f6ad62a-1f0b-11e7-87c5-40a8f03d3f15
+12-28 22:02:06.976 I/SoundTriggerManagerComp( 1971): Unloading model 9f6ad62a-1f0b-11e7-87c5-40a8f03d3f15
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): ylk: java.lang.reflect.InvocationTargetException
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at yll.c(PG:55)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at xws.w(PG:78)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at xws.e(PG:90)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at xwp.a(PG:34)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at mpd.M(PG:25)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at qmu.d(PG:34)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at qmf.e(PG:7)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at mpg.a(PG:11)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at acgy.h(PG:7)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at qmv.run(PG:9)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at xho.execute(PG:1)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at qmx.onPropertiesChanged(PG:47)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at android.provider.DeviceConfig.lambda$handleChange$1(DeviceConfig.java:1805)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at android.provider.DeviceConfig$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at xjo.a(PG:3)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at xir.run(PG:19)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at xjp.run(PG:5)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:323)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at hxw.run(PG:221)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.lang.Thread.run(Thread.java:1572)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): Caused by: java.lang.reflect.InvocationTargetException
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at yll.c(PG:48)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	... 24 more
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): Caused by: java.lang.IllegalStateException: No underlying SoundTriggerModule available
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	at android.media.soundtrigger.SoundTriggerManager.deleteModel(SoundTriggerManager.java:265)
+12-28 22:02:06.976 E/AmbientMusicServiceMana( 1971): 	... 26 more
+12-28 22:02:06.983 I/VoiceDataDownloader( 2918): getAvailableVoicesInfo en-us
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.988 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.989 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.989 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.989 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.989 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.989 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.989 I/VoiceDataDownloader( 2918): No VoiceLM voicepack found.
+12-28 22:02:06.989 I/VoiceGenerator( 2918): Cache cleared
+12-28 22:02:06.989 I/VoiceDataManager( 2918): Calling onVoicesDataChange: updated voices
+12-28 22:02:06.989 I/VoiceDataManager( 2918): Calling onVoicesDataChange: updated voices
+12-28 22:02:07.016 D/ActivityManager(  667): sync unfroze 3237 com.google.android.dialer for 6
+12-28 22:02:07.037 W/JobServiceContext(  667): Sending onNetworkChanged for a job that isn't started. JobStatus{7cad396 androidx.work.systemjobscheduler:u0a159/19 #TikTokWorker#com.android.dialer.voicemail.service.impl.VvmTaskWorker#@androidx.work.systemjobscheduler@com.google.android.dialer/androidx.work.impl.background.systemjob.SystemJobService u=0 s=10159 TIME=-1s441ms:none NET READY}
+12-28 22:02:07.041 D/WM-DelayedWorkTracker( 3237): Scheduling work 1c028335-6436-4e3a-bb15-15c806536ee7
+12-28 22:02:07.043 D/WM-GreedyScheduler( 3237): Starting tracking for 1c028335-6436-4e3a-bb15-15c806536ee7
+12-28 22:02:07.046 W/ProcessStats(  667): Tracking association SourceState{f242808 system/1000 ImpBg #4405} whose proc state 6 is better than process ProcessState{7093e6a com.google.android.dialer/10159 pkg=com.google.android.dialer} proc state 14 (4 skipped)
+12-28 22:02:07.056 D/PackageManager(  667): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-28 22:02:07.056 D/PackageManager(  667): Clear ephemeral installer activity
+12-28 22:02:07.057 D/WM-SystemJobService( 3237): onStartJob for WorkGenerationalId(workSpecId=1c028335-6436-4e3a-bb15-15c806536ee7, generation=0)
+12-28 22:02:07.057 D/DownloadManager( 2595): [3] Starting
+12-28 22:02:07.071 D/PackageManager(  667): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-28 22:02:07.071 D/PackageManager(  667): Clear ephemeral installer activity
+12-28 22:02:07.078 D/WM-Processor( 3237): gcn: processing WorkGenerationalId(workSpecId=1c028335-6436-4e3a-bb15-15c806536ee7, generation=0)
+12-28 22:02:07.082 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:07.086 I/resolv  (  455): GetAddrInfoHandler::run: {101 983141 101 983141 10112 0}
+12-28 22:02:07.086 I/resolv  (  455): res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:02:07.086 I/resolv  (  455): resolv_cache_lookup: FOUND IN CACHE entry=0x7d6d3760f390
+12-28 22:02:07.087 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=257
+12-28 22:02:07.087 D/PackageManager(  667): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-28 22:02:07.087 D/PackageManager(  667): Clear ephemeral installer activity
+12-28 22:02:07.087 I/resolv  (  455): res_nmkquery: (QUERY, IN, A)
+12-28 22:02:07.087 I/resolv  (  455): resolv_cache_lookup: FOUND IN CACHE entry=0x7d6e8760df30
+12-28 22:02:07.087 I/resolv  (  455): doQuery: rcode=0, ancount=8, return value=161
+12-28 22:02:07.098 W/TapAndPay( 1477): No gcm id available, rescheduling [CONTEXT service_id=79 ]
+12-28 22:02:07.099 D/BoundBrokerSvc( 1613): onUnbind: Intent { act=com.google.android.mobstore.service.START xflg=0x4 pkg=com.google.android.gms }
+12-28 22:02:07.103 I/NetworkScheduler.Stats( 1477): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 3 elapsed_millis: 90 uptime_millis: 90 exec_start_elapsed_seconds: 113 [CONTEXT service_id=218 ]
+12-28 22:02:07.106 D/WM-WorkConstraintsTrack( 3237): NetworkRequestConstraintController register shared callback
+12-28 22:02:07.106 D/ConnectivityService(  667): requestNetwork for uid/pid:10159/3237 activeRequest: null callbackRequest: 163 [NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10159 RequestorUid: 10159 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|BLK
+12-28 22:02:07.111 I/adservices( 4636): Setting AdServicesManager static context as android.app.Application@9c76e7f
+12-28 22:02:07.114 D/ConnectivityService(  667): NetReassign [164 : null → 101] [c 0] [a 4] [i 1]
+12-28 22:02:07.114 D/WifiNetworkFactory(  667): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10159 RequestorUid: 10159 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 22:02:07.114 V/WifiNetworkFactory(  667): Accepted network request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10159 RequestorUid: 10159 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 22:02:07.114 D/UntrustedWifiNetworkFactory(  667): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10159 RequestorUid: 10159 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 22:02:07.114 D/OemPaidWifiNetworkFactory(  667): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10159 RequestorUid: 10159 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 22:02:07.114 D/MultiInternetWifiNetworkFactory(  667): got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10159 RequestorUid: 10159 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 22:02:07.116 D/WM-WorkConstraintsTrack( 3237): NetworkRequestConstraintController onCapabilitiesChanged callback
+12-28 22:02:07.117 D/WM-WorkConstraintsTrack( 3237): Not dispatching constraint state yet: isBlocked=null, capabilitiesInitialized=true
+12-28 22:02:07.117 D/WM-WorkConstraintsTrack( 3237): NetworkRequestConstraintController onBlockedStatusChanged callback false
+12-28 22:02:07.117 D/WM-WorkerWrapper( 3237): Starting work for com.google.apps.tiktok.contrib.work.TikTokListenableWorker
+12-28 22:02:07.120 D/CompatChangeReporter( 4636): Compat change id reported: 418924588; UID 10206; state: ENABLED
+12-28 22:02:07.122 I/DialerSingletonScopedExternalsLogging( 3237): com.google.android.dialershared.externals.logging.SingletonScopedExternalsLogging.recordCallMethodInvocation:75 event: TIKTOK_WORK_EXECUTION_MONITOR_ON_WORK_STARTED, function parameters: [1c028335-6436-4e3a-bb15-15c806536ee7,com.android.dialer.voicemail.service.impl.VvmTaskWorker], return value: <empty>
+12-28 22:02:07.124 I/adservices-system(  667): Creating datastore for user 0 on dir /data/system/adservices/0/consent
+12-28 22:02:07.126 I/DialerVvmTaskWorkerDelegate( 3237): com.android.dialer.voicemail.service.impl.scheduler.VvmTaskWorker$VvmTaskWorkerDelegate.executeVvmJob:191 Beginning execution of job ID: 0
+12-28 22:02:07.127 I/DialerSingletonScopedExternalsLogging( 3237): com.google.android.dialershared.externals.logging.SingletonScopedExternalsLogging.recordCallMethodInvocation:66 event: VVM_TASK_WORKER_EXECUTE_VVM_JOB, function parameters: [0], return value: <empty> [CONTEXT enable_persistent_logger=true ]
+12-28 22:02:07.163 D/WM-GreedyScheduler( 3237): Constraints met: Scheduling work ID WorkGenerationalId(workSpecId=1c028335-6436-4e3a-bb15-15c806536ee7, generation=0)
+12-28 22:02:07.164 D/WM-Processor( 3237): Work WorkGenerationalId(workSpecId=1c028335-6436-4e3a-bb15-15c806536ee7, generation=0) is already enqueued for processing
+12-28 22:02:07.171 W/Zygote  (  460): forkRepeatedly terminated due to non-simple command
+12-28 22:02:07.171 D/Zygote  (  460): mbuffer starts with 1 , nice name is , mEnd = 35, mNext = 35, mLinesLeft = 0, mFd = 5
+12-28 22:02:07.171 D/Zygote  (  460): Buffer content prefix: 1?--hidden-api-log-sampling-rate=0?
+12-28 22:02:07.179 D/WifiClientModeImpl[32658:wlan0](  667): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=1 freq=2437 RxLinkSpeed=2
+12-28 22:02:07.179 D/WifiDataStall(  667): tx tput in kbps: 37000
+12-28 22:02:07.179 D/WifiDataStall(  667): rx tput in kbps: 37000
+12-28 22:02:07.179 V/WifiConfigManager(  667): Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-28 22:02:07.179 D/WifiThroughputPredictor(  667):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-28 22:02:07.180 I/HalDevMgr(  667): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-28 22:02:07.180 D/WifiScoreCard(  667): BSSID update SIGNAL_POLL ID: 1115636219 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-28 22:02:07.180 D/WifiScoreCard(  667): txRate: 417 txSpeed: 1
+12-28 22:02:07.180 D/WifiScoreCard(  667): network update SIGNAL_POLL "AndroidWifi" ID: 479492490 RSSI -50 txSpeed 1
+12-28 22:02:07.180 D/WifiClientModeImpl[32658:wlan0](  667):  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=1 tx=416.4, 0.0, 0.0 rx=2933.4 bcn=0 [on:0 tx:0 rx:0 period:3002] from screen [on:0 period:-1095969844] score=100
+12-28 22:02:07.205 W/system_server(  667): Suspending all threads took: 16.232ms
+12-28 22:02:07.226 I/DialerVvmExecutorImpl( 3237): com.android.dialer.voicemail.service.impl.scheduler.VvmExecutorImpl.execute:251 Beginning VVM action: ACTIVATE with retryCount: 1 for ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} [CONTEXT enable_persistent_logger=true ]
+12-28 22:02:07.243 W/ogle.android.as( 1971): Suspending all threads took: 112.766ms
+12-28 22:02:07.253 I/adbd    ( 2401): adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-v' 'time''
+12-28 22:02:07.254 V/AdservicesUtils( 1613): Successful to Update Adservices Ad ID.
+12-28 22:02:07.256 I/AiAiEcho( 1971): Settings changed for uri: content://settings/secure/now_playing_enabled
+12-28 22:02:07.259 V/AdservicesUtils( 1613): Successful to Update Adservices Ad ID.
+12-28 22:02:07.288 W/Looper  (  667): Slow dispatch took 129ms main app=system_server main=true group=FOREGROUND h=android.app.ActivityThread$H c=android.provider.DeviceConfig$$ExternalSyntheticLambda0@740bce0 m=0
+12-28 22:02:07.295 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-28 22:02:07.296 I/AiAiEcho( 1971): EchoTargets: 
+12-28 22:02:07.296 I/AiAiEcho( 1971): Filtered by AiAi flag check: 
+12-28 22:02:07.296 I/AiAiEcho( 1971): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-28 22:02:07.477 I/logd    (    0): logdr: UID=0 GID=0 PID=4686 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 22:02:07.298 I/AiAiEcho( 1971): #remoteViewsTwiddler: feature disabled.
+12-28 22:02:07.300 I/AiAiEcho( 1971): Predicting[0]:  [CONTEXT sampling_count=5 ]
