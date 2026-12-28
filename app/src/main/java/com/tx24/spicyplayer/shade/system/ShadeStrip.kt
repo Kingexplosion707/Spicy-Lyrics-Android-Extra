@@ -170,7 +170,7 @@ internal class ShadeStrip(
                     if (held || !allowed) return true
                     when (now) {
                         PullGesture.Kind.Pull -> {
-                            if (was == PullGesture.Kind.Waiting) controller.pullStart(gesture.across(x, controller.screenWidth))
+                            if (was == PullGesture.Kind.Waiting) controller.pullStart(gesture.across(x, controller.screenWidth.toFloat()))
                             controller.pullTo(gesture.progress(y))
                         }
                         PullGesture.Kind.Sideways -> controller.barSwipe((x - startX) / controller.screenWidth, start = was == PullGesture.Kind.Waiting, done = false)
