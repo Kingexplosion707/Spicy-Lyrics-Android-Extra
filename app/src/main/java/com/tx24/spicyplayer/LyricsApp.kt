@@ -569,6 +569,16 @@ internal fun LyricsApp(
     var showSettings by remember { mutableStateOf(false) }
     // The settings pages left open, so coming back from the floating window lands on the same one.
     var settingsPages by remember { mutableStateOf(emptyList<SettingsPage>()) }
+    // The control centre's own settings button lands on its page.
+    val askedPage = com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value
+    LaunchedEffect(askedPage) {
+        if (askedPage == null) return@LaunchedEffect
+        com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value = null
+        if (!showSettings) {
+            settingsPages = generateSequence(askedPage) { it.parent }.toList().reversed()
+            showSettings = true
+        }
+    }
     var showLyricsManager by remember { mutableStateOf(false) }
     var showQuickSettings by remember { mutableStateOf(false) }
     var quickStart by remember { mutableStateOf(QuickScreen.Main) }

@@ -518,6 +518,40 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** How a status bar line gives way to the next, and how long that takes in ms. */
     internal var overlayBarMotion by enum("overlayBarMotion", com.tx24.spicyplayer.overlay.BarMotion.Cascade)
     var overlayBarMotionMs by int("overlayBarMotionMs", BAR_MOTION_MS_DEFAULT, BAR_MOTION_MS)
+
+    /** The control centre in place of the phone's own shade ([com.tx24.spicyplayer.shade.system.ShadeService]). */
+    var shadeOn by boolean("shadeOn", false)
+    var shadeStyle by enum("shadeStyle", com.tx24.spicyplayer.shade.ShadeStyle.LiquidGlass)
+    var shadeTheme by enum("shadeTheme", com.tx24.spicyplayer.shade.ShadeTheme.Auto)
+    var shadeAccent by enum("shadeAccent", com.tx24.spicyplayer.shade.ShadeAccent.Auto)
+    var shadeAccentColor by string("shadeAccentColor", "#5B8CFF")
+    var shadeBackdrop by enum("shadeBackdrop", com.tx24.spicyplayer.shade.ShadeBackdrop.Auto)
+    var shadeLayout by enum("shadeLayout", com.tx24.spicyplayer.shade.ShadeLayout.Together)
+    var shadeMotion by enum("shadeMotion", com.tx24.spicyplayer.shade.ShadeMotion.Cascade)
+    /** Its corners against the style's own, and how clear its cards are, in percent. */
+    var shadeRound by int("shadeRound", 100, SHADE_ROUND)
+    var shadeClear by int("shadeClear", 60, 0..100)
+    /** Its parts in order, a hidden one after a dash ([com.tx24.spicyplayer.shade.ShadeParts]). */
+    var shadeParts by string("shadeParts", "")
+    /** Its tiles in order with their sizes ([com.tx24.spicyplayer.shade.tiles.TileLayout]). */
+    var shadeTiles by string("shadeTiles", "")
+    var shadeColumns by int("shadeColumns", 4, SHADE_COLUMNS)
+    var shadeTileLabels by boolean("shadeTileLabels", true)
+    var shadeBigClock by boolean("shadeBigClock", true)
+    var shadeSlidersBeside by boolean("shadeSlidersBeside", false)
+    var shadePlayerSize by enum("shadePlayerSize", com.tx24.spicyplayer.shade.PlayerSize.Lyrics)
+    var shadeCanvas by boolean("shadeCanvas", true)
+    var shadeNoteOrder by enum("shadeNoteOrder", com.tx24.spicyplayer.shade.NoteOrder.Smart)
+    /** App packages kept on top and turned quiet, joined by commas. */
+    var shadePinned by string("shadePinned", "")
+    var shadeQuiet by string("shadeQuiet", "")
+    var shadeHistory by boolean("shadeHistory", true)
+    /** Also opens in place of the phone's own shade when that's opened another way, like a swipe on the home screen. */
+    var shadeReplace by boolean("shadeReplace", true)
+    var shadeBarSwipe by enum("shadeBarSwipe", com.tx24.spicyplayer.shade.BarSwipe.Off)
+    var shadeBarDouble by enum("shadeBarDouble", com.tx24.spicyplayer.shade.BarTap.Off)
+    var shadeBarHold by enum("shadeBarHold", com.tx24.spicyplayer.shade.BarTap.Off)
+    var shadeHaptics by boolean("shadeHaptics", true)
     internal var overlayColor by enum("overlayColor", com.tx24.spicyplayer.overlay.OverlayColor.White)
     var overlayGlow by boolean("overlayGlow", true)
     var overlayGlowStrength by int("overlayGlowStrength", 100, 50..300)
@@ -718,6 +752,10 @@ internal val BAR_EDGES = 0..200
 internal val BAR_DOWN = -20..80
 internal val BAR_MOTION_MS = 150..900
 internal const val BAR_MOTION_MS_DEFAULT = 450
+
+/** What the control centre's corners (percent) and columns can be set to. */
+internal val SHADE_ROUND = 30..140
+internal val SHADE_COLUMNS = 3..6
 
 /** What the screen edge visualizer's sizes (dp) and strengths (percent) can be set to. */
 internal val EDGE_THICKNESS = 1..20

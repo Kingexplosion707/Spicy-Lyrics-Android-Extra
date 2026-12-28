@@ -79,6 +79,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.SwipeDown
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
@@ -165,6 +166,11 @@ import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
+/** A settings page asked for from outside the app's screens (the control centre's own button). Main thread. */
+internal object SettingsRequest {
+    val page = mutableStateOf<SettingsPage?>(null)
+}
+
 /** A page of settings; one with a [parent] opens from a group card on that page instead of the first page. */
 internal enum class SettingsPage(
     val title: String,
@@ -184,6 +190,7 @@ internal enum class SettingsPage(
     Theme("Theme"),
     Sources("Sources"),
     MediaApps("Media apps", parent = Sources),
+    Shade("Control centre"),
     Device("Device"),
     FloatingLyrics("Floating lyrics", parent = Device),
     Wallpaper("Live wallpaper", parent = Device),
@@ -191,6 +198,9 @@ internal enum class SettingsPage(
     StatusBarLyrics("Status bar lyrics", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
+    ShadeLook("Look", parent = Shade),
+    ShadeLayout("Layout", parent = Shade),
+    ShadeNotes("Notifications and gestures", parent = Shade),
     Stats("Listening stats"),
     SavedLines("Saved lines"),
     Advanced("Advanced"),
@@ -578,6 +588,10 @@ private fun PageContent(
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
+        SettingsPage.Shade -> ShadeContent(settings)
+        SettingsPage.ShadeLook -> ShadeLookContent(settings)
+        SettingsPage.ShadeLayout -> ShadeLayoutContent(settings)
+        SettingsPage.ShadeNotes -> ShadeNotesContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
         SettingsPage.SavedLines -> SavedLinesContent()
         SettingsPage.Advanced -> AdvancedContent(state, viewModel, updater, settings)
@@ -678,6 +692,10 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 9)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
         SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 14)
+        SettingsPage.Shade -> SettingsSkeleton(rows = 9)
+        SettingsPage.ShadeLook -> SettingsSkeleton(rows = 7)
+        SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 11)
+        SettingsPage.ShadeNotes -> SettingsSkeleton(rows = 8)
         SettingsPage.Stats -> SettingsSkeleton(rows = 8)
         SettingsPage.SavedLines -> SettingsSkeleton(rows = 5)
         SettingsPage.Advanced -> SettingsSkeleton(rows = 10)
@@ -790,6 +808,14 @@ private fun HomeGroups(state: PlayerUiState, settings: AppSettings, updater: Upd
             },
         ) { onOpen(SettingsPage.Sources) }
         GroupDivider()
+        if (SHADE_AVAILABLE) {
+            GroupRow(
+                Icons.Rounded.SwipeDown,
+                SettingsPage.Shade.title,
+                if (settings.shadeOn) "${settings.shadeStyle.label} · in place of the phone's shade" else "Your tiles, notifications and music in place of the phone's shade",
+            ) { onOpen(SettingsPage.Shade) }
+            GroupDivider()
+        }
         GroupRow(
             Icons.Rounded.Smartphone,
             SettingsPage.Device.title,

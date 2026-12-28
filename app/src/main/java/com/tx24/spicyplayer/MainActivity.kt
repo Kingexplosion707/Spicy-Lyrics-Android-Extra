@@ -156,7 +156,7 @@ class LyricsActivity : ComponentActivity() {
             DisposableEffect(settings) {
                 val prefs = getSharedPreferences("ui", Context.MODE_PRIVATE)
                 val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                    if (key == "motionLyrics" || key?.startsWith("motionOn") == true) settings.reload()
+                    if (key == "motionLyrics" || key?.startsWith("motionOn") == true || key?.startsWith("shade") == true) settings.reload()
                 }
                 prefs.registerOnSharedPreferenceChangeListener(listener)
                 onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }

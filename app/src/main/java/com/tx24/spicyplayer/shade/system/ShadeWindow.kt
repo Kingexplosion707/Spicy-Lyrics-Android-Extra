@@ -1,0 +1,191 @@
+package com.tx24.spicyplayer.shade.system
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.os.Build
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.tx24.spicyplayer.ui.ComposeWindowOwner
+
+/**
+ * The panel's own window, over everything the way the phone's shade is. Between openings it stays
+ * put together but invisible: laid out, so the next pull has something to show at once, with no
+ * picture held for it and its composition at rest. Main thread only.
+ */
+internal class ShadeWindow(
+    private val context: Context,
+    private val onBack: () -> Unit,
+    private val content: @Composable () -> Unit,
+) {
+    private val windows = context.getSystemService(WindowManager::class.java)
+    private var root: Root? = null
+    private var owner: ComposeWindowOwner? = null
+    private var params: WindowManager.LayoutParams? = null
+    private var typing = false
+
+    val exists: Boolean get() = root != null
+    val view: View? get() = root
+    var shown = false
+        private set
+    /** Told the keyboard's height as it comes and goes, px. */
+    var onKeyboard: (Int) -> Unit = {}
+
+    /** Puts it together without showing it. False when Android won't have the window. */
+    fun prepare(): Boolean {
+        if (root != null) return true
+        val windowOwner = ComposeWindowOwner()
+        val frame = Root(context).apply {
+            visibility = View.INVISIBLE
+            addView(ComposeView(context).apply {
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                setContent(content)
+            })
+        }
+        windowOwner.attach(frame)
+        val p = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP
+            title = "Spicy Lyrics control centre"
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) setFitInsetsTypes(0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        return runCatching {
+            root = frame
+            owner = windowOwner
+            params = p
+            // Awake just long enough to compose and lay out once.
+            windowOwner.setActive(true)
+            windows.addView(frame, p)
+            frame.postDelayed({ if (!shown) owner?.setActive(false) }, COMPOSE_MS)
+            true
+        }.getOrElse { destroy(); false }
+    }
+
+    /** Shows it for a pull, not yet taking touches or keys: the finger is still on the strip. */
+    fun show() {
+        if (!prepare() || shown) return
+        shown = true
+        owner?.setActive(true)
+        root?.visibility = View.VISIBLE
+        flags(PULLED)
+    }
+
+    /** Fully open: takes touches, and the back gesture. */
+    fun settle() { if (shown) flags(OPEN) }
+
+    /** On its way out: touches go to what's under it again. */
+    fun letGo() { if (shown) flags(HIDDEN) }
+
+    fun hide() {
+        if (!shown) return
+        shown = false
+        typing = false
+        root?.visibility = View.INVISIBLE
+        flags(HIDDEN)
+        // A last frame for what the closing changed, then rest.
+        root?.postDelayed({ if (!shown) owner?.setActive(false) }, REST_MS)
+    }
+
+    /** Lets a reply bring up the keyboard; the window makes room for it, as the keyboard comes up under this one. */
+    fun typing(on: Boolean) {
+        if (typing == on) return
+        typing = on
+        if (!on) keyboard(0)
+    }
+
+    private fun keyboard(height: Int) {
+        val p = params ?: return
+        val frame = root ?: return
+        val full = WindowManager.LayoutParams.MATCH_PARENT
+        val want = if (height <= 0) full else (screenHeight() - height).coerceAtLeast(1)
+        if (p.height == want) return
+        p.height = want
+        runCatching { windows.updateViewLayout(frame, p) }
+        onKeyboard(height)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun screenHeight(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) windows.maximumWindowMetrics.bounds.height()
+        else android.graphics.Point().also { windows.defaultDisplay.getRealSize(it) }.y
+
+    private fun flags(value: Int) {
+        val p = params ?: return
+        val frame = root ?: return
+        if (p.flags == value) return
+        p.flags = value
+        runCatching { windows.updateViewLayout(frame, p) }
+        frame.backTaken(value == OPEN)
+    }
+
+    fun destroy() {
+        val frame = root
+        root = null
+        params = null
+        shown = false
+        owner?.destroy()
+        owner = null
+        if (frame != null) runCatching { windows.removeView(frame) }
+    }
+
+    private inner class Root(context: Context) : FrameLayout(context) {
+        private var registered: Any? = null
+
+        fun backTaken(on: Boolean) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+            val dispatcher = findOnBackInvokedDispatcher() ?: return
+            val old = registered as? OnBackInvokedCallback
+            if (on && old == null) {
+                val callback = OnBackInvokedCallback { onBack() }
+                dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
+                registered = callback
+            } else if (!on && old != null) {
+                dispatcher.unregisterOnBackInvokedCallback(old)
+                registered = null
+            }
+        }
+
+        override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onBack()
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
+
+        override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && typing) {
+                val up = insets.isVisible(WindowInsets.Type.ime())
+                val height = insets.getInsets(WindowInsets.Type.ime()).bottom
+                if (up && height > 0) post { if (typing) keyboard(height) }
+                else if (!up && params?.height != WindowManager.LayoutParams.MATCH_PARENT) post { keyboard(0) }
+            }
+            return super.onApplyWindowInsets(insets)
+        }
+    }
+
+    private companion object {
+        const val BASE = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        const val OPEN = BASE
+        const val PULLED = BASE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+        const val HIDDEN = PULLED or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        const val COMPOSE_MS = 1_200L
+        const val REST_MS = 120L
+    }
+}

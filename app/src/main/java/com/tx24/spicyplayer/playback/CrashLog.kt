@@ -28,6 +28,7 @@ object CrashLog {
                 val stack = error.stackTraceToString().lines().take(MAX_STACK_LINES).joinToString("\n")
                 file.writeText("${stamp(System.currentTimeMillis())}, ${BuildConfig.VERSION_NAME}, thread ${thread.name}\n$stack")
             }
+            runCatching { com.tx24.spicyplayer.shade.system.ShadeService.noteCrash(context) }
             previous?.uncaughtException(thread, error)
         }
     }

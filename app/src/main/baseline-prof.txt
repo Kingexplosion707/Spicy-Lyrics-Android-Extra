@@ -4,6 +4,7 @@ HSPLcom/tx24/spicyplayer/playback/**->**(**)**
 HSPLcom/tx24/spicyplayer/MainActivity**->**(**)**
 HSPLcom/tx24/spicyplayer/LyricsActivity**->**(**)**
 HSPLcom/tx24/spicyplayer/SpicyLyricsApplication**->**(**)**
+HSPLcom/tx24/spicyplayer/shade/**->**(**)**
 HPLcom/tx24/spicyplayer/overlay/**->**(**)**
 HPLcom/tx24/spicyplayer/wallpaper/**->**(**)**
 HPLcom/tx24/spicyplayer/aod/**->**(**)**
