@@ -5,6 +5,7 @@ exec > >(tee -a out/touch.txt) 2>&1
 setup; pic 50-app; small
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
 demo --es do on; sleep 5; demo --es do state
+for k in 100 160 260 500; do pull 800 $k 1.5; echo "pull in $k ms: $(ours)"; closeit; done
 pull; pic 51-open; note "everything it says"; nodes
 note "player"; tap "Pause"; tap "Play"; tap "Next song"; tap "Like"; tap "Shuffle"
 note "queue"; tap "Up next" ; pic 52-queue; closeit
