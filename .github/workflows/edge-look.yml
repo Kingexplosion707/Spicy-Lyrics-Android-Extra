@@ -10,7 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [bar, aod]
+        what: [aod, lock]
+        go: [1, 2]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -30,4 +31,4 @@ jobs:
         if: always()
         run: |
           mkdir -p out && { tail -40 emulator.log; pgrep -af qemu | cut -c1-80; free -m; sudo dmesg | tail -15; } > out/emulator.txt 2>&1; cd out && git init -q && git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Edge look" --allow-empty
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/edge-look-${{ matrix.what }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/edge-look-${{ matrix.what }}${{ matrix.go }}"
