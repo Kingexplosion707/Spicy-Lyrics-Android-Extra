@@ -345,12 +345,34 @@ internal object MotionCovers {
             field = value
             streams.values.forEach { it.sync() }
         }
-    var musicPaused = false
-        set(value) {
-            if (field == value) return
-            field = value
-            streams.values.forEach { it.sync() }
+    private val pause = MusicPause()
+
+    private inline fun pausing(change: MusicPause.() -> Unit) {
+        val before = pause.paused
+        pause.change()
+        if (pause.paused != before) streams.values.forEach { it.sync() }
+    }
+
+    /** Whether the music is paused; set by the lyrics screen, and heeded only while that shows ([MusicPause]). */
+    var musicPaused: Boolean
+        get() = pause.paused
+        set(value) = pausing { screenPaused = value }
+
+    /** The lyrics screen came on screen, or left it. */
+    fun lyricsScreenShown(shown: Boolean) = pausing { screenShown = shown }
+
+    /**
+     * The player as the background follower hears it ([com.tx24.spicyplayer.playback.BackgroundSession]):
+     * [playing] or not, or null once nothing follows it. The kinds picked to pause are read here too,
+     * since the wallpaper can run without the lyrics screen ever having opened.
+     */
+    fun followMusic(context: Context, playing: Boolean?) {
+        if (playing != null) {
+            val stored = runCatching { context.getSharedPreferences("ui", Context.MODE_PRIVATE).getString("pauseWithMusic", null) }.getOrNull()
+            pausedKinds = stored?.let(LoopKind::parse) ?: LoopKind.entries.toSet()
         }
+        pausing { followedPaused = playing?.not() }
+    }
 
     /** Whether a loop at [url] is held still right now. */
     fun pausedNow(url: String): Boolean = musicPaused && LoopKind.of(url) in pausedKinds

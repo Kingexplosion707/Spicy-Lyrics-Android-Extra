@@ -100,6 +100,8 @@ internal class WallpaperUi {
     var batterySaver by mutableStateOf(false)
     /** The phone is locked (or the screen off): the unlock animation's locked look ([UnlockMotion]). */
     var locked by mutableStateOf(false)
+    /** Rises each time the unlock animation is to play. */
+    var unlockPlays by mutableIntStateOf(0)
     var unlockStyle by mutableStateOf(com.tx24.spicyplayer.ui.settings.UnlockAnimation.Off)
 }
 

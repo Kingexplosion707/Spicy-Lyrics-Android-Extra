@@ -54,9 +54,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.LiveLyrics
-import com.tx24.spicyplayer.network.data.spotify.LocalTrackMetadata
-import com.tx24.spicyplayer.network.data.spotify.SharedSpotify
 import com.tx24.spicyplayer.ui.nowplaying.MotionCoverVideo
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
@@ -522,12 +521,13 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
         canvasUrl = null
         val track = track0 ?: return@LaunchedEffect
         if (!canvas) return@LaunchedEffect
-        canvasUrl = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                val meta = LocalTrackMetadata(track.title, track.artist, track.album, track.durationMs)
-                val ids = SharedSpotify.extras(context.cacheDir).trackIds(meta, track.request.spotifyTrackId)
-                ids.firstNotNullOfOrNull { SharedSpotify.canvas(context.cacheDir).find(it) }
-            }.getOrNull()
+        // The screen has just turned off: the network may not answer at first, so a failed lookup is
+        // asked again while the song is up.
+        repeat(BackgroundCanvas.MAX_TRIES) { attempt ->
+            if (attempt > 0) delay(BackgroundCanvas.RETRY_MS)
+            val answer = BackgroundCanvas.find(context, track)
+            canvasUrl = answer.url
+            if (!answer.worthAnotherTry) return@LaunchedEffect
         }
     }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }

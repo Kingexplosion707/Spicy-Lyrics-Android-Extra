@@ -73,6 +73,13 @@ class SpotifyCanvasFinder(
         return url
     }
 
+    /**
+     * Whether the service has said lately that [trackId] has no canvas. When [find] gave nothing and
+     * this is false, the lookup failed, and asking again later may find one.
+     */
+    suspend fun hasNone(trackId: String): Boolean =
+        lock.withLock { memo()[trackId] }?.let { it.url.isEmpty() && now() - it.at < MISS_TTL_MS } ?: false
+
     /** Drops a remembered canvas that failed to play, so the next ask looks it up again. */
     suspend fun forget(trackId: String) {
         lock.withLock {

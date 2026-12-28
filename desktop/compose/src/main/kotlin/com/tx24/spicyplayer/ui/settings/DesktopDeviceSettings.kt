@@ -24,6 +24,9 @@ internal fun LyricsNotificationSection(settings: AppSettings) {}
 @Composable
 internal fun LyricsOverlaySection(settings: AppSettings) {}
 
+@Composable
+internal fun StatusBarLyricsContent(settings: AppSettings) {}
+
 internal fun askOverlayPermission(context: Context) {}
 
 @Composable

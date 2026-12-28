@@ -220,7 +220,7 @@ internal fun LyricsOverlaySection(settings: AppSettings) {
         )
         SettingRow(
             label = "Overlay style",
-            description = if (settings.overlayStyle == OverlayStyle.StatusBar) "One line in the status bar, filling word by word."
+            description = if (settings.overlayStyle == OverlayStyle.StatusBar) "One line in the status bar, filling word by word, clear of the camera."
                 else "The lyrics as on the lyrics screen, in a floating panel you can drag anywhere, up to the top of the screen.",
             icon = Icons.Rounded.ViewDay,
             enabled = settings.lyricsOverlay,
@@ -232,7 +232,17 @@ internal fun LyricsOverlaySection(settings: AppSettings) {
                 onChange = { settings.overlayStyle = OverlayStyle.valueOf(it) },
             )
         }
-        if (settings.overlayStyle == OverlayStyle.StatusBar) HideClockRow(settings)
+        val inStatusBar = settings.overlayStyle == OverlayStyle.StatusBar
+        if (inStatusBar) {
+            SubPageCard {
+                SubPageRow(
+                    SettingsPage.StatusBarLyrics,
+                    Icons.Rounded.FormatSize,
+                    "Text ${settings.overlayBarSize}% · ${settings.overlayBarSide.label} of the camera · position, sub lyrics, translation",
+                )
+            }
+            HideClockRow(settings)
+        }
         SettingRow(
             label = "Lyrics colour",
             description = "The lyrics' colour in the overlay. From the cover takes it from the song's art.",
@@ -296,7 +306,8 @@ internal fun LyricsOverlaySection(settings: AppSettings) {
                 onChange = { settings.overlayLyricsOpacity = it.toInt() },
             )
         }
-        SettingRow(
+        // The status bar style has its own size and place, on its own page.
+        if (!inStatusBar) SettingRow(
             label = "Overlay size",
             description = "How tall the overlay is and how big its lyrics are.",
             icon = Icons.Rounded.FormatSize,
@@ -309,7 +320,7 @@ internal fun LyricsOverlaySection(settings: AppSettings) {
                 onChange = { settings.overlaySize = OverlaySize.valueOf(it) },
             )
         }
-        SettingRow(
+        if (!inStatusBar) SettingRow(
             label = "Overlay width",
             description = "How much of the screen's width it takes.",
             icon = Icons.Rounded.SwapHoriz,
@@ -337,7 +348,7 @@ internal fun LyricsOverlaySection(settings: AppSettings) {
             onCheckedChange = { settings.overlayLocked = it },
             description = "It can't be dragged by accident.",
             icon = Icons.Rounded.Lock,
-            enabled = settings.lyricsOverlay,
+            enabled = settings.lyricsOverlay && !inStatusBar,
         )
         ToggleRow(
             label = "Touches pass through",

@@ -464,6 +464,18 @@ class AppSettings(private val prefs: SharedPreferences) {
     internal var overlaySize by enum("overlaySize", com.tx24.spicyplayer.overlay.OverlaySize.Medium)
     var overlayWidth by int("overlayWidth", 94, 45..100)
     internal var overlayStyle by enum("overlayStyle", com.tx24.spicyplayer.overlay.OverlayStyle.Full)
+    /** The status bar style's text size, in percent of the usual. */
+    var overlayBarSize by int("overlayBarSize", 100, BAR_SIZES)
+    /** Which side of the camera the status bar lyrics take. */
+    internal var overlayBarSide by enum("overlayBarSide", com.tx24.spicyplayer.overlay.BarSide.Both)
+    /** How far in from the screen's left edge the status bar lyrics start, and how far short of the right one they stop, in dp. */
+    var overlayBarStart by int("overlayBarStart", 20, BAR_EDGES)
+    var overlayBarEnd by int("overlayBarEnd", 88, BAR_EDGES)
+    /** How far down the status bar lyrics are moved, in dp; under 0 is up. */
+    var overlayBarDown by int("overlayBarDown", 0, BAR_DOWN)
+    /** The backing vocals, and the translation, as smaller rows under the status bar lyrics. */
+    var overlayBarBacking by boolean("overlayBarBacking", true)
+    var overlayBarTranslation by boolean("overlayBarTranslation", true)
     internal var overlayColor by enum("overlayColor", com.tx24.spicyplayer.overlay.OverlayColor.White)
     var overlayGlow by boolean("overlayGlow", true)
     var overlayGlowStrength by int("overlayGlowStrength", 100, 50..300)
@@ -657,6 +669,11 @@ enum class ControlsHideDelay(val label: String, val millis: Long) {
     Long("5 seconds", 5_000L),
     Longer("10 seconds", 10_000L),
 }
+
+/** What the status bar lyrics' size (percent), edges and height (dp) can be set to. */
+internal val BAR_SIZES = 50..175
+internal val BAR_EDGES = 0..200
+internal val BAR_DOWN = -20..80
 
 /** The always-on display's layout. */
 enum class AodStyle(val label: String) {

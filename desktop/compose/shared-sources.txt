@@ -58,8 +58,10 @@ com/tx24/spicyplayer/nativecore/SpicyNative.kt
 com/tx24/spicyplayer/overlay/OverlayColor.kt
 com/tx24/spicyplayer/overlay/OverlayContent.kt
 com/tx24/spicyplayer/overlay/StatusBarLyrics.kt
+com/tx24/spicyplayer/overlay/StatusBarRoom.kt
 com/tx24/spicyplayer/playback/AudioOutputProfiles.kt
 com/tx24/spicyplayer/playback/AutomixResync.kt
+com/tx24/spicyplayer/playback/BackgroundCanvas.kt
 com/tx24/spicyplayer/playback/BackgroundSession.kt
 com/tx24/spicyplayer/playback/BackgroundTranslation.kt
 com/tx24/spicyplayer/playback/CrashLog.kt
@@ -115,6 +117,7 @@ com/tx24/spicyplayer/ui/nowplaying/CoverStage.kt
 com/tx24/spicyplayer/ui/nowplaying/HeaderMarquee.kt
 com/tx24/spicyplayer/ui/nowplaying/LandscapeMetrics.kt
 com/tx24/spicyplayer/ui/nowplaying/LyricsNotice.kt
+com/tx24/spicyplayer/ui/nowplaying/MusicPause.kt
 com/tx24/spicyplayer/ui/nowplaying/NextUpCard.kt
 com/tx24/spicyplayer/ui/nowplaying/NowPlayingInfo.kt
 com/tx24/spicyplayer/ui/nowplaying/PipSongCard.kt
@@ -151,6 +154,7 @@ com/tx24/spicyplayer/ui/spotifysearch/SpotifySearch.kt
 com/tx24/spicyplayer/ui/theme/SpicyTokens.kt
 com/tx24/spicyplayer/wallpaper/PowerSaving.kt
 com/tx24/spicyplayer/wallpaper/UnlockMotion.kt
+com/tx24/spicyplayer/wallpaper/UnlockTracker.kt
 com/tx24/spicyplayer/wallpaper/WallpaperContent.kt
 com/tx24/spicyplayer/wallpaper/WallpaperIdlePicture.kt
 com/tx24/spicyplayer/wallpaper/WallpaperPresence.kt

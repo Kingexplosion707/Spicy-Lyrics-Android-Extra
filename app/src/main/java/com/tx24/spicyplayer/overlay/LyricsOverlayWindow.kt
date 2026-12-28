@@ -14,6 +14,8 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.tx24.spicyplayer.ui.ComposeWindowOwner
@@ -151,6 +153,8 @@ internal class LyricsOverlayWindow(
             placeInStatusBar(p, availableW, density)
             return
         }
+        p.gravity = Gravity.TOP or Gravity.START
+        barSegments = null
         val widthPercent = prefs.getInt(PREF_WIDTH, DEFAULT_WIDTH_PERCENT).coerceIn(45, 100)
         p.width = (availableW * widthPercent / 100f).roundToInt().coerceAtLeast(1)
         p.height = (OverlaySize.from(prefs).heightDp * density).roundToInt().coerceAtMost(availableH)
@@ -161,39 +165,55 @@ internal class LyricsOverlayWindow(
         p.alpha = windowAlpha()
     }
 
+    /** Where the status bar style draws inside the window, clear of the camera; null in the other style. Compose state. */
+    var barSegments by androidx.compose.runtime.mutableStateOf<List<BarSegment>?>(null)
+        private set
+
     /**
-     * The status bar style: one line in the status bar, from where the clock starts to just
-     * before the camera cutout (or across [PREF_WIDTH] of the screen with none in the way).
+     * The status bar style: a row as tall as the status bar, on both sides of the camera cutout or
+     * the one picked, between the left and right edges set for it and moved up or down as set. Moved
+     * clear below the camera, it takes the whole stretch between the edges.
      */
     private fun placeInStatusBar(p: WindowManager.LayoutParams, availableW: Int, density: Float) {
+        val settings = com.tx24.spicyplayer.ui.settings.AppSettings(prefs)
         val bar = statusBarArea()
-        val start = (bar.startPx).coerceAtLeast((STATUS_BAR_START_DP * density).roundToInt())
-        val end = bar.cutoutLeftPx?.let { it - (CUTOUT_GAP_DP * density).roundToInt() }
-            ?: (availableW * prefs.getInt(PREF_WIDTH, DEFAULT_WIDTH_PERCENT).coerceIn(45, 100) / 100f).roundToInt()
-        p.x = start
-        p.y = 0
-        p.width = (end - start).coerceAtLeast((48 * density).roundToInt())
-        p.height = bar.heightPx.coerceAtLeast((24 * density).roundToInt())
+        fun px(dp: Int) = (dp * density).roundToInt()
+        val height = bar.heightPx.coerceAtLeast(px(24))
+        val top = px(settings.overlayBarDown)
+        val cutout = bar.cutout?.takeIf { top < it.bottom && top + height > it.top }
+        val room = barRoom(
+            screen = availableW,
+            start = bar.startPx + px(settings.overlayBarStart),
+            endRoom = bar.endPx + px(settings.overlayBarEnd),
+            cutoutLeft = cutout?.left,
+            cutoutRight = cutout?.right,
+            gap = px(CUTOUT_GAP_DP),
+            side = settings.overlayBarSide,
+            least = px(LEAST_WIDTH_DP),
+        )
+        p.gravity = Gravity.TOP or Gravity.LEFT
+        p.x = room.x
+        p.y = top
+        p.width = room.width
+        p.height = height
         p.alpha = windowAlpha()
+        if (barSegments != room.segments) barSegments = room.segments
     }
 
-    private class StatusBarArea(val heightPx: Int, val startPx: Int, val cutoutLeftPx: Int?)
+    private class StatusBarArea(val heightPx: Int, val startPx: Int, val endPx: Int, val cutout: android.graphics.Rect?)
 
-    /** The status bar's height, its left inset, and where a top cutout in its middle starts. */
+    /** The status bar's height and side insets, and the camera cutout at the top of the screen, if any. */
     @Suppress("DEPRECATION")
     private fun statusBarArea(): StatusBarArea {
         val density = windowContext.resources.displayMetrics.density
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val metrics = windowManager.currentWindowMetrics
-            val insets = metrics.windowInsets
+            val insets = windowManager.currentWindowMetrics.windowInsets
             val bar = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars())
-            val width = metrics.bounds.width()
-            val cutout = insets.displayCutout?.boundingRectTop?.takeIf { !it.isEmpty && it.left > width / 4 }
-            return StatusBarArea(bar.top, bar.left, cutout?.left)
+            return StatusBarArea(bar.top, bar.left, bar.right, insets.displayCutout?.boundingRectTop?.takeIf { !it.isEmpty })
         }
         val id = windowContext.resources.getIdentifier("status_bar_height", "dimen", "android")
         val height = if (id != 0) windowContext.resources.getDimensionPixelSize(id) else (24 * density).roundToInt()
-        return StatusBarArea(height, 0, null)
+        return StatusBarArea(height, 0, 0, null)
     }
 
     private fun savePlace(p: WindowManager.LayoutParams) {
@@ -291,10 +311,10 @@ internal class LyricsOverlayWindow(
         const val DEFAULT_WIDTH_PERCENT = 94
         /** Near the top by default, under the status bar. */
         private const val DEFAULT_Y = 0.06f
-        /** The status bar style starts where a status bar's clock does, at least this far in. */
-        private const val STATUS_BAR_START_DP = 20
-        /** ...and stops this short of a camera cutout. */
+        /** The status bar style stops this short of the camera cutout. */
         private const val CUTOUT_GAP_DP = 8
+        /** ...and is at least this wide on a side. */
+        private const val LEAST_WIDTH_DP = 40
         /**
          * Android 12+ blocks touches that pass through another app's window more opaque than
          * 0.8, so a click-through overlay is drawn a little under it (exactly 0.8 can round over).
