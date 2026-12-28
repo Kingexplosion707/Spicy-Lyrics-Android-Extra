@@ -45,6 +45,7 @@ import com.tx24.spicyplayer.lyrics.LyricsState
 import com.tx24.spicyplayer.lyrics.TimedLine
 import com.tx24.spicyplayer.lyrics.WordTiming
 import com.tx24.spicyplayer.lyrics.spicy.RenderConfig
+import com.tx24.spicyplayer.lyrics.spicy.animation.LineAnimState
 import com.tx24.spicyplayer.lyrics.spicy.canvas.LineLayout
 import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsLayoutCalculator
 import com.tx24.spicyplayer.lyrics.spicy.canvas.WordLayout
@@ -251,8 +252,8 @@ private class VoiceLayout(val voice: BarVoice, val words: List<WordLayout>) {
 /**
  * A stretch of a row in its place. Its text is drawn once as it is before it's sung ([dim]) and
  * once sung, with its glow ([lit]); a frame shows [lit] as far as the fill has got over [dim].
- * A row that moves ([voice]) draws its [moved] words afresh instead, as the lyrics screen's
- * renderer does.
+ * A row that moves ([voice]) draws its [moved] words as the lyrics screen's renderer does: those
+ * at rest once, kept as a picture ([still]), and only the ones that move afresh each frame.
  */
 private class BarPart(
     val layout: TextLayoutResult, text: LineText, val left: Float, val width: Float, val top: Float, val atEnd: Boolean, val fills: Boolean,
@@ -269,6 +270,10 @@ private class BarPart(
     private var dim: GraphicsLayer? = null
     private var lit: GraphicsLayer? = null
     private var pad = 0
+    private var still: GraphicsLayer? = null
+    /** The [BarVoice.restChanges] that [still] and [awake] are from. */
+    private var stillAt = -1
+    private var awake: LineLayout? = null
 
     /** How far along the line the fill has reached at [now], in px. */
     fun fillAt(now: Long): Float {
@@ -306,14 +311,39 @@ private class BarPart(
     )
 
     /** The words as they stand now, all of them or [mover]'s alone; false when this row doesn't move by the word. */
-    fun DrawScope.drawMoving(look: BarLook, alpha: Float, mover: Int = -1): Boolean {
+    fun DrawScope.drawMoving(graphics: GraphicsContext, look: BarLook, alpha: Float, mover: Int = -1): Boolean {
         val config = look.words ?: return false
-        val pose = voice?.pose ?: return false
-        val words = (if (mover < 0) moving else movingByMover.getOrNull(mover)) ?: return false
+        val voice = voice ?: return false
+        val pose = voice.pose ?: return false
         // Every view that draws lyrics sets its own before it does.
         glowStrength = look.glowStrength * BAR_GLOW
-        drawStandardLine(words, if (alpha == 1f) pose else pose.copy(opacity = alpha), 0f, 0f, 0f, config)
+        val now = if (alpha == 1f) pose else pose.copy(opacity = alpha)
+        if (mover >= 0) {
+            drawStandardLine(movingByMover.getOrNull(mover) ?: return false, now, 0f, 0f, 0f, config)
+            return true
+        }
+        val all = moving ?: return false
+        if (stillAt != voice.restChanges) {
+            stillAt = voice.restChanges
+            val (rests, moves) = all.words.partition { voice.rests(it.sourceWordIndex) }
+            awake = all.copy(words = moves)
+            still = if (rests.isEmpty()) { still?.let(graphics::releaseGraphicsLayer); null } else recordStill(still ?: graphics.createGraphicsLayer(), all.copy(words = rests), pose, config)
+        }
+        still?.let {
+            it.alpha = alpha
+            drawLayer(it)
+        }
+        awake?.let { drawStandardLine(it, now, 0f, 0f, 0f, config) }
         return true
+    }
+
+    private fun DrawScope.recordStill(layer: GraphicsLayer, words: LineLayout, pose: LineAnimState, config: RenderConfig): GraphicsLayer = layer.apply {
+        val room = layout.size.height
+        compositingStrategy = CompositingStrategy.Offscreen
+        topLeft = IntOffset(-room, -room)
+        record(this@recordStill, layoutDirection, IntSize(layout.size.width + 2 * room, layout.size.height + 2 * room)) {
+            translate(room.toFloat(), room.toFloat()) { drawStandardLine(words, pose, 0f, 0f, 0f, config) }
+        }
     }
 
     /** Where mover [index]'s own room starts: halfway from the word before it. */
@@ -358,8 +388,11 @@ private class BarPart(
     fun release(graphics: GraphicsContext) {
         dim?.let(graphics::releaseGraphicsLayer)
         lit?.let(graphics::releaseGraphicsLayer)
+        still?.let(graphics::releaseGraphicsLayer)
         dim = null
         lit = null
+        still = null
+        stillAt = -1
     }
 }
 
@@ -525,7 +558,7 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
             }) {
                 with(part) {
                     if (cascade) drawCascade(part, look, pose.alpha, t)
-                    else if (!drawMoving(look, pose.alpha)) draw(graphics, look, pose.alpha)
+                    else if (!drawMoving(graphics, look, pose.alpha)) draw(graphics, look, pose.alpha)
                 }
             }
         }
@@ -542,7 +575,7 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
         val tall = size.height
         for (i in 0 until part.moverCount) {
             translate(top = cascadeDrop(i, part.moverCount, t) * tall) {
-                if (with(part) { drawMoving(look, alpha, i) }) return@translate
+                if (with(part) { drawMoving(graphics, look, alpha, i) }) return@translate
                 clipRect(left = part.moverEdge(i), top = -tall, right = part.moverEdge(i + 1), bottom = tall * 2f) {
                     with(part) { draw(graphics, look, alpha) }
                 }
@@ -572,6 +605,9 @@ private fun layOutRows(line: BarLine, look: BarLook, measurer: TextMeasurer, sco
     val moves = look.words
     // Moving, the text is the lyrics screen's in its font and weight too.
     fun style(text: String, fontPx: Float, weight: FontWeight) = TextStyle(
+        // The renderer fills text with a brush, and Android takes how solid that is from here: without
+        // a colour it kept the see-through one its glow is drawn with, and lit words vanished.
+        color = Color.White,
         fontSize = with(density) { fontPx.toSp() }, fontWeight = weight,
         fontFamily = if (moves != null) LyricsLayoutCalculator.fontFamilyFor(text) else look.font,
         textMotion = if (moves != null) TextMotion.Animated else null,

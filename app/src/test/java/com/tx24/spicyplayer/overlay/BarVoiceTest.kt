@@ -77,6 +77,20 @@ class BarVoiceTest {
     }
 
     @Test
+    fun `only the words that move are awake`() {
+        val voice = voice()
+        voice.play(0, 600)
+        assertEquals(listOf(true, true, true, true), List(4) { voice.rests(it) })
+        val changes = voice.restChanges
+        voice.play(1_000, 1_200)
+        assertFalse(voice.rests(0))
+        assertTrue(voice.rests(3))
+        assertTrue(voice.restChanges > changes)
+        voice.play(1_216, 3_500)
+        assertTrue(voice.rests(0))
+    }
+
+    @Test
     fun `the lift setting raises words further but leaves the resting dip`() {
         val plain = voice()
         val lifted = voice(lift = 2f)
