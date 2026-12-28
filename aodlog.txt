@@ -1,0 +1,4 @@
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+- waiting for device -

@@ -1,0 +1,74 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity }
+Starting: Intent { cmp=com.google.android.deskclock/com.android.deskclock.DeskClock }
+  * ServiceRecord{3e91099 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.overlay.LyricsOverlayService c:com.behnoud.spicylyrics.debug}
+    isForeground=true foregroundId=4203 types=0x40000000 foregroundNoti=Notification(channel=lyrics_overlay shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|SILENT color=0x00000000 category=service actions=3 vis=PRIVATE)
+  * ServiceRecord{3d7c2fd u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.playback.SessionAccessService c:android}
+DisplayCutout{insets=Rect(0, 136 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0}
+/sdcard/spring.mp4: 1 file pulled, 0 skipped. 74.2 MB/s (479436 bytes in 0.006s)
+ 4080 u0_a216      16  -4  16G 418M 111M S 28.5  10.6   0:06.49 RenderThread    com.behnoud.spicylyrics.debug
+ 3691 u0_a216      20   0  16G 418M 111M R 21.4  10.6   0:06.00 icylyrics.debug com.behnoud.spicylyrics.debug
+ 4453 u0_a216      20   0  16G 418M 111M S  3.5  10.6   0:00.06 DefaultExecutor com.behnoud.spicylyrics.debug
+ 4406 u0_a216       4 -16  16G 418M 111M S  0.0  10.6   0:00.00 AudioTrack      com.behnoud.spicylyrics.debug
+ 4306 u0_a216      20   0  16G 418M 111M S  0.0  10.6   0:00.00 InteractionJank com.behnoud.spicylyrics.debug
+grep: write error: Broken pipe
+error: closed
+[word effects 100%] cpu ticks (10 ms) in 16 s: -1612
+adb: device offline
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+[word effects off] cpu ticks (10 ms) in 16 s: 0
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: error: failed to get feature set: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+[word effects 200%] cpu ticks (10 ms) in 16 s: 0
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: error: failed to get feature set: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+[Bloom] cpu ticks (10 ms) in 16 s: 0
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: error: failed to get feature set: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+[paused] cpu ticks (10 ms) in 16 s: 0
+adb: no devices/emulators found
+error: no devices/emulators found
+[in#0 @ 0x561e991f6c80] Error opening input: No such file or directory
+Error opening input file strong.mp4.
+Error opening input files: No such file or directory
+[in#0 @ 0x55eacb069c80] Error opening input: No such file or directory
+Error opening input file bloom.mp4.
+Error opening input files: No such file or directory
+[in#0 @ 0x55f0fcf3ac80] Error opening input: No such file or directory
+Error opening input file colour.mp4.
+Error opening input files: No such file or directory
+== crashes
+- waiting for device -
