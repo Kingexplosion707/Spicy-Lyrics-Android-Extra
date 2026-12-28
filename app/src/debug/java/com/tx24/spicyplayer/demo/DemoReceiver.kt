@@ -40,6 +40,7 @@ class DemoReceiver : BroadcastReceiver() {
             "crash" -> throw IllegalStateException("demo crash")
             "state" -> Log.i("Demo", "on=" + prefs.getBoolean("shadeOn", false) + " allowed=" + ShadeService.allowed(app) + " running=" + (ShadeService.running != null) + " crashes=" + prefs.getString("shadeCrashes", ""))
             "nodes" -> nodes()
+            "many" -> many(app, intent.getIntExtra("n", 6))
             "song" -> song(app)
             "notes" -> notes(app)
             "replied" -> Log.i("Demo", "reply: " + RemoteInput.getResultsFromIntent(intent)?.getCharSequence("text"))
@@ -125,6 +126,20 @@ class DemoReceiver : BroadcastReceiver() {
         nm.notify(5, base().setContentTitle("Harbour Bank").setContentText("Your sign-in code is 482 913. Don't share it.").setCategory(Notification.CATEGORY_MESSAGE).setGroup("b").build())
         nm.notify(6, base("quiet").setContentTitle("Snow tonight").setContentText("3 to 5 cm after 9 PM").setGroup("w").build())
         nm.notify(7, base().setContentTitle("New follower").setContentText("paper.boats started following you").setCategory(Notification.CATEGORY_SOCIAL).setGroup("s").build())
+    }
+
+    /** As a chat app posts them: a bundle with a header, each its own conversation. */
+    private fun many(c: Context, n: Int) {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("demo", "Demo", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.cancelAll()
+        nm.notify(100, Notification.Builder(c, "demo").setSmallIcon(R.drawable.ic_tile_overlay).setGroup("tg").setGroupSummary(true).setContentTitle("$n chats").setContentText("Header").build())
+        for (i in 1..n) {
+            val p = Person.Builder().setName("Chat $i").build()
+            nm.notify(100 + i, Notification.Builder(c, "demo").setSmallIcon(R.drawable.ic_tile_overlay).setGroup("tg").setCategory(Notification.CATEGORY_MESSAGE).setWhen(System.currentTimeMillis() - i * 60_000L)
+                .setStyle(Notification.MessagingStyle(Person.Builder().setName("Me").build()).addMessage("Message $i", System.currentTimeMillis() - i * 60_000L, p)).build())
+        }
+        nm.notify(99, Notification.Builder(c, "demo").setSmallIcon(R.drawable.ic_tile_overlay).setOngoing(true).setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("Stays put").setContentText("Can't be cleared").build())
     }
 
     private companion object { var session: MediaSession? = null }
