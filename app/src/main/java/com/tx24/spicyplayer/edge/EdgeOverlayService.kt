@@ -97,6 +97,19 @@ class EdgeOverlayService : Service() {
         }
     }
 
+    /** While the lock screen is up: word of the unlock can come before word of the screen, and be undone by it. */
+    private val lockCheck = object : Runnable {
+        override fun run() {
+            if (!locked || !screenOn || !show.sounding) return
+            if (keyguardUp()) {
+                main.postDelayed(this, LOCK_CHECK_MS)
+            } else {
+                locked = false
+                update()
+            }
+        }
+    }
+
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when {
             key == EdgeEverywhere.PREF -> if (!EdgeEverywhere.enabled(this)) stopSelf()
@@ -231,6 +244,8 @@ class EdgeOverlayService : Service() {
 
     private fun update() {
         main.removeCallbacks(listen)
+        main.removeCallbacks(lockCheck)
+        if (locked && screenOn && show.sounding) main.postDelayed(lockCheck, LOCK_CHECK_MS)
         EdgeEverywhere.covering.value = show.sounding && !aside()
         if (aside()) {
             show.cut()
@@ -331,6 +346,7 @@ class EdgeOverlayService : Service() {
     private companion object {
         /** Android has let this phone's sound be heard at some time. */
         const val PREF_HEARD = "heardPhoneSound"
+        const val LOCK_CHECK_MS = 700L
         const val ALOUD_CHECK_MS = 700L
         const val CHANNEL_ID = "edge_everywhere"
         const val NOTIFICATION_ID = 4219
