@@ -1329,12 +1329,11 @@ internal fun DeviceContent(settings: AppSettings) {
         SubPageRow(
             SettingsPage.ScreenEdge,
             Icons.Rounded.GraphicEq,
-            when {
-                settings.wallpaperEdge && settings.aodEdge -> "${settings.edgeStyle.label} · on the wallpaper and always-on display"
-                settings.wallpaperEdge -> "${settings.edgeStyle.label} · on the wallpaper"
-                settings.aodEdge -> "${settings.edgeStyle.label} · on the always-on display"
-                else -> "Off"
-            },
+            listOfNotNull(
+                "over every app".takeIf { settings.edgeEverywhere },
+                "on the wallpaper".takeIf { settings.wallpaperEdge },
+                "on the always-on display".takeIf { settings.aodEdge },
+            ).let { if (it.isEmpty()) "Off" else "${settings.edgeStyle.label} · ${it.joinToString(", ")}" },
         )
         GroupDivider()
         SubPageRow(
@@ -2287,6 +2286,7 @@ private fun SettingsBackupRows(viewModel: ExternalPlaybackViewModel, settings: A
                 viewModel.reloadSavedSettings()
                 // The extras follow the restored switches: started, stopped, the clock put back.
                 com.tx24.spicyplayer.overlay.LyricsOverlayService.sync(context)
+                com.tx24.spicyplayer.edge.EdgeEverywhere.sync(context)
                 com.tx24.spicyplayer.aod.AlwaysOnService.sync(context)
                 com.tx24.spicyplayer.playback.LyricsNotificationService.sync(context)
                 com.tx24.spicyplayer.haptics.BackgroundHapticsService.sync(context)

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.StayCurrentPortrait
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.runtime.Composable
+import com.tx24.spicyplayer.edge.EdgeEverywhere
 import com.tx24.spicyplayer.power.rememberBatterySaverOn
 import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SettingsSection
@@ -24,6 +25,7 @@ import com.tx24.spicyplayer.ui.components.ToggleRow
 /** The Battery saver card's one-line summary: how many things it turns off, and whether it's on now. */
 internal fun batterySaverSummary(settings: AppSettings, saverOn: Boolean): String {
     val count = listOf(
+        settings.saverStopsEdgeEverywhere && EdgeEverywhere.available,
         settings.saverStopsAlwaysOn, settings.saverStopsOverlay, settings.saverStopsNotification,
         settings.saverStopsBackgroundHaptics, settings.saverStopsKeepScreenOn, settings.saverStopsHighRefreshRate,
         settings.saverLowPerformance, settings.saverStopsListening, settings.saverStopsHeardAudio, settings.saverStopsFetchAhead,
@@ -85,6 +87,13 @@ internal fun BatterySaverContent(settings: AppSettings) {
         onCheckedChange = { settings.saverStopsOverlay = it },
         description = "The floating lyrics and the status bar lyrics hide and stop looking up lyrics.",
         icon = Icons.Rounded.Layers,
+    )
+    if (EdgeEverywhere.available) ToggleRow(
+        label = "Turn off the edge visualizer over apps",
+        checked = settings.saverStopsEdgeEverywhere,
+        onCheckedChange = { settings.saverStopsEdgeEverywhere = it },
+        description = "The light round the edge hides and stops listening to the phone's sound.",
+        icon = Icons.Rounded.GraphicEq,
     )
     ToggleRow(
         label = "Pause the lyrics notification",

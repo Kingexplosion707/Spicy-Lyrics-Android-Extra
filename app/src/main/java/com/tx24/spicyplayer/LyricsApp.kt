@@ -793,6 +793,7 @@ internal fun LyricsApp(
         BackgroundHapticsService.sync(context)
         com.tx24.spicyplayer.playback.LyricsNotificationService.sync(context)
         com.tx24.spicyplayer.overlay.LyricsOverlayService.sync(context)
+        com.tx24.spicyplayer.edge.EdgeEverywhere.sync(context)
         com.tx24.spicyplayer.aod.AlwaysOnService.sync(context)
         com.tx24.spicyplayer.flipper.FlipperService.sync(context)
     }

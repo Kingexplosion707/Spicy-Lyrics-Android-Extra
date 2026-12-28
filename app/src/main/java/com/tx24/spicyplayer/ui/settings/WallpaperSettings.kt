@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.AutoAwesomeMotion
 import androidx.compose.material.icons.rounded.ViewHeadline
 import androidx.compose.material.icons.rounded.Vibration
 import com.tx24.spicyplayer.playback.LyricsNotificationService
+import com.tx24.spicyplayer.edge.EdgeEverywhere
 import com.tx24.spicyplayer.overlay.LyricsOverlayService
 import com.tx24.spicyplayer.overlay.OverlaySize
 import com.tx24.spicyplayer.overlay.OverlayStyle
@@ -470,6 +471,7 @@ internal fun ResyncOnResume() {
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 LyricsOverlayService.sync(context)
                 AlwaysOnService.sync(context)
+                EdgeEverywhere.sync(context)
             }
         }
         lifecycle.addObserver(observer)

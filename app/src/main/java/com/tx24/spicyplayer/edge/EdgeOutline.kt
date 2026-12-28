@@ -5,7 +5,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** A rectangle in pixels, for [EdgeOutline]. */
-data class EdgeRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
+data class EdgeRect(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    /** Whether ([x], [y]) is inside, or within [by] of it. */
+    fun near(x: Float, y: Float, by: Float): Boolean = x > left - by && x < right + by && y > top - by && y < bottom + by
+}
 
 /**
  * The screen's edge as evenly spaced points: a rectangle with the phone's rounded corners, from
@@ -112,4 +115,35 @@ class EdgeOutline(
             return if (f <= 0.5f) f * 2f else (1f - f) * 2f
         }
     }
+}
+
+/**
+ * The parts of a [width] by [height] screen the light draws in, as strips along the top, bottom,
+ * left and right that don't overlap: [depth] deep, deeper where a corner of [corner] radius curves
+ * away from the edge, and down over [ring] (the camera with its ring) on the side it's nearest.
+ * Never over a third of the way in, so the middle stays free.
+ */
+fun edgeStrips(width: Int, height: Int, depth: Float, corner: Float, ring: EdgeRect? = null): List<EdgeRect> {
+    val w = width.toFloat()
+    val h = height.toFloat()
+    val most = minOf(w, h) / 3f
+    // Halfway round a corner the line is 0.29 of its radius in from both sides, and points at 45 degrees.
+    val deep = maxOf(depth, 0.3f * corner + 0.71f * depth)
+    var top = deep
+    var bottom = deep
+    var left = deep
+    var right = deep
+    if (ring != null) {
+        val near = listOf(ring.top, h - ring.bottom, ring.left, w - ring.right)
+        when (near.indexOf(near.min())) {
+            0 -> top = maxOf(top, ring.bottom)
+            1 -> bottom = maxOf(bottom, h - ring.top)
+            2 -> left = maxOf(left, ring.right)
+            else -> right = maxOf(right, w - ring.left)
+        }
+    }
+    fun whole(v: Float) = kotlin.math.ceil(v.coerceIn(1f, most))
+    val t = whole(top)
+    val b = h - whole(bottom)
+    return listOf(EdgeRect(0f, 0f, w, t), EdgeRect(0f, b, w, h), EdgeRect(0f, t, whole(left), b), EdgeRect(w - whole(right), t, w, b))
 }
