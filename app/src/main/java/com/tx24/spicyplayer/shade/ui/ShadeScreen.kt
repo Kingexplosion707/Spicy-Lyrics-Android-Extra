@@ -112,6 +112,8 @@ private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, p
     val look = LocalShadeLook.current
     val list = rememberLazyListState()
     val controls = rememberLazyListState()
+    // Each opening starts from the top.
+    LaunchedEffect(model.open) { if (model.open) { list.scrollToItem(0); controls.scrollToItem(0) } }
     LaunchedEffect(model.editing, model.page) { if (model.editing) { list.animateScrollToItem(0); controls.animateScrollToItem(0) } }
     val closing by rememberUpdatedState(pull)
     // Pushing up past the end of the list closes the panel, and pulling back down takes that back.
