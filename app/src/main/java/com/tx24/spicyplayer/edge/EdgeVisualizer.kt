@@ -6,8 +6,7 @@ import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
 import android.view.RoundedCorner
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -100,17 +100,25 @@ internal fun EdgeVisualizer(
     maxFrameRate: Float = 60f,
     /** Moves it in from the edge this many pixels more, so it doesn't rest on the same ones. */
     drift: () -> Float = { 0f },
-    /** When (uptime) [playing] last ended, where this isn't drawn all the time: a fade whose time has passed is over, not still to come. */
+    /** When (uptime) [playing] last ended, where this isn't drawn all the time: the fade runs from then. */
     stoppedAtMs: () -> Long = { Long.MAX_VALUE },
     /** The settings' small preview: sizes shrink to its width, and it isn't the phone's own screen. */
     preview: Boolean = false,
 ) {
-    val presence = remember { Animatable(0f) }
+    // By the clock, not by the frames drawn: hidden halfway through a fade, it's over when seen again.
+    var presence by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(playing) {
-        if (!playing && android.os.SystemClock.uptimeMillis() - EDGE_FADE_OUT_MS > stoppedAtMs()) presence.snapTo(0f)
-        else presence.animateTo(if (playing) 1f else 0f, tween(if (playing) FADE_IN_MS else EDGE_FADE_OUT_MS))
+        val from = presence
+        val now = android.os.SystemClock.uptimeMillis()
+        val since = if (playing) now else minOf(now, stoppedAtMs())
+        do {
+            withFrameNanos {}
+            val passed = (android.os.SystemClock.uptimeMillis() - since) / (if (playing) FADE_IN_MS else EDGE_FADE_OUT_MS).toFloat()
+            val eased = FastOutSlowInEasing.transform(passed.coerceIn(0f, 1f))
+            presence = from + ((if (playing) 1f else 0f) - from) * eased
+        } while (passed < 1f)
     }
-    val gone by remember { derivedStateOf { presence.value < 0.004f } }
+    val gone by remember { derivedStateOf { presence < 0.004f } }
     if (gone && !playing) return
 
     val context = LocalContext.current
@@ -150,7 +158,7 @@ internal fun EdgeVisualizer(
         val dp = if (preview) size.width / PREVIEW_WIDTH_DP else density
         with(stage) {
             drawLight(
-                look, coverHue, presence.value * look.brightness, dp, configuration to preview,
+                look, coverHue, presence * look.brightness, dp, configuration to preview,
                 { if (preview) PhoneScreen.NONE else PhoneScreen.of(context) }, drift(),
             )
         }

@@ -72,7 +72,7 @@ internal fun EdgeContent(settings: AppSettings) {
                 }
             },
             description = "All the time, for any sound the phone plays: music, videos, games. Touches go through it, and it's gone when nothing plays. " +
-                "Rests on the lock screen and with the battery saver. Android keeps calls from it, and sound playing on another device.",
+                "Rests on the lock screen and with the battery saver. Android keeps calls from it, and hides it over its own Settings.",
             icon = Icons.Rounded.Layers,
         )
     }
