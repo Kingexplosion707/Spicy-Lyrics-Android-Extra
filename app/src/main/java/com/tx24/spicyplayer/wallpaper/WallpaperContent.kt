@@ -395,6 +395,8 @@ internal fun WallpaperLyrics(
     maxFrameRate: Float = 0f,
     /** Motion lyrics may show here (each place has its own setting). */
     motion: Boolean = true,
+    /** The top and bottom fade's size; under 1 where there's only room for a few lines. */
+    maskScale: Float = 1f,
 ) {
     val config = RenderConfig(
         bloom = settings.rendererStyle == RendererStyle.Bloom,
@@ -466,6 +468,7 @@ internal fun WallpaperLyrics(
             visible = visible,
             maxFrameRate = maxFrameRate,
             focusAnchorFraction = if (part == null) focusAnchorFraction else 0.5f,
+            maskScale = maskScale,
             lyricsType = lyricsType,
             config = config,
             fontSizeScale = fontSizeScale,

@@ -14,7 +14,6 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.WindowInsets
 import android.view.WindowManager
 import com.tx24.spicyplayer.shade.BarSwipe
 import com.tx24.spicyplayer.shade.BarTap
@@ -69,6 +68,13 @@ internal class ShadeStrip(
         view?.let { runCatching { windows.removeView(it) } }
         view = null
         params = null
+    }
+
+    /** The phone's status bar came or went ([ShadeService] sees its window; a window over the bar is told nothing about it). */
+    fun barShown(shown: Boolean) {
+        if (shown == barShown) return
+        barShown = shown
+        update()
     }
 
     /** The screen turned or changed size. */
@@ -135,17 +141,6 @@ internal class ShadeStrip(
         private var pendingTap: Runnable? = null
 
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-
-        override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val shown = insets.isVisible(WindowInsets.Type.statusBars())
-                if (shown != barShown) {
-                    barShown = shown
-                    main.post(::update)
-                }
-            }
-            return super.onApplyWindowInsets(insets)
-        }
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {

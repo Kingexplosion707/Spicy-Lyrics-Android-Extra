@@ -116,6 +116,7 @@ class ShadeService : AccessibilityService() {
             return
         }
         refreshStrip()
+        strip?.barShown(statusBarShown())
         val shade = phoneShade()
         val now = SystemClock.uptimeMillis()
         if (letThroughSince > 0) {
@@ -146,6 +147,23 @@ class ShadeService : AccessibilityService() {
                 root.packageName == SYSTEM_UI && SHADE_VIEWS.any { root.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$it").isNotEmpty() }
             }
         }.getOrDefault(false)
+    }
+
+    /**
+     * Whether the status bar is on screen: its window, as wide as the screen and no taller than
+     * the bar. True where the windows can't be read, so a pull always works.
+     */
+    private fun statusBarShown(): Boolean {
+        val tallest = (controller?.barHeight() ?: return true) * 3 / 2
+        val width = controller?.screenWidth ?: return true
+        val bounds = Rect()
+        return runCatching {
+            val all = windows
+            all.isEmpty() || all.any { window ->
+                window.getBoundsInScreen(bounds)
+                window.type == AccessibilityWindowInfo.TYPE_SYSTEM && bounds.top <= 0 && bounds.width() >= width * 0.9f && (bounds.height() <= tallest || window.isFocused)
+            }
+        }.getOrDefault(true)
     }
 
     /** The phone's own panel, asked for by hand; ours stays out of its way. */

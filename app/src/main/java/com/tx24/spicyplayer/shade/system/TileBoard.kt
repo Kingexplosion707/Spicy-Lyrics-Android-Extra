@@ -136,6 +136,8 @@ internal class TileBoard(
         }
     }
 
+    // Whether mobile data is on takes the network state permission, which every app has; lint knows only of the phone one.
+    @android.annotation.SuppressLint("MissingPermission")
     private fun read(id: TileId): TileFace = when (id) {
         TileId.Internet -> internet()
         TileId.MobileData -> {
