@@ -41,6 +41,7 @@ Modified by Behnoud.
 
 ### Lyrics overlay (`overlay/`)
 - **Word effects** for the status bar lyrics (December 2026, `BarVoice`): the words of the line and of the backing vocals rise, swell, glow and fill as on the lyrics screen, moved by its animator and drawn by its renderer, in the style picked there (Spring or Bloom), with held words going letter by letter. Adjustable from 0 (only the fill, as before) to 200%. They rise about as many pixels as on the lyrics screen, with room kept over the line for it, and the bar rests once they're still.
+- Fixed: a line written from right to left (Persian, Arabic, Hebrew) ran from the left of the camera to the right in the status bar. It now starts right of it.
 - **Line animation** for the status bar lyrics (December 2026, `BarMotion`): how a line, or a page of a long one, gives way to the next. Cascade (the words drop in one after another), Roll, Slide, Zoom, Flip, Fade or None, with an adjustable length; a line sets off a little before it's sung, once the last is done, so it has arrived by its first word.
 - **Status bar lyrics** has a page of its own (December 2026): the text's size, both sides of the camera or one of them (the line runs on from the left of it to the right and turns the page when it's too long, never under the camera), its left and right edges and how far up or down it sits, and the backing vocals and translation as smaller rows under the line where the bar has room (`StatusBarRoom`). Changes show at the top of the screen as they're made.
 - The lyrics floating over other apps, from the app's own lookups and renderer. Window behaviour (dragging, locking, touches passing through, keeping its place, hiding when paused, notification controls) adapted from AirLyrics (MIT).
@@ -61,6 +62,8 @@ Modified by Behnoud.
 - Fixed: covers from Windows players weren't read (`media-sessions.ps1`).
 
 ### Always-on display (`aod/`)
+- Fixed: the pill of a notification coming in sat on the camera, under its light ring and whatever else is drawn there, with the clock showing through it. It now drops in below the camera, solid, and what's behind it darkens while it's there.
+- Fixed: a notification posted again with nothing new to say (a system notice, a download) came in again each time, and so did ones Android keeps silent. The pill also has an icon when the app's own can't be read, and keeps its words as it fades out.
 - **Off in a pocket** and **off face down** (on by default), and **off lying on its back** (off by default): the display goes dark and lets the screen turn off, and comes back by itself once the phone is out or turned over (the proximity and gravity sensors run only while the screen is off and it's waiting, for half an hour at most).
 - Smarter auto brightness: opens at the light it last settled on, brightens within a second when the light rises, dims only after the room has stayed darker for a few seconds (a hand over the sensor or a passing shadow no longer dims it), ignores small flickers, and while saving battery never goes past 60%.
 - The lyrics, time and song on black over the lock screen when the screen turns off, with burn-in shift, dim levels, optional Canvas background and playback controls.

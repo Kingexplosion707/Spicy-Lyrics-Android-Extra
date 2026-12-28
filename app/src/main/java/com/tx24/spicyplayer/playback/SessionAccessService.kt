@@ -44,8 +44,14 @@ class SessionAccessService : NotificationListenerService() {
             com.tx24.spicyplayer.aod.AodNotifications.entries.value = emptyList()
             return
         }
-        com.tx24.spicyplayer.aod.AodNotifications.update(this, runCatching { activeNotifications }.getOrNull())
+        com.tx24.spicyplayer.aod.AodNotifications.update(this, runCatching { activeNotifications }.getOrNull(), ::isSilent)
     }
+
+    /** Whether Android shows [sbn] without a sound or a pop-up (its channel is set to Silent). */
+    private fun isSilent(sbn: StatusBarNotification): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && runCatching {
+        val ranking = Ranking()
+        currentRanking.getRanking(sbn.key, ranking) && ranking.importance < android.app.NotificationManager.IMPORTANCE_DEFAULT
+    }.getOrDefault(false)
 
     override fun onListenerDisconnected() {
         com.tx24.spicyplayer.aod.AodNotifications.refresher = null

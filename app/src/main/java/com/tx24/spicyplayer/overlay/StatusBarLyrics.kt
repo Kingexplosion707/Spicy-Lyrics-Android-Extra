@@ -651,12 +651,14 @@ private fun pagesOf(
         return listOf(listOf(BarPart(whole, text, first.left.toFloat(), first.width.toFloat(), top, atEnd = segments.size > 1, fills, voice?.voice, words)))
     }
     val words = text.words
+    // Written from right to left, it starts right of the camera.
+    val inOrder = if (RtlDetector.isRtl(text.text)) segments.asReversed() else segments
     val pages = barPages(
         FloatArray(words.size) { whole.getHorizontalPosition(words[it].start, true) },
         FloatArray(words.size) { whole.getHorizontalPosition(words[it].end, true) },
         // A word isn't split between its syllables, but a line written without spaces can turn anywhere.
         BooleanArray(words.size) { !words[it].attached || CjkDetector.isCjk(text.text[words[it].start]) },
-        segments.map { it.width.toFloat() },
+        inOrder.map { it.width.toFloat() },
     )
     return pages.map { page ->
         page.map { piece ->
@@ -665,9 +667,9 @@ private fun pagesOf(
                 text.text.substring(from, words[piece.last].end),
                 words.subList(piece.first, piece.last + 1).map { Span(it.start - from, it.end - from, it.startMs, it.endMs, it.attached) },
             )
-            val segment = segments[piece.segment]
+            val segment = inOrder[piece.segment]
             BarPart(
-                measure(part.text), part, segment.left.toFloat(), segment.width.toFloat(), top, atEnd = piece.segment == 0, fills,
+                measure(part.text), part, segment.left.toFloat(), segment.width.toFloat(), top, atEnd = segment === first, fills,
                 voice?.voice, voice?.part(piece.first, piece.last).orEmpty(), piece.first,
             )
         }
