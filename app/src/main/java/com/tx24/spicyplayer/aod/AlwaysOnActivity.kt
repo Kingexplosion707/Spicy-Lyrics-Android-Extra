@@ -535,6 +535,9 @@ private fun AodEdge(live: LiveLyrics, settings: AppSettings) {
 }
 
 private const val EDGE_DRIFT_PX = 8
+/** A Canvas that wouldn't play is tried again after this long, this many times a song. */
+private const val CANVAS_RETRY_MS = 10_000L
+private const val CANVAS_FAILURES_MAX = 3
 /** How often it looks whether the weather is old enough to fetch again. */
 private const val WEATHER_LOOK_MS = 5 * 60_000L
 private const val EDGE_FRAME_RATE = 30f
@@ -546,10 +549,13 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
     val density = androidx.compose.ui.platform.LocalDensity.current
     var canvasUrl by remember { mutableStateOf<String?>(null) }
     val track0 = live.track
-    LaunchedEffect(canvas, track0?.key) {
+    // How often this song's Canvas wouldn't play (its download cut off, say): it's given another go.
+    var canvasFailures by remember(track0?.key) { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(canvas, track0?.key, canvasFailures) {
         canvasUrl = null
         val track = track0 ?: return@LaunchedEffect
-        if (!canvas) return@LaunchedEffect
+        if (!canvas || canvasFailures >= CANVAS_FAILURES_MAX) return@LaunchedEffect
+        if (canvasFailures > 0) delay(CANVAS_RETRY_MS)
         // The screen has just turned off: the network may not answer at first, so a failed lookup is
         // asked again while the song is up.
         repeat(BackgroundCanvas.MAX_TRIES) { attempt ->
@@ -594,7 +600,7 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
             MotionCoverVideo(
                 url = url,
                 visible = true,
-                onFailed = { canvasUrl = null },
+                onFailed = { canvasUrl = null; canvasFailures++ },
                 modifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) bg.blur(blur, BlurredEdgeTreatment.Rectangle) else bg,
                 cropFromTop = 0.5f,
             )
