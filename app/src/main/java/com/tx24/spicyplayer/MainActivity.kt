@@ -233,6 +233,7 @@ class LyricsActivity : ComponentActivity() {
             )
         }
         playbackViewModel.setUiStarted(true)
+        com.tx24.spicyplayer.ui.nowplaying.MotionCovers.lyricsScreenShown(true)
         UsageStats.appOpened(this) { lookupSnapshot(playbackViewModel.state.value) }
     }
 
@@ -267,6 +268,7 @@ class LyricsActivity : ComponentActivity() {
     override fun onStop() {
         if (pipSupported) runCatching { unregisterReceiver(pipReceiver) }
         playbackViewModel.setUiStarted(false)
+        com.tx24.spicyplayer.ui.nowplaying.MotionCovers.lyricsScreenShown(false)
         // Switching the launcher icon disables the alias this screen was opened through, and
         // Android closes it then: so the switch waits until the app is left. Also picks up a
         // restore that changed the setting.

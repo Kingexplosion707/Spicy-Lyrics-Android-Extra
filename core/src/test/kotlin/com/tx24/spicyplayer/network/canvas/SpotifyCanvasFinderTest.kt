@@ -72,6 +72,20 @@ class SpotifyCanvasFinderTest {
     }
 
     @Test
+    fun `a song with no canvas is told apart from a lookup that failed`() {
+        val finder = newFinder(fake { 200 to none })
+        assertEquals(false, runBlocking { finder.hasNone(id) })
+        assertNull(runBlocking { finder.find(id) })
+        assertEquals(true, runBlocking { finder.hasNone(id) })
+        val down = newFinder(fake { 500 to "" })
+        assertNull(runBlocking { down.find(id) })
+        assertEquals(false, runBlocking { down.hasNone(id) })
+        val has = newFinder(fake { 200 to found })
+        runBlocking { has.find(id) }
+        assertEquals(false, runBlocking { has.hasNone(id) })
+    }
+
+    @Test
     fun `answers are remembered per track, misses included`() {
         var calls = 0
         var body = found

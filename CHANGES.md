@@ -16,7 +16,11 @@ Modified by Behnoud.
 - Lyrics drawn by the app's own renderer with the app's lyrics style, size, font and effects; translated and romanized as in the app.
 - Automix-style cover transition on song changes (the old cover stays put until the new one arrives, videos fade out and in, and the players start and stop off the main thread); a big centred cover for songs with no lyrics; an optional picture while nothing plays.
 
+- Fixed (December 2026): the Canvas and animated cover stood still, here and on the always-on display, until the app was opened. The app's word that the music was paused outlived its screen; the wallpaper and display now go by what they hear from the player themselves (`MusicPause`). A Canvas that couldn't be looked up with the screen just off is asked for again.
+- Fixed (December 2026): the unlock animations froze or never played, most often with the music paused or after the always-on display. Every unlock now plays from the locked look to the usual one, whatever order Android tells of it in (`UnlockTracker`), and a little slower so it outlasts the lock screen's own.
+
 ### Lyrics overlay (`overlay/`)
+- **Status bar lyrics** has a page of its own (December 2026): the text's size, both sides of the camera or one of them (the line runs on from the left of it to the right and turns the page when it's too long, never under the camera), its left and right edges and how far up or down it sits, and the backing vocals and translation as smaller rows under the line where the bar has room (`StatusBarRoom`). Changes show at the top of the screen as they're made.
 - The lyrics floating over other apps, from the app's own lookups and renderer. Window behaviour (dragging, locking, touches passing through, keeping its place, hiding when paused, notification controls) adapted from AirLyrics (MIT).
 - A status bar style that fills word by word; with Shizuku, the status bar clock hides while it shows.
 - Colour (presets or from the cover), glow and glow strength, text brightness, lyrics and backdrop opacity, size, width; hides in landscape and on the home screen.

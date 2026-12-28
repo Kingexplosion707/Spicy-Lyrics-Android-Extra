@@ -49,6 +49,13 @@ class LyricsOverlayService : Service() {
     /** Resting for the battery saver: the window is hidden and [live] stopped. */
     private var resting = false
 
+    /** A status bar setting was just changed: it shows even over the lyrics screen, paused or not. */
+    private var previewing = false
+    private val previewDone = Runnable {
+        previewing = false
+        update()
+    }
+
     private val batterySaver = BatterySaverReceiver { update() }
 
     private val wallpaperListener: (Boolean) -> Unit = { update() }
@@ -62,6 +69,12 @@ class LyricsOverlayService : Service() {
         if (key == SaverRule.Overlay.pref) update()
         else if (key != null && key.startsWith("overlay")) {
             if (!enabled(this)) stopSelf() else {
+                // Moving or resizing it from the settings: shown over them for a moment, to see where it lands.
+                if (key.startsWith(BAR_KEYS) && !resting) {
+                    previewing = true
+                    main.removeCallbacks(previewDone)
+                    main.postDelayed(previewDone, PREVIEW_MS)
+                }
                 window.applyBehaviour()
                 update()
             }
@@ -88,7 +101,7 @@ class LyricsOverlayService : Service() {
         createChannel()
         live = LiveLyrics(this).apply { onChange = { update() } }
         window = LyricsOverlayWindow(this) {
-            OverlayContent(live, prefs, visible = { window.isShown })
+            OverlayContent(live, prefs, visible = { window.isShown }, barSegments = { window.barSegments })
         }
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         (application as Application).registerActivityLifecycleCallbacks(activityCallbacks)
@@ -129,6 +142,7 @@ class LyricsOverlayService : Service() {
 
     override fun onDestroy() {
         main.removeCallbacks(pauseTimeout)
+        main.removeCallbacks(previewDone)
         prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         (application as Application).unregisterActivityLifecycleCallbacks(activityCallbacks)
         WallpaperPresence.removeListener(wallpaperListener)
@@ -169,7 +183,8 @@ class LyricsOverlayService : Service() {
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         // On the home screen the live wallpaper shows the lyrics already.
         val onWallpaper = WallpaperPresence.visible && prefs.getBoolean(PREF_HIDE_ON_WALLPAPER, true)
-        val show = !resting && track != null && !lyricsResumed && !userHidden && !noLyrics && !onWallpaper &&
+        val show = previewing && lyricsResumed && !resting && OverlayStyle.from(prefs) == OverlayStyle.StatusBar ||
+            !resting && track != null && !lyricsResumed && !userHidden && !noLyrics && !onWallpaper &&
             !(hideWhenPaused && !live.playing && pausedLongEnough) &&
             !(landscape && prefs.getBoolean(PREF_HIDE_IN_LANDSCAPE, false))
         if (show) {
@@ -256,6 +271,10 @@ class LyricsOverlayService : Service() {
         private const val ACTION_STOP = "com.tx24.spicyplayer.overlay.STOP"
         private const val ACTION_TOGGLE = "com.tx24.spicyplayer.overlay.TOGGLE"
         private const val ACTION_LOCK = "com.tx24.spicyplayer.overlay.LOCK"
+        /** What the status bar style's own settings are stored under. */
+        private const val BAR_KEYS = "overlayBar"
+        /** How long the status bar lyrics stay up over the settings after one of theirs changes. */
+        private const val PREVIEW_MS = 5_000L
         /** Paused this long, the overlay hides (when Hide when paused is on). */
         private const val PAUSE_HIDE_MS = 2_500L
 

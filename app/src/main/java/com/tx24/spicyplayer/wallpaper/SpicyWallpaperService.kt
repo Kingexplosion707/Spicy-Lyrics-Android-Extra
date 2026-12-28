@@ -28,8 +28,7 @@ import com.tx24.spicyplayer.lyrics.WordTiming
 import com.tx24.spicyplayer.lyrics.spicy.canvas.StackBlur
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
-import com.tx24.spicyplayer.network.data.spotify.LocalTrackMetadata
-import com.tx24.spicyplayer.network.data.spotify.SharedSpotify
+import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.BackgroundSession
 import com.tx24.spicyplayer.playback.BackgroundTranslation
 import com.tx24.spicyplayer.ui.nowplaying.MotionCoverStream
@@ -63,9 +62,6 @@ import kotlin.math.sin
  * in the app's own video views at their full frame rate, blurred on the GPU. The frame drawn by
  * hand here is the fallback for a phone that can't host Compose on a wallpaper.
  */
-
-/** A Canvas lookup's answer, with the IDs it was asked under. */
-private class CanvasResult(val url: String?, val ids: List<String>)
 
 @OptIn(UnstableApi::class)
 class SpicyWallpaperService : WallpaperService() {
@@ -122,6 +118,13 @@ class SpicyWallpaperService : WallpaperService() {
          */
         private val ui = WallpaperUi()
         private var host: WallpaperHost? = null
+        /** Until when (uptime) the host draws with nothing playing: the unlock animation, or its locked look. */
+        private var drawUntil = 0L
+        private val unlock = UnlockTracker(SystemClock::uptimeMillis)
+        /** This song's Canvas lookups: how many, when the last was, and whether it's worth another. */
+        private var canvasTries = 0
+        private var canvasTriedAt = 0L
+        private var canvasWanted = false
 
         private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.LEFT }
         private val veilPaint = Paint()
@@ -162,7 +165,9 @@ class SpicyWallpaperService : WallpaperService() {
             batterySaverReceiver.register(app)
             // The unlock animation: locked with the screen off, unlocked once the phone is.
             ui.unlockStyle = readUnlockStyle()
-            ui.locked = keyguardLocked()
+            // The picker's preview always shows the usual look.
+            if (!isPreview) unlock.start(keyguardLocked())
+            ui.locked = unlock.locked
             prefs.registerOnSharedPreferenceChangeListener(unlockStyleListener)
             androidx.core.content.ContextCompat.registerReceiver(
                 app, lockReceiver,
@@ -184,24 +189,55 @@ class SpicyWallpaperService : WallpaperService() {
 
         private val lockReceiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+                if (isPreview) return
                 when (intent.action) {
-                    android.content.Intent.ACTION_SCREEN_OFF -> ui.locked = true
-                    android.content.Intent.ACTION_USER_PRESENT -> unlocked()
+                    android.content.Intent.ACTION_SCREEN_OFF -> {
+                        unlock.screenOff()
+                        syncLock(play = false)
+                    }
+                    android.content.Intent.ACTION_USER_PRESENT -> syncLock(play = unlock.unlocked())
                 }
             }
         }
 
-        /** The phone just unlocked: the animation plays, with the host drawing for its length even if nothing plays. */
-        private fun unlocked() {
-            if (!ui.locked) return
-            ui.locked = false
+        /**
+         * Takes the locked look or the unlock ([play] it) to the screen, with the host drawing for
+         * as long as that needs even if nothing plays: held, it would show neither.
+         */
+        private fun syncLock(play: Boolean) {
+            ui.locked = unlock.locked
+            if (play) ui.unlockPlays++
+            main.removeCallbacks(lockCheck)
             if (ui.unlockStyle == com.tx24.spicyplayer.ui.settings.UnlockAnimation.Off) return
-            host?.setActive(true)
-            main.removeCallbacks(settleHost)
-            main.postDelayed(settleHost, UNLOCK_ANIMATION_MS)
+            if (play) drawFor(UNLOCK_ANIMATION_MS)
+            if (visible && unlock.locked) {
+                drawFor(LOCKED_LOOK_MS)
+                main.postDelayed(lockCheck, LOCK_CHECK_MS)
+            }
         }
 
-        private val settleHost = Runnable { host?.setActive(visible && session.isPlaying) }
+        /** While the locked look shows, whether the keyguard has gone: the broadcast can come late, or not at all. */
+        private val lockCheck = object : Runnable {
+            override fun run() {
+                if (!visible || !unlock.locked) return
+                if (keyguardLocked()) main.postDelayed(this, LOCK_CHECK_MS) else syncLock(play = unlock.unlocked())
+            }
+        }
+
+        private fun drawFor(ms: Long) {
+            drawUntil = maxOf(drawUntil, SystemClock.uptimeMillis() + ms)
+            syncHost()
+        }
+
+        /** The host draws while the wallpaper shows and the music plays, or for as long as [drawFor] asked. */
+        private fun syncHost() {
+            val left = drawUntil - SystemClock.uptimeMillis()
+            main.removeCallbacks(settleHost)
+            host?.setActive(visible && (session.isPlaying || left > 0L))
+            if (visible && left > 0L) main.postDelayed(settleHost, left)
+        }
+
+        private val settleHost = Runnable { syncHost() }
 
         private val batterySaverReceiver = com.tx24.spicyplayer.haptics.BatterySaverReceiver {
             ui.batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(app)
@@ -216,6 +252,7 @@ class SpicyWallpaperService : WallpaperService() {
             runCatching { app.unregisterReceiver(lockReceiver) }
             prefs.unregisterOnSharedPreferenceChangeListener(unlockStyleListener)
             main.removeCallbacks(settleHost)
+            main.removeCallbacks(lockCheck)
             session.stop()
             scope.cancel()
             super.onDestroy()
@@ -225,13 +262,13 @@ class SpicyWallpaperService : WallpaperService() {
             if (visible != this.visible && !isPreview) WallpaperPresence.engineVisible(visible)
             this.visible = visible
             ui.visible = visible
-            // Shown again: locked if the lock screen is up; unlocked without the broadcast coming
-            // (no lock screen set, say), it plays now.
-            if (visible && !isPreview) {
-                if (keyguardLocked()) ui.locked = true else if (ui.locked) unlocked()
+            // Shown again: the locked look if the lock screen is up, or the unlock it missed.
+            if (!isPreview) {
+                if (visible) syncLock(play = unlock.shown(keyguardLocked())) else unlock.hidden()
             }
-            host?.let {
-                it.setActive(visible && session.isPlaying)
+            if (visible) retryVisuals()
+            if (host != null) {
+                syncHost()
                 return
             }
             if (visible) {
@@ -292,6 +329,8 @@ class SpicyWallpaperService : WallpaperService() {
                 releaseVisuals()
                 blurredBg = null
                 cover = track?.cover
+                canvasTries = 0
+                canvasWanted = false
                 if (track != null) {
                     lookupLyrics(track)
                     lookupVisuals(track)
@@ -306,7 +345,7 @@ class SpicyWallpaperService : WallpaperService() {
 
         private fun onPlayingChanged(playing: Boolean) {
             ui.playing = playing
-            host?.setActive(visible && playing)
+            syncHost()
             setStreamsOnScreen(visible && playing)
             // Paused, one frozen frame is drawn; playing, the draw loop restarts.
             requestDraw()
@@ -368,20 +407,12 @@ class SpicyWallpaperService : WallpaperService() {
          */
         private fun lookupVisuals(track: BackgroundSession.Track) {
             scope.launch {
-                val canvas = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val meta = LocalTrackMetadata(track.title, track.artist, track.album, track.durationMs)
-                        val ids = SharedSpotify.extras(app.cacheDir).trackIds(meta, track.request.spotifyTrackId)
-                        var found: String? = null
-                        for (id in ids) {
-                            found = SharedSpotify.canvas(app.cacheDir).find(id)
-                            if (found != null) break
-                        }
-                        CanvasResult(found, ids)
-                    }.getOrNull()
-                }
+                canvasTries++
+                canvasTriedAt = SystemClock.elapsedRealtime()
+                canvasWanted = false
+                val result = BackgroundCanvas.find(app, track)
                 if (currentKey != track.key) return@launch
-                val result = canvas ?: CanvasResult(null, emptyList())
+                canvasWanted = result.worthAnotherTry
                 prefs.edit().putString(PREF_CANVAS_STATUS, canvasStatus(result)).apply()
                 val apple = withContext(Dispatchers.IO) {
                     runCatching { MotionCovers.finder(app).find(leadArtist(track.artist), track.album, track.title) }.getOrNull()
@@ -393,29 +424,26 @@ class SpicyWallpaperService : WallpaperService() {
         }
 
         /**
-         * What the Canvas lookup means: found, the service has none for this track (a miss it
-         * remembered in its memo file), the lookup failed, or there was no track ID to ask
-         * under. A miss is a service answer, not a playback bug, and no key is needed for it.
+         * The song came on with the screen off or the network asleep and its Canvas couldn't be
+         * looked up, or wouldn't play: asked again now the wallpaper shows, but not over and over.
          */
-        private fun canvasStatus(result: CanvasResult): String {
-            if (result.url != null) return STATUS_CANVAS_PLAYING
-            if (result.ids.isEmpty()) return STATUS_CANVAS_NO_ID
-            if (canvasMissRemembered(result.ids)) return STATUS_CANVAS_NONE
-            return STATUS_CANVAS_FAILED
+        private fun retryVisuals() {
+            val track = session.track ?: return
+            if (!canvasWanted || track.key != currentKey || canvasTries >= BackgroundCanvas.MAX_TRIES) return
+            if (SystemClock.elapsedRealtime() - canvasTriedAt < BackgroundCanvas.RETRY_MS) return
+            lookupVisuals(track)
         }
 
-        /** Whether the Canvas service's miss for any of [ids] is in its memo file. */
-        private fun canvasMissRemembered(ids: List<String>): Boolean {
-            val memo = runCatching {
-                java.io.File(app.cacheDir, "canvas/known-v2.json").readText()
-            }.getOrNull() ?: return false
-            return runCatching {
-                val known = com.google.gson.JsonParser.parseString(memo).asJsonObject
-                ids.any { id ->
-                    known.get(id)?.takeIf { it.isJsonObject }?.asJsonObject
-                        ?.get("url")?.takeIf { it.isJsonPrimitive }?.asString.isNullOrEmpty()
-                }
-            }.getOrDefault(false)
+        /**
+         * What the Canvas lookup means: found, the service has none for this track, the lookup
+         * failed, or there was no track ID to ask under. A miss is a service answer, not a
+         * playback bug, and no key is needed for it.
+         */
+        private fun canvasStatus(result: BackgroundCanvas): String = when {
+            result.url != null -> STATUS_CANVAS_PLAYING
+            result.ids.isEmpty() -> STATUS_CANVAS_NO_ID
+            result.none -> STATUS_CANVAS_NONE
+            else -> STATUS_CANVAS_FAILED
         }
 
         /**
@@ -565,7 +593,7 @@ class SpicyWallpaperService : WallpaperService() {
             if (width <= 0 || height <= 0) return
             val created = runCatching {
                 WallpaperHost(app, holder.surface, width, height, app.resources.displayMetrics.densityDpi) {
-                    UnlockMotion(ui.unlockStyle, ui.locked) {
+                    UnlockMotion(ui.unlockStyle, ui.locked, ui.unlockPlays) {
                         WallpaperContent(
                             ui = ui,
                             prefs = prefs,
@@ -588,7 +616,8 @@ class SpicyWallpaperService : WallpaperService() {
             host = created
             ui.playing = session.isPlaying
             ui.visible = visible
-            created.setActive(visible && session.isPlaying)
+            syncHost()
+            if (!isPreview) syncLock(play = false)
         }
 
         private fun releaseHost() {
@@ -598,7 +627,10 @@ class SpicyWallpaperService : WallpaperService() {
 
         /** The background loop won't play: the next layer down shows. */
         private fun backgroundFailed(url: String) {
-            if (ui.canvasUrl == url) ui.canvasUrl = null else if (ui.appleUrl == url) ui.appleUrl = null
+            if (ui.canvasUrl == url) {
+                ui.canvasUrl = null
+                canvasWanted = true
+            } else if (ui.appleUrl == url) ui.appleUrl = null
         }
 
         /** The animated cover won't play: the still cover shows. */
@@ -894,7 +926,11 @@ class SpicyWallpaperService : WallpaperService() {
         /** The unlock animation's style (Settings → Device → Live wallpaper; [UnlockMotion]). */
         const val PREF_UNLOCK_ANIMATION = "wallpaperUnlockAnimation"
         /** How long the host keeps drawing for it, with nothing else moving. */
-        private const val UNLOCK_ANIMATION_MS = 1_600L
+        private const val UNLOCK_ANIMATION_MS = 2_000L
+        /** Long enough to put the locked look on screen while nothing plays. */
+        private const val LOCKED_LOOK_MS = 500L
+        /** How often the lock screen is looked at while the locked look shows. */
+        private const val LOCK_CHECK_MS = 200L
         private const val WAITING = "Play something to see its lyrics here"
         private const val NO_LYRICS = "No lyrics for this song"
         private const val LOOKUP_FAILED = "Couldn't load lyrics"

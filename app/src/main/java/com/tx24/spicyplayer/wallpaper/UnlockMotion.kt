@@ -31,19 +31,33 @@ import com.tx24.spicyplayer.ui.settings.UnlockAnimation
  * - [UnlockAnimation.Focus]: blurred and dimmed, coming into focus (Android 12 on; else Zoom).
  */
 @Composable
-internal fun UnlockMotion(style: UnlockAnimation, locked: Boolean, content: @Composable () -> Unit) {
+internal fun UnlockMotion(
+    style: UnlockAnimation,
+    locked: Boolean,
+    /** Rises by one each time it's to play ([UnlockTracker]). */
+    plays: Int,
+    content: @Composable () -> Unit,
+) {
     if (style == UnlockAnimation.Off) {
         content()
         return
     }
     // 0 is the locked look, 1 the usual one.
     val shown = remember { Animatable(if (locked) 0f else 1f) }
-    LaunchedEffect(locked) {
-        if (locked) {
+    val played = remember { intArrayOf(plays) }
+    LaunchedEffect(locked, plays) {
+        val play = plays != played[0]
+        played[0] = plays
+        when {
             // Locking happens with the screen off: no need to be seen going.
-            shown.snapTo(0f)
-        } else {
-            shown.animateTo(1f, spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow))
+            locked -> shown.snapTo(0f)
+            // From the locked look whether or not it was ever drawn: nothing here runs while the
+            // wallpaper is off screen, so the lock and the unlock can both come as one change.
+            play -> {
+                shown.snapTo(0f)
+                shown.animateTo(1f, spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessVeryLow))
+            }
+            else -> shown.snapTo(1f)
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {

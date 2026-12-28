@@ -20,6 +20,7 @@ ui/nowplaying/MotionCoverStream.kt
 ui/profile/ProfileModal.kt
 ui/settings/HapticsSettings.kt
 ui/settings/WallpaperSettings.kt
+ui/settings/StatusBarLyricsSettings.kt
 lyrics/spicy/canvas/kawarp/KawarpSnapshot.kt
 translation/AiTranslators.kt
 translation/SystemLanguageDetector.kt

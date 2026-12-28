@@ -13,6 +13,7 @@ import android.os.Looper
 import android.os.SystemClock
 import com.tx24.spicyplayer.lyrics.LocalLyricsStore
 import com.tx24.spicyplayer.network.data.LyricsLookupRequest
+import com.tx24.spicyplayer.ui.nowplaying.MotionCovers
 
 /**
  * Follows the playing song outside the lyrics screen, for the live wallpaper, the overlay, the
@@ -104,6 +105,8 @@ private class SessionCore(private val app: Context) {
             track?.let(listener::deliverTrack)
             listener.deliverPlaying(isPlaying)
         }
+        // The loops that hold their frame with the music hear it from here (MusicPause).
+        MotionCovers.followMusic(app, isPlaying)
     }
 
     /** [listener] leaves; the last one out stops following. */
@@ -111,6 +114,7 @@ private class SessionCore(private val app: Context) {
         listeners -= listener
         if (listeners.isEmpty()) {
             stop()
+            MotionCovers.followMusic(app, null)
             if (shared === this) shared = null
         }
     }
@@ -122,7 +126,14 @@ private class SessionCore(private val app: Context) {
         com.tx24.spicyplayer.ivlyrics.MotionGenre.update(track?.title, track?.artist, motion)
         listeners.toList().forEach { it.deliverTrack(track) }
     }
-    private fun onPlayingChanged(playing: Boolean) = listeners.toList().forEach { it.deliverPlaying(playing) }
+    /** What everyone was last told, so a player that stopped as it was swapped for another isn't missed. */
+    private var toldPlaying = false
+
+    private fun onPlayingChanged(playing: Boolean) {
+        toldPlaying = playing
+        MotionCovers.followMusic(app, playing)
+        listeners.toList().forEach { it.deliverPlaying(playing) }
+    }
 
     private val main = Handler(Looper.getMainLooper())
     private val clock = LyricClock(SystemClock.elapsedRealtime())
@@ -325,6 +336,7 @@ private class SessionCore(private val app: Context) {
         controller = null
         clock.reset(SystemClock.elapsedRealtime())
         track = null
+        toldPlaying = false
     }
 
     /** Listens for the players' sessions, or clears the song when access isn't granted. */
@@ -449,7 +461,6 @@ private class SessionCore(private val app: Context) {
         }
         // The cover is read again only when the metadata changed (see coverStale); a new bitmap
         // only replaces the old one when its pixels differ.
-        val wasPlaying = clock.isPlaying
         val coverChanged = if (newSong || coverStale) {
             coverStale = false
             refreshCover(metadata)
@@ -458,7 +469,7 @@ private class SessionCore(private val app: Context) {
         }
         report(session, newSong)
         if (coverChanged) onTrack(track)
-        if (wasPlaying != clock.isPlaying) onPlayingChanged(clock.isPlaying)
+        if (toldPlaying != clock.isPlaying) onPlayingChanged(clock.isPlaying)
     }
 
     /** A new song: nothing heard about it yet, and Spotify's is resynced a moment in ([AutomixResync]). */

@@ -217,6 +217,10 @@ internal object MotionCovers {
     var musicPaused = false
         set(value) { if (field != value) { field = value; streams.values.forEach { it.first.sync() } } }
 
+    /** The background follower's word, which the phone's wallpaper needs; here the app's own window hears the player for as long as it runs. */
+    @Suppress("UNUSED_PARAMETER")
+    fun followMusic(context: Context, playing: Boolean?) = Unit
+
     fun pausedNow(url: String): Boolean = musicPaused && LoopKind.of(url) in pausedKinds
 
     @Synchronized fun acquire(url: String): MotionCoverStream {

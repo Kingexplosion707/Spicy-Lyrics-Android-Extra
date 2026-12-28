@@ -188,6 +188,7 @@ internal enum class SettingsPage(
     FloatingLyrics("Floating lyrics", parent = Device),
     Wallpaper("Live wallpaper", parent = Device),
     BatterySaver("Battery saver", parent = Device),
+    StatusBarLyrics("Status bar lyrics", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     Stats("Listening stats"),
     SavedLines("Saved lines"),
@@ -573,6 +574,7 @@ private fun PageContent(
         SettingsPage.MotionLyrics -> MotionLyricsContent(settings)
         SettingsPage.Wallpaper -> WallpaperSection(settings, titled = false)
         SettingsPage.BatterySaver -> BatterySaverContent(settings)
+        SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
         SettingsPage.SavedLines -> SavedLinesContent()
@@ -671,6 +673,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
+        SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 7)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
         SettingsPage.Stats -> SettingsSkeleton(rows = 8)
         SettingsPage.SavedLines -> SettingsSkeleton(rows = 5)

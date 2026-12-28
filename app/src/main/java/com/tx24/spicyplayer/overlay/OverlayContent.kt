@@ -35,7 +35,13 @@ import com.tx24.spicyplayer.wallpaper.WallpaperLyrics
  * rounded backdrop. Before lyrics arrive it shows the song's name.
  */
 @Composable
-internal fun OverlayContent(live: LiveLyrics, prefs: SharedPreferences, visible: () -> Boolean) {
+internal fun OverlayContent(
+    live: LiveLyrics,
+    prefs: SharedPreferences,
+    visible: () -> Boolean,
+    /** Where the status bar style may draw, clear of the camera ([LyricsOverlayWindow.barSegments]). */
+    barSegments: () -> List<BarSegment>? = { null },
+) {
     var settingsVersion by remember { mutableIntStateOf(0) }
     DisposableEffect(prefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (com.tx24.spicyplayer.wallpaper.changesLook(key)) settingsVersion++ }
@@ -58,7 +64,13 @@ internal fun OverlayContent(live: LiveLyrics, prefs: SharedPreferences, visible:
     val ink = remember(colorChoice, color) { com.tx24.spicyplayer.lyrics.LyricsInk(color, colorChoice.argbEnd?.let { Color(it) } ?: color) }
     LyricsFontSetup(settings)
     if (style == OverlayStyle.StatusBar) {
-        StatusBarLyrics(live, visible, Modifier.fillMaxSize().lyricsTint(Color.White, brightness).graphicsLayer { alpha = lyricsAlpha }, color, glow, glowStrength)
+        StatusBarLyrics(
+            live, visible, Modifier.fillMaxSize().lyricsTint(Color.White, brightness).graphicsLayer { alpha = lyricsAlpha }, color, glow, glowStrength,
+            textScale = settings.overlayBarSize / 100f,
+            backing = settings.overlayBarBacking,
+            translated = settings.overlayBarTranslation,
+            room = barSegments,
+        )
         return
     }
 
