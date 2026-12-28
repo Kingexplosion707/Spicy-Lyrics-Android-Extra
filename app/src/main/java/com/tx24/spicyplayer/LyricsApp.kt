@@ -105,6 +105,7 @@ import com.tx24.spicyplayer.lyrics.spicy.ScrollConfig
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -303,9 +304,9 @@ internal fun LyricsApp(
     val batterySaver = com.tx24.spicyplayer.power.rememberBatterySaverOn()
     val lowPerformance = settings.lowPerformance || (batterySaver && settings.saverLowPerformance)
     val hideHeader = settings.hideHeader
-    val romanizationAvailable = (state.lyrics as? LyricsState.Ready)?.let { ready ->
-        ready.lines.any { line -> line.words.any { it.romanized != null } }
-    } == true
+    val romanizationAvailable = remember(state.lyrics) {
+        (state.lyrics as? LyricsState.Ready)?.lines?.any { line -> line.words.any { it.romanized != null } } == true
+    }
     val romanize = settings.romanize && romanizationAvailable
     // Each time the chorus is sung, found from the lines the song repeats, off the main thread.
     val readyLines = (state.lyrics as? LyricsState.Ready)?.lines
@@ -390,6 +391,9 @@ internal fun LyricsApp(
         tween(400, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)),
         label = "headerExpansion",
     )
+    // Read by itself where the page is composed: the moving value there would have the whole page
+    // composed again on every frame of the animation.
+    val coverClosed by remember { derivedStateOf { expansion == 0f } }
     // Landscape whenever the window is wider than tall: the song sits in a panel beside the lyrics.
     val configuration = LocalConfiguration.current
     val landscape = configuration.screenWidthDp > configuration.screenHeightDp
@@ -951,10 +955,12 @@ internal fun LyricsApp(
                     while (true) {
                         nextUpDue = NextUp.due(viewModel.currentPositionMs(), state.durationMs)
                         delay(NEXT_UP_TICK_MS)
+                        // In the background no frame comes, so this sleeps until the page is seen again.
+                        withFrameMillis {}
                     }
                 }
                 val nextUpActive by animateFloatAsState(
-                    if (nextUpDue && queuedNext != null && !overlayOpen && !ambient && !inPip && expansion == 0f) 1f else 0f,
+                    if (nextUpDue && queuedNext != null && !overlayOpen && !ambient && !inPip && coverClosed) 1f else 0f,
                     tween(280),
                     label = "nextUp",
                 )
@@ -1079,6 +1085,8 @@ internal fun LyricsApp(
                     tween(STAGE_FADE_MS, easing = StageEaseOut),
                     label = "canvasAmbient",
                 )
+                val ambientVisible by remember { derivedStateOf { ambientShown > 0f } }
+                val ambientCovers by remember { derivedStateOf { ambientShown >= 1f } }
                 // Fading out, it keeps what it showed.
                 var ambientUrl by remember { mutableStateOf<String?>(null) }
                 (stageAmbientUrl ?: backgroundAmbientUrl)?.let { ambientUrl = it }
@@ -1095,6 +1103,7 @@ internal fun LyricsApp(
                 val immersive = { immersiveShown * expansion }
                 // Fully up, the portrait picture hides the header's cover.
                 val immersiveOpaque by remember { derivedStateOf { immersiveShown * expansion >= 1f } }
+                val immersiveVisible by remember { derivedStateOf { immersiveShown * expansion > 0f } }
                 var failedFollowMotionUrl by remember { mutableStateOf<String?>(null) }
                 val motionScope = rememberCoroutineScope()
                 val stageInfo = NowPlayingInfo(state.title, state.artist, state.album, state.artwork, state.artworkUri, state.trackDirection, hasSession = state.sourcePackage != null)
@@ -1108,7 +1117,7 @@ internal fun LyricsApp(
                         hasSession = state.sourcePackage != null,
                         modifier = Modifier.fillMaxSize(),
                         type = backgroundType,
-                        animate = !lowPerformance && !settings.staticBackground && ambientShown < 1f && !ambient,
+                        animate = !lowPerformance && !settings.staticBackground && !ambientCovers && !ambient,
                         blurDp = settings.backgroundBlurFor(backgroundType),
                         artistHeaderUrl = state.artistHeaderUrl,
                         artistHeaderPending = state.artistHeaderPending,
@@ -1128,7 +1137,7 @@ internal fun LyricsApp(
                         customColor = Color(settings.backgroundColorArgb),
                         photo = settings.backgroundPhoto,
                     )
-                    ambientUrl?.takeIf { ambientShown > 0f }?.let { url ->
+                    ambientUrl?.takeIf { ambientVisible }?.let { url ->
                         CanvasBackdrop(
                             url = url,
                             // Behind the stage or the big cover it keeps the Canvas background's
@@ -1180,7 +1189,7 @@ internal fun LyricsApp(
                             centred = stageCentred,
                         )
                     }
-                    if (!landscape) immersivePicture?.takeIf { immersive() > 0f }?.let { picture ->
+                    if (!landscape) immersivePicture?.takeIf { immersiveVisible }?.let { picture ->
                         if (picture is StagePicture.Canvas) {
                             PortraitCanvas(
                                 url = picture.url,
@@ -2355,10 +2364,9 @@ private fun LyricsPanelContent(
                     )
                 }
             }
+            val documentId = remember(lyrics.lines) { lyrics.lines.hashCode().toString() }
             // ivLyrics' furigana, where it's on and the song has kanji: shown as the lines' reading.
-            val furiganaLines = com.tx24.spicyplayer.ivlyrics.rememberFurigana(
-                furigana, baseLines, remember(lyrics.lines) { lyrics.lines.hashCode().toString() },
-            )
+            val furiganaLines = com.tx24.spicyplayer.ivlyrics.rememberFurigana(furigana, baseLines, documentId)
             @Suppress("NAME_SHADOWING")
             val romanize = romanize || furiganaLines !== baseLines
             // Line-timed songs, word by word on made-up timing, where that's on.
@@ -2384,7 +2392,6 @@ private fun LyricsPanelContent(
             // Motion lyrics for word-synced songs, the whole song through, with Spicy's interlude
             // dots in the gaps (or, merged, Spicy's lyrics under it).
             val motionFits = com.tx24.spicyplayer.ivlyrics.motionLyricsFit(motionLyrics, furiganaLines, lyrics.lyricsType)
-            val documentId = remember(lyrics.lines) { lyrics.lines.hashCode().toString() }
             val spicyLyrics: @Composable (List<Line>, com.tx24.spicyplayer.ivlyrics.SpicyWithMotion?, Modifier) -> Unit = { lines, part, partModifier ->
                 val dots = part == com.tx24.spicyplayer.ivlyrics.SpicyWithMotion.Dots
                 val full = part == null

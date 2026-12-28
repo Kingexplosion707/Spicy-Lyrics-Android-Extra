@@ -29,6 +29,7 @@ import com.tx24.spicyplayer.haptics.MusicHaptic
 import com.tx24.spicyplayer.haptics.MusicHapticScore
 import com.tx24.spicyplayer.haptics.MusicHapticsStyle
 import com.tx24.spicyplayer.lyrics.LocalLyricsStore
+import com.tx24.spicyplayer.lyrics.LyricsArchive
 import com.tx24.spicyplayer.lyrics.LyricsFolder
 import com.tx24.spicyplayer.network.data.providers.CustomLyricsSource
 import com.tx24.spicyplayer.network.data.providers.ModelSyncResult
@@ -190,7 +191,6 @@ data class PlayerUiState(
     val playerLabel: String? = null,
     val trackDirection: TrackDirection = TrackDirection.Forward,
     val customActions: List<SessionCustomAction> = emptyList(),
-    val clockDriftMs: Long? = null,
     val matchInfo: String? = null,
     val detectedSpotifyId: String? = null,
     val manualSpotifyId: String? = null,
@@ -678,6 +678,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     /** What the last lookup asked for, to notice the player filling in the song's length later. */
     private var lookedUp: LyricsLookupRequest? = null
     private var humanJob: Job? = null
+    private var renderJob: Job? = null
     // Lyrics with Genius's romanization laid over, per pick, so a replay doesn't wait for it again.
     private val humanCache = object : LinkedHashMap<RemoteLyricsSelection, LyricsState.Ready>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<RemoteLyricsSelection, LyricsState.Ready>) = size > 12
@@ -867,8 +868,10 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         startTicker()
         refresh()
         refreshSourcePolicy()
-        viewModelScope.launch(Dispatchers.IO) {
-            val status = lyricsFolder.status()
+        viewModelScope.launch {
+            // Only the read is off the main thread: the state is changed there alone, as a change
+            // made from here could undo one the player made meanwhile.
+            val status = withContext(Dispatchers.IO) { lyricsFolder.status() }
             mutableState.value = mutableState.value.copy(lyricsFolder = status)
         }
         // The widget shows the screen's own pick while the screen is up.
@@ -1342,6 +1345,47 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     /** Where a saved song's cover thumbnail is, if it has one. */
     fun localLyricsCover(key: String): File = localLyrics.coverFile(key)
 
+    /** Copies every saved song into one .zip at [to] ([LyricsArchive]). */
+    fun saveLyricsArchive(to: Uri) {
+        viewModelScope.launch {
+            val count = withContext(Dispatchers.IO) {
+                runCatching { getApplication<Application>().contentResolver.openOutputStream(to, "wt")?.let { LyricsArchive.write(localLyrics, it) } }.getOrNull()
+            }
+            showMessage(if (count == null) "Couldn't save the lyrics there." else "Saved $count ${if (count == 1) "song" else "songs"}.")
+        }
+    }
+
+    /** Puts the songs in a [LyricsArchive] back; ones already saved here stay as they are. */
+    fun restoreLyricsArchive(from: Uri) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    LyricsArchive.read(localLyrics) {
+                        getApplication<Application>().contentResolver.openInputStream(from) ?: throw LyricsArchive.Invalid("Couldn't open that file.")
+                    }
+                }
+            }
+            val restored = result.getOrElse { return@launch showMessage((it as? LyricsArchive.Invalid)?.message ?: "Couldn't read that file.") }
+            refreshLocalLyrics()
+            showMessage(
+                when {
+                    restored.added > 0 -> "Added ${restored.added} ${if (restored.added == 1) "song" else "songs"}."
+                    restored.kept > 0 -> "Those songs are all saved here already."
+                    else -> "No songs in that file."
+                },
+            )
+            // The song playing may have been among them.
+            val request = currentRequest() ?: return@launch
+            if (restored.added > 0 && shownSelection?.source?.id != LOCAL_SOURCE.id && withContext(Dispatchers.IO) { localLyrics.contains(request.title, request.artist) }) {
+                forgetShown(request, dropResults = false)
+                loadLyrics()
+            }
+        }
+    }
+
+    /** The TTML the lyrics on screen came as, when they came as TTML. */
+    fun shownTtml(): String? = shownSelection?.payload?.ttmlLyrics
+
     /**
      * Takes down lyrics applied just once, back to the ones found online. A saved song's stay (they
      * beat the sources until deleted), which is said rather than seeming to do nothing.
@@ -1351,18 +1395,22 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         val uploaded = temporaryLyrics?.first == currentLyricsKey.orEmpty()
         forgetShown(request, dropResults = false)
         loadLyrics()
-        val saved = localLyrics.contains(request.title, request.artist)
-        val inFolder = !saved && lyricsFolder.has(request.title, request.artist)
-        showMessage(
-            when {
-                uploaded && saved -> "TTML has been reset. This song's saved lyrics are showing; delete them to use the online ones."
-                saved -> "This song's lyrics are saved in the Local DB. Delete them there to go back to the online ones."
-                uploaded && inFolder -> "TTML has been reset. This song's lyrics from your lyrics folder are showing."
-                inFolder -> "This song's lyrics come from your lyrics folder. Remove the file there to go back to the online ones."
-                uploaded -> "TTML has been reset."
-                else -> "No uploaded TTML to reset."
-            },
-        )
+        viewModelScope.launch {
+            val (saved, inFolder) = withContext(Dispatchers.IO) {
+                val saved = localLyrics.contains(request.title, request.artist)
+                saved to (!saved && lyricsFolder.has(request.title, request.artist))
+            }
+            showMessage(
+                when {
+                    uploaded && saved -> "TTML has been reset. This song's saved lyrics are showing; delete them to use the online ones."
+                    saved -> "This song's lyrics are saved in the Local DB. Delete them there to go back to the online ones."
+                    uploaded && inFolder -> "TTML has been reset. This song's lyrics from your lyrics folder are showing."
+                    inFolder -> "This song's lyrics come from your lyrics folder. Remove the file there to go back to the online ones."
+                    uploaded -> "TTML has been reset."
+                    else -> "No uploaded TTML to reset."
+                },
+            )
+        }
     }
 
     private fun localSelection(ttml: String, persistent: Boolean): RemoteLyricsSelection = savedSelection(ttml, persistent)
@@ -1918,15 +1966,38 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         val payload = selection.payload
         // Only LRC depends on the length (its last line ends with the song).
         val usesDuration = payload.ttmlLyrics.isNullOrBlank() && !payload.syncedLyrics.isNullOrBlank()
+        val split = lyricsBackend.splitBackgroundVocals
+        val written = lyricsBackend.writtenRomaji
         synchronized(renderedCache) { renderedCache[selection] }
-            ?.takeIf { !usesDuration || it.durationMs == durationMs }
+            ?.takeIf { (!usesDuration || it.durationMs == durationMs) && it.split == split && it.written == written }
             ?.let { return it.lyrics }
-        val lyrics = RemoteLyricsAdapter.render(selection, durationMs, lyricsBackend.splitBackgroundVocals, writtenJapanese = lyricsBackend.writtenRomaji)
-        synchronized(renderedCache) { renderedCache[selection] = RenderedLyrics(durationMs, lyrics) }
+        val lyrics = RemoteLyricsAdapter.render(selection, durationMs, split, writtenJapanese = written)
+        synchronized(renderedCache) { renderedCache[selection] = RenderedLyrics(durationMs, split, written, lyrics) }
         return lyrics
     }
 
-    private class RenderedLyrics(val durationMs: Long, val lyrics: LyricsState.Ready)
+    /** One rendered copy, with what it depends on beyond the selection: the song's length and two settings. */
+    private class RenderedLyrics(val durationMs: Long, val split: Boolean, val written: Boolean, val lyrics: LyricsState.Ready)
+
+    /**
+     * Renders the lyrics on screen again, after a setting that changes how they read. Off the main
+     * thread, as romanizing a whole song takes a while; dropped if the song or the pick changes first.
+     */
+    private fun renderAgain() {
+        humanJob?.cancel()
+        renderJob?.cancel()
+        val selection = shownSelection ?: return
+        val request = shownRequest ?: return
+        val identity = currentLyricsKey
+        renderJob = viewModelScope.launch {
+            val lyrics = withContext(Dispatchers.Default) {
+                runCatching { rendered(selection, request.durationSeconds * 1_000L) }.getOrNull()
+            } ?: return@launch
+            if (currentLyricsKey != identity || shownSelection != selection) return@launch
+            mutableState.value = mutableState.value.copy(lyrics = lyrics)
+            humanize(selection, lyrics, identity, request)
+        }
+    }
 
     /**
      * Looks up Genius's human romanization for the lyrics on screen and swaps it in when it
@@ -1972,11 +2043,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         // Every rendered copy was spelled the other way.
         synchronized(renderedCache) { renderedCache.clear() }
         synchronized(humanCache) { humanCache.clear() }
-        val selection = shownSelection ?: return
-        val request = shownRequest ?: return
-        val lyrics = runCatching { rendered(selection, request.durationSeconds * 1_000L) }.getOrNull() ?: return
-        mutableState.value = mutableState.value.copy(lyrics = lyrics)
-        if (lyricsBackend.humanRomanizations) humanize(selection, lyrics, currentLyricsKey, request)
+        renderAgain()
     }
 
     fun setSplitBackgroundVocals(enabled: Boolean) {
@@ -1985,11 +2052,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         // Every rendered copy was cut (or not) the old way.
         synchronized(renderedCache) { renderedCache.clear() }
         synchronized(humanCache) { humanCache.clear() }
-        val selection = shownSelection ?: return
-        val request = shownRequest ?: return
-        val lyrics = runCatching { rendered(selection, request.durationSeconds * 1_000L) }.getOrNull() ?: return
-        mutableState.value = mutableState.value.copy(lyrics = lyrics)
-        if (lyricsBackend.humanRomanizations) humanize(selection, lyrics, currentLyricsKey, request)
+        renderAgain()
     }
 
     fun setKeepLyricsLonger(enabled: Boolean) {
@@ -2001,11 +2064,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         if (enabled && askFirst(SourceDisclosures.forId(SourceDisclosures.GENIUS_ROMANIZATION_ID))) return
         lyricsBackend.humanRomanizations = enabled
         mutableState.value = mutableState.value.copy(humanRomanizations = enabled)
-        val selection = shownSelection ?: return
-        val request = shownRequest ?: return
-        val machine = runCatching { rendered(selection, request.durationSeconds * 1_000L) }.getOrNull() ?: return
-        mutableState.value = mutableState.value.copy(lyrics = machine)
-        humanize(selection, machine, currentLyricsKey, request)
+        renderAgain()
     }
 
     /** A custom action's icon, which lives in the player's own resources. */
@@ -2164,6 +2223,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     private fun updateFromController(metadataChanged: Boolean = false, preserveStatus: Boolean = false, reread: Boolean = false) {
         val active = controller
         if (active == null) {
+            ClockDrift.ms = null
             // Song state goes; settings the screens show (sources, keys, the Lyrics Manager) stay.
             val kept = mutableState.value
             mutableState.value = PlayerUiState(
@@ -2745,7 +2805,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
                 "speed=${playback.playbackSpeed} drift=${outcome.driftMs} moved=${outcome.appliedMs} bias=${outcome.biasMs}" +
                 (if (snap || resync || firstOfTrack) " snap" else "") + (if (relayed) " relayed" else ""),
         )
-        mutableState.value = mutableState.value.copy(clockDriftMs = outcome.driftMs)
+        ClockDrift.ms = outcome.driftMs
     }
 
     fun currentPositionMs(): Long {

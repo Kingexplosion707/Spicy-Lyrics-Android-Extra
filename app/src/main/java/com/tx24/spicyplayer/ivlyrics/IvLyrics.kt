@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.tx24.spicyplayer.lyrics.spicy.models.GeneratedWordTiming
 import com.tx24.spicyplayer.lyrics.spicy.models.Line
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
@@ -201,6 +203,13 @@ internal fun MotionWithSpicy(
     }
 }
 
+/** Whether what this is part of is on screen: false while the app is in the background. */
+@Composable
+private fun rememberOnScreen(): () -> Boolean {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    return remember(lifecycle) { { lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) } }
+}
+
 /** Holds an ivLyrics view and lets touches through to what's around it. */
 private class PassThrough(context: Context, val inner: View) : FrameLayout(context) {
     init { addView(inner, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
@@ -267,20 +276,24 @@ internal fun MotionLyricsView(
     val playing by rememberUpdatedState(isPlaying)
     val shadeNow by rememberUpdatedState(shade)
     val fadeNow by rememberUpdatedState(fadeBottom)
+    val onScreen = rememberOnScreen()
     LaunchedEffect(holder, fadeBottom) {
         // The page runs its own clock between reports; four a second keeps seeks prompt.
         var tick = 0
-        var active = true
+        // Not known yet: started again while the page rested, it has to be woken.
+        var active: Boolean? = null
         while (true) {
-            val shown = visible()
+            val shown = visible() && onScreen()
             if (shown != active) {
                 active = shown
                 SpicyBridge.motionActive(holder.inner, shown)
             }
-            if (shown) SpicyBridge.motionPlayback(holder.inner, currentTimeMs(), playing)
-            // Spicy's look, laid over the page again now and then (it may have reloaded).
-            if (tick < 16 || tick % 8 == 0) SpicyBridge.motionLook(holder.inner, shadeNow, fadeNow)
-            tick++
+            if (shown) {
+                SpicyBridge.motionPlayback(holder.inner, currentTimeMs(), playing)
+                // Spicy's look, laid over the page again now and then (it may have reloaded).
+                if (tick < 16 || tick % 8 == 0) SpicyBridge.motionLook(holder.inner, shadeNow, fadeNow)
+                tick++
+            }
             delay(250L)
         }
     }
@@ -401,9 +414,14 @@ internal fun MusicVideoBackground(
         }
     }
     val playing by rememberUpdatedState(isPlaying)
+    val onScreen = rememberOnScreen()
     LaunchedEffect(holder) {
+        var told = true
         while (true) {
-            SpicyBridge.videoPlayback(holder.inner, currentTimeMs(), playing)
+            // With the app in the background the video stops too, rather than stream on unseen.
+            val shown = onScreen()
+            if (shown || told) SpicyBridge.videoPlayback(holder.inner, currentTimeMs(), playing && shown)
+            told = shown
             delay(500L)
         }
     }

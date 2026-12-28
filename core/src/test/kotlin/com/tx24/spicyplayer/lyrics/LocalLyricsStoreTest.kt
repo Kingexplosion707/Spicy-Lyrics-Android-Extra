@@ -53,6 +53,21 @@ class LocalLyricsStoreTest {
     }
 
     @Test
+    fun `the list is searched and sorted, the playing song first`() {
+        fun entry(title: String, artist: String, album: String = "") = LocalLyricsStore.Entry("$title-key", title, artist, album, 0)
+        val entries = listOf(entry("banana", "Zed"), entry("Cherry", "abba"), entry("Apple", "Mo", "Orchard"))
+        fun titles(query: String = "", order: LocalLyricsStore.Order = LocalLyricsStore.Order.Newest, playing: String? = null) =
+            LocalLyricsStore.listed(entries, query, order, playing).map { it.title }
+        assertEquals(listOf("banana", "Cherry", "Apple"), titles())
+        assertEquals(listOf("Apple", "banana", "Cherry"), titles(order = LocalLyricsStore.Order.Title))
+        assertEquals(listOf("Cherry", "Apple", "banana"), titles(order = LocalLyricsStore.Order.Artist))
+        assertEquals(listOf("Cherry", "Apple", "banana"), titles(order = LocalLyricsStore.Order.Title, playing = "Cherry-key"))
+        assertEquals(listOf("Apple"), titles(query = " orch "))
+        assertEquals(listOf("Cherry"), titles(query = "ABBA"))
+        assertEquals(emptyList<String>(), titles(query = "nothing"))
+    }
+
+    @Test
     fun `an entry whose file went missing isn't listed`() {
         val store = LocalLyricsStore(dir)
         val entry = store.put("A", "X", "A", "X", "", "<tt/>", now = 1)

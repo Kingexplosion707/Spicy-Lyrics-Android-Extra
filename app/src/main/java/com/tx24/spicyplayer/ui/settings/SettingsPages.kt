@@ -202,6 +202,7 @@ import com.tx24.spicyplayer.ui.components.SpicyMultiSelect
 import com.tx24.spicyplayer.network.data.ProviderAttempt
 import com.tx24.spicyplayer.network.data.ProviderAttemptOutcome
 import com.tx24.spicyplayer.network.data.RemoteLyricsQuality
+import com.tx24.spicyplayer.playback.ClockDrift
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.LOCAL_SOURCE
 import com.tx24.spicyplayer.playback.UPLOADED_SOURCE
@@ -238,6 +239,7 @@ import com.tx24.spicyplayer.analytics.UsageStats
 internal fun ThisSongContent(
     state: PlayerUiState,
     viewModel: ExternalPlaybackViewModel,
+    settings: AppSettings,
     onOpenLyricsManager: () -> Unit,
     onOpenSpotifySearch: () -> Unit,
 ) {
@@ -290,7 +292,7 @@ internal fun ThisSongContent(
         SpicyButton("Retry", onClick = { viewModel.loadLyrics(force = true) })
     }
     SongDelayRow(state, viewModel)
-    LyricsExportRows(state, viewModel)
+    LyricsExportRows(state, viewModel, settings)
     SongLinkRows(state)
     SettingRow(
         label = "Lyrics Manager",
@@ -2064,7 +2066,7 @@ internal fun sessionLines(state: PlayerUiState): List<Pair<String, String>> = li
     state.detectedSpotifyId?.let { "Spotify ID" to it },
     if (state.canSeek) null else "Seeking" to "This player doesn't allow it",
     state.lastCommandLatencyMs?.let { "Command answered" to "in $it ms" },
-    state.clockDriftMs?.let { "Clock drift" to "${it.signed()} ms" },
+    ClockDrift.ms?.let { "Clock drift" to "${it.signed()} ms" },
 )
 
 /** Where the shown lyrics came from, or null while none are shown. */

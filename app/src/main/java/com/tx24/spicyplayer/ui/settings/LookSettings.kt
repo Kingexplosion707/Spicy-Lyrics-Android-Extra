@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.tx24.spicyplayer.lyrics.LyricsExport
 import android.content.Intent
@@ -288,16 +289,20 @@ internal fun BackgroundDimRow(settings: AppSettings) {
 
 /** This song: the lyrics as text on the clipboard, or as a file. */
 @Composable
-internal fun LyricsExportRows(state: PlayerUiState, viewModel: ExternalPlaybackViewModel) {
+internal fun LyricsExportRows(state: PlayerUiState, viewModel: ExternalPlaybackViewModel, settings: AppSettings) {
     val ready = state.lyrics as? LyricsState.Ready ?: return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // Lyrics with no timing can only be text.
+    val timed = ready.lyricsType != com.tx24.spicyplayer.lyrics.spicy.models.LyricsType.Static
+    val format = if (timed) settings.exportFormat else LyricsExport.Format.Text
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        val ttml = viewModel.shownTtml()
         scope.launch {
             val written = withContext(Dispatchers.IO) {
                 runCatching {
-                    val text = LyricsExport.lrc(ready.lines, ready.lyricsType, state.title, state.artist, state.album, state.durationMs)
+                    val text = LyricsExport.file(ready, format, state.title, state.artist, state.album, state.durationMs, ttml)!!
                     context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } != null
                 }.getOrDefault(false)
             }
@@ -317,10 +322,21 @@ internal fun LyricsExportRows(state: PlayerUiState, viewModel: ExternalPlaybackV
     }
     SettingRow(
         label = "Save lyrics as a file",
-        description = "An .lrc file with the timing, word by word where the lyrics have it.",
+        description = if (timed) format.description else "Just the words: these lyrics have no timing.",
+        searchDescription = "An .lrc file with the timing, word by word where the lyrics have it. Subtitles, TTML or plain text.",
         icon = Icons.Rounded.Save,
+        stacked = true,
     ) {
-        SpicyButton("Save", onClick = { save.launch(LyricsExport.fileName(state.title, state.artist)) })
+        Row(horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2), verticalAlignment = Alignment.CenterVertically) {
+            SpicySelect(
+                value = format.name,
+                options = LyricsExport.Format.entries.map { it.name },
+                labels = LyricsExport.Format.entries.map { it.label },
+                onChange = { settings.exportFormat = LyricsExport.Format.valueOf(it) },
+                unavailable = if (timed) emptySet() else LyricsExport.Format.entries.filter { it.timed }.mapTo(HashSet()) { it.name },
+            )
+            SpicyButton("Save", onClick = { save.launch(LyricsExport.fileName(state.title, state.artist, format.extension)) })
+        }
     }
 }
 

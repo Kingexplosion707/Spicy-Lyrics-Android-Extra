@@ -569,7 +569,7 @@ private fun PageContent(
     onOpenSpotifySearch: () -> Unit,
 ) {
     when (page) {
-        SettingsPage.ThisSong -> ThisSongContent(state, viewModel, onOpenLyricsManager, onOpenSpotifySearch)
+        SettingsPage.ThisSong -> ThisSongContent(state, viewModel, settings, onOpenLyricsManager, onOpenSpotifySearch)
         SettingsPage.Lyrics -> LyricsContent(state, viewModel, settings)
         SettingsPage.Translation -> RomanizationTranslationContent(state, viewModel, settings)
         SettingsPage.ScrollSync -> ScrollSyncContent(state, viewModel, settings)
@@ -1062,10 +1062,10 @@ private fun EmptyOr(content: @Composable () -> Unit, empty: @Composable () -> Un
 internal fun Int.signed(): String = if (this > 0) "+$this" else toString()
 internal fun Long.signed(): String = if (this > 0) "+$this" else toString()
 
-/** Behind settings, the page dims to 45% black over a strong blur of the lyrics. */
 /** What the settings pages are over: the lyrics, blurred as [SettingsBackdrop]. Null without blur. */
 internal val LocalSettingsBackdrop = staticCompositionLocalOf<HazeState?> { null }
 
+/** Behind settings, the page dims to 45% black over a strong blur of the lyrics. */
 internal val SettingsBackdrop = HazeStyle(
     backgroundColor = Color.Black,
     tints = listOf(HazeTint(Color.Black.copy(alpha = 0.45f))),

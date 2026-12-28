@@ -189,8 +189,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         "backgroundType",
         if (read { prefs.getBoolean("legacyBackground", false) } == true) BackgroundType.Legacy else BackgroundType.Default,
     )
-    /** How much the image backgrounds ([BackgroundType.image]) are blurred, in dp (0..67). */
-    /** The still image backgrounds' blur, in dp. */
+    /** How much the still image backgrounds ([BackgroundType.image]) are blurred, in dp. */
     var backgroundBlur by int("backgroundBlur", 0, 0..MAX_BACKGROUND_BLUR)
     /** The moving cover's (Default) blur strength, in percent. */
     var dynamicBackgroundBlur by int("dynamicBackgroundBlur", DEFAULT_DYNAMIC_BLUR, 0..100)
@@ -423,7 +422,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     var touchHaptics by boolean("touchHaptics", true)
     /** Vibrates along with the song's beats while the lyrics are on screen. */
     var musicHaptics by boolean("musicHaptics", false)
-    /** How strong the music haptics are, in percent of their own strength (25..400; over 100 layers heavier vibrations on). */
+    /** How strong the music haptics are, in percent of their own strength (25..200; over 100 layers heavier vibrations on). */
     var musicHapticsStrength by int("musicHapticsStrength", 100, 25..200)
     var musicHapticsStyle by enum("musicHapticsStyle", MusicHapticsStyle.Drums)
     /** The music haptics keep vibrating once the app is not in front (a foreground service). */
@@ -595,6 +594,10 @@ class AppSettings(private val prefs: SharedPreferences) {
     var expandButton by boolean("expandButton", true)
     /** How the Lyrics Manager's last upload was applied; the upload screen reopens on it. */
     var ttmlUploadSaves by boolean("ttmlUploadSaves", true)
+    /** The Lyrics Manager's list, newest first or by name. */
+    var savedLyricsOrder by enum("savedLyricsOrder", com.tx24.spicyplayer.lyrics.LocalLyricsStore.Order.Newest)
+    /** What "Save lyrics as a file" writes. */
+    var exportFormat by enum("exportFormat", com.tx24.spicyplayer.lyrics.LyricsExport.Format.Words)
 
     /** How Settings and the pop-ups are dressed, and which launcher icon shows (`AppIcon.apply`). */
     var settingsTheme by enum("settingsTheme", ChromeTheme.Purple)
@@ -713,7 +716,6 @@ const val MAX_BACKGROUND_BLUR = 67
 /** The moving cover's blur by default: the reference's. */
 const val DEFAULT_DYNAMIC_BLUR = 60
 
-/** How long the controls stay after the last touch before they fade. */
 /** How lyrics without timing follow the song: not at all, or paced by when the song is quiet. */
 enum class StaticAutoScroll(val label: String) {
     Off("Off"),
@@ -739,6 +741,7 @@ enum class PipWithoutLyrics(val label: String) {
 /** `AppSettings.pipCustomRatio`'s range: Android's 1:2.39 to 2.39:1, times 100. */
 val PIP_RATIO_RANGE = 42..239
 
+/** How long the controls stay after the last touch before they fade. */
 enum class ControlsHideDelay(val label: String, val millis: Long) {
     Short("2 seconds", 2_000L),
     Default("3 seconds", 3_000L),
@@ -802,9 +805,10 @@ enum class AmbientDelay(val label: String, val millis: Long) {
     FiveMinutes("5 minutes", 300_000L),
 }
 
-/** Where the song's release year shows beside the artists, if at all. */
+/** Which side of a wide screen the cover and its controls stand on. */
 enum class PanelSide { Left, Right }
 
+/** Where the song's release year shows beside the artists, if at all. */
 enum class ReleaseYearPosition(val label: String) { Off("Off"), Left("Left"), Right("Right") }
 
 /** Lyric text sizes to pick from in one step, against the default, which follows the screen width. */

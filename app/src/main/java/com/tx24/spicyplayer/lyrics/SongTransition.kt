@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import com.tx24.spicyplayer.translation.TranslationResult
 import kotlinx.coroutines.delay
 
@@ -93,6 +94,8 @@ internal fun rememberSongTransition(
             // A drop to the very start is the next song's clock, not a seek back in this one.
             if (!(now < 3_000L && lastTime[0] - now > 3_000L)) lastTime[0] = now
             delay(250L)
+            // With nothing drawn (the app in the background) no frame comes, so this sleeps too.
+            withFrameMillis {}
         }
     }
     LaunchedEffect(outgoing) {

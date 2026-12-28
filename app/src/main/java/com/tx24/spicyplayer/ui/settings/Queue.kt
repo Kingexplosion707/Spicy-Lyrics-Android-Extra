@@ -67,12 +67,6 @@ import com.tx24.spicyplayer.ui.theme.SpicySpacing
 import com.tx24.spicyplayer.ui.theme.SpicyType
 import dev.chrisbanes.haze.HazeState
 
-/**
- * The player's queue, a screen of quick settings: the playing song marked and scrolled to, a tap
- * on another jumping there (or saying the player won't). Only players that share their queue
- * have one; none let other apps reorder or remove songs. [modifier] gives it its height: it
- * scrolls itself.
- */
 /** What the queue list shows: a section label or a song. */
 private sealed interface QueueItem {
     val key: String
