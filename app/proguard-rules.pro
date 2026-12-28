@@ -63,3 +63,5 @@
 
 # Started by name in a process of the shell's own, through Shizuku (the control centre's hotspot tile).
 -keep class com.tx24.spicyplayer.shade.system.HotspotCommand { public static void main(java.lang.String[]); }
+# The same, for naming the music nearby.
+-keep class com.tx24.spicyplayer.nearby.MusicRecognitionCommand { public static void main(java.lang.String[]); }

@@ -6,7 +6,7 @@ APP = ROOT / "app/src/main/java"
 PKG = "com/tx24/spicyplayer/"
 # Android-only features (services, widgets, wallpaper, always-on, haptics...) and files the desktop
 # app has its own versions of (desktop/compose/src/main/kotlin, same path).
-NEVER_DIRS = ["tiles", "island", "kiosk", "musicassistant"]
+NEVER_DIRS = ["tiles", "island", "kiosk", "musicassistant", "nearby"]
 EXCLUDE_DIRS = ["aod", "overlay", "wallpaper", "widget", "ivlyrics"]
 # Files from those that use no Android API (settings enums, line fitting...) still come along.
 ANDROID_IMPORT = __import__("re").compile(r"^import (android\.|androidx\.(activity|core|media3|glance|work|compose\.ui\.platform\.LocalContext|compose\.ui\.viewinterop)|kr\.ivlis)", __import__("re").M)
