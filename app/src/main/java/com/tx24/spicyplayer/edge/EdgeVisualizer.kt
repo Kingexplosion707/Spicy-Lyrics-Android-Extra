@@ -63,15 +63,16 @@ internal class PhoneScreen(val radii: FloatArray?, val camera: EdgeRect?) {
             } else {
                 null
             }
-            val cutout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) display.cutout else null
-            // The hole itself where the phone gives its shape; else the box round it.
-            val shape = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) cutout?.cutoutPath else null
             val box = android.graphics.RectF()
-            if (shape != null && !shape.isEmpty) {
-                @Suppress("DEPRECATION")
-                shape.computeBounds(box, true)
-            } else {
-                cutout?.boundingRects?.firstOrNull()?.let(box::set)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) display.cutout?.let { cutout ->
+                // The hole itself where the phone gives its shape; else the box round it.
+                val shape = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) cutout.cutoutPath else null
+                if (shape != null && !shape.isEmpty) {
+                    @Suppress("DEPRECATION")
+                    shape.computeBounds(box, true)
+                } else {
+                    cutout.boundingRects.firstOrNull()?.let(box::set)
+                }
             }
             PhoneScreen(radii, if (box.isEmpty) null else EdgeRect(box.left, box.top, box.right, box.bottom))
         }.getOrDefault(NONE)
@@ -302,7 +303,7 @@ private fun DrawScope.drawEdge(
             // Each light's tail, by how far behind it a place is.
             fun lightAt(i: Int): Float {
                 val behind = ((clock.run - i.toFloat() / n) * 2f % 1f + 1f) % 1f
-                return exp(-behind * 5.5f)
+                return exp(-behind * 3.4f)
             }
             val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
             glowLine(edgePath(o), brush, thick * (0.9f + 0.8f * level), look.glow, shown * (0.6f + 0.4f * level.coerceAtMost(1f)))
@@ -310,10 +311,10 @@ private fun DrawScope.drawEdge(
         EdgeStyle.Beat -> {
             // The light's front runs from the bottom to the top in about half a second.
             val front = clock.sinceBeat * 2.1f
-            val left = exp(-clock.sinceBeat * 2.4f)
+            val left = exp(-clock.sinceBeat * 1.7f)
             fun lightAt(i: Int): Float {
                 val away = EdgeOutline.climb(i, n) - front
-                val burst = exp(-away * away * (if (away > 0f) 260f else 14f)) * left
+                val burst = exp(-away * away * (if (away > 0f) 260f else 9f)) * left
                 return (0.1f + 0.2f * level + burst * look.strength).coerceIn(0f, 1f)
             }
             val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
