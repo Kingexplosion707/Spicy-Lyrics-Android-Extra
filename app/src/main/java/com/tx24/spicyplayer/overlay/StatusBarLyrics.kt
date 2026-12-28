@@ -360,8 +360,8 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
             pages = pagesNow
             changeAt = frameMs
             // A quick line's change is quicker, so it's read more than it moves.
-            val upFor = (sheet.pageEnds.filter { it > now }.minOrNull() ?: Long.MAX_VALUE) - now
-            changeMs = minOf(motionMs, maxOf(SHORTEST_CHANGE_MS, upFor * 6 / 10))
+            val upFor = sheet.pageEnds.filter { it > now }.minOrNull()?.minus(now)
+            changeMs = if (upFor == null) motionMs else minOf(motionMs, maxOf(SHORTEST_CHANGE_MS, upFor * 6 / 10))
             changing = motion != BarMotion.Off && !snap
             snap = false
             redraw = true
