@@ -338,6 +338,9 @@ fun LyricsView(
             var rippleHeights = FloatArray(0)
             var stillFrames = 0
             var lastLayouts: List<LineLayout>? = null
+            // When the last line ends, for the lines it was worked out from.
+            var endOf: List<Line>? = null
+            var songEndMs: Long? = null
             var sweepGeometries: Array<LineSweepGeometry?> = arrayOfNulls(0)
             var sweepMeasured = BooleanArray(0)
             var rowGeometries: Array<LineSweepGeometry?> = arrayOfNulls(0)
@@ -380,6 +383,10 @@ fun LyricsView(
                     }
                     if (lastLayouts != null && relaid) scrollManager.onRelayout()
                     lastLayouts = currentLayouts
+                    if (currentLines !== endOf) {
+                        endOf = currentLines
+                        songEndMs = currentLines.maxOfOrNull { it.endMs }
+                    }
                     val currentTime = currentTimeProvider()
 
                     val deltaTime = frameDeltaSeconds(frameTimeNanos, lastFrameTimeNanos, frameIntervalS, resumed)
@@ -424,7 +431,7 @@ fun LyricsView(
                             })
 
                         val dimTarget = if (refinedCreditsUpdated && lyricsType != LyricsType.Static &&
-                            currentTime < (currentLines.maxOfOrNull { it.endMs } ?: 0L)) 0.55f else 1f
+                            currentTime < (songEndMs ?: 0L)) 0.55f else 1f
                         if (footerDim != dimTarget) {
                             footerDim += (dimTarget - footerDim) * (deltaTime * 6f).coerceAtMost(1f)
                             if (kotlin.math.abs(dimTarget - footerDim) < 0.002f) footerDim = dimTarget
@@ -558,7 +565,7 @@ fun LyricsView(
                         val lastLine = currentLayouts.lastOrNull()
                         val aimed = targetY
                         if (!isStatic && aimed != null && lastLine != null && footerHeightUpdated > 0f &&
-                            currentTime >= (currentLines.maxOfOrNull { it.endMs } ?: Long.MAX_VALUE)) {
+                            currentTime >= (songEndMs ?: Long.MAX_VALUE)) {
                             val contentBottom = lastLine.yOffset + lastLine.height + accumulatedY + footerHeightUpdated
                             val reachable = canvasHeightUpdated - maskBottomUpdated() - bottomFadeUpdated - centerYUpdated - contentBottom
                             if (aimed > reachable) targetY = maxOf(reachable, aimed - canvasHeightUpdated * 0.4f)
@@ -641,16 +648,15 @@ fun LyricsView(
         val maskStops = lyricsMaskStops(canvasHeight, density.density * maskScale)
         val fadeBrush = remember(maskStops) { maskBrush(maskStops) }
         val pinnedFadePx = PINNED_FADE_DP * density.density
+        val pinnedMask = remember(maskStops, pinnedFadePx) { PinnedMask(maskStops, pinnedFadePx) }
 
-        // Where each credit row sits below the last line, in content space (before scrolling).
-        // Shared by drawing and tapping so a tap always lands on what was drawn.
-        fun footerRowTops(): List<Float> = footerRowTops(
-            footerLayouts,
-            lineLayouts.lastOrNull()?.let { layout ->
-                footerStart.takeIf { !it.isNaN() }
-                    ?: (dynamicYOffsets.getOrElse(lineLayouts.lastIndex) { layout.yOffset } + layout.height)
-            } ?: 0f,
-        )
+        // Where the credits start below the last line, in content space (before scrolling), and
+        // each of their rows. Shared by drawing and tapping so a tap always lands on what was drawn.
+        fun footerTop(): Float = lineLayouts.lastOrNull()?.let { layout ->
+            footerStart.takeIf { !it.isNaN() }
+                ?: (dynamicYOffsets.getOrElse(lineLayouts.lastIndex) { layout.yOffset } + layout.height)
+        } ?: 0f
+        fun footerRowTops(): List<Float> = footerRowTops(footerLayouts, footerTop())
 
         Canvas(
             modifier = Modifier
@@ -659,12 +665,7 @@ fun LyricsView(
                 .drawWithContent {
                     drawContent()
                     val covered = maskBottomUpdated()
-                    val brush = if (covered <= 0f) fadeBrush else maskBrush(
-                        maskStops.copy(
-                            innerBottom = ((size.height - covered - pinnedFadePx) / size.height).coerceIn(maskStops.innerTop, 1f),
-                            outerBottom = ((size.height - covered) / size.height).coerceIn(maskStops.innerTop, 1f),
-                        ),
-                    )
+                    val brush = if (covered <= 0f) fadeBrush else pinnedMask.brush(size.height, covered)
                     drawRect(brush = brush, blendMode = BlendMode.DstIn)
                 }
                 .pointerInput(scrollManager) {
@@ -820,7 +821,10 @@ fun LyricsView(
             staticLines.endFrame(animStates)
 
             val footerScroll = scrollOffsetFor(lineLayouts.size)
-            drawFooterRows(footerLayouts, footerRowTops().map { it + footerScroll }, footerSlot.startPx, footerSlot.startPx + footerSlot.widthPx, footerAlignEnd, avatars, footerDim)
+            // Below the screen until the end of the song.
+            if (footerLayouts.isNotEmpty() && footerTop() + footerScroll < canvasHeight) {
+                drawFooterRows(footerLayouts, footerRowTops(), footerSlot.startPx, footerSlot.startPx + footerSlot.widthPx, footerAlignEnd, avatars, footerDim, footerScroll)
+            }
         }
     }
 }
@@ -833,6 +837,25 @@ private fun maskBrush(stops: LyricsMaskStops) = Brush.verticalGradient(
     stops.outerBottom to Color.Transparent,
     1f to Color.Transparent,
 )
+
+/** The mask while pinned credits cover the bottom of the lyrics, made anew only when they grow or shrink. */
+private class PinnedMask(private val stops: LyricsMaskStops, private val fadePx: Float) {
+    private var kept: Brush? = null
+    private var height = 0f
+    private var covered = 0f
+
+    fun brush(height: Float, covered: Float): Brush {
+        kept?.let { if (height == this.height && covered == this.covered) return it }
+        this.height = height
+        this.covered = covered
+        return maskBrush(
+            stops.copy(
+                innerBottom = ((height - covered - fadePx) / height).coerceIn(stops.innerTop, 1f),
+                outerBottom = ((height - covered) / height).coerceIn(stops.innerTop, 1f),
+            ),
+        ).also { kept = it }
+    }
+}
 
 /** Pinned credits: the lyrics fade out over this much just above them. */
 private const val PINNED_FADE_DP = 48f

@@ -95,9 +95,9 @@ internal fun DrawScope.drawTranslationText(
                             }
                         }) {
                             if (letter != null) drawWipeText(word.textLayoutResult, x, top, width, width, 0f, letter.gradientPosition,
-                                bright, dim, shadow = shadow, rtl = supplement.isRtl, fixedEdgePx = edge)
+                                bright, dim, shadow = shadow, rtl = supplement.isRtl, fixedEdgePx = edge, fill = word.fill)
                             else drawWipeText(word.textLayoutResult, x, top, width, word.fullWordWidth, word.startXOffset, position,
-                                bright, dim, shadow = shadow, rtl = supplement.isRtl, fixedEdgePx = edge)
+                                bright, dim, shadow = shadow, rtl = supplement.isRtl, fixedEdgePx = edge, fill = word.fill)
                         }
                     } else if (config.romanizationHighlight == RomanizationHighlight.Word && highlight.size > at + 1) {
                         // A highlight, not a sweep: the word being sung is lit whole, with a glow, then
@@ -110,9 +110,9 @@ internal fun DrawScope.drawTranslationText(
                             Shadow(Color.White.copy(alpha = (0.55f * glow * ROW_OPACITY * animation.opacity).coerceIn(0f, 1f)),
                                 blurRadius = (0.12f + 0.12f * glow) * size) else null
                         drawWipeText(word.textLayoutResult, x, top, width, word.fullWordWidth, word.startXOffset, 100f,
-                            lit, lit, shadow = shadow, rtl = supplement.isRtl)
+                            lit, lit, shadow = shadow, rtl = supplement.isRtl, fill = word.fill)
                     } else drawWipeText(word.textLayoutResult, x, top, width, word.fullWordWidth, word.startXOffset, position, bright, dim,
-                        shadow = null, rtl = supplement.isRtl, fixedEdgePx = edge)
+                        shadow = null, rtl = supplement.isRtl, fixedEdgePx = edge, fill = word.fill)
                 }
             } else if (!static && animation.isActive && config.animatedUnderRows && !config.isBloom) {
                 // A row with no word timing sweeps over its line's time, with the line's glow.

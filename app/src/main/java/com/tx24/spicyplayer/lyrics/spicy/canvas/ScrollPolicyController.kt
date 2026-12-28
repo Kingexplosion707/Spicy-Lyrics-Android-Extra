@@ -70,18 +70,8 @@ internal class ScrollPolicyController {
          * so the scroll and the closing gap move together.
          */
         fun selectTargetIndex(lines: List<Line>, timeMs: Long): Int? {
-            if (lines.isEmpty()) return null
-            val active = lines.indices.filter { timeMs in lines[it].startMs..lines[it].endMs }
-            if (active.isEmpty()) return null
-
-            active.firstOrNull { lines[it].role == LineRole.INTERLUDE }?.let { index ->
-                val interlude = lines[index]
-                if (timeMs > interlude.endMs - LyricsAnimator.PRE_HIDDEN_DOT_LINE_MS) {
-                    val next = (index + 1 until lines.size).firstOrNull { lines[it].role == LineRole.LEAD }
-                    if (next != null) return next
-                }
-            }
-
+            // Asked on every frame, so it walks the lines and builds no lists of them.
+            fun isActive(i: Int) = timeMs >= lines[i].startMs && timeMs <= lines[i].endMs
             fun isBg(i: Int) = lines[i].role == LineRole.BACKGROUND
             fun leadOf(i: Int): Int {
                 var j = i
@@ -89,23 +79,43 @@ internal class ScrollPolicyController {
                 return j
             }
 
-            val frontLead = active.maxOf(::leadOf)
-            val activeLeads = active
-                .filterNot { isBg(it) && leadOf(it) < frontLead }
-                .map(::leadOf)
-                .distinct()
+            var firstActive = -1
+            var lastActive = -1
+            var interlude = -1
+            for (i in lines.indices) {
+                if (!isActive(i)) continue
+                if (firstActive < 0) firstActive = i
+                lastActive = i
+                if (interlude < 0 && lines[i].role == LineRole.INTERLUDE) interlude = i
+            }
+            if (firstActive < 0) return null
 
-            val anchor = activeLeads.first()
-            val lookahead = (anchor + 1 until lines.size).filterNot(::isBg).drop(PIN_LOOKAHEAD - 1).firstOrNull()
+            if (interlude >= 0 && timeMs > lines[interlude].endMs - LyricsAnimator.PRE_HIDDEN_DOT_LINE_MS) {
+                for (i in interlude + 1 until lines.size) if (lines[i].role == LineRole.LEAD) return i
+            }
+
+            // The line furthest down that is being sung, and the first one, past the tails above it.
+            val last = leadOf(lastActive)
+            var anchor = last
+            for (i in firstActive..lastActive) {
+                if (!isActive(i) || isBg(i) && leadOf(i) < last) continue
+                anchor = leadOf(i)
+                break
+            }
+
+            var lookahead = -1
+            var ahead = 0
+            for (i in anchor + 1 until lines.size) {
+                if (isBg(i)) continue
+                if (++ahead == PIN_LOOKAHEAD) { lookahead = i; break }
+            }
             var groupEnd = lines[anchor].endMs
             var k = anchor + 1
             while (k < lines.size && isBg(k)) groupEnd = maxOf(groupEnd, lines[k++].endMs)
-            if (lookahead == null || groupEnd <= sungFrom(lines[lookahead])) return anchor
+            if (lookahead < 0 || groupEnd <= sungFrom(lines[lookahead])) return anchor
 
-            val first = activeLeads.first()
-            val last = activeLeads.last()
-            val adjacent = (first + 1 until last).none { !isBg(it) }
-            return if (adjacent) first else last
+            for (i in anchor + 1 until last) if (!isBg(i)) return last
+            return anchor
         }
 
         /** When [line]'s own words start: its group may start earlier, with a background vocal. */

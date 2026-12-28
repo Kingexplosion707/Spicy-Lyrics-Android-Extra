@@ -36,6 +36,7 @@ import com.tx24.spicyplayer.lyrics.spicy.animation.WordAnimState
  * @param fullWidth total width the gradient's percentages are relative to (whole word across
  *   rows, whole line, or — for a standalone letter — that letter's own width).
  * @param startXOffset this fragment's offset within [fullWidth].
+ * @param fill where this fragment's gradient is kept between frames (see [WipeFill]).
  */
 internal fun DrawScope.drawWipeText(
     layoutResult: TextLayoutResult,
@@ -51,6 +52,7 @@ internal fun DrawScope.drawWipeText(
     rtl: Boolean = false,
     gradientOffsetPercent: Float = 0f,
     fixedEdgePx: Float = 0f,
+    fill: WipeFill? = null,
 ) {
     val bright = Color.White.copy(alpha = brightAlpha.coerceIn(0f, 1f))
     val dim = Color.White.copy(alpha = dimAlpha.coerceIn(0f, 1f))
@@ -95,15 +97,41 @@ internal fun DrawScope.drawWipeText(
     // coordinates (the canvas is translated to topLeft before the shader is applied), so the
     // gradient must span [0, w] — NOT absolute canvas x. Using absolute coords shifts the
     // band off the glyphs entirely and the clamped shader floods the word with one color.
-    val brush = Brush.horizontalGradient(
-        0f to colorAt(0f),
-        s0 to colorAt(s0),
-        s1 to colorAt(s1),
-        1f to colorAt(1f),
-        startX = 0f,
-        endX = w,
-    )
+    val brush = (fill ?: WipeFill()).brush(w, s0, s1, colorAt(0f), colorAt(s0), colorAt(s1), colorAt(1f))
     drawGlowThenText(layoutResult, topLeft, shadow) { drawGradientText(layoutResult, brush, topLeft) }
+}
+
+/**
+ * The left-to-right gradient last drawn for one piece of text, kept with its layout. Most words of
+ * a line being sung are wholly dim or wholly lit, so theirs is the same from frame to frame: it is
+ * made anew only once it changes. Main thread.
+ */
+internal class WipeFill {
+    private var kept: Brush? = null
+    private var width = 0f
+    private var from = 0f
+    private var to = 0f
+    private var start = Color.Unspecified
+    private var atFrom = Color.Unspecified
+    private var atTo = Color.Unspecified
+    private var end = Color.Unspecified
+
+    fun brush(width: Float, from: Float, to: Float, start: Color, atFrom: Color, atTo: Color, end: Color): Brush {
+        kept?.let {
+            if (width == this.width && from == this.from && to == this.to &&
+                start == this.start && atFrom == this.atFrom && atTo == this.atTo && end == this.end
+            ) return it
+        }
+        this.width = width
+        this.from = from
+        this.to = to
+        this.start = start
+        this.atFrom = atFrom
+        this.atTo = atTo
+        this.end = end
+        return Brush.horizontalGradient(0f to start, from to atFrom, to to atTo, 1f to end, startX = 0f, endX = width)
+            .also { kept = it }
+    }
 }
 
 /**
@@ -392,6 +420,7 @@ internal fun DrawScope.drawStandardLine(
 ) {
     val rtl = layout.isRtl
     val sourceWords = layout.line.words
+    val paintPlan = lyricPaintPlan(lineAnim.state, lineAnim.isBackground, lineAnim.opacity, lineAnim.blur, config, lit = lineAnim.lit)
     layout.words.forEach { wLayout ->
         val wordAnim = lineAnim.wordStates.getOrNull(wLayout.sourceWordIndex) ?: return@forEach
         // As laid out: romaji spaced from its neighbour is a word of its own, grown from its centre.
@@ -405,8 +434,6 @@ internal fun DrawScope.drawStandardLine(
         val yPos = dynamicY + wLayout.relativeOffset.y
         val textWidth = wLayout.textLayoutResult.size.width.toFloat()
         val textHeight = wLayout.textLayoutResult.size.height.toFloat()
-
-        val paintPlan = lyricPaintPlan(lineAnim.state, lineAnim.isBackground, lineAnim.opacity, lineAnim.blur, config, lit = lineAnim.lit)
 
         when {
             wordAnim.isLetterGroup ->
@@ -511,6 +538,7 @@ private fun DrawScope.drawSyllabicLetterFragment(
             shadow = lShadow,
             rtl = rtl,
             fixedEdgePx = if (bloom) BloomMotion.FADE_EM * emPx else 0f,
+            fill = wLayout.fill,
         )
     }
 }
@@ -572,6 +600,7 @@ private fun DrawScope.drawStandardWord(
             shadow = shadow,
             rtl = rtl,
             fixedEdgePx = if (config.isBloom) BloomMotion.FADE_EM * textSizePx(wLayout.textLayoutResult) else 0f,
+            fill = wLayout.fill,
         )
     }
 }
@@ -639,6 +668,7 @@ internal fun DrawScope.drawLineModeLine(
                     dimAlpha = dim,
                     shadow = shadow,
                     rtl = true,
+                    fill = wLayout.fill,
                 )
             } else {
                 // Line-mode fills top→bottom across the line's full height (180deg on .line).

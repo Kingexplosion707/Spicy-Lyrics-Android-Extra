@@ -380,8 +380,8 @@ object BloomMotion {
         var prevEnd = Long.MIN_VALUE
         for (i in next - 1 downTo 0) {
             val line = lines[i]
-            val end = line.words.maxOfOrNull { it.endMs } ?: line.endMs
-            if (end > prevEnd) prevEnd = end
+            if (line.words.isEmpty() && line.endMs > prevEnd) prevEnd = line.endMs
+            for (w in line.words.indices) if (line.words[w].endMs > prevEnd) prevEnd = line.words[w].endMs
             if (!line.isBackground) break
         }
         val room = if (prevEnd == Long.MIN_VALUE) Long.MAX_VALUE else lines[next].startMs - prevEnd

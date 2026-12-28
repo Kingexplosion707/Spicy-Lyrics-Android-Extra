@@ -377,7 +377,8 @@ internal fun footerRowTops(rows: List<FooterRow>, startY: Float): List<Float> {
 
 /**
  * Draws the rows from [startX], or, with [alignEnd], each flush against [endX] (the name, then
- * its avatar, ending at the slot's right edge).
+ * its avatar, ending at the slot's right edge). [tops] are moved down by [shiftY]; rows out of
+ * sight above or below are left out.
  */
 internal fun DrawScope.drawFooterRows(
     rows: List<FooterRow>,
@@ -387,8 +388,12 @@ internal fun DrawScope.drawFooterRows(
     alignEnd: Boolean,
     avatars: Map<String, ImageBitmap>,
     dim: Float = 1f,
+    shiftY: Float = 0f,
 ) {
-    rows.zip(tops).forEach { (row, y) ->
+    rows.forEachIndexed { index, row ->
+        val y = (tops.getOrNull(index) ?: return@forEachIndexed) + shiftY
+        // A little room either way: an avatar or an accent can reach past its row.
+        if (y + row.height * 1.5f < 0f || y - row.height * 0.5f > size.height) return@forEachIndexed
         val flow = row.flow
         if (flow != null) {
             val left = if (alignEnd) endX - flow.width else startX
@@ -407,7 +412,7 @@ internal fun DrawScope.drawFooterRows(
                     }
                 }
             }
-            return@forEach
+            return@forEachIndexed
         }
         val avatarWidth = if (row.line.avatarUrl != null) row.avatarGap + row.avatarSize else 0f
         val x = if (alignEnd) endX - row.text.size.width - avatarWidth else startX

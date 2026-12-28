@@ -25,7 +25,10 @@ internal data class WordLayout(
     val charCount: Int = 0,
     /** A row piece's grow point across its width: 0 left, 1 right, 0.5 centre (a syllable grows from the side it joins). */
     val anchor: Float = 0.5f,
-)
+) {
+    /** This piece's fill as it was last drawn; no part of the layout itself. */
+    val fill = WipeFill()
+}
 
 /**
  * Internal data class representing the layout and position of a full line of lyrics.
