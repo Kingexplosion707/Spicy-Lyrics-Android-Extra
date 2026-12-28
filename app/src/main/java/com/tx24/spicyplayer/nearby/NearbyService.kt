@@ -96,6 +96,8 @@ class NearbyService : Service() {
         var misses = 0
         var quiet = 0
         var details: Job? = null
+        /** Puts faint matches together while it isn't where it was expected. */
+        var finder = PlaceFinder()
     }
     private var following: Following? = null
     private var lastMusicAt = SystemClock.elapsedRealtime()
@@ -104,6 +106,8 @@ class NearbyService : Service() {
     private var askWait = ASK_FIRST_MS
     /** A song the listener said it isn't, or that turned out not to be playing. */
     private var notThis: SongName? = null
+    /** What Now Playing said before this is about a song that's over. */
+    private var namesFrom = 0L
 
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -219,7 +223,12 @@ class NearbyService : Service() {
             stopSelf()
             delay(Long.MAX_VALUE)
         }
-        said(after = SystemClock.elapsedRealtime() - FRESH_MS)?.let { return adopt(it) }
+        val note = NowPlayingFeed.said.value
+        val age = note?.let { SystemClock.elapsedRealtime() - it.atMs } ?: Long.MAX_VALUE
+        if (note != null && age < FRESH_MS && note.atMs >= namesFrom && note.song.key != notThis?.key) {
+            // Said a while ago, it may be about the song before.
+            return adopt(note.song, doubtful = age > NAME_WAIT_MS)
+        }
         say(LISTENING, FINDING)
         // A few seconds first: is there anything to hear, and is it a song that's been here before?
         var heard: Heard? = null
@@ -268,10 +277,6 @@ class NearbyService : Service() {
         waitForName(NAME_WAIT_MS)?.let { adopt(it) }
     }
 
-    /** What Now Playing has said since [after], unless it's the song just ruled out. */
-    private fun said(after: Long): SongName? =
-        NowPlayingFeed.said.value?.takeIf { it.atMs >= after && it.song.key != notThis?.key }?.song
-
     /** Waits up to [ms] for Now Playing to name a song. */
     private suspend fun waitForName(ms: Long): SongName? {
         val from = SystemClock.elapsedRealtime()
@@ -303,8 +308,8 @@ class NearbyService : Service() {
         }
     }
 
-    /** [name] is playing: shows it, gets its audio, and finds the place in it. */
-    private suspend fun adopt(name: SongName) {
+    /** [name] is playing: shows it, gets its audio, and finds the place in it. A [doubtful] one that isn't heard is dropped. */
+    private suspend fun adopt(name: SongName, doubtful: Boolean = false) {
         begin(name, null)
         val current = following ?: return
         say(name.line()!!, "Lining the lyrics up with the music")
@@ -313,7 +318,14 @@ class NearbyService : Service() {
         current.tried = true
         current.goodAt = SystemClock.elapsedRealtime()
         // A tap meanwhile has it running already.
-        if (current.startsAt != null) place() else byHand(current)
+        when {
+            current.startsAt != null -> place()
+            doubtful && current.song != null -> {
+                letGo()
+                notThis = name
+            }
+            else -> byHand(current)
+        }
     }
 
     /**
@@ -404,7 +416,7 @@ class NearbyService : Service() {
         val expected = current.startsAt?.let { sound.fromMs - it }
         // The music as it should be; or, when it was only a guess or a tap, wherever it surely is.
         val near = if (expected != null) place?.near(expected, current.slackMs) else null
-        val found = near ?: place?.takeIf { it.sure }?.offsetMs
+        val found = near ?: current.finder.add(sound.fromMs, sound.toMs, place)?.let { sound.fromMs - it }
         if (found != null && (near != null || expected == null || other == null || place!!.score >= SongPlace.STRANGER_SCORE)) {
             val startsAt = sound.fromMs - found
             val drift = current.startsAt?.let { abs(it - startsAt) } ?: Double.MAX_VALUE
@@ -413,6 +425,7 @@ class NearbyService : Service() {
             current.misses = 0
             current.quiet = 0
             current.byTap = false
+            current.finder = PlaceFinder()
             // Smaller than anyone sees, and within what one listen can be off: left as it is.
             if (drift > STEADY_MS || !NearbySong.playing) {
                 current.startsAt = startsAt
@@ -447,10 +460,14 @@ class NearbyService : Service() {
         askAgainAt = 0L
         notThis = null
         letGo()
+        namesFrom = SystemClock.elapsedRealtime() - OUTRO_MS
     }
 
     private fun letGo() {
-        following?.details?.cancel()
+        following?.let {
+            it.details?.cancel()
+            namesFrom = it.goodAt
+        }
         following = null
         NearbySong.retire()
         // Reading files for another song may hold it: not waited for here.
