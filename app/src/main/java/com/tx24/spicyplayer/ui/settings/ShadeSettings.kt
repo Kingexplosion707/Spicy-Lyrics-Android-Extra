@@ -64,7 +64,7 @@ import com.tx24.spicyplayer.ui.components.SpicySelect
 import com.tx24.spicyplayer.ui.components.ToggleRow
 import kotlinx.coroutines.launch
 
-/** Device → Control centre: switching it on, what it's allowed, and its style. */
+/** Control centre: switching it on, what it's allowed, and its style. */
 @Composable
 internal fun ShadeContent(settings: AppSettings) {
     val context = LocalContext.current

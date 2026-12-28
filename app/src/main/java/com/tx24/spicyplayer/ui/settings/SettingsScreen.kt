@@ -79,6 +79,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.SwipeDown
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
@@ -184,6 +185,7 @@ internal enum class SettingsPage(
     Theme("Theme"),
     Sources("Sources"),
     MediaApps("Media apps", parent = Sources),
+    Shade("Control centre"),
     Device("Device"),
     FloatingLyrics("Floating lyrics", parent = Device),
     Wallpaper("Live wallpaper", parent = Device),
@@ -191,7 +193,6 @@ internal enum class SettingsPage(
     StatusBarLyrics("Status bar lyrics", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
-    Shade("Control centre", parent = Device),
     ShadeLook("Look", parent = Shade),
     ShadeLayout("Layout", parent = Shade),
     ShadeNotes("Notifications and gestures", parent = Shade),
@@ -801,6 +802,12 @@ private fun HomeGroups(state: PlayerUiState, settings: AppSettings, updater: Upd
                 "${ranking.origins.count { com.tx24.spicyplayer.network.data.LyricsSourceSettings.isOn(ranking, it.id) }} of ${ranking.origins.size} on"
             },
         ) { onOpen(SettingsPage.Sources) }
+        GroupDivider()
+        GroupRow(
+            Icons.Rounded.SwipeDown,
+            SettingsPage.Shade.title,
+            if (settings.shadeOn) "${settings.shadeStyle.label} · in place of the phone's shade" else "Your tiles, notifications and music in place of the phone's shade",
+        ) { onOpen(SettingsPage.Shade) }
         GroupDivider()
         GroupRow(
             Icons.Rounded.Smartphone,

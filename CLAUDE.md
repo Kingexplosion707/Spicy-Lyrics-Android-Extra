@@ -45,6 +45,7 @@ The data flows through five layers. `docs/architecture.md` has the detail for ea
 The UI is split across these places:
 - `MainActivity.kt` is the lyrics screen (class `LyricsActivity`; the name `MainActivity` is the default launcher alias, so pinned icons survive the icon choice).
 - `ui/nowplaying/` holds the header, and `ui/controls/` the controls.
+- `shade/` is the control centre in place of the phone's shade: `shade/ui` draws it from a plain model (no Android classes, so it can be rendered on a computer), `shade/system` is the accessibility service, windows, tiles and notifications behind it.
 - `ui/settings/` holds settings.
 
 The design tokens and glass live in `ui/theme/SpicyTokens.kt` and `ui/components/` (`Spicy*` components). New chrome uses those, not Material defaults.

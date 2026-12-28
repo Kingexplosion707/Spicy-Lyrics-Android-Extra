@@ -30,6 +30,15 @@ Modified by Behnoud.
 - The Canvas behind the always-on display, and behind the lyrics screen with Canvas blur under 100%, is blurred at a quarter of the size and stretched back (`stretchedBlur`), as the wallpaper's already was. The always-on lyrics draw at most 60 frames a second.
 - The timeline, the floating window's song card and scrolling titles redraw as often as they visibly move instead of every frame, and the edge visualizer's line is one rounded rectangle to the GPU instead of a path of hundreds of points.
 
+### Control centre (`shade/`) (December 2026)
+- A panel in place of the phone's notification shade and quick settings, off until it's switched on (Settings → Control centre). It follows the finger down from the status bar, and also opens when the phone's own shade is opened another way.
+- Five styles, each light and dark: **Liquid glass** (clear slabs that bend what's behind them at their edges, drawn by a shader), **Material You** (the wallpaper's colours, shapes that change as they switch on), **Spicy** (lit by the song's cover), **Frost** and **Midnight**. Accent, clearness, corners, what shows behind the cards and how it opens are adjustable.
+- A music player with the song's Canvas, the animated cover and the app's word-by-word lyrics, in three sizes, with the queue, the player's own like and shuffle, a wave for a seek bar, and a swipe to another player.
+- 46 tiles of its own and other apps' tiles, in three sizes, dragged about in an edit mode. What Android keeps for its own shell (Wi-Fi, mobile data, Bluetooth, hotspot and the like) switches through Shizuku; without it the tile opens Android's page.
+- Notifications sorted by kind, by app or by time, stacked by app and conversation, with replies, a button for login codes, progress, undo, snooze, apps kept on top or made quiet, and what was cleared lately.
+- The status bar itself can take a sideways swipe (brightness, volume, song), a double tap and a hold.
+- It stays off the lock screen, pinned apps, Emergency screens and the Oneiro blocker's cover. A crash takes it off the screen, and after two close together it stays off until it's switched on again. While it's closed it listens for windows opening and nothing else.
+
 ### Lyrics overlay (`overlay/`)
 - **Line animation** for the status bar lyrics (December 2026, `BarMotion`): how a line, or a page of a long one, gives way to the next. Cascade (the words drop in one after another), Roll, Slide, Zoom, Flip, Fade or None, with an adjustable length; a line sets off a little before it's sung, once the last is done, so it has arrived by its first word.
 - **Status bar lyrics** has a page of its own (December 2026): the text's size, both sides of the camera or one of them (the line runs on from the left of it to the right and turns the page when it's too long, never under the camera), its left and right edges and how far up or down it sits, and the backing vocals and translation as smaller rows under the line where the bar has room (`StatusBarRoom`). Changes show at the top of the screen as they're made.

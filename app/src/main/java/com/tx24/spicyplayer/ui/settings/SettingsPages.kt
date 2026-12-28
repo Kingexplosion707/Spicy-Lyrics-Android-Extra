@@ -67,7 +67,6 @@ import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.SwipeDown
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.material.icons.rounded.Save
@@ -1307,13 +1306,6 @@ internal fun DeviceContent(settings: AppSettings) {
             SettingsPage.AlwaysOn,
             Icons.Rounded.Nightlight,
             if (settings.ambientAsAod) "${settings.aodStyle.label} look · weather, alarm, notifications and more" else "Off",
-        )
-    }
-    SubPageCard {
-        SubPageRow(
-            SettingsPage.Shade,
-            Icons.Rounded.SwipeDown,
-            if (settings.shadeOn) "${settings.shadeStyle.label} · in place of the phone's shade" else "Your tiles, notifications and music in place of the phone's shade",
         )
     }
     SubPageCard {
