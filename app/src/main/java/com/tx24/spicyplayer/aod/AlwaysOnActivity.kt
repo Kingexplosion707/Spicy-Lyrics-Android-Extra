@@ -535,6 +535,8 @@ private fun AodEdge(live: LiveLyrics, settings: AppSettings) {
 }
 
 private const val EDGE_DRIFT_PX = 8
+/** How often it looks whether the weather is old enough to fetch again. */
+private const val WEATHER_LOOK_MS = 5 * 60_000L
 private const val EDGE_FRAME_RATE = 30f
 
 @Composable
@@ -566,6 +568,13 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
             now = System.currentTimeMillis()
             shift = IntOffset(Random.nextInt(-SHIFT_PX, SHIFT_PX + 1), Random.nextInt(-SHIFT_PX, SHIFT_PX + 1))
             delay(60_000L - now % 60_000L + 20L)
+        }
+    }
+    // Up for hours, it keeps the weather fresh itself (asked for at most every half hour).
+    if (extras.weather) LaunchedEffect(Unit) {
+        while (true) {
+            delay(WEATHER_LOOK_MS)
+            AodWeather.refreshIfStale(context)
         }
     }
     Box(

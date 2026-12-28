@@ -183,7 +183,14 @@ internal fun rememberQuiet(): Quiet {
 @Composable
 internal fun AodStatusLine(extras: AodExtras, alpha: Float, modifier: Modifier = Modifier, size: TextUnit = 14.sp) {
     val context = LocalContext.current
-    val alarm = if (extras.alarm) rememberNextAlarm()?.takeIf { it - System.currentTimeMillis() in 0..ALARM_WITHIN_MS } else null
+    // Looked at again each minute: the alarm comes within its day, or passes, while this is up.
+    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            value = System.currentTimeMillis()
+        }
+    }
+    val alarm = if (extras.alarm) rememberNextAlarm()?.takeIf { it - now in 0..ALARM_WITHIN_MS } else null
     val battery = if (extras.battery) rememberBattery() else null
     val quiet = if (extras.ringer) rememberQuiet() else Quiet.None
     val weather = if (extras.weather) AodWeather.current.value else null
