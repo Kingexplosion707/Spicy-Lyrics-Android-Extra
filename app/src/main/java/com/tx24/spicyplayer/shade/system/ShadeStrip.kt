@@ -14,7 +14,6 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.WindowInsetsController
 import android.view.WindowManager
 import com.tx24.spicyplayer.shade.BarSwipe
 import com.tx24.spicyplayer.shade.BarTap
@@ -40,8 +39,8 @@ internal class ShadeStrip(
     private var params: WindowManager.LayoutParams? = null
     private var barShown = true
     private var passing = false
-    /** A finger is on the strip, so it has the focus ([flags]). */
-    private var held = false
+    /** The window that has the focus while a finger is on the strip ([hold]). */
+    private var holder: View? = null
 
     fun show() {
         if (view != null) return
@@ -68,7 +67,7 @@ internal class ShadeStrip(
     fun hide() {
         main.removeCallbacksAndMessages(null)
         passing = false
-        held = false
+        hold(false)
         view?.let { runCatching { windows.removeView(it) } }
         view = null
         params = null
@@ -98,21 +97,37 @@ internal class ShadeStrip(
     }
 
     private fun flags(): Int {
-        var f = WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-        // A swipe down from the top is taken away mid-way and given to Android's own status bar,
-        // unless the window with the focus asks for bars that only peek in (StripView's behaviour).
-        // So the strip has the focus for as long as a finger is on it, and leaves the keyboard be.
-        f = f or if (held) WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        var f = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
         if (!barShown || passing) f = f or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         if (controller.keepingAwake) f = f or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         return f
     }
 
+    /**
+     * Keeps the touch while a finger is on the strip. Android takes a swipe down from the top away
+     * from any window but its status bar once it has gone 24 dp, unless the window with the focus
+     * asks for bars that only peek in. So one such window, a pixel nobody sees, has the focus
+     * meanwhile, and leaves the keyboard be. A window of its own rather than a change to the strip:
+     * adding one takes effect before this returns, and a flick is past 24 dp a frame later.
+     */
     private fun hold(on: Boolean) {
-        if (held == on) return
-        held = on
-        update()
+        if (on == (holder != null)) return
+        holder?.let { runCatching { windows.removeViewImmediate(it) } }
+        holder = null
+        if (!on) return
+        val pixel = View(service)
+        val p = WindowManager.LayoutParams(
+            1, 1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            title = "Spicy Lyrics status bar touch"
+            @Suppress("DEPRECATION")
+            systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        }
+        runCatching { windows.addView(pixel, p); holder = pixel }
     }
 
     private fun barHeight(): Int = controller.barHeight()
@@ -156,11 +171,6 @@ internal class ShadeStrip(
 
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
 
-        override fun onAttachedToWindow() {
-            super.onAttachedToWindow()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) windowInsetsController?.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
             val x = event.rawX
@@ -182,8 +192,8 @@ internal class ShadeStrip(
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     removeCallbacks(longPress)
                     val up = event.actionMasked == MotionEvent.ACTION_UP
-                    // A quick flick can be over before a single move has been told.
-                    if (up) moved(x, y)
+                    // A quick flick can be over, or taken away, before a single move has been told.
+                    moved(x, y)
                     velocity?.addMovement(event)
                     velocity?.computeCurrentVelocity(1000)
                     val speed = velocity?.yVelocity ?: 0f
