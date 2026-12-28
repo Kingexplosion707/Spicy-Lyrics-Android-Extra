@@ -262,6 +262,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
 
     private fun appear() {
+        android.util.Log.i("ShadeLog", "appear")
         closing = false
         if (window.shown) return
         main.removeCallbacks(restPlayer)
@@ -307,6 +308,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     private val quickness: Float get() = (settings.shadeSpeed / 100f).let { it * it }
 
     private fun settleOpen(velocity: Float) {
+        android.util.Log.i("ShadeLog", "settleOpen")
         closing = false
         stirred()
         motion?.cancel()
@@ -318,6 +320,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
 
     private fun settleClosed(velocity: Float, then: () -> Unit = {}) {
+        android.util.Log.i("ShadeLog", "settleClosed")
         closing = true
         motion?.cancel()
         window.letGo()
@@ -342,6 +345,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
 
     private fun gone() {
+        android.util.Log.i("ShadeLog", "gone")
         progress = 0f
         held = false
         typing = false

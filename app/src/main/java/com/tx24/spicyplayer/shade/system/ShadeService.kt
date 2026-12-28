@@ -118,6 +118,7 @@ class ShadeService : AccessibilityService() {
         refreshStrip()
         strip?.barShown(statusBarShown())
         val shade = phoneShade()
+        android.util.Log.i("ShadeLog", "look shade=$shade bar=${statusBarShown()} open=${panel.isOpen} " + windows.joinToString { w -> val r = Rect().also(w::getBoundsInScreen); "${w.type}:${w.title}:${r.width()}x${r.height()}@${r.top}" })
         val now = SystemClock.uptimeMillis()
         if (letThroughSince > 0) {
             if (shade) letThroughSeen = true
