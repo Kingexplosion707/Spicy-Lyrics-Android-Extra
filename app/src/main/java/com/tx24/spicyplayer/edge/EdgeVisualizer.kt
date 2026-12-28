@@ -186,6 +186,9 @@ private class Clock {
     private var phoneFor: Any? = null
     private var outline: EdgeOutline? = null
     private var outlineFor: Any? = null
+    /** The outline as a path, made once with it. */
+    var path = Path()
+        private set
 
     fun advance(dt: Float, motion: EdgeMotion) {
         seconds += dt
@@ -218,6 +221,7 @@ private class Clock {
         return EdgeOutline(size.width, size.height, inset, radii, count, phone.camera, CAMERA_CLEARANCE_DP * dp).also {
             outline = it
             outlineFor = key
+            path = edgePath(it)
         }
     }
 }
@@ -267,11 +271,11 @@ private fun DrawScope.drawEdge(
     when (look.style) {
         EdgeStyle.Fade -> {
             val brush = androidx.compose.ui.graphics.SolidColor(paint.whole())
-            glowLine(edgePath(o), brush, thick * (0.7f + 0.9f * level), look.glow, shown * lit(level))
+            glowEdge(o, clock.path, brush, thick * (0.7f + 0.9f * level), look.glow, shown * lit(level))
         }
         EdgeStyle.Spectrum -> {
             val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lit(band(i))) }
-            glowLine(edgePath(o), brush, thick * (0.75f + 0.7f * level), look.glow, shown)
+            glowEdge(o, clock.path, brush, thick * (0.75f + 0.7f * level), look.glow, shown)
         }
         EdgeStyle.Wave -> {
             val inner = Path()
@@ -285,7 +289,7 @@ private fun DrawScope.drawEdge(
                 if (i == 0) inner.moveTo(px, py) else inner.lineTo(px, py)
             }
             inner.close()
-            body.addPath(edgePath(o))
+            body.addPath(clock.path)
             body.addPath(inner)
             val brush = around(o) { i -> paint.at(i.toFloat() / n) }
             drawPath(body, brush, alpha = 0.3f * shown * look.glow.coerceAtMost(1.5f))
@@ -306,7 +310,7 @@ private fun DrawScope.drawEdge(
                 return exp(-behind * 3.4f)
             }
             val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
-            glowLine(edgePath(o), brush, thick * (0.9f + 0.8f * level), look.glow, shown * (0.6f + 0.4f * level.coerceAtMost(1f)))
+            glowEdge(o, clock.path, brush, thick * (0.9f + 0.8f * level), look.glow, shown * (0.6f + 0.4f * level.coerceAtMost(1f)))
         }
         EdgeStyle.Beat -> {
             // The light's front runs from the bottom to the top in about half a second.
@@ -318,7 +322,7 @@ private fun DrawScope.drawEdge(
                 return (0.1f + 0.2f * level + burst * look.strength).coerceIn(0f, 1f)
             }
             val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
-            glowLine(edgePath(o), brush, thick * (0.8f + 1.1f * motion.beat), look.glow, shown)
+            glowEdge(o, clock.path, brush, thick * (0.8f + 1.1f * motion.beat), look.glow, shown)
         }
     }
 }
@@ -330,11 +334,20 @@ private fun edgePath(o: EdgeOutline) = Path().apply {
 }
 
 /** A line with its glow: wide faint strokes under a bright one. */
-private fun DrawScope.glowLine(path: Path, brush: Brush, width: Float, glow: Float, alpha: Float) {
-    if (glow > 0f) for ((wide, faint) in GLOW) {
-        drawPath(path, brush, (faint * alpha * glow).coerceIn(0f, 1f), Stroke(width * (1f + wide * glow), join = StrokeJoin.Round))
-    }
-    drawPath(path, brush, alpha.coerceIn(0f, 1f), Stroke(width, join = StrokeJoin.Round))
+private fun DrawScope.glowLine(path: Path, brush: Brush, width: Float, glow: Float, alpha: Float) =
+    glow(width, glow, alpha) { stroke, a -> drawPath(path, brush, a, Stroke(stroke, join = StrokeJoin.Round)) }
+
+/** The same right round the edge. As one rounded rectangle, where its corners are alike, which costs the GPU far less than the same shape as a path. */
+private fun DrawScope.glowEdge(o: EdgeOutline, path: Path, brush: Brush, width: Float, glow: Float, alpha: Float) {
+    val radius = o.radius ?: return glowLine(path, brush, width, glow, alpha)
+    val at = Offset(o.bounds.left, o.bounds.top)
+    val size = Size(o.bounds.right - o.bounds.left, o.bounds.bottom - o.bounds.top)
+    glow(width, glow, alpha) { stroke, a -> drawRoundRect(brush, at, size, CornerRadius(radius), a, Stroke(stroke)) }
+}
+
+private inline fun glow(width: Float, glow: Float, alpha: Float, stroke: (width: Float, alpha: Float) -> Unit) {
+    if (glow > 0f) for ((wide, faint) in GLOW) stroke(width * (1f + wide * glow), (faint * alpha * glow).coerceIn(0f, 1f))
+    stroke(width, alpha.coerceIn(0f, 1f))
 }
 
 private fun DrawScope.glowRing(box: EdgeRect, grow: Float, width: Float, glow: Float, color: Color, alpha: Float) {

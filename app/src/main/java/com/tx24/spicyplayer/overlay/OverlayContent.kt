@@ -69,6 +69,8 @@ internal fun OverlayContent(
             textScale = settings.overlayBarSize / 100f,
             backing = settings.overlayBarBacking,
             translated = settings.overlayBarTranslation,
+            motion = settings.overlayBarMotion,
+            motionMs = settings.overlayBarMotionMs,
             room = barSegments,
         )
         return

@@ -23,6 +23,18 @@ class HeaderMarqueeTest {
     }
 
     @Test
+    fun `it says how long it stays put, and slides the rest`() {
+        for (at in 0L..60_000L step 50L) {
+            val still = HeaderMarquee.stillMs(at)
+            for (later in at until at + still step 40L) assertEquals("at $later", HeaderMarquee.phase(at), HeaderMarquee.phase(later), 1e-4f)
+            if (still == 0L) org.junit.Assert.assertNotEquals("at $at", HeaderMarquee.phase(at), HeaderMarquee.phase(at + 60L), 1e-5f)
+        }
+        // It leaves its place the moment the wait is over.
+        assertEquals(2_500L, HeaderMarquee.stillMs(0L))
+        assertEquals(5_000L, HeaderMarquee.stillMs(22_500L))
+    }
+
+    @Test
     fun `text that fits never moves and overflow travels exactly its excess`() {
         assertEquals(0f, HeaderMarquee.offsetPx(1f, containerWidthPx = 300f, spanWidthPx = 200f), 0f)
         assertEquals(-100f, HeaderMarquee.offsetPx(1f, containerWidthPx = 300f, spanWidthPx = 400f), 0f)

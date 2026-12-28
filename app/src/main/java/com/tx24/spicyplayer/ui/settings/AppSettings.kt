@@ -512,6 +512,9 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** The backing vocals, and the translation, as smaller rows under the status bar lyrics. */
     var overlayBarBacking by boolean("overlayBarBacking", true)
     var overlayBarTranslation by boolean("overlayBarTranslation", true)
+    /** How a status bar line gives way to the next, and how long that takes in ms. */
+    internal var overlayBarMotion by enum("overlayBarMotion", com.tx24.spicyplayer.overlay.BarMotion.Cascade)
+    var overlayBarMotionMs by int("overlayBarMotionMs", BAR_MOTION_MS_DEFAULT, BAR_MOTION_MS)
     internal var overlayColor by enum("overlayColor", com.tx24.spicyplayer.overlay.OverlayColor.White)
     var overlayGlow by boolean("overlayGlow", true)
     var overlayGlowStrength by int("overlayGlowStrength", 100, 50..300)
@@ -710,6 +713,8 @@ enum class ControlsHideDelay(val label: String, val millis: Long) {
 internal val BAR_SIZES = 50..175
 internal val BAR_EDGES = 0..200
 internal val BAR_DOWN = -20..80
+internal val BAR_MOTION_MS = 150..900
+internal const val BAR_MOTION_MS_DEFAULT = 450
 
 /** What the screen edge visualizer's sizes (dp) and strengths (percent) can be set to. */
 internal val EDGE_THICKNESS = 1..20

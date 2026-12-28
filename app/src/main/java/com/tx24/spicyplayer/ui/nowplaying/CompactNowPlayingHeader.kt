@@ -550,7 +550,15 @@ internal fun MarqueeLine(
         val start = withFrameMillis { it }
         while (true) {
             if (!activeUpdated()) snapshotFlow { activeUpdated() }.first { it }
-            withFrameMillis { phase = HeaderMarquee.phase(it - start) }
+            var still = 0L
+            withFrameMillis { at ->
+                val next = HeaderMarquee.phase(at - start)
+                still = HeaderMarquee.stillMs(at - start)
+                // It slides a few pixels a second: a move too small to see isn't drawn.
+                if (still > 0L || abs(next - phase) * (spanWidth - containerWidthPx) >= 0.2f) phase = next
+            }
+            // Waiting at an end, no frames at all.
+            if (still > 0L) delay(still)
         }
     }
 

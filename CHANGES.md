@@ -25,7 +25,13 @@ Modified by Behnoud.
 - The updater looks for a new version each time the app comes to the front (at most every six hours), not only when it starts afresh, and a check that couldn't reach GitHub no longer counts as one.
 - The always-on display keeps its weather and next alarm current while it stays up; the wallpaper's own settings page scrolls; a sleep timer set just as the last one ends isn't cut off; the music haptics tile no longer crashes when Android won't let it start.
 
+### Lighter on the phone (December 2026)
+- The status bar lyrics draw each line's text and glow once and keep them as a picture; a frame only moves the fill along, and between words, lines and songs the bar asks for no frames at all. The next line is laid out ahead of its turn.
+- The Canvas behind the always-on display, and behind the lyrics screen with Canvas blur under 100%, is blurred at a quarter of the size and stretched back (`stretchedBlur`), as the wallpaper's already was. The always-on lyrics draw at most 60 frames a second.
+- The timeline, the floating window's song card and scrolling titles redraw as often as they visibly move instead of every frame, and the edge visualizer's line is one rounded rectangle to the GPU instead of a path of hundreds of points.
+
 ### Lyrics overlay (`overlay/`)
+- **Line animation** for the status bar lyrics (December 2026, `BarMotion`): how a line, or a page of a long one, gives way to the next. Cascade (the words drop in one after another), Roll, Slide, Zoom, Flip, Fade or None, with an adjustable length; a line sets off a little before it's sung, once the last is done, so it has arrived by its first word.
 - **Status bar lyrics** has a page of its own (December 2026): the text's size, both sides of the camera or one of them (the line runs on from the left of it to the right and turns the page when it's too long, never under the camera), its left and right edges and how far up or down it sits, and the backing vocals and translation as smaller rows under the line where the bar has room (`StatusBarRoom`). Changes show at the top of the screen as they're made.
 - The lyrics floating over other apps, from the app's own lookups and renderer. Window behaviour (dragging, locking, touches passing through, keeping its place, hiding when paused, notification controls) adapted from AirLyrics (MIT).
 - A status bar style that fills word by word; with Shizuku, the status bar clock hides while it shows.

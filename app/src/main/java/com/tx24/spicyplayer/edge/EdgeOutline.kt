@@ -32,6 +32,9 @@ class EdgeOutline(
     val room = FloatArray(count) { Float.MAX_VALUE }
     /** The way round, in pixels. */
     val length: Float
+    /** The rectangle it runs along, and its corners' radius where all four are alike (else null). */
+    val bounds: EdgeRect
+    val radius: Float?
 
     init {
         val l = inset
@@ -41,6 +44,8 @@ class EdgeOutline(
         val most = minOf(r - l, b - t) / 2f
         // Drawn further in, a corner is that much tighter, so it stays even with the screen's.
         val (tl, tr, br, bl) = radii.map { (it - inset).coerceIn(0f, most) }
+        bounds = EdgeRect(l, t, r, b)
+        radius = tl.takeIf { maxOf(tl, tr, br, bl) - minOf(tl, tr, br, bl) < 1f }
         val quarter = (PI / 2).toFloat()
         val mid = (l + r) / 2f
         val runs = floatArrayOf(
