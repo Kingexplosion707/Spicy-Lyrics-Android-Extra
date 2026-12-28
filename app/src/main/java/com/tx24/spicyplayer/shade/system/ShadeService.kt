@@ -126,7 +126,9 @@ class ShadeService : AccessibilityService() {
             if (letThroughSince > 0 && !letThroughSeen) checkLater()
             return
         }
-        if (!shade || !panel.replaces || keepout.covered || pinned() || now - dismissedAt < DISMISS_MS) return
+        if (!shade || !panel.replaces || keepout.covered || pinned()) return
+        // Told a moment ago: it's likely on its way out, but looked at again in case it isn't.
+        if (now - dismissedAt < DISMISS_MS) { main.postDelayed(check, DISMISS_MS); return }
         dismissedAt = now
         closePhoneShade()
         if (!panel.isOpen) panel.open()
