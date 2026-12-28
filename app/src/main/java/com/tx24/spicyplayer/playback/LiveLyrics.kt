@@ -118,7 +118,10 @@ internal class LiveLyrics(context: Context) {
         job = scope.launch {
             val romanize = prefs.getBoolean("romanize", false)
             val result = withContext(Dispatchers.IO) {
-                runCatching { lookup.lookUp(next.request, romanize = romanize, next.spotifyId) }.getOrNull()
+                lookup.lookUpUntilAnswered(next.request, romanize = romanize, next.spotifyId) {
+                    // None for now: the place shows as it does without lyrics while it's asked again.
+                    withContext(Dispatchers.Main) { if (key == next.key) { settled = true; onChange() } }
+                }
             }
             if (key != next.key) return@launch
             val found = result as? BackgroundLyrics.Result.Found

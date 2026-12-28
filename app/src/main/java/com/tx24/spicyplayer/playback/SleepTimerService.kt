@@ -42,6 +42,7 @@ class SleepTimerService : Service() {
 
     private val check = Runnable { step() }
     private val restoreVolume = Runnable { restore() }
+    private val end = Runnable { stopSelf() }
 
     override fun onCreate() {
         super.onCreate()
@@ -73,6 +74,8 @@ class SleepTimerService : Service() {
             ACTION_START -> {
                 val minutes = intent.getIntExtra(EXTRA_MINUTES, 0)
                 main.removeCallbacks(restoreVolume)
+                // The last timer has only just run out: this one carries on in its place.
+                main.removeCallbacks(end)
                 restore()
                 endOfSong = minutes <= 0
                 songKey = session.track?.key
@@ -92,6 +95,7 @@ class SleepTimerService : Service() {
     override fun onDestroy() {
         main.removeCallbacks(check)
         main.removeCallbacks(restoreVolume)
+        main.removeCallbacks(end)
         restore()
         session.stop()
         if (state.value != null) state.value = null
@@ -147,7 +151,7 @@ class SleepTimerService : Service() {
         session.pause()
         state.value = null
         main.postDelayed(restoreVolume, RESTORE_AFTER_MS)
-        main.postDelayed({ stopSelf() }, RESTORE_AFTER_MS + 100L)
+        main.postDelayed(end, RESTORE_AFTER_MS + 100L)
         runCatching { androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE) }
     }
 

@@ -56,6 +56,7 @@ class LyricsNotificationService : Service() {
     /** The lead lines, in time order: what the notification shows. */
     private var sung: List<TimedLine> = emptyList()
     private var trackKey: String? = null
+    private var lookupJob: kotlinx.coroutines.Job? = null
     private var shownLine = Int.MIN_VALUE
     private var shownPlaying: Boolean? = null
     private var shownTrack: String? = null
@@ -131,11 +132,12 @@ class LyricsNotificationService : Service() {
         trackKey = track?.key
         lyrics = null
         sung = emptyList()
+        lookupJob?.cancel()
         refresh()
         if (track == null) return
-        scope.launch {
+        lookupJob = scope.launch {
             val found = withContext(Dispatchers.IO) {
-                runCatching { lookup.lookUp(track.request, romanize = false, track.spotifyId) }.getOrNull()
+                lookup.lookUpUntilAnswered(track.request, romanize = false, track.spotifyId) {}
             }
             if (trackKey != track.key) return@launch
             val ready = (found as? BackgroundLyrics.Result.Found)?.lyrics

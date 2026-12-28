@@ -93,10 +93,16 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         else -> null
     }
 
-    /** On opening the app: at most every few hours, and quiet unless there is something new. */
+    /**
+     * On opening the app, or coming back to it: at most every few hours, and quiet unless there is
+     * something new. An update already on its way isn't disturbed.
+     */
     fun checkOnLaunch(includePrereleases: Boolean) {
         val now = System.currentTimeMillis()
-        if (!enabled || now - prefs.getLong(KEY_LAST_CHECK, 0L) < AUTO_CHECK_INTERVAL_MS) return
+        val status = mutableState.value.status
+        if (status is UpdateStatus.Downloading || status is UpdateStatus.Installing || status is UpdateStatus.ReadyToInstall) return
+        // A clock set back leaves a last check in the future: that one doesn't hold.
+        if (!enabled || now - prefs.getLong(KEY_LAST_CHECK, 0L) in 0 until AUTO_CHECK_INTERVAL_MS) return
         check(includePrereleases, manual = false)
     }
 
@@ -112,7 +118,8 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
             val result = runCatching {
                 withContext(Dispatchers.IO) { fetch(RELEASES_URL).use { Releases.parse(it.body.string()) } }
             }
-            prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+            // One that couldn't reach GitHub doesn't count: the next opening tries again.
+            if (result.isSuccess) prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
             val releases = result.getOrElse { error ->
                 Log.w(TAG, "Update check failed", error)
                 mutableState.value = mutableState.value.copy(status = if (manual) {

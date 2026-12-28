@@ -102,8 +102,5 @@ class MotionLyricsTileService : FeatureTileService() {
 class MusicHapticsTileService : FeatureTileService() {
     override val pref = "musicHaptics"
     // The lyrics screen reads the setting as it changes; away from it, the background service plays them.
-    override fun sync(context: Context): Boolean {
-        BackgroundHapticsService.sync(context)
-        return true
-    }
+    override fun sync(context: Context): Boolean = BackgroundHapticsService.sync(context)
 }

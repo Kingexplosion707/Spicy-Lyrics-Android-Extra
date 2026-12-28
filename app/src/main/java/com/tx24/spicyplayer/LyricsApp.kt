@@ -796,7 +796,12 @@ internal fun LyricsApp(
         com.tx24.spicyplayer.aod.AlwaysOnService.sync(context)
         com.tx24.spicyplayer.flipper.FlipperService.sync(context)
     }
-    LaunchedEffect(Unit) { updater.checkOnLaunch(settings.includePrereleases) }
+    // Each time the app comes to the front, not only when it starts: kept running by the wallpaper
+    // or the overlay, it may not start afresh for days. The updater spaces the checks out itself.
+    val updateLifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(updateLifecycle) {
+        updateLifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { updater.checkOnLaunch(settings.includePrereleases) }
+    }
     val update by updater.state.collectAsState()
 
     // The bars are hidden, so this is only the camera cutout (and the keyboard in settings).

@@ -319,6 +319,7 @@ class SpicyWallpaperService : WallpaperService() {
             ui.cover = track?.cover
             if (newKey != currentKey) {
                 currentKey = newKey
+                lyricsJob?.cancel()
                 lyrics = null
                 lyricsNotice = null
                 ui.lyrics = null
@@ -353,12 +354,22 @@ class SpicyWallpaperService : WallpaperService() {
             requestDraw()
         }
 
+        private var lyricsJob: kotlinx.coroutines.Job? = null
+
         private fun lookupLyrics(track: BackgroundSession.Track) {
-            scope.launch {
+            lyricsJob = scope.launch {
                 // Romanized on the device when the app romanizes, as the lyrics screen does.
                 val romanize = prefs.getBoolean("romanize", false)
                 val result = withContext(Dispatchers.IO) {
-                    runCatching { lookup.lookUp(track.request, romanize = romanize, track.spotifyId) }.getOrNull()
+                    lookup.lookUpUntilAnswered(track.request, romanize = romanize, track.spotifyId) {
+                        withContext(Dispatchers.Main) {
+                            if (currentKey == track.key) {
+                                lyricsNotice = LOOKUP_FAILED
+                                ui.notice = LOOKUP_FAILED
+                                requestDraw()
+                            }
+                        }
+                    }
                 }
                 if (currentKey != track.key) return@launch
                 when (result) {
@@ -374,7 +385,7 @@ class SpicyWallpaperService : WallpaperService() {
                         lyrics = null
                         lyricsNotice = NO_LYRICS
                     }
-                    BackgroundLyrics.Result.Failed, null -> {
+                    BackgroundLyrics.Result.Failed -> {
                         lyrics = null
                         lyricsNotice = LOOKUP_FAILED
                     }
