@@ -285,6 +285,8 @@ fun LyricsControls(
                                 startIntensity = 0f,
                                 endIntensity = 1f,
                             )
+                            // Older versions draw the plain darkening instead, which takes a mask as its whole ramp.
+                            if (android.os.Build.VERSION.SDK_INT >= 31) mask = ShadeStart
                         }
                     } ?: Modifier,
                 )
@@ -950,6 +952,12 @@ private val ShadeGradient = Brush.verticalGradient(
         t to Color.Black.copy(alpha = SHADE_ALPHA * ShadeEasing.transform(t))
     },
 )
+
+/**
+ * The half-size copy is a little softer than the lyrics even where it isn't blurred, which showed
+ * as a seam through the line it starts on: it comes in over the top of the shade instead.
+ */
+private val ShadeStart = Brush.verticalGradient(0f to Color.Transparent, 0.14f to Color.Black, 1f to Color.Black)
 
 /** Where a player's custom action goes. Players only give a name, so this reads the name. */
 internal enum class ActionKind { Shuffle, Repeat, Other }
