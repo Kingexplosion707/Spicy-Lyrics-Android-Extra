@@ -32,9 +32,20 @@ class EdgeMotion {
     private var re = FloatArray(0)
     private var im = FloatArray(0)
     private var lastWord = -1
+    private var lastBlock: FloatArray? = null
+    private var sinceBlock = 0f
 
-    /** Takes in a block of sound (-1 to 1) heard [dt] seconds after the last. False if it was silent. */
+    /**
+     * Takes in a block of sound (-1 to 1) heard [dt] seconds after the last. False if it was
+     * silent. The same block again, drawn faster than sound comes in, only moves on: working out
+     * what's in it costs far more than the rest.
+     */
     fun hear(samples: FloatArray, sampleRate: Int, dt: Float): Boolean {
+        sinceBlock += dt
+        if (samples === lastBlock) {
+            settle(dt, struck = false)
+            return true
+        }
         var n = 1
         while (n * 2 <= samples.size) n *= 2
         if (re.size != n) {
@@ -48,6 +59,9 @@ class EdgeMotion {
             im[i] = 0f
         }
         if (energy / n < SILENT) return false
+        lastBlock = samples
+        val passed = sinceBlock
+        sinceBlock = 0f
         fft(re, im)
         val binHz = sampleRate.toFloat() / n
         for (b in 0 until BANDS) {
@@ -57,14 +71,14 @@ class EdgeMotion {
             for (k in from until to) sum += re[k] * re[k] + im[k] * im[k]
             val loud = kotlin.math.sqrt(sum / (to - from))
             now[b] = loud
-            peak[b] = maxOf(loud, peak[b] * exp(-dt / PEAK_FALL_S), FLOOR)
+            peak[b] = maxOf(loud, peak[b] * exp(-passed / PEAK_FALL_S), FLOOR)
         }
         // A part of the sound far under the loudest one is noise, not music: it stays low.
         val least = peak.max() * NOISE_SHARE
         for (b in 0 until BANDS) now[b] = (now[b] / maxOf(peak[b], least)).coerceIn(0f, 1f).pow(CURVE)
         val bass = (now[0] + now[1] + now[2]) / 3f
         val struck = bass > bassAverage + BEAT_OVER && sinceBeat > BEAT_GAP_S
-        bassAverage += (bass - bassAverage) * (1f - exp(-dt / BASS_AVERAGE_S))
+        bassAverage += (bass - bassAverage) * (1f - exp(-passed / BASS_AVERAGE_S))
         settle(dt, struck)
         return true
     }
@@ -74,6 +88,7 @@ class EdgeMotion {
      * a small swell in parts of the sound picked by the word, over a slow breath.
      */
     fun follow(positionMs: Long, times: LongArray, dt: Float) {
+        lastBlock = null
         val word = lastAtOrBefore(times, positionMs)
         val since = if (word < 0) Float.MAX_VALUE else (positionMs - times[word]) / 1000f
         val swell = if (word < 0) 0f else exp(-since / WORD_FALL_S)
@@ -89,6 +104,7 @@ class EdgeMotion {
 
     /** Everything back to rest. */
     fun rest(dt: Float) {
+        lastBlock = null
         now.fill(0f)
         settle(dt, struck = false)
     }

@@ -45,12 +45,20 @@ internal class EdgeWindows(context: Context, private val paint: DrawScope.(part:
         private set
     private var strips: List<Strip> = emptyList()
 
+    /** The screen they were put up for. */
+    private var fitted: Triple<Int, Int, Int>? = null
+
+    /** The screen has been turned, or changed size, since they went up. */
+    fun outgrown(): Boolean = screenNow() != fitted
+
     val shown: Boolean get() = strips.isNotEmpty()
 
     /** Puts them up (again, for a new size or look); false when Android won't have them. */
     fun show(look: EdgeLook): Boolean {
         remove()
-        val (width, height) = screenSize()
+        val screen = screenNow()
+        fitted = screen
+        val (width, height) = screen
         phone = PhoneScreen.of(windowContext)
         density = Density(windowContext)
         val dp = density.density
@@ -103,12 +111,13 @@ internal class EdgeWindows(context: Context, private val paint: DrawScope.(part:
         }
     }
 
-    /** The whole screen, the way up it is now. */
+    /** The whole screen's width and height, the way up it is now, and which way that is. */
     @Suppress("DEPRECATION")
-    private fun screenSize(): Pair<Int, Int> {
+    private fun screenNow(): Triple<Int, Int, Int> {
+        val display = windowContext.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
         val size = Point()
-        windowContext.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealSize(size)
-        return size.x.coerceAtLeast(1) to size.y.coerceAtLeast(1)
+        display.getRealSize(size)
+        return Triple(size.x.coerceAtLeast(1), size.y.coerceAtLeast(1), display.rotation)
     }
 
     /** One strip: the whole screen's light, moved so its own part lands on it. */

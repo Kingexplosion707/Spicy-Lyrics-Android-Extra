@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
@@ -23,6 +24,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.Choreographer
+import android.view.Display
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.NotificationCompat
@@ -110,6 +112,16 @@ class EdgeOverlayService : Service() {
         }
     }
 
+    // Turned round: the configuration changes before the screen's own size and corners do, and
+    // from one side to the other it doesn't change at all.
+    private val screenTurned = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId == Display.DEFAULT_DISPLAY && windows.shown && windows.outgrown()) refit()
+        }
+    }
+
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when {
             key == EdgeEverywhere.PREF -> if (!EdgeEverywhere.enabled(this)) stopSelf()
@@ -153,6 +165,7 @@ class EdgeOverlayService : Service() {
             addAction(Intent.ACTION_USER_PRESENT)
         }
         ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        getSystemService(DisplayManager::class.java).registerDisplayListener(screenTurned, main)
         audio.registerAudioPlaybackCallback(playback, main)
         onPlayers(audio.activePlaybackConfigurations)
         // The always-on display can close onto the home screen with nothing else said.
@@ -172,6 +185,7 @@ class EdgeOverlayService : Service() {
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
         audio.unregisterAudioPlaybackCallback(playback)
+        getSystemService(DisplayManager::class.java).unregisterDisplayListener(screenTurned)
         prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         batterySaver.unregister(this)
         unregisterReceiver(screenReceiver)
@@ -185,6 +199,7 @@ class EdgeOverlayService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // The display's text and picture size can change alone.
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         refit()
