@@ -27,6 +27,6 @@ setup() {
   adb shell cmd notification allow_listener $P/com.tx24.spicyplayer.playback.SessionAccessService
   adb shell cmd package compile -m speed -f $P | tail -1
   demo --es do set --ez introDone true; adb shell settings put secure immersive_mode_confirmations confirmed
-  adb shell am start -W -n $P/com.tx24.spicyplayer.MainActivity | grep -i time; sleep 6
+  adb shell am start -W -n $P/com.tx24.spicyplayer.MainActivity | grep -i time; sleep 25
 }
 logs() { echo "taken away by Android: $(adb logcat -d | grep -c "InputManagerService.*transferTouch")"; adb logcat -d -v time | grep -E "Demo +|FATAL|ShadeLog|E/AndroidRuntime|E/.*spicy" | tail -150 > out/$1.txt; echo "crashes: $(grep -c 'FATAL EXCEPTION' out/$1.txt)"; grep Demo out/$1.txt | tail -40; }
