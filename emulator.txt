@@ -1,0 +1,58 @@
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKfz1Q3pe6zY2GjCmXbsCw2HWmhwt77z8mOdHRiMi6Z8DO0xig4DngjBYEjJqqbNZV5ZczVad1qO53OjA82+uK3jGpD4ZYVge6oQ9JdxUNBj8kbgv5Zquhe26zT3C50m8jDQ5PoOAEJTDXOrlRW6uOKz/CkSSWcfiDaSVtWHYenwnqgiEo81b/+DcWITLfq67LIyHdcdkllvvlEiZlYgdqSX+O/cbL2ETVOFP1XX2dvCVworiR4xFEqzFdH1KzVSclVU+SysLMQHLOv2ScAWo+ar4t5G+4rsmoNQXMS27Hb/K0e60mrtZTUfhyOsH6P2KFwc0625bl8l0hq9XqWIcdRBRmyg57u82OR89J54LoxVpIClHtbRryz8e57wlDeqt9noeqUCy1Tqh2m9N/Wp6tTv8zXDdmgOv/M3YrvUQmNSaBn9ZxmXLMausNLpj7/gKnfHvei5xQJmMicR99qnIDVviVnJuMnWe+dUmR196jE5yTt9bEjYyCytuVwGGBvn/sLBg2fEDQIfeCZbapynN2OFa0eH1DrG4sJRXzL6QsF6VKC5fm+n5QeixJL2Nmh1yBd2OpCrSfFwTdkpCXqIMEtP8PHDXIRD7NyvO4vvKvtNF4l8tlzSQ/K3L2Jsu8dZdxNCIzEAjcUVjoFmoEMlFinhz2Kw4UCR45phoG76SXtpG4d4kAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=look
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=7466b5c28e6a3e1427b22ed2c317c6c7066294bde838d4d5243cce5d37992bd5
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6848
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f3387801000 as it is in the protected range from 0x7f3287800000 to 0x7f3387a00000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3126/jwks/2abd4181-a80e-47d3-8803-f2177d4449f7/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3126/jwks/2abd4181-a80e-47d3-8803-f2177d4449f7 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3126.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 42396 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+               total        used        free      shared  buff/cache   available
+Mem:           15982        1063       12347          49        2966       14918
+Swap:           3071           0        3071
+[    9.325991] block nvme0n1: No UUID available providing old NGUID
+[    9.404559] loop0: detected capacity change from 0 to 8
+[    9.430593] NET: Registered PF_QIPCRTR protocol family
+[    9.589934] audit: type=1400 audit(1798500953.480:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1253 comm="apparmor_parser"
+[    9.866956] audit: type=1400 audit(1798500953.757:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1364 comm="apparmor_parser"
+[   10.127055] Initializing XFRM netlink socket
+[   10.144882] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   10.472741] systemd-fstab-generator[1745]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.670093] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k SS
+[   10.689265] systemd-fstab-generator[1847]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   49.372935] hv_balloon: Max. dynamic memory size: 16384 MB
+[  935.207786] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[ 1230.377371] kvm: kvm [3126]: vcpu0, guest rIP: 0xffffffffa6009cbd Unhandled WRMSR(0xc2) = 0xffff
+[ 1332.716816] RenderThread[3538]: segfault at 55a72afe24f0 ip 000055a6f0a066ff sp 00007f323d162990 error 4 likely on CPU 3 (core 1, socket 0)
+[ 1332.716831] Code: 50 c1 85 c0 0f 85 56 fd ff ff 44 0f 28 9c 24 10 07 00 00 0f 28 e8 0f 29 ac 24 b0 02 00 00 66 0f 3a 17 e8 00 c1 e0 04 48 63 c0 <f3> 0f 6f 9c 08 e0 84 01 00 f3 0f 6f 84 08 20 85 01 00 66 0f 70 d3
