@@ -1,0 +1,5 @@
+Performing Streamed Install
+Success
+Pin set to '1234'
+Starting: Intent { cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity }
+== crashes
