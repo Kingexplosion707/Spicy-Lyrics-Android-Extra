@@ -89,7 +89,7 @@ internal class ShadeWindow(
     fun settle() { if (shown) flags(OPEN) }
 
     /** On its way out: touches go to what's under it again. */
-    fun letGo() { if (shown) flags(PULLED) }
+    fun letGo() { if (shown) flags(HIDDEN) }
 
     fun hide() {
         if (!shown) return
