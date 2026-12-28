@@ -697,6 +697,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             main.removeCallbacks(rereadPhone)
             main.postDelayed(rereadPhone, 60)
+            // A switch kept among Android's secure settings: some of those only the shell may read.
+            if (uri?.pathSegments?.firstOrNull() == "secure") board.changed()
         }
     }
     private val rereadPhone = Runnable { if (window.shown) { if (SystemClock.uptimeMillis() > brightnessHeldUntil) readPhone(); board.refresh() } }

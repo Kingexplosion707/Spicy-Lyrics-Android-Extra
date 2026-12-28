@@ -402,7 +402,13 @@ internal class TileBoard(
             ShadeShell.refused -> host.say("$name needs Shizuku. Allow Spicy Lyrics in $manager's list of apps.", "Open $manager") { open(ShadeShell.openManager(service)) }
             // Its question is a window of its own, which the panel would cover.
             else -> host.say("$name needs Shizuku, which hasn't allowed Spicy Lyrics yet.", "Allow") {
-                host.closeThen { scope.launch { if (StatusBarClock.requestShizukuPermission()) then() } }
+                host.closeThen {
+                    scope.launch {
+                        if (!StatusBarClock.requestShizukuPermission()) return@launch
+                        ShadeShell.open(service)
+                        then()
+                    }
+                }
             }
         }
     }
