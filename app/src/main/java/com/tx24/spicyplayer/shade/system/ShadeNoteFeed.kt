@@ -16,7 +16,9 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.LruCache
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.toBitmap
@@ -181,6 +183,16 @@ internal object ShadeNoteFeed {
     fun appIcon(context: Context, pkg: String): ImageBitmap? = icons.get(pkg) ?: runCatching {
         context.packageManager.getApplicationIcon(pkg).toBitmap(ICON_PX, ICON_PX).asImageBitmap().also { icons.put(pkg, it) }
     }.getOrNull()
+
+    private val colours = LruCache<String, Color>(120)
+
+    /** The main colour of an app's icon, for its card; worked out here, off the main thread. */
+    fun appColour(context: Context, pkg: String) {
+        if (colours.get(pkg) != null) return
+        appIcon(context, pkg)?.asAndroidBitmap()?.let(ShadeColors::ofCover)?.let { colours.put(pkg, it) }
+    }
+
+    fun cachedColour(pkg: String): Color? = colours.get(pkg)
 
     /** The icon if it's already here, so drawing never waits on it; [read] fills them in. */
     fun cachedIcon(pkg: String): ImageBitmap? = icons.get(pkg)

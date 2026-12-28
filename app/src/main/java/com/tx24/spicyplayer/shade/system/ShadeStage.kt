@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import com.tx24.spicyplayer.lyrics.LyricsInk
+import com.tx24.spicyplayer.shade.PlayerBack
+import com.tx24.spicyplayer.shade.PlayerSize
 import com.tx24.spicyplayer.shade.ShadeBackdrop
 import com.tx24.spicyplayer.shade.ui.androidGlass
 import com.tx24.spicyplayer.shade.ui.GlassBack
@@ -52,6 +54,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
         backdrop = { Backdrop(it) },
         positionMs = { controller.live.positionMs() },
         appIcon = ShadeNoteFeed::cachedIcon,
+        appColour = ShadeNoteFeed::cachedColour,
         noteIcon = { controller.art[it.key]?.face },
         notePicture = { controller.art[it.key]?.picture },
         now = System::currentTimeMillis,
@@ -98,7 +101,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
             if (still != null) Image(still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Box(Modifier.fillMaxSize().background(Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(12)))
             if (track == null) return@Box
-            val url = rememberMotionCoverUrl(settings.animatedCover && open && controller.movingPictures, MotionCoverQuery(track.artist, track.album, track.title))
+            val url = rememberMotionCoverUrl(settings.animatedCover && settings.shadeCoverMoves && open && controller.movingPictures, MotionCoverQuery(track.artist, track.album, track.title))
             var failed by remember(track.key) { mutableStateOf<String?>(null) }
             if (url != null && url != failed) MotionCoverVideo(url = url, visible = open, onFailed = { failed = url }, modifier = Modifier.fillMaxSize(), held = !open)
         }
@@ -109,14 +112,17 @@ internal class ShadeStage(private val controller: ShadeController, private val s
         val live = controller.live
         val lyrics = live.lyrics ?: return
         val look = controller.model.look ?: return
-        val ink = if (controller.model.canvasShowing && controller.model.playerCanvas) Color.White else look.ink
+        val model = controller.model
+        val dark = model.canvasShowing && model.playerCanvas || model.tune.playerBack == PlayerBack.Song && model.songColour != null
+        val ink = if (dark) Color.White else look.ink
+        val stage = controller.model.playerSize == PlayerSize.Stage
         Box(modifier.clipToBounds()) {
             WallpaperLyrics(
                 lyrics = lyrics, translation = live.translation, settings = settings, positionMs = live::positionMs,
                 isPlaying = live.playing, visible = { controller.model.open }, durationMs = live.track?.durationMs ?: 0L,
                 modifier = Modifier.fillMaxSize(), fontSizeScale = settings.lyricsScale(false) * scale, tint = LyricsInk(ink), motion = false,
                 // Three lines or so: the one being sung in the middle, with next to no fade.
-                focusAnchorFraction = if (scale < 0.7f) 0.53f else 0.46f, maskScale = if (scale < 0.7f) 0.22f else 0.5f,
+                focusAnchorFraction = if (stage) 0.46f else 0.53f, maskScale = if (stage) 0.5f else 0.22f,
             )
         }
     }

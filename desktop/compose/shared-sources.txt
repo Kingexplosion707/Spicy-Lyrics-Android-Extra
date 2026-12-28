@@ -86,6 +86,7 @@ com/tx24/spicyplayer/playback/TranslationSettingsStore.kt
 com/tx24/spicyplayer/power/BatterySaverRules.kt
 com/tx24/spicyplayer/quotes/SavedLinesStore.kt
 com/tx24/spicyplayer/shade/ShadeChoices.kt
+com/tx24/spicyplayer/shade/ShadeLooks.kt
 com/tx24/spicyplayer/spotify/SpotifyAccount.kt
 com/tx24/spicyplayer/spotify/SpotifyConnectSession.kt
 com/tx24/spicyplayer/stats/ListeningTracker.kt

@@ -45,7 +45,7 @@ for f in sorted(APP.rglob("*.kt")):
     if not rel.startswith(PKG) or sub in EXCLUDE_FILES or rel in own or any(sub.startswith(d + "/") for d in NEVER_DIRS):
         continue
     # The control centre is a phone's; the settings only need its choices.
-    if sub.startswith("shade/") and sub != "shade/ShadeChoices.kt":
+    if sub.startswith("shade/") and sub not in ("shade/ShadeChoices.kt", "shade/ShadeLooks.kt"):
         continue
     if any(sub.startswith(d + "/") for d in EXCLUDE_DIRS) and not portable(f.read_text(encoding="utf-8")):
         continue
