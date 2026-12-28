@@ -6,6 +6,7 @@ import com.tx24.spicyplayer.lyrics.spicy.animation.ElementState
 import com.tx24.spicyplayer.lyrics.spicy.animation.LineAnimState
 import com.tx24.spicyplayer.lyrics.spicy.animation.LineSweepGeometry
 import com.tx24.spicyplayer.lyrics.spicy.animation.LyricsAnimator
+import com.tx24.spicyplayer.lyrics.spicy.animation.WordAnimState
 import com.tx24.spicyplayer.lyrics.spicy.models.Line
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
 import com.tx24.spicyplayer.lyrics.spicy.models.Word
@@ -32,12 +33,19 @@ internal class BarVoice(source: LineText, private val config: RenderConfig, scop
     /** The pose to draw. */
     var pose: LineAnimState? = null
         private set
-    private var mark: LineAnimState? = null
-    private var quiet = 0
+    /** Each word as it stood when it last moved, and the frames it has been still since. */
+    private var mark: Array<WordAnimState?> = emptyArray()
+    private var quiet = IntArray(0)
 
     /** Something still moves: a word being sung, or one settling after it. */
     var moving = true
         private set
+    /** Rises whenever a word comes to rest or starts to move. */
+    var restChanges = 0
+        private set
+
+    /** Whether the row's word [index] stands still, so a picture of it will do. */
+    fun rests(index: Int): Boolean = quiet.getOrElse(index) { 0 } >= QUIET_FRAMES
 
     init {
         val words = source.words.map { Word(source.text.substring(it.start, it.end), it.startMs, it.endMs, isPartOfWord = it.attached) }
@@ -60,13 +68,23 @@ internal class BarVoice(source: LineText, private val config: RenderConfig, scop
     /** Moves on to [now] in the song, [dt] seconds after the last time; true when it looks any different. */
     fun step(now: Long, dt: Float): Boolean {
         val next = raised(animator.animate(lines, now, dt, lyricsType = LyricsType.Syllable, lineGeometry = { geometry }).first())
-        // At rest once it has stayed as good as still for a while: a spring also slows as it turns.
-        if (differs(mark, next)) {
-            mark = next
-            quiet = 0
-        } else quiet++
-        moving = quiet < QUIET_FRAMES
-        val changed = differs(pose, next)
+        val words = next.wordStates
+        if (mark.size != words.size) {
+            mark = arrayOfNulls(words.size)
+            quiet = IntArray(words.size)
+        }
+        moving = false
+        for (i in words.indices) {
+            // At rest once it has stayed as good as still for a while: a spring also slows as it turns.
+            if (differs(mark[i], words[i])) {
+                if (quiet[i] >= QUIET_FRAMES) restChanges++
+                mark[i] = words[i]
+                quiet[i] = 0
+            } else if (quiet[i] < QUIET_FRAMES && ++quiet[i] == QUIET_FRAMES) restChanges++
+            if (quiet[i] < QUIET_FRAMES) moving = true
+        }
+        val was = pose?.wordStates
+        val changed = was == null || was.size != words.size || words.indices.any { differs(was[it], words[it]) }
         if (changed) pose = next
         return changed
     }
@@ -87,22 +105,17 @@ internal class BarVoice(source: LineText, private val config: RenderConfig, scop
         /** The highest a word stands over its place, in em of the text at [lift] 1 and the desktop's motion. */
         fun peakEm(bloom: Boolean): Float = if (bloom) BloomMotion.LIFT_EM * 1.1f else 0.058f
 
-        /** Whether [b] would look any different from [a]. */
-        internal fun differs(a: LineAnimState?, b: LineAnimState): Boolean {
-            if (a == null || a.wordStates.size != b.wordStates.size) return true
-            for (i in a.wordStates.indices) {
-                val v = a.wordStates[i]
-                val w = b.wordStates[i]
-                if (abs(v.scale - w.scale) > 0.001f || abs(v.yOffset - w.yOffset) > 0.002f || abs(v.glow - w.glow) > 0.01f ||
-                    abs(v.gradientPosition - w.gradientPosition) > 0.4f || v.letterStates.size != w.letterStates.size
+        /** Whether a word at [w] would look any different from at [v]. */
+        internal fun differs(v: WordAnimState?, w: WordAnimState): Boolean {
+            if (v == null || abs(v.scale - w.scale) > 0.001f || abs(v.yOffset - w.yOffset) > 0.002f || abs(v.glow - w.glow) > 0.01f ||
+                abs(v.gradientPosition - w.gradientPosition) > 0.4f || v.letterStates.size != w.letterStates.size
+            ) return true
+            for (j in v.letterStates.indices) {
+                val l = v.letterStates[j]
+                val m = w.letterStates[j]
+                if (abs(l.scale - m.scale) > 0.001f || abs(l.yOffset - m.yOffset) > 0.002f || abs(l.glow - m.glow) > 0.01f ||
+                    abs(l.gradientPosition - m.gradientPosition) > 0.4f || abs(l.xOffset - m.xOffset) > 0.001f
                 ) return true
-                for (j in v.letterStates.indices) {
-                    val l = v.letterStates[j]
-                    val m = w.letterStates[j]
-                    if (abs(l.scale - m.scale) > 0.001f || abs(l.yOffset - m.yOffset) > 0.002f || abs(l.glow - m.glow) > 0.01f ||
-                        abs(l.gradientPosition - m.gradientPosition) > 0.4f || abs(l.xOffset - m.xOffset) > 0.001f
-                    ) return true
-                }
             }
             return false
         }
