@@ -256,6 +256,15 @@
         </service>
 
         <service
+            android:name="com.tx24.spicyplayer.edge.EdgeOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Draws light round the screen's edge over other apps while the phone plays sound" />
+        </service>
+
+        <service
             android:name="com.tx24.spicyplayer.aod.AlwaysOnService"
             android:exported="false"
             android:foregroundServiceType="specialUse">

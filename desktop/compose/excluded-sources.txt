@@ -28,7 +28,9 @@ translation/SystemLanguageDetector.kt
 spotify/SpotifyPlayRoute.kt
 ui/settings/AlwaysOnSettings.kt
 aod/AodFingerprint.kt
+edge/EdgeOverlayService.kt
 edge/EdgeSound.kt
+edge/EdgeWindows.kt
 edge/EdgeVisualizer.kt
 wallpaper/WallpaperEdge.kt
 overlay/StatusBarClock.kt

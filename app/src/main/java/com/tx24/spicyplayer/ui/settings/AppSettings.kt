@@ -303,6 +303,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** The screen edge visualizer ([com.tx24.spicyplayer.edge.EdgeVisualizer]), on the live wallpaper and on the always-on display. */
     var wallpaperEdge by boolean("wallpaperEdge", false)
     var aodEdge by boolean("aodEdge", false)
+    /** The same light over every app, for any sound the phone plays ([com.tx24.spicyplayer.edge.EdgeEverywhere]). */
+    var edgeEverywhere by boolean("edgeEverywhere", false)
     var edgeStyle by enum("edgeStyle", com.tx24.spicyplayer.edge.EdgeStyle.Fade)
     var edgeColor by enum("edgeColor", com.tx24.spicyplayer.edge.EdgeColor.Cover)
     /** Its line's thickness, how far in it swells and its gap from the edge, in dp. */
@@ -470,6 +472,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** What the phone's battery saver turns off while it's on ([com.tx24.spicyplayer.power.SaverRule]). */
     var saverStopsAlwaysOn by boolean("saverStopsAlwaysOn", true)
     var saverStopsOverlay by boolean("saverStopsOverlay", true)
+    var saverStopsEdgeEverywhere by boolean("saverStopsEdgeEverywhere", true)
     var saverStopsNotification by boolean("saverStopsNotification", true)
     var saverStopsBackgroundHaptics by boolean("saverStopsBackgroundHaptics", true)
     var saverStopsKeepScreenOn by boolean("saverStopsKeepScreenOn", true)

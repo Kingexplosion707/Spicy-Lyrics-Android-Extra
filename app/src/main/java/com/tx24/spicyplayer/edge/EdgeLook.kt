@@ -44,4 +44,23 @@ data class EdgeLook(
     val cameraRing: Boolean = false,
     /** Follows the sound playing, where Android allows it; else the lyrics' timing. */
     val sound: Boolean = true,
-)
+) {
+    /** How far in from the screen's edge any of it is drawn, at its strongest, in dp. */
+    val depth: Float
+        get() {
+            val line = inset + thickness / 2f
+            val swell = thickness / 2f + reach * 1.2f
+            val spread = 1f + EDGE_GLOW_WIDEST * glow
+            return when (style) {
+                EdgeStyle.Wave -> line + swell + 0.4f * thickness * spread
+                EdgeStyle.Bars -> line + swell + if (glow > 0f) 1.3f * thickness else 0.5f * thickness
+                else -> line + 0.95f * thickness * spread
+            }
+        }
+
+    /** The same for the ring round the camera, out from the cutout. */
+    val ringDepth: Float get() = thickness * (1f + strength) + 2f + 0.35f * thickness * (1f + EDGE_GLOW_WIDEST * glow)
+}
+
+/** How much wider than the line its widest glow is. */
+internal const val EDGE_GLOW_WIDEST = 7f

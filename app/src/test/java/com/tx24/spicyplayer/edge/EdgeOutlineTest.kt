@@ -2,6 +2,7 @@ package com.tx24.spicyplayer.edge
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import kotlin.math.hypot
 
@@ -76,5 +77,36 @@ class EdgeOutlineTest {
         assertEquals(116f, alike.radius!!, 0.01f)
         assertEquals(EdgeRect(4f, 4f, 1076f, 2420f), alike.bounds)
         assertEquals(null, EdgeOutline(1080f, 2424f, 4f, floatArrayOf(120f, 120f, 60f, 60f), 288).radius)
+    }
+
+    @Test fun `the strips hold all of the light and leave the middle free`() {
+        val radii = FloatArray(4) { 120f }
+        val camera = EdgeRect(495f, 40f, 585f, 130f)
+        for (style in EdgeStyle.entries) {
+            val look = EdgeLook(style = style)
+            val dp = 2.6f
+            val ring = EdgeRect(camera.left - 60f, camera.top - 60f, camera.right + 60f, camera.bottom + 60f)
+            val strips = edgeStrips(1080, 2424, look.depth * dp, 120f, ring)
+            fun held(x: Float, y: Float) = strips.any { it.near(x, y, 0.01f) }
+            val o = EdgeOutline(1080f, 2424f, look.inset * dp + look.thickness * dp / 2, radii, 288, camera)
+            // The line, and as far in as the style reaches from there.
+            val far = look.depth * dp - (look.inset + look.thickness / 2) * dp
+            for (i in 0 until o.count) for (part in 0..4) {
+                val d = far * part / 4f * 0.99f
+                val x = o.x[i] + o.inX[i] * d
+                val y = o.y[i] + o.inY[i] * d
+                assertTrue("$style point $i at $d", held(x, y))
+            }
+            assertTrue(held(540f, ring.bottom - 1f))
+            assertFalse(held(540f, 1212f))
+            // None lies over another: their areas add up to the frame's.
+            for ((i, a) in strips.withIndex()) for (b in strips.drop(i + 1)) {
+                assertTrue(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
+            }
+        }
+    }
+
+    @Test fun `the strips never reach the middle, however big the light`() {
+        for (s in edgeStrips(1080, 2424, 5_000f, 300f)) assertTrue(minOf(s.right - s.left, s.bottom - s.top) <= 361f)
     }
 }

@@ -26,6 +26,11 @@ internal class EdgeSound(context: Context) {
     @Volatile private var askedAtMs = 0L
     @Volatile private var running = false
     @Volatile private var closed = false
+    /** Android wouldn't let the app hear, last time it asked (or the permission isn't there). */
+    @Volatile var refused = false
+        private set
+    /** Read as often as a moving light needs; else only often enough to notice something playing. */
+    @Volatile var eager = true
     private var visualizer: Visualizer? = null
     private var bytes = ByteArray(0)
     private var triedAtMs = 0L
@@ -74,7 +79,7 @@ internal class EdgeSound(context: Context) {
                 // It stopped answering: opened again in a while.
                 release()
             }
-            worker.postDelayed(this, READ_MS)
+            worker.postDelayed(this, if (eager) READ_MS else IDLE_READ_MS)
         }
     }
 
@@ -82,6 +87,10 @@ internal class EdgeSound(context: Context) {
         if (opened && now - triedAtMs < RETRY_MS) return null
         opened = true
         triedAtMs = now
+        return start().also { refused = it == null }
+    }
+
+    private fun start(): Visualizer? {
         if (!LiveHapticsService.hasPermission(app)) return null
         // Session 0: everything the phone plays.
         val created = runCatching { Visualizer(0) }.getOrNull() ?: return null
@@ -107,6 +116,7 @@ internal class EdgeSound(context: Context) {
     private companion object {
         const val BLOCK = 1024
         const val READ_MS = 33L
+        const val IDLE_READ_MS = 150L
         /** With no sound for this long, the lyrics' timing takes over. */
         const val STALE_MS = 1_500L
         const val UNASKED_MS = 1_000L

@@ -23,6 +23,8 @@ internal enum class SaverRule(val pref: String, val default: Boolean = true) {
     AlwaysOn("saverStopsAlwaysOn"),
     /** The lyrics floating over other apps, and its lyric lookups. */
     Overlay("saverStopsOverlay"),
+    /** The screen edge visualizer over every app. */
+    EdgeEverywhere("saverStopsEdgeEverywhere"),
     /** The live lyrics notification (and its player follower). */
     Notification("saverStopsNotification"),
     /** The music haptics outside the app (the lyrics screen's follow Power saving on the wallpaper page). */

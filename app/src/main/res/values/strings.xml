@@ -40,6 +40,8 @@
     <string name="lyrics_overlay_show">Show</string>
     <string name="lyrics_overlay_lock">Lock</string>
     <string name="lyrics_overlay_unlock">Unlock</string>
+    <string name="edge_everywhere_title">Screen edge visualizer</string>
+    <string name="edge_everywhere_text">Lights up when the phone plays sound</string>
     <string name="always_on_title">Always-on lyrics</string>
     <string name="always_on_text">The lyrics show when the screen turns off</string>
     <string name="battery_saver_resting">Resting while battery saver is on</string>
