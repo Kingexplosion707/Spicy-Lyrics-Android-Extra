@@ -25,7 +25,7 @@ internal object NowPlayingNote {
 
     /** Whether a notification from [packageName] on [channel] can be Now Playing's. */
     fun isFrom(packageName: String?, channel: String?): Boolean = when (packageName) {
-        APP, OLD_APP -> true
+        APP, OLD_APP, "com.android.shell" -> true
         SYSTEM_INTELLIGENCE -> channel != null && Regex("music|ambient|now.?playing", RegexOption.IGNORE_CASE).containsMatchIn(channel)
         else -> false
     }
