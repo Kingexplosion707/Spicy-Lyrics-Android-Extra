@@ -18,8 +18,8 @@ demo --es do play --es file plum-room.raw --ei at 12000; sleep 5; np "$T by $A";
 dem > out/part1.txt
 note "same again, with its audio already known"
 demo --es do silence; demo --es do stop; sleep 2
-demo --es do seed --es file plum.ogg --es title "'$T'" --es artist "'$A'"; sleep 4
-demo --es do seed --es file vibe.ogg --es title "'Vibe Ace'" --es artist "'$A'"; sleep 3
+demo --es do seed --es file plum.ogg --es title "'$T'" --es artist "'$A'"
+demo --es do seed --es file vibe.ogg --es title "'Vibe Ace'" --es artist "'$A'"; seeded 2
 demo --es do play --es file plum-room.raw --ei at 20000; demo --es do start; sleep 14; pic 03-remembered
 note "following for 45 s"; sleep 30; pic 04-following; sleep 15
 note "skips ahead: 90 s"; demo --es do play --es file plum-room.raw --ei at 90000; sleep 24; pic 05-after-skip

@@ -36,6 +36,7 @@ class DemoReceiver : BroadcastReceiver() {
             "truth" -> { Stand.truthAt = SystemClock.elapsedRealtime().toDouble() - intent.getIntExtra("at", 0) }
             "silence" -> Stand.silence()
             "watch" -> watch()
+            "page" -> com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value = com.tx24.spicyplayer.ui.settings.SettingsPage.Nearby
             "seek" -> { val t = intent.getIntExtra("to", 0); controller(app)?.transportControls?.seekTo(t.toLong()) }
             "pause" -> controller(app)?.transportControls?.pause()
             "resume" -> controller(app)?.transportControls?.play()

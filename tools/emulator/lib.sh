@@ -33,3 +33,4 @@ logs() { echo "taken away by Android: $(adb logcat -d | grep -c "InputManagerSer
 put() { adb push "$1" /data/local/tmp/$(basename "$1") > /dev/null; adb shell run-as $P cp /data/local/tmp/$(basename "$1") files/; }
 np() { adb shell cmd notification post -t "'$1'" np "'Tap to see your song history'" > /dev/null; }
 dem() { adb logcat -d -v time -s Demo:I Nearby:I HeardAudio:I AndroidRuntime:E ActivityManager:W 2>/dev/null; }
+seeded() { for i in $(seq 1 60); do [ "$(adb logcat -d -s Demo:I | grep -c 'seed .*peaks=[0-9]')" -ge $1 ] && return; sleep 3; done; note "  SEEDS NOT READY"; }
