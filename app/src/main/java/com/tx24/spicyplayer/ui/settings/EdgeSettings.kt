@@ -52,18 +52,19 @@ import com.tx24.spicyplayer.ui.theme.SpicySpacing
 internal fun EdgeContent(settings: AppSettings) {
     val context = LocalContext.current
     val phone = remember { PhoneScreen.of(context) }
+    val askSound = rememberEdgeSoundAsk(settings)
     if (LocalSettingsQuery.current.isBlank()) EdgePreview(settings)
     ToggleRow(
         label = "On the live wallpaper",
         checked = settings.wallpaperEdge,
-        onCheckedChange = { settings.wallpaperEdge = it },
+        onCheckedChange = { settings.wallpaperEdge = it; if (it) askSound() },
         description = "Light round the edge of the home and lock screen while music plays.",
         icon = Icons.Rounded.Wallpaper,
     )
     ToggleRow(
         label = "On the always-on display",
         checked = settings.aodEdge,
-        onCheckedChange = { settings.aodEdge = it },
+        onCheckedChange = { settings.aodEdge = it; if (it) askSound() },
         description = "Dimmed with the rest, and it moves a little each minute so nothing burns in. Uses more battery; off with the battery saver.",
         icon = Icons.Rounded.Nightlight,
         enabled = settings.ambientAsAod,
@@ -88,7 +89,7 @@ internal fun EdgeContent(settings: AppSettings) {
             onChange = { settings.edgeColor = EdgeColor.valueOf(it) },
         )
     }
-    SoundRow(settings)
+    SoundRow(settings, askSound)
     SettingsSection("Size") {
         EdgeSlider("Thickness", null, Icons.Rounded.LineWeight, settings.edgeThickness, EDGE_THICKNESS, 1, 4, "dp") { settings.edgeThickness = it }
         EdgeSlider("Glow", "The soft light round the line. 0 is a plain line.", Icons.Rounded.BlurOn, settings.edgeGlow, EDGE_GLOW, 10, 100, "%") { settings.edgeGlow = it }
@@ -122,19 +123,30 @@ internal fun EdgeContent(settings: AppSettings) {
     }
 }
 
-/** Following the sound itself needs the microphone permission, asked for when it's switched on. */
+/**
+ * Asks for what following the sound needs (Android's microphone permission) as the visualizer is
+ * switched on, unless it's there already or Follow the sound is off. Turned down, it moves on the
+ * lyrics' timing and doesn't ask again.
+ */
 @Composable
-private fun SoundRow(settings: AppSettings) {
+internal fun rememberEdgeSoundAsk(settings: AppSettings): () -> Unit {
     val context = LocalContext.current
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         settings.edgeSound = granted
         if (!granted) Toast.makeText(context, "Without the permission it moves on the lyrics' timing", Toast.LENGTH_LONG).show()
     }
+    return { if (settings.edgeSound && !LiveHapticsService.hasPermission(context)) ask.launch(Manifest.permission.RECORD_AUDIO) }
+}
+
+@Composable
+private fun SoundRow(settings: AppSettings, ask: () -> Unit) {
+    val context = LocalContext.current
     ToggleRow(
         label = "Follow the sound",
         checked = settings.edgeSound && LiveHapticsService.hasPermission(context),
         onCheckedChange = { on ->
-            if (on && !LiveHapticsService.hasPermission(context)) ask.launch(Manifest.permission.RECORD_AUDIO) else settings.edgeSound = on
+            settings.edgeSound = on
+            if (on) ask()
         },
         description = "Moves to what the phone is playing. Android files this under the microphone permission; nothing is recorded or sent. " +
             "Off, or when Android won't share the sound, it moves on the lyrics' timing.",

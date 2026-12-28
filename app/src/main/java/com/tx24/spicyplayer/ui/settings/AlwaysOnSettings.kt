@@ -170,10 +170,11 @@ internal fun AlwaysOnContent(settings: AppSettings) {
         icon = Icons.Rounded.Movie,
         enabled = on,
     )
+    val askEdgeSound = rememberEdgeSoundAsk(settings)
     ToggleRow(
         label = "Screen edge visualizer",
         checked = settings.aodEdge,
-        onCheckedChange = { settings.aodEdge = it },
+        onCheckedChange = { settings.aodEdge = it; if (it) askEdgeSound() },
         description = "Light round the edge of the screen that moves with the music, dimmed with the rest. Uses more battery; off with the battery saver.",
         icon = Icons.Rounded.GraphicEq,
         enabled = on,

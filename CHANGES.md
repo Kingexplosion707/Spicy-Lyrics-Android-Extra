@@ -19,6 +19,12 @@ Modified by Behnoud.
 - Fixed (December 2026): the Canvas and animated cover stood still, here and on the always-on display, until the app was opened. The app's word that the music was paused outlived its screen; the wallpaper and display now go by what they hear from the player themselves (`MusicPause`). A Canvas that couldn't be looked up with the screen just off is asked for again.
 - Fixed (December 2026): the unlock animations froze or never played, most often with the music paused or after the always-on display. Every unlock now plays from the locked look to the usual one, whatever order Android tells of it in (`UnlockTracker`), and a little slower so it outlasts the lock screen's own.
 
+### Reliability (December 2026)
+- Lyrics that couldn't be looked up at a song's start (no network for a moment, a source down) are asked for again a few times while it plays, on the wallpaper, overlay, always-on display, lyrics notification and widget; before, they stayed missing until the next song.
+- The wallpaper, overlay and always-on display connect to the players as soon as Android gives the app access, after a restart or an update too, not only once something else starts them.
+- The updater looks for a new version each time the app comes to the front (at most every six hours), not only when it starts afresh, and a check that couldn't reach GitHub no longer counts as one.
+- The always-on display keeps its weather and next alarm current while it stays up; the wallpaper's own settings page scrolls; a sleep timer set just as the last one ends isn't cut off; the music haptics tile no longer crashes when Android won't let it start.
+
 ### Lyrics overlay (`overlay/`)
 - **Status bar lyrics** has a page of its own (December 2026): the text's size, both sides of the camera or one of them (the line runs on from the left of it to the right and turns the page when it's too long, never under the camera), its left and right edges and how far up or down it sits, and the backing vocals and translation as smaller rows under the line where the bar has room (`StatusBarRoom`). Changes show at the top of the screen as they're made.
 - The lyrics floating over other apps, from the app's own lookups and renderer. Window behaviour (dragging, locking, touches passing through, keeping its place, hiding when paused, notification controls) adapted from AirLyrics (MIT).

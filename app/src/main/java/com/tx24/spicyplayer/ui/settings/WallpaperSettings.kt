@@ -108,10 +108,11 @@ internal fun WallpaperSection(settings: AppSettings, showPickerButton: Boolean =
                 onChange = { settings.wallpaperUnlockAnimation = UnlockAnimation.valueOf(it) },
             )
         }
+        val askEdgeSound = rememberEdgeSoundAsk(settings)
         ToggleRow(
             label = "Screen edge visualizer",
             checked = settings.wallpaperEdge,
-            onCheckedChange = { settings.wallpaperEdge = it },
+            onCheckedChange = { settings.wallpaperEdge = it; if (it) askEdgeSound() },
             description = "Light round the edge of the screen that moves with the music.",
             icon = Icons.Rounded.GraphicEq,
         )
