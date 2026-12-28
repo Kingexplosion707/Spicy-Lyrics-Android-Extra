@@ -92,6 +92,7 @@ internal class ShadeStrip(
         val v = view ?: return
         val p = params ?: return
         val flags = flags()
+        android.util.Log.i("ShadeLog", "strip flags touchable=${flags and 16 == 0}")
         p.flags = flags
         runCatching { windows.updateViewLayout(v, p) }
     }
@@ -173,6 +174,7 @@ internal class ShadeStrip(
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
+            android.util.Log.i("ShadeLog", "touch ${event.actionMasked} ${event.rawX.toInt()},${event.rawY.toInt()} ${gesture.kind}")
             val x = event.rawX
             val y = event.rawY
             when (event.actionMasked) {
