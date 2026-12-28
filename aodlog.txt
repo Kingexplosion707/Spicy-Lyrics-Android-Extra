@@ -1,0 +1,23 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity }
+error: closed
+error: no devices/emulators found
+adb: no devices/emulators found
+error: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+error: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+error: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+== crashes
+- waiting for device -

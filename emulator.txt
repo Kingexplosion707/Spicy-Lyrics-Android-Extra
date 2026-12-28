@@ -1,0 +1,58 @@
+INFO         |   androidboot.qemu.avd_name=look
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=7466b5c28e6a3e1427b22ed2c317c6c7066294bde838d4d5243cce5d37992bd5
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6848
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7efdde801000 as it is in the protected range from 0x7efcde800000 to 0x7efddea00000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3004/jwks/427fb65b-a1d2-4a8d-a2f8-c3392615202e/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3004/jwks/427fb65b-a1d2-4a8d-a2f8-c3392615202e for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3004.ini
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 45172 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Failed to find ColorBuffer: 119
+ERROR        | Failed to bind to texture: invalid color buffer.
+               total        used        free      shared  buff/cache   available
+Mem:           15983         982       12267          50        3128       15000
+Swap:           3071           0        3071
+[   10.316033] audit: type=1400 audit(1798501149.517:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1093 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   10.324911] ephemeral0: Can't lookup blockdev
+[   10.759750] block nvme0n1: No UUID available providing old NGUID
+[   10.788371] loop0: detected capacity change from 0 to 8
+[   11.021867] NET: Registered PF_QIPCRTR protocol family
+[   11.093625] audit: type=1400 audit(1798501150.295:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1258 comm="apparmor_parser"
+[   11.853934] audit: type=1400 audit(1798501151.055:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1449 comm="apparmor_parser"
+[   12.126654] Initializing XFRM netlink socket
+[   12.142849] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.250887] systemd-fstab-generator[1707]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.526675] systemd-fstab-generator[1842]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.779830] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k SS
+[   48.956809] hv_balloon: Max. dynamic memory size: 16384 MB
+[   76.487058] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  368.997884] kvm: kvm [3004]: vcpu0, guest rIP: 0xffffffff89809cbd Unhandled WRMSR(0xc0010007) = 0xffff
