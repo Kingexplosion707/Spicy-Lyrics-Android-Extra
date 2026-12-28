@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -77,6 +78,12 @@ fun ShadeScreen(
     CompositionLocalProvider(LocalShadeLook provides look) {
         Box(
             modifier.fillMaxSize()
+                // Sees every finger without taking any, so nothing dragged is ever left half way.
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) if (awaitPointerEvent(PointerEventPass.Final).changes.none { it.pressed }) actions.fingersLeft()
+                    }
+                }
                 .pointerInput(Unit) { detectTapGestures { if (model.sheet != null) model.sheet = null else actions.close() } },
         ) {
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) {
@@ -280,7 +287,9 @@ private fun Over(model: ShadeModel, actions: ShadeActions, insets: ShadeInsets) 
             ) {
                 Words(shown[0], Modifier.weight(1f, fill = false).padding(vertical = 7.dp), size = 14.sp, lines = 3)
                 Gap(10.dp)
+                val button = model.messageButton
                 if (model.undo != null) Pill("Undo", on = true) { actions.haptic(ShadeHaptic.Tap); actions.undoDismiss() }
+                else if (button != null) Pill(button, on = true) { actions.haptic(ShadeHaptic.Tap); actions.pressMessage() }
             }
         }
     }

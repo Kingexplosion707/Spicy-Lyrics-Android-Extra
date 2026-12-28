@@ -97,7 +97,7 @@ internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifi
                             detectDragGestures(
                                 onDragStart = { dragged = place.id; drag = Offset.Zero; actions.haptic(ShadeHaptic.Long) },
                                 onDragEnd = { dragged = null; drag = Offset.Zero; actions.saveTiles(tiles) },
-                                onDragCancel = { dragged = null; drag = Offset.Zero },
+                                onDragCancel = { dragged = null; drag = Offset.Zero; tiles = model.tiles },
                             ) { change, by ->
                                 change.consume()
                                 drag += by

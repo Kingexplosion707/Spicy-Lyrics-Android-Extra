@@ -117,6 +117,8 @@ class ShadeModel {
 
     /** A short line at the bottom: why something didn't work. */
     var message by mutableStateOf<String?>(null)
+    /** What can be done about it, on a button beside the line. */
+    var messageButton by mutableStateOf<String?>(null)
 
     // Where in the panel the user is; reset as it closes.
     var editing by mutableStateOf(false)
@@ -133,6 +135,7 @@ class ShadeModel {
         sheet = null
         showHistory = false
         message = null
+        messageButton = null
         only = null
     }
 }
@@ -207,6 +210,10 @@ interface ShadeActions {
     fun power() = Unit
     fun lock() = Unit
     fun haptic(kind: ShadeHaptic) = Unit
+    /** The button beside [ShadeModel.message]. */
+    fun pressMessage() = Unit
+    /** Every finger has left the panel. */
+    fun fingersLeft() = Unit
 }
 
 enum class ShadeHaptic { Tick, Tap, On, Off, Long, Edge }

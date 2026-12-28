@@ -6,6 +6,8 @@ import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSorter
 import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.system.Keepout
+import com.tx24.spicyplayer.shade.tiles.PhoneTiles
+import com.tx24.spicyplayer.shade.tiles.TileFace
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.tiles.TileSize
@@ -96,6 +98,55 @@ class ShadeTest {
         assertEquals(tiles, TileLayout.parse(TileLayout.store(tiles)))
         assertEquals(listOf("Internet"), TileLayout.parse("Internet:W,Teleport:S,Internet:S").map { it.id })
         assertEquals(TileLayout.Default, TileLayout.parse(""))
+    }
+
+    @Test fun `other apps' tiles are read from Android's own panel`() {
+        // As Android 17 prints them.
+        fun line(kind: String, spec: String, second: String, state: Int) =
+            "    CustomTile:    QSTile\$$kind[spec=$spec,icon=null,label=Some tile,secondaryLabel=$second,contentDescription=Some tile,stateDescription=null,disabledByPolicy=false,state=$state,sideViewCustomDrawable=null]"
+        val faces = PhoneTiles.read(
+            listOf(
+                line("BooleanState", "custom(com.example/com.example.tiles.One)", "On", 2),
+                line("State", "custom(com.other/.Two)", "null", 1),
+                line("State", "custom(com.gone/com.gone.Three)", "", 0),
+                line("State", "wifi", "Home", 2),
+            ).joinToString("\n"),
+        )
+        assertEquals(TileFace(on = true, detail = "On"), faces["com.example/.tiles.One"])
+        assertEquals(TileFace(), faces["com.other/.Two"])
+        assertTrue(faces.getValue("com.gone/.Three").missing)
+        assertEquals(3, faces.size)
+    }
+
+    @Test fun `a blocked camera doesn't make the microphone look blocked`() {
+        fun dump(mic: Int, camera: Int) = """
+            SENSOR PRIVACY MANAGER STATE (dumpsys sensor_privacy)
+            {
+              storage_implementation=com.android.server.sensorprivacy.SensorPrivacyStateControllerImpl
+              users={
+                user_id=0
+                sensors=[
+                  { sensor=1 toggles={ toggle_type=1 state_type=$mic last_change=102537 } }
+                  { sensor=2 toggles={ toggle_type=1 state_type=$camera last_change=102520 } }
+                ]
+              }
+            }
+        """
+        assertEquals(setOf(2), PhoneTiles.blockedSensors(dump(mic = 2, camera = 1)))
+        assertEquals(setOf(1), PhoneTiles.blockedSensors(dump(mic = 1, camera = 2)))
+        assertEquals(setOf(1, 2), PhoneTiles.blockedSensors(dump(mic = 1, camera = 1)))
+        assertEquals(emptySet<Int>(), PhoneTiles.blockedSensors("SENSOR PRIVACY MANAGER STATE (dumpsys sensor_privacy)\n{\n}"))
+    }
+
+    @Test fun `a bundle's header goes with the last of its bundle`() {
+        val header = note("h", "chat") { it.copy(group = "g", summary = true) }
+        val one = note("1", "chat") { it.copy(group = "g") }
+        val two = note("2", "chat") { it.copy(group = "g") }
+        val other = note("3", "mail")
+        val all = listOf(header, one, two, other)
+        assertEquals(listOf("h", "2", "3"), NoteSorter.without(all, setOf("1")).map { it.key })
+        assertEquals(listOf("3"), NoteSorter.without(all, setOf("1", "2")).map { it.key })
+        assertEquals(all, NoteSorter.without(all, emptySet()))
     }
 
     @Test fun `parts keep their order, and one a stored setting misses comes back`() {
