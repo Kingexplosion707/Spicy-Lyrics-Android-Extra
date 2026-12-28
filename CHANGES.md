@@ -62,6 +62,8 @@ Modified by Behnoud.
 - Fixed: covers from Windows players weren't read (`media-sessions.ps1`).
 
 ### Always-on display (`aod/`)
+- Fixed: the pill of a notification coming in sat on the camera, under its light ring and whatever else is drawn there, with the clock showing through it. It now drops in below the camera, solid, and what's behind it darkens while it's there.
+- Fixed: a notification posted again with nothing new to say (a system notice, a download) came in again each time, and so did ones Android keeps silent. The pill also has an icon when the app's own can't be read, and keeps its words as it fades out.
 - **Off in a pocket** and **off face down** (on by default), and **off lying on its back** (off by default): the display goes dark and lets the screen turn off, and comes back by itself once the phone is out or turned over (the proximity and gravity sensors run only while the screen is off and it's waiting, for half an hour at most).
 - Smarter auto brightness: opens at the light it last settled on, brightens within a second when the light rises, dims only after the room has stayed darker for a few seconds (a hand over the sensor or a passing shadow no longer dims it), ignores small flickers, and while saving battery never goes past 60%.
 - The lyrics, time and song on black over the lock screen when the screen turns off, with burn-in shift, dim levels, optional Canvas background and playback controls.
