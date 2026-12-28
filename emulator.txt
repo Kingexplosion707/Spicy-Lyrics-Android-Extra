@@ -1,0 +1,59 @@
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGVRwEWTh0EZjqrDwHQW/ouxdD5zyvFGhKPrwcosR3jTC22l6AfT5TmoMFe9cgTatl/swQqIZMmQuLjEGtdP6uJIq5VLnv9GS58uuLYx1DMdC5z57TNX/oSy8jlA44OAekSwZ/7hwAKcA9n3Xwj9TE82Gw50Fy0DI1OnEV4Z/JdgRVM0lJbYgYIMYffTcpZePTPYY5+qTSMozIE79NXlsPPBSd7VKEGQwn/jCuZrgkgP7U0E/cJT4Bh6GHwn37CeOBWgu980nLzSKffsKDT1YIm3KyHz5EdCcjdqx/ze8qB9DJqimPRo8cLNNw+D058AiHePYv5rtwzr9RlevjefoBE0DHrDJ7sXeaubp6agtFBXOiVAkqUzME0ZUBpvFqCmps0UaTJrm2nLcVaKBxdQC5OTEKyB8TBKWA9A85CFcS2yeqUnzEsJQwVR1znBWseSOwhOsorJdPiVNm4OHDR47jbEhirV3WakwxDC+skBS/jgI9LFitupqX0OyhrA1DFR98ynDkSh0wp4yhqGFlup5p8wAWAEAzeaksVspCTQfvXAuhV7sQIxbajgLZfEsGuJwQs3zly9/CxnvxdZRZNvH8sdehPxipme/gVFlxYqu7llL1xh/D2IQJrbvZ6Ae46GVdsByqWKtDiHZ8oAJmFCjKLY9Wi9oANGLvC2B+8Y1fag41aBEgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=look
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=7466b5c28e6a3e1427b22ed2c317c6c7066294bde838d4d5243cce5d37992bd5
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6848
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7ff7be201000 as it is in the protected range from 0x7ff6be200000 to 0x7ff7be400000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3228/jwks/e7452d14-aaf4-4230-a617-7354f675784b/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3228/jwks/e7452d14-aaf4-4230-a617-7354f675784b for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3228.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 51725 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+3228 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-he
+               total        used        free      shared  buff/cache   available
+Mem:           15983        5932         198          49       10246       10050
+Swap:           3071           0        3071
+[   59.692332] pci 8bae:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at 8bae:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   59.701783] pci_bus 8bae:00: busn_res: [bus 00-ff] end is updated to 00
+[   59.701802] pci 8bae:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   60.001395] mlx5_core 8bae:00:02.0: enabling device (0000 -> 0002)
+[   60.005066] mlx5_core 8bae:00:02.0: firmware version: 14.30.5032
+[   60.143017] mlx5_core 8bae:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   60.238639] hv_netvsc 6045bd49-ec4a-6045-bd49-ec4a6045bd49 eth0: VF registering: eth1
+[   60.238937] mlx5_core 8bae:00:02.0 eth1: joined to eth0
+[   60.239995] mlx5_core 8bae:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   60.277649] mlx5_core 8bae:00:02.0 enP35758s1: renamed from eth1
+[   60.408561] mlx5_core 8bae:00:02.0 enP35758s1: Link up
+[   60.436780] hv_netvsc 6045bd49-ec4a-6045-bd49-ec4a6045bd49 eth0: Data path switched to VF: enP35758s1
+[   60.441277] MACsec IEEE 802.1AE
+[   73.543480] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  391.057283] kvm: kvm [3228]: vcpu0, guest rIP: 0xffffffffa4609cbd Unhandled WRMSR(0xc0010007) = 0xffff
