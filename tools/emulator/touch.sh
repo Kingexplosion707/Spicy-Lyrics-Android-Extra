@@ -28,9 +28,11 @@ note "status bar gestures"
 demo --es do set --es shadeBarSwipe Volume --es shadeBarDouble PlayPause; sleep 1
 q media "cmd media_session volume --stream 3 --get"; sw 300 40 800 40 300; sleep 1; q media "cmd media_session volume --stream 3 --get"
 adb shell "input tap 360 24; input tap 360 24"; sleep 1.5
-note "sideways screen"; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3; pull 1500 260; pic 67-landscape; ours; closeit; adb shell settings put system user_rotation 0; sleep 2
-note "full screen app: the bar is hidden, the first swipe brings the bar"
-adb shell cmd statusbar collapse
-note "settings pages"
-adb shell am start -W -n $P/com.tx24.spicyplayer.MainActivity | grep -i time; sleep 2; pull; tap "Control centre settings" 50 3; pic 70-settings; for i in 1 2 3; do sw 540 1900 540 700 400; sleep 1; done; pic 71-settings-end
+note "follows the finger: half way, then let go below the middle, then flicked back up"
+sleep 1; M="adb shell input motionevent"; $M DOWN 480 18; for y in 40 70 110 160 200 230; do $M MOVE 480 $y; done; sleep 1; pic 66-following; ours; $M UP 480 230; sleep 2; echo "let go at 45%: $(ours)"; closeit
+note "settings from the panel"
+pull; for i in 1 2 3 4; do sw 540 2000 540 500 300; sleep 1; done; pic 69-footer; tap "Control centre settings" 50 5; pic 70-settings; sw 540 1900 540 700 400; sleep 1.5; pic 71-settings-end
+for t in "Look" "Layout" "Notifications and gestures"; do sw 540 700 540 1500 300; sleep 1; pic 72-x; done
+note "sideways screen, in an app that turns"
+adb shell am start -a android.settings.SETTINGS > /dev/null; sleep 4; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; sw 1800 30 1800 1000 260; sleep 3; pic 67-landscape; ours; closeit; adb shell settings put system user_rotation 0; sleep 3; pull; ours; pic 68-back-upright; closeit
 logs touch-log
