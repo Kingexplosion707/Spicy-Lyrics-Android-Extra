@@ -33,5 +33,6 @@ internal fun WallpaperEdge(ui: WallpaperUi, prefs: SharedPreferences, positionMs
         cover = ui.cover,
         wordTimes = rememberWordTimes(ui.lyrics),
         positionMs = positionMs,
+        stoppedAtMs = { ui.stoppedAtMs },
     )
 }

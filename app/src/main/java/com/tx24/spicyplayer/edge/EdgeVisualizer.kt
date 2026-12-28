@@ -100,12 +100,15 @@ internal fun EdgeVisualizer(
     maxFrameRate: Float = 60f,
     /** Moves it in from the edge this many pixels more, so it doesn't rest on the same ones. */
     drift: () -> Float = { 0f },
+    /** When (uptime) [playing] last ended, where this isn't drawn all the time: a fade whose time has passed is over, not still to come. */
+    stoppedAtMs: () -> Long = { Long.MAX_VALUE },
     /** The settings' small preview: sizes shrink to its width, and it isn't the phone's own screen. */
     preview: Boolean = false,
 ) {
     val presence = remember { Animatable(0f) }
     LaunchedEffect(playing) {
-        presence.animateTo(if (playing) 1f else 0f, tween(if (playing) FADE_IN_MS else EDGE_FADE_OUT_MS))
+        if (!playing && android.os.SystemClock.uptimeMillis() - EDGE_FADE_OUT_MS > stoppedAtMs()) presence.snapTo(0f)
+        else presence.animateTo(if (playing) 1f else 0f, tween(if (playing) FADE_IN_MS else EDGE_FADE_OUT_MS))
     }
     val gone by remember { derivedStateOf { presence.value < 0.004f } }
     if (gone && !playing) return
