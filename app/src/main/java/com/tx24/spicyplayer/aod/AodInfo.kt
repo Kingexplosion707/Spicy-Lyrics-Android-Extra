@@ -355,7 +355,7 @@ internal fun AodArrival(
                 val end = top.toPx() + pillHeight + ARRIVAL_SHADE_FADE.toPx()
                 drawRect(
                     Brush.verticalGradient(0f to Color.Black, 1f - ARRIVAL_SHADE_FADE.toPx() / end to Color.Black, 1f to Color.Transparent, endY = end),
-                    size = androidx.compose.ui.geometry.Size(size.width, end), alpha = shade * 0.92f,
+                    size = androidx.compose.ui.geometry.Size(size.width, end), alpha = shade,
                 )
             }
             val a = glow.value
