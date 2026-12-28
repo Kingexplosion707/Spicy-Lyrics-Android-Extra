@@ -1,0 +1,15 @@
+12-28 23:06:11.608 I/ShadeLog( 3028): settleClosed
+12-28 23:06:12.561 I/ShadeLog( 3028): gone
+12-28 23:06:12.704 I/ShadeLog( 3028): look shade=false bar=true open=false 4:Spicy Lyrics status bar:648x82@0, 3:null:648x82@0, 1:Home:648x1440@0
+12-28 23:06:19.163 I/ShadeLog( 3028): look shade=false bar=true open=false 4:Spicy Lyrics status bar:648x82@0, 3:null:648x100@0, 1:Home:648x1440@0
+12-28 23:06:20.650 I/ShadeLog( 3028): look shade=true bar=true open=false 4:Spicy Lyrics status bar:648x82@0, 3:null:648x1440@0
+12-28 23:06:20.651 I/ShadeLog( 3028): appear
+12-28 23:06:20.654 I/ShadeLog( 3028): settleOpen
+12-28 23:06:20.960 I/ShadeLog( 3028): strip flags touchable=false
+12-28 23:06:20.960 I/ShadeLog( 3028): look shade=false bar=false open=true 4:Spicy Lyrics status bar:648x82@0, 3:null:648x1440@0
+12-28 23:06:21.274 I/ShadeLog( 3028): look shade=false bar=false open=true 4:Spicy Lyrics control centre:648x1440@0, 4:Spicy Lyrics status bar:648x82@0, 3:null:648x1440@0
+12-28 23:06:21.868 I/ShadeLog( 3028): look shade=false bar=false open=true 4:Spicy Lyrics control centre:648x1440@0, 3:null:648x1440@0
+12-28 23:06:22.869 I/ShadeLog( 3028): strip flags touchable=true
+12-28 23:06:22.870 I/ShadeLog( 3028): look shade=false bar=true open=true 4:Spicy Lyrics control centre:648x1440@0, 3:null:648x82@0, 1:Home:648x1440@0
+12-28 23:06:23.392 I/ShadeLog( 3028): look shade=false bar=true open=true 4:Spicy Lyrics control centre:648x1440@0, 4:Spicy Lyrics status bar:648x82@0, 3:null:648x82@0, 1:Home:648x1440@0
+12-28 23:06:23.835 I/ShadeLog( 3028): look shade=false bar=true open=true 4:Spicy Lyrics control centre:648x1440@0, 4:Spicy Lyrics status bar:648x82@0, 3:null:648x82@0, 1:Home:648x1440@0

@@ -1,0 +1,4 @@
+[23:05:12] home swipe 1
+[23:05:35] command 1
+[23:05:56] home swipe 2
+[23:06:18] command 2
