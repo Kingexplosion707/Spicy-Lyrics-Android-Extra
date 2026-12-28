@@ -57,7 +57,7 @@ internal object ShadeColors {
 
     /** A cover's main colour. */
     fun ofCover(cover: Bitmap): Color? = runCatching {
-        val small = Bitmap.createScaledBitmap(cover, 32, 32, true).let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it }
+        val small = Bitmap.createScaledBitmap(cover, 32, 32, true).let { if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it }
         val pixels = IntArray(32 * 32)
         small.getPixels(pixels, 0, 32, 0, 0, 32, 32)
         Color(CoverColors.mainColor(pixels))

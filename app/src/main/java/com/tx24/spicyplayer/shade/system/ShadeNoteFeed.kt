@@ -125,7 +125,7 @@ internal object ShadeNoteFeed {
             title = title, text = text, longText = long, messages = messages,
             category = n.category,
             appCategory = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { context.packageManager.getApplicationInfo(sbn.packageName, 0).category }.getOrDefault(-1) else -1,
-            conversation = messages.isNotEmpty() && (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || rank?.isConversation == true || n.category == Notification.CATEGORY_MESSAGE),
+            conversation = messages.isNotEmpty() && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || rank?.isConversation == true || n.category == Notification.CATEGORY_MESSAGE),
             group = sbn.groupKey, summary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0,
             postedAtMs = sbn.postTime,
             silent = rank != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && rank.importance in 1..2,
@@ -144,7 +144,7 @@ internal object ShadeNoteFeed {
     private fun art(context: Context, sbn: StatusBarNotification, rank: NotificationListenerService.Ranking?, note: ShadeNote): Art {
         val n = sbn.notification
         val large = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) n.getLargeIcon()?.let { draw(context, it, FACE_PX) } else null
-        val person = if (large == null && note.conversation && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val person = if (large == null && note.conversation && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching {
                 rank?.conversationShortcutInfo?.let { info ->
                     context.getSystemService(android.content.pm.LauncherApps::class.java)?.getShortcutIconDrawable(info, 0)?.toBitmap(FACE_PX, FACE_PX)

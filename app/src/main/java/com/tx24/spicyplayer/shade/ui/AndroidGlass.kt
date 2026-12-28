@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 
 /** [GLASS_SHADER] run by Android's own runtime shaders; one for each piece of glass. */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-internal class AndroidGlass private constructor() : GlassPainter {
+private class AndroidGlass : GlassPainter {
     private val shader = RuntimeShader(GLASS_SHADER)
     private var bitmap: Bitmap? = null
 
@@ -36,10 +36,8 @@ internal class AndroidGlass private constructor() : GlassPainter {
         shader.setFloatUniform("rim", piece.rim.red, piece.rim.green, piece.rim.blue, piece.rim.alpha)
         return ShaderBrush(shader)
     }
-
-    companion object {
-        /** A painter, or null before Android 13 (or if the phone's driver won't take the shader). */
-        fun make(): GlassPainter? =
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) null else runCatching { AndroidGlass() }.getOrNull()
-    }
 }
+
+/** A painter for one piece of glass, or null before Android 13 (or if the phone's driver won't take the shader). */
+internal fun androidGlass(): GlassPainter? =
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) null else runCatching { AndroidGlass() }.getOrNull()

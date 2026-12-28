@@ -68,7 +68,7 @@ internal class ShadeBackdropPicture(private val service: AccessibilityService) {
         if (cover == null || cover.isRecycled) return clear()
         worker.execute {
             runCatching {
-                val plain = if (cover.config == Bitmap.Config.HARDWARE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) cover.copy(Bitmap.Config.ARGB_8888, false) else cover
+                val plain = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && cover.config == Bitmap.Config.HARDWARE) cover.copy(Bitmap.Config.ARGB_8888, false) else cover
                 // Cut to about a phone's shape first, so it isn't squeezed when it's stretched over the screen.
                 val w = (plain.height * 0.46f).toInt().coerceIn(1, plain.width)
                 make(Bitmap.createBitmap(plain, (plain.width - w) / 2, 0, w, plain.height), turn, shrink = (plain.height / 200f).coerceAtLeast(1f))

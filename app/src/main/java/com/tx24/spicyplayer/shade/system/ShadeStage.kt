@@ -21,7 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import com.tx24.spicyplayer.lyrics.LyricsInk
 import com.tx24.spicyplayer.shade.ShadeBackdrop
-import com.tx24.spicyplayer.shade.ui.AndroidGlass
+import com.tx24.spicyplayer.shade.ui.androidGlass
 import com.tx24.spicyplayer.shade.ui.GlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassPainter
@@ -64,7 +64,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
         SideEffect { glass.picture = shade.backdrop.near }
         CompositionLocalProvider(
             LocalGlassBack provides glass,
-            LocalGlassPainter provides AndroidGlass::make,
+            LocalGlassPainter provides ::androidGlass,
             LocalTextStyle provides SpicyType.Body,
         ) {
             ShadeScreen(
