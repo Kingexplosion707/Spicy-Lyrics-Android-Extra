@@ -25,11 +25,11 @@ jobs:
   look:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 32
     strategy:
       fail-fast: false
       matrix:
-        script: [touch, try]
+        script: [tiles]
         image: ["system-images;android-36;google_apis;x86_64", "system-images;android-37.0;google_apis;x86_64"]
     steps:
       - uses: actions/checkout@v7
@@ -48,7 +48,7 @@ jobs:
       - name: Emulator
         run: bash tools/emulator/start.sh "${{ matrix.image }}"
       - name: Try it
-        run: timeout 700 bash tools/emulator/${{ matrix.script }}.sh
+        run: timeout 1080 bash tools/emulator/${{ matrix.script }}.sh
       - name: Keep the results on a branch of their own
         if: always()
         run: |
