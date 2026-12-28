@@ -90,6 +90,8 @@ internal fun PlayerCard(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
             // The glass's own lit edge stays visible around the video.
             val inset = if (look.glass) 1.5.dp else 0.dp
             Box(Modifier.matchParentSize().padding(inset).clip(RoundedCornerShape((look.cardRadius - inset).coerceAtLeast(0.dp)))) {
+                // Dark under the video, so white words read on it while its next loop is still loading.
+                if (canvas) Box(Modifier.fillMaxSize().background(Color(0xFF16161B)))
                 slots.canvas(Modifier.fillMaxSize())
                 if (canvas) Box(
                     Modifier.fillMaxSize().background(
