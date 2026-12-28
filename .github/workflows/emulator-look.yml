@@ -41,7 +41,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Music (Kevin MacLeod, CC BY), as heard across a room
         run: |
-          sudo apt-get install -y -q ffmpeg pulseaudio pulseaudio-utils > /dev/null
+          sudo apt-get update -q > /dev/null; sudo apt-get install -y -q ffmpeg pulseaudio pulseaudio-utils > /dev/null
           mkdir -p music; B=https://raw.githubusercontent.com/librosa/data/main/audio
           curl -fsS "$B/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of_the_Sugar_Plum_Fairy.hq.ogg" -o music/plum.ogg
           curl -fsS "$B/Kevin_MacLeod_-_Vibe_Ace.hq.ogg" -o music/vibe.ogg
