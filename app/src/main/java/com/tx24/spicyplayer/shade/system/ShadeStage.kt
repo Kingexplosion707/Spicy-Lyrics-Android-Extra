@@ -116,7 +116,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
                 isPlaying = live.playing, visible = { controller.model.open }, durationMs = live.track?.durationMs ?: 0L,
                 modifier = Modifier.fillMaxSize(), fontSizeScale = settings.lyricsScale(false) * scale, tint = LyricsInk(ink), motion = false,
                 // Three lines or so: the one being sung in the middle, with next to no fade.
-                focusAnchorFraction = if (scale < 0.7f) 0.62f else 0.46f, maskScale = if (scale < 0.7f) 0.22f else 0.5f,
+                focusAnchorFraction = if (scale < 0.7f) 0.53f else 0.46f, maskScale = if (scale < 0.7f) 0.22f else 0.5f,
             )
         }
     }
