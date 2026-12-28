@@ -1,0 +1,59 @@
+INFO         |   androidboot.qemu.avd_name=look
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=7466b5c28e6a3e1427b22ed2c317c6c7066294bde838d4d5243cce5d37992bd5
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6848
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fddb7e01000 as it is in the protected range from 0x7fdcb7e00000 to 0x7fddb8000000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3104/jwks/97ddbdda-6261-49b0-84e8-e547c99f1133/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3104/jwks/97ddbdda-6261-49b0-84e8-e547c99f1133 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3104.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 41172 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Failed to find ColorBuffer: 211
+ERROR        | Failed to bind to texture: invalid color buffer.
+3104 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-he
+               total        used        free      shared  buff/cache   available
+Mem:           15700        6012         282          49        9789        9688
+Swap:           3071           0        3071
+[   14.428917] ephemeral0: Can't lookup blockdev
+[   14.474445] systemd-fstab-generator[1156]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.055020] ephemeral0: Can't lookup blockdev
+[   15.342718] loop2: detected capacity change from 0 to 8
+[   15.627081] nvme nvme0: using unchecked data buffer
+[   15.968718] NET: Registered PF_QIPCRTR protocol family
+[   19.113129] systemd-fstab-generator[1754]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   19.357358] zram: Added device: zram0
+[   19.370648] zram0: detected capacity change from 0 to 6291456
+[   19.375186] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   21.006380] kauditd_printk_skb: 180 callbacks suppressed
+[   21.006384] audit: type=1400 audit(1798501812.937:192): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1880 comm="apparmor_parser"
+[   21.237201] Initializing XFRM netlink socket
+[   21.251934] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   93.366584] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
