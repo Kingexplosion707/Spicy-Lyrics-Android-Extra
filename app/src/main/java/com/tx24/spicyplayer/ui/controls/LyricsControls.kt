@@ -1216,7 +1216,7 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     var positionMs by remember { mutableLongStateOf(controls.positionMs()) }
     val shownUpdated by rememberUpdatedState(shown)
-    LaunchedEffect(controls.positionMs, controls.isPlaying) {
+    LaunchedEffect(controls.positionMs, controls.isPlaying, controls.durationMs) {
         positionMs = controls.positionMs()
         while (true) {
             if (!controls.isPlaying) {
@@ -1228,7 +1228,8 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
                 continue
             }
             // Faded out, nobody sees the bar move: a few updates a second keep it close.
-            if (shownUpdated() == 0f) delay(HIDDEN_UPDATE_MS)
+            // Shown, it's read as often as the bar moves a part of a pixel, not every frame.
+            delay(if (shownUpdated() == 0f) HIDDEN_UPDATE_MS else timelineStepMs(controls.durationMs))
             withFrameMillis { positionMs = controls.positionMs() }
         }
     }
@@ -1380,6 +1381,9 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
 }
 
 private const val HIDDEN_UPDATE_MS = 250L
+
+/** How often a timeline of a song [durationMs] long needs drawing to move smoothly: about four times for each pixel of a thousand. */
+internal fun timelineStepMs(durationMs: Long): Long = (durationMs / 4_000L).coerceIn(8L, 100L)
 /** How strongly the chorus shows on the timeline. */
 private const val CHORUS_ALPHA = 0.24f
 private val BAR_HEIGHT = 10.dp

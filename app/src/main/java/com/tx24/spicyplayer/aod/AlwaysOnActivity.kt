@@ -56,6 +56,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.LiveLyrics
+import com.tx24.spicyplayer.ui.components.stretchedBlur
 import com.tx24.spicyplayer.ui.nowplaying.MotionCoverVideo
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
@@ -541,12 +542,13 @@ private const val CANVAS_FAILURES_MAX = 3
 /** How often it looks whether the weather is old enough to fetch again. */
 private const val WEATHER_LOOK_MS = 5 * 60_000L
 private const val EDGE_FRAME_RATE = 30f
+/** The lyrics here draw this many frames a second at most, whatever the screen runs at: it's up for hours. */
+private const val AOD_MAX_FPS = 60f
 
 @Composable
 private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boolean, controls: Boolean, extras: AodExtras, onDismiss: () -> Unit) {
     LyricsFontSetup(settings)
     val context = androidx.compose.ui.platform.LocalContext.current
-    val density = androidx.compose.ui.platform.LocalDensity.current
     var canvasUrl by remember { mutableStateOf<String?>(null) }
     val track0 = live.track
     // How often this song's Canvas wouldn't play (its download cut off, say): it's given another go.
@@ -595,13 +597,12 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
     ) {
         // The Canvas, blurred and darkened under everything, drifting with the same shift.
         canvasUrl?.let { url ->
-            val blur = with(density) { CANVAS_BLUR_PX.toDp() }
             val bg = Modifier.fillMaxSize().offset { shift }.graphicsLayer { scaleX = 1.06f; scaleY = 1.06f }
             MotionCoverVideo(
                 url = url,
                 visible = true,
                 onFailed = { canvasUrl = null; canvasFailures++ },
-                modifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) bg.blur(blur, BlurredEdgeTreatment.Rectangle) else bg,
+                modifier = bg.stretchedBlur(CANVAS_BLUR_PX),
                 cropFromTop = 0.5f,
             )
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = CANVAS_VEIL)))
@@ -842,6 +843,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AodLyrics(live: LiveL
                     durationMs = Long.MAX_VALUE / 4,
                     modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = transition.outgoingAlpha() },
                     focusAnchorFraction = 0.35f,
+                    maxFrameRate = AOD_MAX_FPS,
                     tint = tint,
                 )
             }
@@ -857,6 +859,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AodLyrics(live: LiveL
                     durationMs = track.durationMs,
                     modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = transition.incomingAlpha() },
                     focusAnchorFraction = 0.35f,
+                    maxFrameRate = AOD_MAX_FPS,
                     tint = tint,
                 )
             }

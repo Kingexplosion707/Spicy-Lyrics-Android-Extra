@@ -3,12 +3,15 @@ package com.tx24.spicyplayer.ui.settings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AlignHorizontalLeft
 import androidx.compose.material.icons.rounded.AlignHorizontalRight
+import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.runtime.Composable
+import com.tx24.spicyplayer.overlay.BarMotion
 import com.tx24.spicyplayer.overlay.BarSide
 import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SpicyBipolarSlider
@@ -38,6 +41,22 @@ internal fun StatusBarLyricsContent(settings: AppSettings) {
             onChange = { settings.overlayBarSide = BarSide.valueOf(it) },
         )
     }
+    SettingRow(
+        label = "Line animation",
+        description = settings.overlayBarMotion.description,
+        icon = Icons.Rounded.Animation,
+    ) {
+        SpicySelect(
+            value = settings.overlayBarMotion.name,
+            options = BarMotion.entries.map { it.name },
+            labels = BarMotion.entries.map { it.label },
+            onChange = { settings.overlayBarMotion = BarMotion.valueOf(it) },
+        )
+    }
+    if (settings.overlayBarMotion != BarMotion.Off) BarSlider(
+        "Animation length", "Quick lines cut it short.",
+        Icons.Rounded.Timer, settings.overlayBarMotionMs, BAR_MOTION_MS, BAR_MOTION_MS_DEFAULT, "ms",
+    ) { settings.overlayBarMotionMs = it }
     BarSlider(
         "Left edge", "How far in from the left of the screen the lyrics start.",
         Icons.Rounded.AlignHorizontalLeft, settings.overlayBarStart, BAR_EDGES, 20, "dp",
@@ -72,6 +91,6 @@ private fun BarSlider(
     value: Int, range: IntRange, default: Int, unit: String, onChange: (Int) -> Unit,
 ) {
     SettingRow(label = label, description = description, icon = icon, stacked = true) {
-        SpicyBipolarSlider(value = value, range = range, step = if (unit == "%") 5 else 2, onValueChange = onChange, default = default, unit = unit)
+        SpicyBipolarSlider(value = value, range = range, step = when (unit) { "%" -> 5; "ms" -> 50; else -> 2 }, onValueChange = onChange, default = default, unit = unit)
     }
 }

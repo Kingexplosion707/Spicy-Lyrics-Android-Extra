@@ -114,6 +114,8 @@ internal fun IslandLyricsView(
                 clock.longValue = live.positionMs()
             } else {
                 withFrameMillis { clock.longValue = live.positionMs() }
+                // About 60 a second, on a faster screen too.
+                delay(10L)
             }
         }
     }

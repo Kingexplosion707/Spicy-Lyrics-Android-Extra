@@ -23,6 +23,17 @@ object HeaderMarquee {
         return if (pass % 2L == 0L) forward else 1f - forward
     }
 
+    /** How long the text stays put from [elapsedMs] on: it waits at either end; 0 while it slides. */
+    fun stillMs(elapsedMs: Long): Long {
+        val local = elapsedMs.coerceAtLeast(0L) % PASS_MS
+        val wait = PASS_MS / 10
+        return when {
+            local < wait -> wait - local
+            local >= PASS_MS - wait -> PASS_MS - local + wait
+            else -> 0L
+        }
+    }
+
     /**
      * Horizontal shift of the scrolling span: `translateX(min(-100% + 100cqw, 0px) * phase)`,
      * where 100% is the span's own width and 100cqw the text block's width.

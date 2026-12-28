@@ -4,9 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.key
@@ -31,6 +28,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import com.tx24.spicyplayer.ui.components.stretchedBlur
 import com.tx24.spicyplayer.ui.nowplaying.STAGE_FADE_MS
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
@@ -70,8 +68,7 @@ fun CanvasBackdrop(url: String, blur: Int, onFailed: () -> Unit, modifier: Modif
     val scope = rememberCoroutineScope()
     var pageWidth by remember { mutableStateOf(0) }
     // Towards 100% it softens and zooms like the glow, so the last step to it is barely a change.
-    val radius = with(LocalDensity.current) { (glowBlurRadiusPx(pageWidth) * share).toDp() }
-    Box(modifier.onSizeChanged { pageWidth = it.width }.blur(radius, BlurredEdgeTreatment.Rectangle)) {
+    Box(modifier.onSizeChanged { pageWidth = it.width }.stretchedBlur(glowBlurRadiusPx(pageWidth) * share)) {
       Box(Modifier.fillMaxSize().graphicsLayer {
           val zoom = 1f + (AmbientImage.OVERSCAN - 1f) * share
           scaleX = zoom

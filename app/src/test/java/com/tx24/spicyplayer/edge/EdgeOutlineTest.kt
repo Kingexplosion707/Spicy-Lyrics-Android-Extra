@@ -69,4 +69,12 @@ class EdgeOutlineTest {
         }
         assertTrue(held > 3)
     }
+
+    @Test
+    fun `it is one rounded rectangle where the corners are alike`() {
+        val alike = EdgeOutline(1080f, 2424f, 4f, FloatArray(4) { 120f }, 288)
+        assertEquals(116f, alike.radius!!, 0.01f)
+        assertEquals(EdgeRect(4f, 4f, 1076f, 2420f), alike.bounds)
+        assertEquals(null, EdgeOutline(1080f, 2424f, 4f, floatArrayOf(120f, 120f, 60f, 60f), 288).radius)
+    }
 }

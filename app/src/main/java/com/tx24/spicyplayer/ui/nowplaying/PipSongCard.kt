@@ -9,6 +9,9 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import com.tx24.spicyplayer.ui.controls.timelineStepMs
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.Canvas
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -126,10 +129,11 @@ internal fun PipDock(
     val coverArt = if (cover) rememberSessionArtwork(artwork, artworkUri, maxDimension = PIP_DOCK_ARTWORK_PX, hasSession = hasSession) else null
     // Ticks while playing; paused, the timeline holds still.
     var now by remember { mutableLongStateOf(positionMs()) }
-    LaunchedEffect(isPlaying) {
+    LaunchedEffect(isPlaying, durationMs) {
         now = positionMs()
         while (isPlaying) {
             withFrameMillis { now = positionMs() }
+            delay(timelineStepMs(durationMs))
         }
     }
     BoxWithConstraints(
@@ -161,15 +165,17 @@ internal fun PipDock(
                     )
                 }
             }
-            val progress = if (durationMs > 0) (now.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
             Canvas(Modifier.fillMaxWidth().padding(top = (sp * 0.6f).dp).height((sp * 0.28f).dp.coerceAtLeast(3.dp))) {
+                // Read here, so the bar moving only redraws it.
+                val progress = if (durationMs > 0) (now.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
                 val radius = CornerRadius(size.height / 2f)
                 drawRoundRect(Color.White.copy(alpha = 0.25f), cornerRadius = radius)
                 drawRoundRect(Color.White.copy(alpha = 0.9f), size = size.copy(width = size.width * progress), cornerRadius = radius)
             }
             Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 val timeStyle = SpicyType.Caption.copy(fontSize = (sp * 0.6f).sp, color = SpicyColors.TextSecondary, fontWeight = FontWeight.Medium)
-                Text(clock(now), style = timeStyle)
+                val elapsed by remember { derivedStateOf { clock(now) } }
+                Text(elapsed, style = timeStyle)
                 credit?.let {
                     MiniCreditLine(it, timeStyle, SpicyColors.TextSecondary, Modifier.weight(1f).padding(horizontal = 6.dp))
                 }
