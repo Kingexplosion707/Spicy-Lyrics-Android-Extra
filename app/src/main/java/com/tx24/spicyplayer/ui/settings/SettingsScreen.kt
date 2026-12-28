@@ -190,6 +190,7 @@ internal enum class SettingsPage(
     BatterySaver("Battery saver", parent = Device),
     StatusBarLyrics("Status bar lyrics", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
+    ScreenEdge("Screen edge visualizer", parent = Device),
     Stats("Listening stats"),
     SavedLines("Saved lines"),
     Advanced("Advanced"),
@@ -576,6 +577,7 @@ private fun PageContent(
         SettingsPage.BatterySaver -> BatterySaverContent(settings)
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
+        SettingsPage.ScreenEdge -> EdgeContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
         SettingsPage.SavedLines -> SavedLinesContent()
         SettingsPage.Advanced -> AdvancedContent(state, viewModel, updater, settings)
@@ -675,6 +677,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 7)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
+        SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 13)
         SettingsPage.Stats -> SettingsSkeleton(rows = 8)
         SettingsPage.SavedLines -> SettingsSkeleton(rows = 5)
         SettingsPage.Advanced -> SettingsSkeleton(rows = 10)

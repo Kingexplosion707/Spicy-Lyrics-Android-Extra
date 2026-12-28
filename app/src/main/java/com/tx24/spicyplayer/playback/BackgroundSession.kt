@@ -69,6 +69,11 @@ internal class BackgroundSession(context: Context) {
         shared.leave(this)
     }
 
+    companion object {
+        /** The app's access to the players just came on (or back): what follows them and couldn't, connects now. */
+        fun accessGranted() = SessionCore.accessGranted()
+    }
+
     internal fun deliverTrack(track: Track?) { onTrack?.invoke(track) }
     internal fun deliverPlaying(playing: Boolean) { onPlayingChanged?.invoke(playing) }
 
@@ -337,6 +342,11 @@ private class SessionCore(private val app: Context) {
         clock.reset(SystemClock.elapsedRealtime())
         track = null
         toldPlaying = false
+    }
+
+    /** Follows the players if it couldn't before: whoever joined hears what plays. */
+    private fun connectIfNot() {
+        if (sessionManager == null && listeners.isNotEmpty()) connect()
     }
 
     /** Listens for the players' sessions, or clears the song when access isn't granted. */
@@ -631,6 +641,8 @@ private class SessionCore(private val app: Context) {
         /** The follower while anyone has joined (it holds only the application context). Main thread. */
         @android.annotation.SuppressLint("StaticFieldLeak")
         private var shared: SessionCore? = null
+
+        fun accessGranted() { shared?.connectIfNot() }
 
         fun obtain(context: Context): SessionCore =
             shared ?: SessionCore(context.applicationContext).also { shared = it }

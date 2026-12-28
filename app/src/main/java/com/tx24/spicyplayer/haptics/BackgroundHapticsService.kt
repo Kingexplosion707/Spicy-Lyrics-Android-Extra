@@ -333,18 +333,21 @@ class BackgroundHapticsService : Service() {
         const val ACTION_START = "com.tx24.spicyplayer.haptics.START"
         const val ACTION_STOP = "com.tx24.spicyplayer.haptics.STOP"
 
-        /** Starts the service while the background haptics are on, stops it when they are off. */
-        fun sync(context: Context) {
+        /** Starts the service while the background haptics are on, stops it when they are off; false when Android wouldn't let it start from here. */
+        fun sync(context: Context): Boolean {
             val prefs = context.getSharedPreferences("ui", Context.MODE_PRIVATE)
             val on = prefs.getBoolean("musicHaptics", false) &&
                 prefs.getBoolean("backgroundMusicHaptics", true)
-            if (on) {
-                ContextCompat.startForegroundService(
-                    context,
-                    Intent(context, BackgroundHapticsService::class.java).setAction(ACTION_START),
-                )
+            return if (on) {
+                runCatching {
+                    ContextCompat.startForegroundService(
+                        context,
+                        Intent(context, BackgroundHapticsService::class.java).setAction(ACTION_START),
+                    )
+                }.isSuccess
             } else {
                 context.stopService(Intent(context, BackgroundHapticsService::class.java))
+                true
             }
         }
     }

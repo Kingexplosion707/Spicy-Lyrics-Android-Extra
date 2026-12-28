@@ -75,6 +75,32 @@ internal class BackgroundLyrics(context: Context) {
     }
 
     /**
+     * [lookUp], for what stays up while the song plays: a failure (the network asleep with the
+     * screen just off, a source down for a moment) is told to [onFailed] once and asked again a
+     * few times, ever further apart, until something answers. The caller cancels it with the song.
+     */
+    suspend fun lookUpUntilAnswered(
+        request: LyricsLookupRequest, romanize: Boolean, manualSpotifyId: String? = null, onFailed: suspend () -> Unit,
+    ): Result {
+        for ((failures, wait) in RETRY_AFTER_MS.withIndex()) {
+            val answer = lookUpOrFail(request, romanize, manualSpotifyId)
+            if (answer !is Result.Failed) return answer
+            if (failures == 0) onFailed()
+            delay(wait)
+        }
+        return lookUpOrFail(request, romanize, manualSpotifyId)
+    }
+
+    private suspend fun lookUpOrFail(request: LyricsLookupRequest, romanize: Boolean, manualSpotifyId: String?): Result =
+        try {
+            lookUp(request, romanize, manualSpotifyId)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            Result.Failed
+        }
+
+    /**
      * Finds and renders the songs coming up next ([upcoming], from the player's queue) one at a
      * time while the current song plays, so each is ready the moment it starts: the song change
      * then costs no lookup and no parsing on the phone. A new call stops the last one.
@@ -164,6 +190,8 @@ internal class BackgroundLyrics(context: Context) {
         const val SHARED_FOR_MS = 5 * 60_000L
         const val SHARED_MAX = 12
         const val AHEAD_MAX = 4
+        /** How long after each failed lookup the next one comes. */
+        val RETRY_AFTER_MS = longArrayOf(4_000L, 12_000L, 30_000L, 60_000L)
         const val AHEAD_START_DELAY_MS = 8_000L
     }
 }

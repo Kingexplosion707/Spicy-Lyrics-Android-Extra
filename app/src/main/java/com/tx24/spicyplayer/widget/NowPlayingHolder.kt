@@ -463,9 +463,11 @@ internal object NowPlayingHolder {
         val manual = manualSpotifyId
         lookupJob?.cancel()
         lookupJob = scope?.launch {
-            val result = runCatching { lookup.lookUp(request, romanize, manual) }.getOrElse { error ->
-                if (error is kotlinx.coroutines.CancellationException) throw error
-                BackgroundLyrics.Result.Failed
+            val result = lookup.lookUpUntilAnswered(request, romanize, manual) {
+                if (songKey == key && leads.isEmpty()) {
+                    notice = LOOKUP_FAILED
+                    show()
+                }
             }
             if (songKey != key || leads.isNotEmpty()) return@launch
             when (result) {

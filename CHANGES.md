@@ -19,11 +19,22 @@ Modified by Behnoud.
 - Fixed (December 2026): the Canvas and animated cover stood still, here and on the always-on display, until the app was opened. The app's word that the music was paused outlived its screen; the wallpaper and display now go by what they hear from the player themselves (`MusicPause`). A Canvas that couldn't be looked up with the screen just off is asked for again.
 - Fixed (December 2026): the unlock animations froze or never played, most often with the music paused or after the always-on display. Every unlock now plays from the locked look to the usual one, whatever order Android tells of it in (`UnlockTracker`), and a little slower so it outlasts the lock screen's own.
 
+### Reliability (December 2026)
+- Lyrics that couldn't be looked up at a song's start (no network for a moment, a source down) are asked for again a few times while it plays, on the wallpaper, overlay, always-on display, lyrics notification and widget; before, they stayed missing until the next song.
+- The wallpaper, overlay and always-on display connect to the players as soon as Android gives the app access, after a restart or an update too, not only once something else starts them.
+- The updater looks for a new version each time the app comes to the front (at most every six hours), not only when it starts afresh, and a check that couldn't reach GitHub no longer counts as one.
+- The always-on display keeps its weather and next alarm current while it stays up; the wallpaper's own settings page scrolls; a sleep timer set just as the last one ends isn't cut off; the music haptics tile no longer crashes when Android won't let it start.
+
 ### Lyrics overlay (`overlay/`)
 - **Status bar lyrics** has a page of its own (December 2026): the text's size, both sides of the camera or one of them (the line runs on from the left of it to the right and turns the page when it's too long, never under the camera), its left and right edges and how far up or down it sits, and the backing vocals and translation as smaller rows under the line where the bar has room (`StatusBarRoom`). Changes show at the top of the screen as they're made.
 - The lyrics floating over other apps, from the app's own lookups and renderer. Window behaviour (dragging, locking, touches passing through, keeping its place, hiding when paused, notification controls) adapted from AirLyrics (MIT).
 - A status bar style that fills word by word; with Shizuku, the status bar clock hides while it shows.
 - Colour (presets or from the cover), glow and glow strength, text brightness, lyrics and backdrop opacity, size, width; hides in landscape and on the home screen.
+
+### Screen edge visualizer (`edge/`) (December 2026)
+- Light round the edge of the screen that moves with the music and fades away without it, on the live wallpaper and the always-on display, each switched on by itself (Settings → Device → Screen edge visualizer). Six styles: Fade, Spectrum, Wave, Bars, Chase and Beat; coloured from the cover, as a rainbow or in one colour.
+- It follows the phone's own rounded corners and stops short of the camera (or rings it), with its thickness, glow, reach, gap from the edge, corners, brightness and movement adjustable, and a preview that shows them.
+- It moves to the sound the phone plays where Android shares it (its microphone permission), else to when the lyrics' words start. On the always-on display it draws at half the frames, shifts each minute against burn-in, and rests with the battery saver; on the wallpaper, Power saving can stop it.
 
 ### Windows screen saver (`desktop/compose` `desktop/saver/`, `desktop/native/`) (December 2026)
 - Left alone for 5 minutes (adjustable) while music plays, the lyrics, cover and a dim clock fill the main screen over bars that follow the sound playing; the other screens show a big visualizer in the cover's colours. Without music the visualizer fills the main screen too, under a dim clock, and follows any other sound; it changes to the lyrics when music starts and back a minute after it stops. It never plays or resumes anything. A key or the mouse ends it. Not on battery (unless allowed), and never over something full screen.

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -107,6 +108,16 @@ internal fun WallpaperSection(settings: AppSettings, showPickerButton: Boolean =
                 onChange = { settings.wallpaperUnlockAnimation = UnlockAnimation.valueOf(it) },
             )
         }
+        val askEdgeSound = rememberEdgeSoundAsk(settings)
+        ToggleRow(
+            label = "Screen edge visualizer",
+            checked = settings.wallpaperEdge,
+            onCheckedChange = { settings.wallpaperEdge = it; if (it) askEdgeSound() },
+            description = "Light round the edge of the screen that moves with the music.",
+            icon = Icons.Rounded.GraphicEq,
+        )
+        // The wallpaper's own settings, outside the app, have no pages to open.
+        if (showPickerButton) EdgeCard(settings)
         IdlePictureRow()
         PowerSavingRows(settings)
         SettingRow(
@@ -466,6 +477,18 @@ internal fun ResyncOnResume() {
     }
 }
 
+/** Opens the screen edge visualizer's page. */
+@Composable
+internal fun EdgeCard(settings: AppSettings) {
+    SubPageCard {
+        SubPageRow(
+            SettingsPage.ScreenEdge,
+            Icons.Rounded.GraphicEq,
+            "${settings.edgeStyle.label} · ${settings.edgeColor.label.lowercase()} · styles, colour, size",
+        )
+    }
+}
+
 /**
  * Power saving for the wallpaper and the music haptics: when (never, with the phone's battery
  * saver, always), and what goes then. Each cut is its own switch.
@@ -503,6 +526,13 @@ private fun PowerSavingRows(settings: AppSettings) {
         onCheckedChange = { settings.wallpaperSaveNoAnimatedCover = it },
         description = "The still album cover shows instead.",
         icon = Icons.Rounded.Album,
+        enabled = on && !settings.wallpaperSaveStopAll,
+    )
+    ToggleRow(
+        label = "Stop the screen edge visualizer",
+        checked = settings.wallpaperSaveNoEdge,
+        onCheckedChange = { settings.wallpaperSaveNoEdge = it },
+        icon = Icons.Rounded.GraphicEq,
         enabled = on && !settings.wallpaperSaveStopAll,
     )
     ToggleRow(

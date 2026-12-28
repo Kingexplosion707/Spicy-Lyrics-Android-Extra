@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Notifications
@@ -169,6 +170,16 @@ internal fun AlwaysOnContent(settings: AppSettings) {
         icon = Icons.Rounded.Movie,
         enabled = on,
     )
+    val askEdgeSound = rememberEdgeSoundAsk(settings)
+    ToggleRow(
+        label = "Screen edge visualizer",
+        checked = settings.aodEdge,
+        onCheckedChange = { settings.aodEdge = it; if (it) askEdgeSound() },
+        description = "Light round the edge of the screen that moves with the music, dimmed with the rest. Uses more battery; off with the battery saver.",
+        icon = Icons.Rounded.GraphicEq,
+        enabled = on,
+    )
+    EdgeCard(settings)
 
     SettingsSection("Shows") {
         WeatherRows(settings, on)

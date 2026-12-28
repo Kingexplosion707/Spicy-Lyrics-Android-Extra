@@ -161,6 +161,8 @@ class AlwaysOnActivity : ComponentActivity() {
                 }
             }) {
                 AlwaysOnContent(live, settings, canvas, controls, extras, onDismiss = ::tapToLeave)
+                // The screen edge visualizer, over it and dimmed with it; off with the battery saver, as the Canvas.
+                if (settings.aodEdge && !batterySaver && !hidden) AodEdge(live, settings)
             }
         }
     }
@@ -510,6 +512,36 @@ class AlwaysOnActivity : ComponentActivity() {
     }
 }
 
+/** The screen edge visualizer here: at half the frames, and a little further in or out each minute against burn-in. */
+@Composable
+private fun AodEdge(live: LiveLyrics, settings: AppSettings) {
+    val look = remember { settings.edgeLook() }
+    var drift by remember { mutableStateOf(0f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            drift = Random.nextInt(0, EDGE_DRIFT_PX + 1).toFloat()
+        }
+    }
+    com.tx24.spicyplayer.edge.EdgeVisualizer(
+        look = look,
+        playing = live.playing,
+        cover = live.track?.cover,
+        wordTimes = com.tx24.spicyplayer.edge.rememberWordTimes(live.lyrics),
+        positionMs = live::positionMs,
+        maxFrameRate = EDGE_FRAME_RATE,
+        drift = { drift },
+    )
+}
+
+private const val EDGE_DRIFT_PX = 8
+/** A Canvas that wouldn't play is tried again after this long, this many times a song. */
+private const val CANVAS_RETRY_MS = 10_000L
+private const val CANVAS_FAILURES_MAX = 3
+/** How often it looks whether the weather is old enough to fetch again. */
+private const val WEATHER_LOOK_MS = 5 * 60_000L
+private const val EDGE_FRAME_RATE = 30f
+
 @Composable
 private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boolean, controls: Boolean, extras: AodExtras, onDismiss: () -> Unit) {
     LyricsFontSetup(settings)
@@ -517,10 +549,13 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
     val density = androidx.compose.ui.platform.LocalDensity.current
     var canvasUrl by remember { mutableStateOf<String?>(null) }
     val track0 = live.track
-    LaunchedEffect(canvas, track0?.key) {
+    // How often this song's Canvas wouldn't play (its download cut off, say): it's given another go.
+    var canvasFailures by remember(track0?.key) { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(canvas, track0?.key, canvasFailures) {
         canvasUrl = null
         val track = track0 ?: return@LaunchedEffect
-        if (!canvas) return@LaunchedEffect
+        if (!canvas || canvasFailures >= CANVAS_FAILURES_MAX) return@LaunchedEffect
+        if (canvasFailures > 0) delay(CANVAS_RETRY_MS)
         // The screen has just turned off: the network may not answer at first, so a failed lookup is
         // asked again while the song is up.
         repeat(BackgroundCanvas.MAX_TRIES) { attempt ->
@@ -541,6 +576,13 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
             delay(60_000L - now % 60_000L + 20L)
         }
     }
+    // Up for hours, it keeps the weather fresh itself (asked for at most every half hour).
+    if (extras.weather) LaunchedEffect(Unit) {
+        while (true) {
+            delay(WEATHER_LOOK_MS)
+            AodWeather.refreshIfStale(context)
+        }
+    }
     Box(
         Modifier
             .fillMaxSize()
@@ -558,7 +600,7 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
             MotionCoverVideo(
                 url = url,
                 visible = true,
-                onFailed = { canvasUrl = null },
+                onFailed = { canvasUrl = null; canvasFailures++ },
                 modifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) bg.blur(blur, BlurredEdgeTreatment.Rectangle) else bg,
                 cropFromTop = 0.5f,
             )

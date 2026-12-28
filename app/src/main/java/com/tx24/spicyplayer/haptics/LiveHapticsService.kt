@@ -580,7 +580,7 @@ class LiveHapticsService : Service() {
             resting -> "Resting while the battery saver is on"
             mode == Mode.DeviceAudio && captureStopped && projection == null -> "Android stopped the capture. Tap to allow it again"
             hits > 0 -> "$hits hits felt so far"
-            problem != null -> problem!!
+            problem != null -> problem.orEmpty()
             mode == Mode.Microphone -> "Listening for music nearby. Nothing is recorded."
             projection != null -> "Capturing the phone's sound, waiting for something to play"
             else -> "Waiting for sound"

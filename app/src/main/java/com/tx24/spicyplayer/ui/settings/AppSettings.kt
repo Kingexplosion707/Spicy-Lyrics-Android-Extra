@@ -300,6 +300,41 @@ class AppSettings(private val prefs: SharedPreferences) {
     var aodArrivalAnimation by boolean("aodArrivalAnimation", true)
     /** The live wallpaper's animation as the phone unlocks; off by default. */
     var wallpaperUnlockAnimation by enum("wallpaperUnlockAnimation", UnlockAnimation.Off)
+    /** The screen edge visualizer ([com.tx24.spicyplayer.edge.EdgeVisualizer]), on the live wallpaper and on the always-on display. */
+    var wallpaperEdge by boolean("wallpaperEdge", false)
+    var aodEdge by boolean("aodEdge", false)
+    var edgeStyle by enum("edgeStyle", com.tx24.spicyplayer.edge.EdgeStyle.Fade)
+    var edgeColor by enum("edgeColor", com.tx24.spicyplayer.edge.EdgeColor.Cover)
+    /** Its line's thickness, how far in it swells and its gap from the edge, in dp. */
+    var edgeThickness by int("edgeThickness", 4, EDGE_THICKNESS)
+    var edgeReach by int("edgeReach", 24, EDGE_REACH)
+    var edgeInset by int("edgeInset", 0, EDGE_INSET)
+    /** The glow round it, its brightness and how strongly it moves, in percent. */
+    var edgeGlow by int("edgeGlow", 100, EDGE_GLOW)
+    var edgeBrightness by int("edgeBrightness", 100, EDGE_BRIGHTNESS)
+    var edgeStrength by int("edgeStrength", 100, EDGE_STRENGTH)
+    /** Its corners follow the phone's; else they are [edgeCorner] dp round. */
+    var edgeAutoCorners by boolean("edgeAutoCorners", true)
+    var edgeCorner by int("edgeCorner", 36, EDGE_CORNER)
+    var edgeCameraRing by boolean("edgeCameraRing", false)
+    /** It moves to the sound playing where Android shares it; else to the lyrics' timing. */
+    var edgeSound by boolean("edgeSound", true)
+
+    /** The screen edge visualizer's look, as set. */
+    fun edgeLook() = com.tx24.spicyplayer.edge.EdgeLook(
+        style = edgeStyle,
+        color = edgeColor,
+        thickness = edgeThickness.toFloat(),
+        glow = edgeGlow / 100f,
+        reach = edgeReach.toFloat(),
+        inset = edgeInset.toFloat(),
+        brightness = edgeBrightness / 100f,
+        strength = edgeStrength / 100f,
+        corner = if (edgeAutoCorners) null else edgeCorner.toFloat(),
+        cameraRing = edgeCameraRing,
+        sound = edgeSound,
+    )
+
     /** The song's Canvas behind the always-on display, blurred and darkened. */
     var aodCanvas by boolean("aodCanvas", false)
     /** Play/pause, previous and next on the always-on display. */
@@ -427,6 +462,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     internal var wallpaperPowerSaving by enum("wallpaperPowerSaving", com.tx24.spicyplayer.wallpaper.PowerSaving.BatterySaver)
     var wallpaperSaveNoCanvas by boolean("wallpaperSaveNoCanvas", true)
     var wallpaperSaveNoAnimatedCover by boolean("wallpaperSaveNoAnimatedCover", true)
+    var wallpaperSaveNoEdge by boolean("wallpaperSaveNoEdge", true)
     var wallpaperSaveSimpler by boolean("wallpaperSaveSimpler", true)
     var wallpaperSaveLineByLine by boolean("wallpaperSaveLineByLine", false)
     var wallpaperSaveStopAll by boolean("wallpaperSaveStopAll", false)
@@ -674,6 +710,15 @@ enum class ControlsHideDelay(val label: String, val millis: Long) {
 internal val BAR_SIZES = 50..175
 internal val BAR_EDGES = 0..200
 internal val BAR_DOWN = -20..80
+
+/** What the screen edge visualizer's sizes (dp) and strengths (percent) can be set to. */
+internal val EDGE_THICKNESS = 1..20
+internal val EDGE_REACH = 6..96
+internal val EDGE_INSET = 0..32
+internal val EDGE_CORNER = 0..100
+internal val EDGE_GLOW = 0..200
+internal val EDGE_BRIGHTNESS = 10..100
+internal val EDGE_STRENGTH = 30..200
 
 /** The always-on display's layout. */
 enum class AodStyle(val label: String) {

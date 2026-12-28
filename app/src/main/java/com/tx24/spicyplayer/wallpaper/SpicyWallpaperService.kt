@@ -319,6 +319,7 @@ class SpicyWallpaperService : WallpaperService() {
             ui.cover = track?.cover
             if (newKey != currentKey) {
                 currentKey = newKey
+                lyricsJob?.cancel()
                 lyrics = null
                 lyricsNotice = null
                 ui.lyrics = null
@@ -345,18 +346,30 @@ class SpicyWallpaperService : WallpaperService() {
 
         private fun onPlayingChanged(playing: Boolean) {
             ui.playing = playing
+            // The screen edge visualizer fades out rather than freezing.
+            if (!playing && prefs.getBoolean(PREF_EDGE, false)) drawFor(com.tx24.spicyplayer.edge.EDGE_FADE_OUT_MS + EDGE_FADE_SPARE_MS)
             syncHost()
             setStreamsOnScreen(visible && playing)
             // Paused, one frozen frame is drawn; playing, the draw loop restarts.
             requestDraw()
         }
 
+        private var lyricsJob: kotlinx.coroutines.Job? = null
+
         private fun lookupLyrics(track: BackgroundSession.Track) {
-            scope.launch {
+            lyricsJob = scope.launch {
                 // Romanized on the device when the app romanizes, as the lyrics screen does.
                 val romanize = prefs.getBoolean("romanize", false)
                 val result = withContext(Dispatchers.IO) {
-                    runCatching { lookup.lookUp(track.request, romanize = romanize, track.spotifyId) }.getOrNull()
+                    lookup.lookUpUntilAnswered(track.request, romanize = romanize, track.spotifyId) {
+                        withContext(Dispatchers.Main) {
+                            if (currentKey == track.key) {
+                                lyricsNotice = LOOKUP_FAILED
+                                ui.notice = LOOKUP_FAILED
+                                requestDraw()
+                            }
+                        }
+                    }
                 }
                 if (currentKey != track.key) return@launch
                 when (result) {
@@ -372,7 +385,7 @@ class SpicyWallpaperService : WallpaperService() {
                         lyrics = null
                         lyricsNotice = NO_LYRICS
                     }
-                    BackgroundLyrics.Result.Failed, null -> {
+                    BackgroundLyrics.Result.Failed -> {
                         lyrics = null
                         lyricsNotice = LOOKUP_FAILED
                     }
@@ -602,6 +615,7 @@ class SpicyWallpaperService : WallpaperService() {
                             onCoverFailed = ::coverFailed,
                         )
                     }
+                    WallpaperEdge(ui, prefs, session::positionMs)
                 }
             }.onFailure { android.util.Log.w(TAG, "No Compose host for the wallpaper; drawing by hand", it) }.getOrNull()
             if (created == null) {
@@ -925,6 +939,9 @@ class SpicyWallpaperService : WallpaperService() {
         private const val TAG = "SpicyWallpaper"
         /** The unlock animation's style (Settings → Device → Live wallpaper; [UnlockMotion]). */
         const val PREF_UNLOCK_ANIMATION = "wallpaperUnlockAnimation"
+        /** The screen edge visualizer on the wallpaper ([WallpaperEdge]). */
+        const val PREF_EDGE = "wallpaperEdge"
+        private const val EDGE_FADE_SPARE_MS = 300L
         /** How long the host keeps drawing for it, with nothing else moving. */
         private const val UNLOCK_ANIMATION_MS = 2_000L
         /** Long enough to put the locked look on screen while nothing plays. */

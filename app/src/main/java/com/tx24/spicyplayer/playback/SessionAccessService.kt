@@ -14,6 +14,9 @@ import com.tx24.spicyplayer.widget.NowPlayingHolder
 class SessionAccessService : NotificationListenerService() {
     override fun onListenerConnected() {
         NowPlayingHolder.start(this)
+        // The wallpaper or overlay may have come up before this (after a restart, or an update, or
+        // before access was granted), with no way to see the players.
+        BackgroundSession.accessGranted()
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.accessConnected = true
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.sync(this)
         // Access is (back) on: the listening stats, when they're on, follow the players from here.

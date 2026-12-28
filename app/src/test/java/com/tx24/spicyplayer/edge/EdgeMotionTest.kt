@@ -1,0 +1,81 @@
+package com.tx24.spicyplayer.edge
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.sin
+
+class EdgeMotionTest {
+    private val rate = 44_100
+    private val dt = 1f / 30f
+    private fun tone(hz: Float, loud: Float) = FloatArray(1024) { loud * sin(2 * PI * hz * it / rate).toFloat() }
+
+    @Test
+    fun `bass moves the bottom and highs the top`() {
+        val low = EdgeMotion().apply { repeat(20) { hear(tone(80f, 0.5f), rate, dt) } }
+        assertTrue(low.band(0.08f) > 0.8f)
+        assertTrue(low.band(1f) < 0.3f)
+        val high = EdgeMotion().apply { repeat(20) { hear(tone(9_000f, 0.5f), rate, dt) } }
+        assertTrue(high.band(1f) > 0.8f)
+        assertTrue(high.band(0.1f) < 0.3f)
+    }
+
+    @Test
+    fun `a quiet song moves as much as a loud one`() {
+        fun play(loud: Float) = EdgeMotion().apply { repeat(30) { hear(tone(80f, if (it % 10 < 5) loud else loud * 0.2f), rate, dt) } }.level
+        assertEquals(play(0.8f), play(0.05f), 0.08f)
+    }
+
+    @Test
+    fun `silence isn't heard, and it comes to rest`() {
+        val m = EdgeMotion().apply { repeat(20) { hear(tone(80f, 0.5f), rate, dt) } }
+        assertFalse(m.hear(FloatArray(1024), rate, dt))
+        repeat(60) { m.rest(dt) }
+        assertTrue(m.level < 0.01f && m.beat < 0.01f)
+    }
+
+    @Test
+    fun `each kick is one beat`() {
+        val m = EdgeMotion()
+        // Two a second for four seconds, over a steady high tone.
+        repeat(120) { i ->
+            val kick = i % 15 < 2
+            val block = tone(5_000f, 0.2f)
+            if (kick) tone(60f, 0.7f).forEachIndexed { k, v -> block[k] += v }
+            m.hear(block, rate, dt)
+        }
+        assertTrue("${m.beats}", m.beats in 7..8)
+    }
+
+    @Test
+    fun `without the sound it moves on the words`() {
+        val m = EdgeMotion()
+        val times = longArrayOf(1_000, 2_000, 3_000)
+        var before = 0f
+        for (ms in 0L..3_500L step 33L) {
+            m.follow(ms, times, dt)
+            if (ms in 900L..990L) before = m.level
+            if (ms in 1_080L..1_140L) assertTrue(m.level > before + 0.1f)
+            assertTrue(m.bands.all { it in 0f..1f })
+        }
+        assertEquals(3, m.beats)
+    }
+
+    @Test
+    fun `no words still breathes`() {
+        val m = EdgeMotion()
+        repeat(60) { m.follow(it * 33L, LongArray(0), dt) }
+        assertTrue(m.level in 0.05f..0.5f)
+        assertEquals(0, m.beats)
+    }
+
+    @Test
+    fun `the word at a time`() {
+        val times = longArrayOf(10, 20, 30)
+        assertEquals(-1, EdgeMotion.lastAtOrBefore(times, 9))
+        assertEquals(0, EdgeMotion.lastAtOrBefore(times, 10))
+        assertEquals(2, EdgeMotion.lastAtOrBefore(times, 99))
+    }
+}

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.Modifier
@@ -34,6 +36,7 @@ class WallpaperSettingsActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(Color.Black)
                         .systemBarsPadding()
+                        .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
                     WallpaperSection(settings, showPickerButton = false)
