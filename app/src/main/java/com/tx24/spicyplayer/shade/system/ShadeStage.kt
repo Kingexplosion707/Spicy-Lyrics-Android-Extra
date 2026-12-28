@@ -1,0 +1,140 @@
+package com.tx24.spicyplayer.shade.system
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import com.tx24.spicyplayer.lyrics.LyricsInk
+import com.tx24.spicyplayer.shade.ShadeBackdrop
+import com.tx24.spicyplayer.shade.ui.AndroidGlass
+import com.tx24.spicyplayer.shade.ui.GlassBack
+import com.tx24.spicyplayer.shade.ui.LocalGlassBack
+import com.tx24.spicyplayer.shade.ui.LocalGlassPainter
+import com.tx24.spicyplayer.shade.ui.ShadeScreen
+import com.tx24.spicyplayer.shade.ui.ShadeSlots
+import com.tx24.spicyplayer.ui.components.stretchedBlur
+import com.tx24.spicyplayer.ui.nowplaying.MotionCoverQuery
+import com.tx24.spicyplayer.ui.nowplaying.MotionCoverVideo
+import com.tx24.spicyplayer.ui.nowplaying.rememberMotionCoverUrl
+import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.theme.SpicyType
+import com.tx24.spicyplayer.wallpaper.LyricsFontSetup
+import com.tx24.spicyplayer.wallpaper.WallpaperLyrics
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Draws the panel with the app's own moving parts in it: the Canvas, the animated cover and the lyrics. */
+internal class ShadeStage(private val controller: ShadeController, private val settings: AppSettings) {
+    private val glass = GlassBack().apply { moving = { controller.progress } }
+    private val today = SimpleDateFormat("EEE", Locale.getDefault())
+    private val far = SimpleDateFormat("MMM d", Locale.getDefault())
+
+    private val slots = ShadeSlots(
+        canvas = { Canvas(it) },
+        cover = { Cover(it) },
+        lyrics = { modifier, scale -> Lyrics(modifier, scale) },
+        backdrop = { Backdrop(it) },
+        positionMs = { controller.live.positionMs() },
+        appIcon = ShadeNoteFeed::cachedIcon,
+        noteIcon = { controller.art[it.key]?.face },
+        notePicture = { controller.art[it.key]?.picture },
+        now = System::currentTimeMillis,
+        dayName = { at -> (if (System.currentTimeMillis() - at < 6 * 24 * 60 * 60_000L) today else far).format(Date(at)) },
+    )
+
+    @Composable
+    fun Panel(shade: ShadeController) {
+        LyricsFontSetup(settings)
+        SideEffect { glass.picture = shade.backdrop.near }
+        CompositionLocalProvider(
+            LocalGlassBack provides glass,
+            LocalGlassPainter provides AndroidGlass::make,
+            LocalTextStyle provides SpicyType.Body,
+        ) {
+            ShadeScreen(
+                shade.model, shade, slots, shade, shade.insets,
+                Modifier.onSizeChanged {
+                    glass.width = it.width.toFloat().coerceAtLeast(1f)
+                    glass.height = it.height.toFloat().coerceAtLeast(1f)
+                },
+            )
+        }
+    }
+
+    @Composable
+    private fun Canvas(modifier: Modifier) {
+        val url = controller.canvasUrl ?: return
+        val open = controller.model.open
+        Box(modifier.clipToBounds()) {
+            MotionCoverVideo(
+                url = url, visible = open, onFailed = controller::canvasFailed, modifier = Modifier.fillMaxSize(),
+                cropFromTop = 0.4f, held = !open, onFirstFrame = { controller.model.canvasShowing = true },
+            )
+        }
+    }
+
+    @Composable
+    private fun Cover(modifier: Modifier) {
+        val track = controller.live.track
+        val still = remember(track?.cover) { track?.cover?.asImageBitmap() }
+        val open = controller.model.open
+        Box(modifier) {
+            if (still != null) Image(still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Box(Modifier.fillMaxSize().background(Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(12)))
+            if (track == null) return@Box
+            val url = rememberMotionCoverUrl(settings.animatedCover && open && controller.movingPictures, MotionCoverQuery(track.artist, track.album, track.title))
+            var failed by remember(track.key) { mutableStateOf<String?>(null) }
+            if (url != null && url != failed) MotionCoverVideo(url = url, visible = open, onFailed = { failed = url }, modifier = Modifier.fillMaxSize(), held = !open)
+        }
+    }
+
+    @Composable
+    private fun Lyrics(modifier: Modifier, scale: Float) {
+        val live = controller.live
+        val lyrics = live.lyrics ?: return
+        val look = controller.model.look ?: return
+        val ink = if (controller.model.canvasShowing && controller.model.playerCanvas) Color.White else look.ink
+        Box(modifier.clipToBounds()) {
+            WallpaperLyrics(
+                lyrics = lyrics, translation = live.translation, settings = settings, positionMs = live::positionMs,
+                isPlaying = live.playing, visible = { controller.model.open }, durationMs = live.track?.durationMs ?: 0L,
+                modifier = Modifier.fillMaxSize(), focusAnchorFraction = 0.42f, fontSizeScale = settings.lyricsScale(false) * scale,
+                tint = LyricsInk(ink), motion = false,
+            )
+        }
+    }
+
+    @Composable
+    private fun Backdrop(modifier: Modifier) {
+        val look = controller.model.look ?: return
+        val soft = controller.backdrop.far
+        val url = controller.canvasUrl.takeIf { settings.shadeBackdrop == ShadeBackdrop.Canvas }
+        Box(modifier.background(if (soft == null) look.solid else Color.Transparent)) {
+            if (soft != null) Image(soft, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+            if (url != null) MotionCoverVideo(
+                url = url, visible = controller.model.open, onFailed = controller::canvasFailed,
+                modifier = Modifier.fillMaxSize().stretchedBlur(BACKDROP_BLUR_PX), cropFromTop = 0.5f, held = !controller.model.open,
+            )
+        }
+    }
+
+    private companion object {
+        const val BACKDROP_BLUR_PX = 70f
+    }
+}

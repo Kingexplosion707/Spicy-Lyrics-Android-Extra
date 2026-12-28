@@ -1,0 +1,165 @@
+package com.tx24.spicyplayer.shade
+
+import com.tx24.spicyplayer.shade.notes.LoginCode
+import com.tx24.spicyplayer.shade.notes.NoteAge
+import com.tx24.spicyplayer.shade.notes.NoteKind
+import com.tx24.spicyplayer.shade.notes.NoteSorter
+import com.tx24.spicyplayer.shade.notes.ShadeNote
+import com.tx24.spicyplayer.shade.system.Keepout
+import com.tx24.spicyplayer.shade.tiles.TileLayout
+import com.tx24.spicyplayer.shade.tiles.TilePlace
+import com.tx24.spicyplayer.shade.tiles.TileSize
+import com.tx24.spicyplayer.shade.tiles.packTiles
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/** The control centre's plain parts: sorting notifications, laying out tiles, reading a pull, and staying out of the way. */
+class ShadeTest {
+    private fun note(key: String, pkg: String, title: String = key, at: Long = 0, f: (ShadeNote) -> ShadeNote = { it }) =
+        f(ShadeNote(key = key, pkg = pkg, app = pkg, title = title, postedAtMs = at))
+
+    @Test fun `notifications go under their kind, with what's happening first and quiet ones last`() {
+        val sections = NoteSorter.sort(
+            listOf(
+                note("weather", "com.example.weather") { it.copy(silent = true) },
+                note("mail", "com.google.android.gm") { it.copy(category = "email") },
+                note("chat", "com.example.chat") { it.copy(category = "msg", conversation = true) },
+                note("food", "com.example.food") { it.copy(ongoing = true, progress = 0.4f) },
+            ),
+            NoteOrder.Smart,
+        )
+        assertEquals(listOf(NoteKind.Now, NoteKind.People, NoteKind.Mail, NoteKind.Quiet), sections.map { it.kind })
+    }
+
+    @Test fun `an app's notifications stack, each conversation on its own`() {
+        val sections = NoteSorter.sort(
+            listOf(
+                note("a1", "chat", "Sam", 5) { it.copy(conversation = true) },
+                note("a2", "chat", "Sam", 9) { it.copy(conversation = true) },
+                note("b1", "chat", "Noor", 7) { it.copy(conversation = true) },
+            ),
+            NoteOrder.Smart,
+        )
+        val stacks = sections.single().stacks
+        assertEquals(listOf("Sam", "Noor"), stacks.map { it.latest.title })
+        assertEquals(listOf("a2", "a1"), stacks.first().notes.map { it.key })
+    }
+
+    @Test fun `a bundle's summary shows only when it's all there is`() {
+        val summary = note("sum", "app", "2 new") { it.copy(group = "g", summary = true) }
+        val child = note("one", "app", "Hello") { it.copy(group = "g") }
+        assertEquals(listOf("one"), NoteSorter.sort(listOf(summary, child), NoteOrder.Time).flatMap { s -> s.stacks.flatMap { it.notes } }.map { it.key })
+        assertEquals(listOf("sum"), NoteSorter.sort(listOf(summary), NoteOrder.Time).flatMap { s -> s.stacks.flatMap { it.notes } }.map { it.key })
+    }
+
+    @Test fun `apps made quiet and kept on top go where they're put`() {
+        val rules = NoteSorter.Rules(pinned = setOf("old"), quiet = setOf("noisy"))
+        val sections = NoteSorter.sort(listOf(note("new", "new", at = 9), note("old", "old", at = 1), note("noisy", "noisy", at = 10)), NoteOrder.App, rules)
+        assertEquals(listOf("old", "new"), sections.first().stacks.map { it.pkg })
+        assertEquals(NoteKind.Quiet, sections.last().kind)
+    }
+
+    @Test fun `login codes are found, and other numbers aren't`() {
+        assertEquals("482913", LoginCode.find("Steam", "Your login code is 482 913. Don't share it."))
+        assertEquals("123456", LoginCode.find("Google", "G-123456 is your Google verification code."))
+        assertEquals("4821", LoginCode.find("Bank", "Use code 4821 to sign in"))
+        assertNull(LoginCode.find("Sam", "see you at 1730"))
+        assertNull(LoginCode.find("Shop", "Your code saves $1500 off"))
+        assertNull(LoginCode.find("News", "Security in 2026: what changed"))
+    }
+
+    @Test fun `ages are as short as they go`() {
+        val now = 10 * 24 * 60 * 60_000L
+        assertEquals("now", NoteAge.of(now - 20_000, now) { "day" })
+        assertEquals("5m", NoteAge.of(now - 5 * 60_000, now) { "day" })
+        assertEquals("3h", NoteAge.of(now - 3 * 60 * 60_000, now) { "day" })
+        assertEquals("day", NoteAge.of(now - 50 * 60 * 60_000, now) { "day" })
+    }
+
+    @Test fun `tiles fill the gaps the wide ones leave`() {
+        val cells = packTiles(listOf(TileSize.Small, TileSize.Large, TileSize.Wide, TileSize.Small), 4)
+        assertEquals(0 to 0, cells[0].column to cells[0].row)
+        assertEquals(1 to 0, cells[1].column to cells[1].row)
+        // Two wide doesn't fit beside the large one, so it goes below; the small one takes the hole.
+        assertEquals(0 to 2, cells[2].column to cells[2].row)
+        assertEquals(3 to 0, cells[3].column to cells[3].row)
+        val taken = cells.flatMap { c -> (c.row until c.row + c.height).flatMap { r -> (c.column until c.column + c.width).map { r to it } } }
+        assertEquals(taken.size, taken.toSet().size)
+    }
+
+    @Test fun `tiles are stored and read back, and unknown ones are dropped`() {
+        val tiles = listOf(TilePlace("Internet", TileSize.Wide), TilePlace("app:com.example/.Tile", TileSize.Small))
+        assertEquals(tiles, TileLayout.parse(TileLayout.store(tiles)))
+        assertEquals(listOf("Internet"), TileLayout.parse("Internet:W,Teleport:S,Internet:S").map { it.id })
+        assertEquals(TileLayout.Default, TileLayout.parse(""))
+    }
+
+    @Test fun `parts keep their order, and one a stored setting misses comes back`() {
+        val parts = listOf(ShadePart.Notes to true, ShadePart.Player to false)
+        val read = ShadeParts.parse(ShadeParts.store(parts))
+        assertEquals(parts, read.take(2))
+        assertEquals(ShadePart.entries.toSet(), read.map { it.first }.toSet())
+    }
+
+    @Test fun `a pull follows the finger, and distance or a flick decides`() {
+        val g = PullGesture(slop = 20f, travel = 1000f, flick = 900f)
+        g.down(500f, 10f)
+        assertEquals(PullGesture.Kind.Waiting, g.move(502f, 22f, sideways = true))
+        assertEquals(PullGesture.Kind.Pull, g.move(505f, 60f, sideways = true))
+        assertEquals(0.5f, g.progress(530f), 0.001f)
+        assertTrue(g.progress(2030f) < 1.2f)
+        assertTrue(g.opens(0.1f, 1200f))
+        assertFalse(g.opens(0.9f, -1200f))
+        assertTrue(g.opens(0.4f, 0f))
+        assertFalse(g.opens(0.2f, 0f))
+    }
+
+    @Test fun `a sideways swipe only counts when it does something`() {
+        val g = PullGesture(slop = 20f, travel = 1000f, flick = 900f)
+        g.down(100f, 10f)
+        assertEquals(PullGesture.Kind.Sideways, g.move(180f, 14f, sideways = true))
+        g.down(100f, 10f)
+        assertEquals(PullGesture.Kind.Ignored, g.move(180f, 14f, sideways = false))
+    }
+
+    @Test fun `three quick taps are one double tap`() {
+        val d = DoubleTap(300, 40f)
+        assertFalse(d.tap(1000, 50f))
+        assertTrue(d.tap(1200, 55f))
+        assertFalse(d.tap(1400, 55f))
+        assertFalse(d.tap(1500, 400f))
+    }
+
+    @Test fun `it stays off after two crashes close together, not two far apart`() {
+        val once = ShadeGuard.record("", 1_000)
+        assertFalse(ShadeGuard.tripped(once, 1_000))
+        assertTrue(ShadeGuard.tripped(ShadeGuard.record(once, 60_000), 60_000))
+        assertFalse(ShadeGuard.tripped(ShadeGuard.record(once, 3_600_000), 3_600_000))
+    }
+
+    @Test fun `the brightness slider goes there and back`() {
+        for (level in 1..255) assertTrue("$level", abs(BrightnessCurve.level(BrightnessCurve.slider(level)) - level) <= 1)
+        assertEquals(1, BrightnessCurve.level(0f))
+        assertEquals(255, BrightnessCurve.level(1f))
+        // The middle of the slider is far below half the light, as on the phone's own.
+        assertTrue(BrightnessCurve.level(0.5f) < 40)
+    }
+
+    @Test fun `it keeps off the emergency screen and the blocker's cover until something else is in front`() {
+        val k = Keepout()
+        assertTrue(k.windowCame("app.oneiro", "app.oneiro.BlockActivity"))
+        assertTrue(k.covered)
+        // A keyboard or the volume panel over it doesn't lift that.
+        assertFalse(k.windowCame("com.android.systemui", "android.app.Dialog"))
+        assertTrue(k.covered)
+        assertTrue(k.windowCame("com.android.launcher", "com.android.launcher.LauncherActivity"))
+        assertFalse(k.covered)
+        assertFalse(k.windowCame("app.oneiro", "app.oneiro.MainActivity"))
+        assertTrue(k.windowCame("com.android.phone", "com.android.phone.EmergencyDialer"))
+        assertTrue(k.covered)
+    }
+}

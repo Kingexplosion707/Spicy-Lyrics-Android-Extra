@@ -191,6 +191,10 @@ internal enum class SettingsPage(
     StatusBarLyrics("Status bar lyrics", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
+    Shade("Control centre", parent = Device),
+    ShadeLook("Look", parent = Shade),
+    ShadeLayout("Layout", parent = Shade),
+    ShadeNotes("Notifications and gestures", parent = Shade),
     Stats("Listening stats"),
     SavedLines("Saved lines"),
     Advanced("Advanced"),
@@ -578,6 +582,10 @@ private fun PageContent(
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
+        SettingsPage.Shade -> ShadeContent(settings)
+        SettingsPage.ShadeLook -> ShadeLookContent(settings)
+        SettingsPage.ShadeLayout -> ShadeLayoutContent(settings)
+        SettingsPage.ShadeNotes -> ShadeNotesContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
         SettingsPage.SavedLines -> SavedLinesContent()
         SettingsPage.Advanced -> AdvancedContent(state, viewModel, updater, settings)
@@ -678,6 +686,10 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 9)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
         SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 13)
+        SettingsPage.Shade -> SettingsSkeleton(rows = 9)
+        SettingsPage.ShadeLook -> SettingsSkeleton(rows = 7)
+        SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 11)
+        SettingsPage.ShadeNotes -> SettingsSkeleton(rows = 8)
         SettingsPage.Stats -> SettingsSkeleton(rows = 8)
         SettingsPage.SavedLines -> SettingsSkeleton(rows = 5)
         SettingsPage.Advanced -> SettingsSkeleton(rows = 10)

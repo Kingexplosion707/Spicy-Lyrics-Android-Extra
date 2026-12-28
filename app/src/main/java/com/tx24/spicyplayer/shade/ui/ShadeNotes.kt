@@ -1,0 +1,446 @@
+package com.tx24.spicyplayer.shade.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Send
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Snooze
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.notes.NoteAction
+import com.tx24.spicyplayer.shade.notes.NoteAge
+import com.tx24.spicyplayer.shade.notes.NoteKind
+import com.tx24.spicyplayer.shade.notes.NoteSection
+import com.tx24.spicyplayer.shade.notes.NoteStack
+import com.tx24.spicyplayer.shade.notes.ShadeNote
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
+/** Above the notifications once there are several kinds: a tap shows only that one. */
+@Composable
+internal fun KindChips(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Pill("All", on = model.only == null) { actions.haptic(ShadeHaptic.Tick); model.only = null }
+        model.sections.forEach { s ->
+            val kind = s.kind ?: return@forEach
+            Pill("${kind.chip} ${s.count}", on = model.only == kind) { actions.haptic(ShadeHaptic.Tick); model.only = if (model.only == kind) null else kind }
+        }
+    }
+}
+
+private val NoteKind.chip: String get() = when (this) {
+    NoteKind.Now -> "Now"
+    NoteKind.Reminders -> "Reminders"
+    NoteKind.Deliveries -> "Deliveries"
+    NoteKind.Other -> "Other"
+    NoteKind.Media -> "News"
+    else -> label
+}
+
+@Composable
+internal fun SectionTitle(section: NoteSection, actions: ShadeActions, modifier: Modifier = Modifier) {
+    val look = LocalShadeLook.current
+    Row(modifier.fillMaxWidth().padding(start = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Words(section.title, size = 13.5.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
+        if (section.count > 1) { Gap(6.dp); Words("${section.count}", size = 13.sp, color = look.inkFaint) }
+        Box(Modifier.weight(1f))
+        val clear = section.stacks.flatMap { it.notes }.filter { it.clearable }
+        if (clear.isNotEmpty()) {
+            Box(Modifier.pressable("Clear ${section.title}", shrink = 0.85f) { actions.haptic(ShadeHaptic.Off); actions.dismiss(clear) }.size(30.dp), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Close, null, tint = look.inkFaint, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+/** An app's (or a conversation's) notifications on one card: the newest, and the rest behind it until it's opened. */
+@Composable
+internal fun StackCard(stack: NoteStack, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, modifier: Modifier = Modifier, quiet: Boolean = false) {
+    val look = LocalShadeLook.current
+    var open by remember(stack.id) { mutableStateOf(false) }
+    val many = stack.notes.size > 1
+    Column(modifier.fillMaxWidth()) {
+        SwipeAway(
+            enabled = stack.notes.any { it.clearable } && !(open && many), label = "Clear", actions = actions,
+            onGone = { actions.dismiss(stack.notes.filter { it.clearable }) },
+        ) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .shadeSurface(look, Surface.Card, look.cardRadius, look.card)
+                    .animateContentSize(spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow))
+                    .padding(vertical = 4.dp),
+            ) {
+                val shown = if (open || !many) stack.notes else stack.notes.take(1)
+                shown.forEachIndexed { i, note ->
+                    key(note.key) {
+                        if (i > 0) Hairline()
+                        // Opened out, each one can be swiped away by itself.
+                        if (open && many) SwipeAway(note.clearable, "Clear", actions, onGone = { actions.dismiss(listOf(note)) }) { NoteRow(note, model, actions, slots, first = i == 0, quiet = quiet) }
+                        else NoteRow(note, model, actions, slots, first = true, quiet = quiet, more = if (many) stack.notes.size else 0, onMore = { open = true })
+                    }
+                }
+                if (open && many) Box(Modifier.fillMaxWidth().pressable("Fold up", shrink = 0.98f) { actions.haptic(ShadeHaptic.Tick); open = false }.height(30.dp), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.ExpandLess, null, tint = look.inkSoft, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+        // The edges of the cards behind.
+        if (many && !open && !quiet) Box(
+            Modifier.fillMaxWidth().height(7.dp).padding(horizontal = 16.dp).drawBehind {
+                val r = CornerRadius(12.dp.toPx())
+                val c = if (look.glass) look.card.copy(alpha = (look.card.alpha * 1.3f).coerceAtMost(1f)) else look.card
+                clipBelow { drawRoundRect(c, Offset(0f, -size.height * 2), Size(size.width, size.height * 3), r) }
+            },
+        )
+    }
+}
+
+private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.clipBelow(block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
+    drawContext.canvas.save()
+    drawContext.canvas.clipRect(0f, 2.dp.toPx(), size.width, size.height)
+    block()
+    drawContext.canvas.restore()
+}
+
+@Composable
+private fun Hairline() {
+    val look = LocalShadeLook.current
+    Box(Modifier.fillMaxWidth().padding(start = 64.dp, end = 16.dp).height(1.dp).background(look.ink.copy(alpha = 0.08f)))
+}
+
+/** Swipes off either side with a spring; the finger needs a third of the way, or a flick. */
+@Composable
+private fun SwipeAway(enabled: Boolean, label: String, actions: ShadeActions, onGone: () -> Unit, content: @Composable () -> Unit) {
+    val x = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var width by remember { mutableStateOf(1f) }
+    var past by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .graphicsLayer {
+                width = size.width.coerceAtLeast(1f)
+                translationX = x.value
+                alpha = 1f - (abs(x.value) / width).coerceIn(0f, 1f) * 0.7f
+            }
+            .semantics { if (enabled) customActions = listOf(CustomAccessibilityAction(label) { onGone(); true }) }
+            .draggable(
+                rememberDraggableState { by ->
+                    // What can't be cleared gives a little and comes back.
+                    val next = if (enabled) x.value + by else x.value + by * 0.15f
+                    scope.launch { x.snapTo(next) }
+                    val over = enabled && abs(next) > width * 0.33f
+                    if (over != past) { past = over; actions.haptic(ShadeHaptic.Tick) }
+                },
+                Orientation.Horizontal,
+                onDragStopped = { velocity ->
+                    val away = enabled && (abs(x.value) > width * 0.33f || (abs(velocity) > 1400f && velocity * x.value > 0f))
+                    past = false
+                    if (away) {
+                        x.animateTo(if (x.value > 0) width * 1.1f else -width * 1.1f, spring(stiffness = 900f), velocity)
+                        onGone()
+                        // Undone, it comes back to this same place.
+                        x.snapTo(0f)
+                    } else x.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f), velocity)
+                },
+            ),
+    ) { content() }
+}
+
+/** One notification. A tap opens it, the arrow (or a hold) shows the rest of it and what can be done with it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NoteRow(
+    note: ShadeNote, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, first: Boolean, quiet: Boolean, more: Int = 0, onMore: () -> Unit = {},
+) {
+    val look = LocalShadeLook.current
+    var wide by remember(note.key) { mutableStateOf(false) }
+    var tools by remember(note.key) { mutableStateOf(false) }
+    var replying by remember(note.key) { mutableStateOf<NoteAction?>(null) }
+    val live = note.ongoing || note.progress != null
+    val expanded = wide || (live && !quiet)
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth()
+                .pressable(
+                    "${note.app}. ${note.title}. ${note.text}", shrink = 0.985f,
+                    onHold = { actions.haptic(ShadeHaptic.Long); tools = !tools },
+                    onTap = { actions.haptic(ShadeHaptic.Tap); if (more > 0) onMore() else actions.openNote(note) },
+                )
+                .padding(start = 14.dp, end = 8.dp, top = if (quiet) 8.dp else 11.dp, bottom = if (quiet) 8.dp else 11.dp),
+            verticalAlignment = if (quiet && !expanded) Alignment.CenterVertically else Alignment.Top,
+        ) {
+            NoteIcon(note, slots, if (quiet) 24 else 40)
+            Gap(12.dp)
+            Column(Modifier.weight(1f)) {
+                if (!quiet) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Words(if (first) note.app else "", Modifier.weight(1f, fill = false), size = 12.sp, color = look.inkSoft)
+                    if (first) Words(" · ", size = 12.sp, color = look.inkFaint)
+                    Age(note, model, slots)
+                }
+                if (note.hidden) Words("Android keeps this one's text to itself. Open it in the Pixel's panel.", size = 14.sp, color = look.inkSoft, lines = 3)
+                else {
+                    Words(note.title, size = 15.sp, weight = FontWeight.SemiBold, lines = if (expanded) 3 else 1)
+                    val lines = note.messages.takeLast(if (expanded) 6 else 1)
+                    if (lines.isNotEmpty()) lines.forEach { m ->
+                        val who = m.sender?.takeIf { it != note.title && it.isNotBlank() } ?: if (m.mine) "You" else null
+                        Words(if (who != null) "$who: ${m.text}" else m.text, size = 14.sp, weight = FontWeight.Normal, color = if (m.mine) look.inkSoft else look.ink.copy(alpha = 0.86f), lines = if (expanded) 8 else 2, lineHeight = 19.sp)
+                    } else {
+                        val text = if (expanded && note.longText.isNotBlank()) note.longText else note.text
+                        if (text.isNotBlank()) Words(text, size = 14.sp, weight = FontWeight.Normal, color = look.ink.copy(alpha = 0.86f), lines = if (expanded) 14 else if (quiet) 1 else 2, lineHeight = 19.sp)
+                    }
+                }
+                note.progress?.let { Progress(it) }
+            }
+            if (more > 0) Row(
+                Modifier.padding(top = 2.dp).pressable("Show all $more", onTap = { actions.haptic(ShadeHaptic.Tick); onMore() })
+                    .height(26.dp).background(look.ink.copy(alpha = 0.12f), RoundedCornerShape(13.dp)).padding(start = 9.dp, end = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Words("$more", size = 12.5.sp, weight = FontWeight.SemiBold)
+                Icon(Icons.Rounded.ExpandMore, null, tint = look.ink, modifier = Modifier.size(17.dp))
+            } else {
+                val picture = slots.notePicture(note)
+                if (picture != null && !expanded) Image(picture, null, Modifier.padding(start = 8.dp).size(44.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+                if (!live && !quiet && (note.actions.isNotEmpty() || note.longText.length > 80 || note.picture || note.messages.size > 1)) Box(
+                    Modifier.pressable(if (wide) "Show less" else "Show more", shrink = 0.85f) { actions.haptic(ShadeHaptic.Tick); wide = !wide }.size(34.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(if (wide) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = look.inkSoft, modifier = Modifier.size(20.dp)) }
+            }
+        }
+        if (expanded && note.picture) slots.notePicture(note)?.let {
+            Image(it, null, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp).fillMaxWidth().heightIn(max = 190.dp).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
+        }
+        // A code to copy and a reply are worth a tap without opening the notification out first.
+        val shown = if (expanded) note.actions else note.actions.filter { it.reply }.take(1)
+        if (more == 0 && !quiet && (note.code != null || shown.isNotEmpty())) FlowRow(
+            Modifier.padding(start = 66.dp, end = 12.dp, bottom = 11.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            note.code?.let { code -> SmallPill("Copy $code", Icons.Rounded.ContentCopy, strong = true) { actions.haptic(ShadeHaptic.On); actions.copy(code) } }
+            shown.forEach { a ->
+                SmallPill(a.label, strong = false) {
+                    actions.haptic(ShadeHaptic.Tap)
+                    if (a.reply) replying = if (replying == null) a else null else actions.noteAction(note, a)
+                }
+            }
+        }
+        AnimatedVisibility(replying != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            val action = replying ?: note.actions.firstOrNull { it.reply }
+            if (action != null) Reply(action, actions) { text -> actions.noteAction(note, action, text); replying = null }
+        }
+        AnimatedVisibility(tools, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            FlowRow(Modifier.padding(start = 14.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (note.clearable) {
+                    SmallPill("15 min", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 15) }
+                    SmallPill("1 h", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 60) }
+                    SmallPill("Tomorrow", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 24 * 60) }
+                }
+                SmallPill("Keep ${note.app} on top", Icons.Rounded.PushPin) { tools = false; actions.pinApp(note.pkg) }
+                SmallPill(if (quiet) "Not quiet" else "Make quiet", if (quiet) Icons.Rounded.Notifications else Icons.Rounded.NotificationsOff) { tools = false; actions.quietApp(note.pkg) }
+                SmallPill("Settings", Icons.Rounded.Settings) { tools = false; actions.noteSettings(note) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteIcon(note: ShadeNote, slots: ShadeSlots, size: Int) {
+    val look = LocalShadeLook.current
+    val face = slots.noteIcon(note)
+    val app = slots.appIcon(note.pkg)
+    Box(Modifier.size(size.dp)) {
+        val main = face ?: app
+        if (main != null) Image(main, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+        else Box(Modifier.fillMaxSize().background(look.ink.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Apps, null, tint = look.inkSoft, modifier = Modifier.size((size * 0.55f).dp))
+        }
+        // Whose app a person's picture came through.
+        if (face != null && app != null && size > 30) Image(app, null, Modifier.align(Alignment.BottomEnd).size(18.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+    }
+}
+
+/** How long ago, or a running clock for a call or a timer; it counts only while the panel is open. */
+@Composable
+private fun Age(note: ShadeNote, model: ShadeModel, slots: ShadeSlots) {
+    val look = LocalShadeLook.current
+    val from = note.chronometerMs
+    val text by produceState("", note.key, from, note.postedAtMs) {
+        model.ticking(if (from != null) 1000 else 30_000) {
+            val now = slots.now()
+            value = when {
+                from == null -> NoteAge.of(note.postedAtMs, now, slots.dayName)
+                note.countsDown -> clock((from - now).coerceAtLeast(0))
+                else -> clock(now - from)
+            }
+            true
+        }
+    }
+    Words(text, size = 12.sp, color = if (from != null) look.ink else look.inkSoft, weight = if (from != null) FontWeight.SemiBold else FontWeight.Medium)
+}
+
+@Composable
+private fun Progress(part: Float) {
+    val look = LocalShadeLook.current
+    Box(
+        Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 3.dp, end = 10.dp).height(6.dp).drawBehind {
+            val r = CornerRadius(size.height / 2)
+            drawRoundRect(look.ink.copy(alpha = 0.16f), cornerRadius = r)
+            // One that doesn't say how far it is shows a short bar in the middle.
+            if (part < 0f) drawRoundRect(look.accent, Offset(size.width * 0.35f, 0f), Size(size.width * 0.3f, size.height), r)
+            else if (part > 0f) drawRoundRect(look.accent, size = Size((size.width * part.coerceAtMost(1f)).coerceAtLeast(size.height), size.height), cornerRadius = r)
+        },
+    )
+}
+
+@Composable
+private fun SmallPill(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, strong: Boolean = false, onClick: () -> Unit) {
+    val look = LocalShadeLook.current
+    val ink = if (strong) look.onAccent else look.ink
+    Row(
+        Modifier.pressable(text, onTap = onClick).height(32.dp)
+            .background(if (strong) look.accent else look.ink.copy(alpha = 0.11f), RoundedCornerShape(16.dp)).padding(horizontal = 13.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (icon != null) Icon(icon, null, tint = ink, modifier = Modifier.size(15.dp))
+        Words(text, size = 13.sp, weight = FontWeight.SemiBold, color = ink)
+    }
+}
+
+@Composable
+private fun Reply(action: NoteAction, actions: ShadeActions, onSend: (String) -> Unit) {
+    val look = LocalShadeLook.current
+    var text by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    DisposableEffect(Unit) { actions.typing(true); onDispose { actions.typing(false) } }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Column(Modifier.padding(start = 14.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (action.choices.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            action.choices.forEach { SmallPill(it) { actions.haptic(ShadeHaptic.On); onSend(it) } }
+        }
+        Row(
+            Modifier.fillMaxWidth().background(look.ink.copy(alpha = 0.10f), RoundedCornerShape(22.dp)).padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
+                if (text.isEmpty()) Words(action.label, size = 15.sp, color = look.inkFaint)
+                BasicTextField(
+                    text, { text = it }, Modifier.fillMaxWidth().focusRequester(focus),
+                    textStyle = TextStyle(color = look.ink, fontSize = 15.sp), cursorBrush = SolidColor(look.accent), maxLines = 4,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { if (text.isNotBlank()) onSend(text) }),
+                )
+            }
+            RoundButton(Icons.Rounded.Send, "Send", size = 38.dp, glyph = 18.dp, bare = true, tint = if (text.isBlank()) look.inkFaint else look.ink) {
+                if (text.isNotBlank()) { actions.haptic(ShadeHaptic.On); onSend(text) }
+            }
+        }
+    }
+}
+
+/** No notifications, or not allowed to read them yet. */
+@Composable
+internal fun NoNotes(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
+    val look = LocalShadeLook.current
+    if (model.notesAllowed) Box(modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
+        Words("All caught up", size = 14.sp, color = look.inkFaint)
+    } else Column(
+        modifier.fillMaxWidth().shadeSurface(look, Surface.Card, look.cardRadius, look.card).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Words("To show your notifications here, let Spicy Lyrics read them.", size = 15.sp, lines = 3, lineHeight = 21.sp)
+        Pill("Open the setting", on = true) { actions.allowNotes() }
+    }
+}
+
+/** What was cleared lately. */
+@Composable
+internal fun HistoryCard(model: ShadeModel, slots: ShadeSlots, actions: ShadeActions, modifier: Modifier = Modifier) {
+    val look = LocalShadeLook.current
+    Column(modifier.fillMaxWidth().shadeSurface(look, Surface.Card, look.cardRadius, look.card).padding(vertical = 10.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.History, null, tint = look.inkSoft, modifier = Modifier.size(18.dp))
+            Gap(8.dp)
+            Words("Cleared lately", size = 14.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
+        }
+        if (model.history.isEmpty()) Words("Nothing yet. What you clear shows here until the phone restarts.", Modifier.padding(16.dp), size = 14.sp, color = look.inkFaint, lines = 2)
+        model.history.take(30).forEach { note ->
+            Row(Modifier.fillMaxWidth().pressable("${note.app}. ${note.title}", shrink = 0.985f) { actions.openNote(note) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                NoteIcon(note, slots, 28)
+                Gap(12.dp)
+                Column(Modifier.weight(1f)) {
+                    Words(note.title.ifBlank { note.app }, size = 14.sp, weight = FontWeight.SemiBold)
+                    if (note.text.isNotBlank()) Words(note.text, size = 13.sp, weight = FontWeight.Normal, color = look.inkSoft)
+                }
+                Words(NoteAge.of(note.postedAtMs, slots.now(), slots.dayName), size = 12.sp, color = look.inkFaint)
+            }
+        }
+    }
+}

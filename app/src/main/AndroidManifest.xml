@@ -48,6 +48,15 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+    <!-- The control centre (Settings → Device → Control centre, off until switched on): brightness,
+         auto-rotate and the screen timeout; whether Wi-Fi and NFC are on; Do Not Disturb; a timer. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <!-- Runs on TVs too (Google TV's launcher, driven by a remote or a gamepad); a touchscreen isn't needed. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -65,6 +74,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
+        </intent>
+        <!-- Other apps' Quick Settings tiles, to add to the control centre. -->
+        <intent>
+            <action android:name="android.service.quicksettings.action.QS_TILE" />
         </intent>
         <!-- Player apps' names, for their delays. -->
         <intent>
@@ -138,6 +151,20 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+        </service>
+
+        <!-- The control centre in place of the phone's own shade: off until it's switched on here and in Android's settings. -->
+        <service
+            android:name="com.tx24.spicyplayer.shade.system.ShadeService"
+            android:exported="false"
+            android:label="@string/shade_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/shade_service" />
         </service>
 
         <!-- The live wallpaper: the now-playing screen as the home screen wallpaper. -->

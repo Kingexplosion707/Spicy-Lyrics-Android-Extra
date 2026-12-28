@@ -1,0 +1,289 @@
+package com.tx24.spicyplayer.shade.system
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.ActivityManager
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
+import android.graphics.Rect
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.core.content.ContextCompat
+import com.tx24.spicyplayer.overlay.StatusBarClock
+import com.tx24.spicyplayer.shade.ShadeGuard
+import com.tx24.spicyplayer.ui.settings.AppSettings
+import timber.log.Timber
+
+/**
+ * The control centre's hold on the phone: an accessibility service, the only kind of app Android
+ * lets draw over the status bar and catch the pull there ([ShadeStrip]). It listens for windows
+ * coming and going only, to notice the phone's own shade opening another way and to keep off the
+ * lock screen, a pinned app, the Emergency screen and Oneiro's cover ([Keepout]).
+ *
+ * It changes nothing in the phone's own shade: the moment this is off, or its process has gone,
+ * a pull reaches Android's again.
+ */
+class ShadeService : AccessibilityService() {
+    private val main = Handler(Looper.getMainLooper())
+    private var controller: ShadeController? = null
+    private var strip: ShadeStrip? = null
+    private val keepout = Keepout()
+
+    /** Opening the phone's own shade on request: it's left alone until it has been and gone. */
+    private var letThroughSince = 0L
+    private var letThroughSeen = false
+    /** Told to close the phone's shade just now; it takes a moment to go. */
+    private var dismissedAt = 0L
+
+    private val screen = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> { controller?.closeNow(); refreshStrip() }
+                // Home or the recents gesture, or a call coming up.
+                Intent.ACTION_CLOSE_SYSTEM_DIALOGS -> if (intent.getStringExtra("reason") in LEAVING) controller?.close()
+                else -> refreshStrip()
+            }
+        }
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        if (!prefs.getBoolean("shadeOn", false)) {
+            // Left switched on in Android's settings with the feature off: hand the access back.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) disableSelf()
+            return
+        }
+        running = this
+        val settings = AppSettings(prefs)
+        val panel = ShadeController(this, settings)
+        controller = panel
+        strip = ShadeStrip(this, settings, panel)
+        ContextCompat.registerReceiver(
+            this, screen,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+                @Suppress("DEPRECATION") addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)
+            },
+            ContextCompat.RECEIVER_EXPORTED,
+        )
+        refreshStrip()
+        // Put together ahead of the first pull, once whatever is going on now has settled.
+        main.postDelayed({ controller?.warmUp() }, WARM_UP_MS)
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        if (controller == null) return
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                val pkg = event.packageName?.toString() ?: return
+                if (pkg == packageName && controller?.isOpen == true) return
+                if (keepout.windowCame(pkg, event.className?.toString().orEmpty())) {
+                    if (keepout.covered) controller?.closeNow()
+                    refreshStrip()
+                }
+                checkSoon()
+            }
+            AccessibilityEvent.TYPE_WINDOWS_CHANGED -> checkSoon()
+        }
+    }
+
+    private val check = Runnable { checkWindows() }
+
+    /** Windows change in bursts; one look after each is enough. */
+    private fun checkSoon() {
+        if (main.hasCallbacks28(check)) return
+        main.postDelayed(check, CHECK_MS)
+    }
+
+    private fun checkWindows() {
+        val panel = controller ?: return
+        if (locked()) {
+            if (panel.isOpen) panel.closeNow()
+            refreshStrip()
+            return
+        }
+        refreshStrip()
+        val shade = phoneShade()
+        val now = SystemClock.uptimeMillis()
+        if (letThroughSince > 0) {
+            if (shade) letThroughSeen = true
+            // Closed again, or it never came.
+            else if (letThroughSeen || now - letThroughSince > LET_THROUGH_MS) letThroughSince = 0
+            if (letThroughSince > 0 && !letThroughSeen) checkLater()
+            return
+        }
+        if (!shade || !panel.replaces || keepout.covered || pinned() || now - dismissedAt < DISMISS_MS) return
+        dismissedAt = now
+        closePhoneShade()
+        if (!panel.isOpen) panel.open()
+    }
+
+    private fun checkLater() { main.postDelayed(check, LET_THROUGH_MS) }
+
+    /** Whether the phone's own shade is down: its full-height window with the focus, holding the notifications or the tiles. */
+    private fun phoneShade(): Boolean {
+        val height = resources.displayMetrics.heightPixels
+        val bounds = Rect()
+        return runCatching {
+            windows.any { window ->
+                if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM || !window.isFocused) return@any false
+                window.getBoundsInScreen(bounds)
+                if (bounds.height() < height * 0.6f) return@any false
+                val root = window.root ?: return@any false
+                root.packageName == SYSTEM_UI && SHADE_VIEWS.any { root.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$it").isNotEmpty() }
+            }
+        }.getOrDefault(false)
+    }
+
+    /** The phone's own panel, asked for by hand; ours stays out of its way. */
+    fun openPhoneShade(tiles: Boolean = true) {
+        letThroughSince = SystemClock.uptimeMillis()
+        letThroughSeen = false
+        controller?.close()
+        main.postDelayed({
+            performGlobalAction(if (tiles) GLOBAL_ACTION_QUICK_SETTINGS else GLOBAL_ACTION_NOTIFICATIONS)
+            checkLater()
+        }, AFTER_CLOSE_MS)
+    }
+
+    private fun closePhoneShade() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+        else performGlobalAction(GLOBAL_ACTION_BACK)
+    }
+
+    fun locked(): Boolean = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    /** An app is pinned to the screen: Android keeps its own shade shut then, and so does this. */
+    private fun pinned(): Boolean =
+        getSystemService(ActivityManager::class.java)?.lockTaskModeState.let { it != null && it != ActivityManager.LOCK_TASK_MODE_NONE }
+
+    /** Whether a pull may open the control centre right now; asked as a finger lands on the strip. */
+    fun mayOpen(): Boolean = !locked() && !keepout.covered && !pinned()
+
+    /** The strip is there only while a pull would open something; otherwise touches go to Android's status bar. */
+    fun refreshStrip() {
+        val s = strip ?: return
+        if (locked() || keepout.covered || pinned()) s.hide() else s.show()
+    }
+
+    /** The screen is to be kept on, or not any more: the strip's window carries it. */
+    fun awakeChanged() { strip?.update() }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        controller?.configurationChanged()
+        strip?.place()
+    }
+
+    override fun onInterrupt() = Unit
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        stopAll()
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        stopAll()
+        super.onDestroy()
+    }
+
+    private fun stopAll() {
+        if (running === this) running = null
+        main.removeCallbacksAndMessages(null)
+        if (controller != null) runCatching { unregisterReceiver(screen) }
+        strip?.hide()
+        strip = null
+        controller?.destroy()
+        controller = null
+    }
+
+    private fun Handler.hasCallbacks28(r: Runnable): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && hasCallbacks(r)
+
+    companion object {
+        /** The service while Android has it running. Main thread. */
+        @android.annotation.SuppressLint("StaticFieldLeak")
+        var running: ShadeService? = null
+            private set
+
+        const val PREF_CRASHES = "shadeCrashes"
+        private const val SYSTEM_UI = "com.android.systemui"
+        /** Views only the open shade holds, by its layouts in Android 12 to 17. */
+        private val SHADE_VIEWS = listOf("quick_settings_panel", "shared_notification_container", "notification_stack_scroller", "qs_frame")
+        private val LEAVING = setOf("homekey", "recentapps", "assist")
+        private const val CHECK_MS = 40L
+        private const val WARM_UP_MS = 2_500L
+        private const val DISMISS_MS = 700L
+        private const val LET_THROUGH_MS = 1_500L
+        /** The control centre is out of the way this long after it's told to close. */
+        private const val AFTER_CLOSE_MS = 260L
+
+        fun component(context: Context) = ComponentName(context, ShadeService::class.java)
+
+        /** Android has it switched on. */
+        fun allowed(context: Context): Boolean =
+            enabledServices(context).any { ComponentName.unflattenFromString(it) == component(context) }
+
+        private fun enabledServices(context: Context): List<String> =
+            Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+                .split(':').filter { it.isNotBlank() }
+
+        /**
+         * Switches the feature on, and the service with it where the app may (the permission
+         * Shizuku grants once): added to the ones already on, which stay as they are. False when
+         * it has to be switched on in Android's accessibility settings by hand.
+         */
+        fun turnOn(context: Context): Boolean {
+            context.getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("shadeOn", true).remove(PREF_CRASHES).apply()
+            if (allowed(context)) return true
+            if (!StatusBarClock.canWrite(context)) return false
+            return runCatching {
+                val all = enabledServices(context) + component(context).flattenToString()
+                Settings.Secure.putString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, all.joinToString(":"))
+                Settings.Secure.putInt(context.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
+            }.getOrDefault(false)
+        }
+
+        /** Opens the panel from the app's settings; false while Android hasn't started the service yet. */
+        fun show(): Boolean = running?.controller?.let { it.open(); true } ?: false
+
+        /** Switches the feature off and gives its access back; the phone's own shade answers again at once. */
+        fun turnOff(context: Context) {
+            context.getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("shadeOn", false).apply()
+            running?.let { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) it.disableSelf() }
+        }
+
+        /** The app is going down with a crash: noted while the control centre is on, and switched off when it keeps happening. */
+        fun noteCrash(context: Context) {
+            val prefs = context.getSharedPreferences("ui", MODE_PRIVATE)
+            if (!prefs.getBoolean("shadeOn", false)) return
+            val now = System.currentTimeMillis()
+            val crashes = ShadeGuard.record(prefs.getString(PREF_CRASHES, "").orEmpty(), now)
+            val edit = prefs.edit().putString(PREF_CRASHES, crashes)
+            if (ShadeGuard.tripped(crashes, now)) {
+                edit.putBoolean("shadeOn", false)
+                Timber.tag("Shade").w("switched off after repeated crashes")
+            }
+            // Written before the process ends.
+            edit.commit()
+        }
+
+        /** It switched itself off after crashing, and hasn't been switched on since. */
+        fun trippedOff(context: Context): Boolean {
+            val prefs = context.getSharedPreferences("ui", MODE_PRIVATE)
+            return !prefs.getBoolean("shadeOn", false) && prefs.getString(PREF_CRASHES, "").orEmpty().split(',').count { it.isNotBlank() } >= ShadeGuard.LIMIT
+        }
+    }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The control centre: windows coming and going, a picture of the screen behind it, and passing a
+     plain tap on the status bar to what's under the strip. Not what's typed or tapped in apps. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds"
+    android:canPerformGestures="true"
+    android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
+    android:description="@string/shade_service_description"
+    android:notificationTimeout="40"
+    android:settingsActivity="com.tx24.spicyplayer.LyricsActivity"
+    android:summary="@string/shade_service_summary"
+    tools:targetApi="r" />

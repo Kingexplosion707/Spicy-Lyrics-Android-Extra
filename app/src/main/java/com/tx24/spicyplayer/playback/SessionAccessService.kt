@@ -24,12 +24,20 @@ class SessionAccessService : NotificationListenerService() {
         com.tx24.spicyplayer.aod.AodNotifications.refresher = { refreshAodIcons() }
         refreshAodIcons()
         com.tx24.spicyplayer.power.FlipToPause.sync(this)
+        com.tx24.spicyplayer.shade.system.ShadeNoteFeed.connected(this)
     }
 
-    // The always-on display's notification icons; nothing is gathered while it doesn't show them.
-    override fun onNotificationPosted(sbn: StatusBarNotification?) = refreshAodIcons()
+    // For the always-on display's notification icons and the open control centre; nothing is
+    // gathered while neither shows them.
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        refreshAodIcons()
+        com.tx24.spicyplayer.shade.system.ShadeNoteFeed.changed()
+    }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification?) = refreshAodIcons()
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        refreshAodIcons()
+        com.tx24.spicyplayer.shade.system.ShadeNoteFeed.removed(this, sbn)
+    }
 
     private fun refreshAodIcons() {
         if (!com.tx24.spicyplayer.aod.AodNotifications.wanted(this)) {
@@ -41,6 +49,7 @@ class SessionAccessService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         com.tx24.spicyplayer.aod.AodNotifications.refresher = null
+        com.tx24.spicyplayer.shade.system.ShadeNoteFeed.disconnected()
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.accessConnected = false
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.sync(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

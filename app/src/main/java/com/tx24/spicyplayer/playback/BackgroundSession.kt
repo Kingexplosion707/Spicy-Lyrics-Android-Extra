@@ -69,6 +69,17 @@ internal class BackgroundSession(context: Context) {
         shared.leave(this)
     }
 
+    /** The player's queue after the song playing, as it names them; tapping one plays it ([playQueueItem]). */
+    val queue: List<android.media.session.MediaSession.QueueItem> get() = core?.queue.orEmpty()
+    fun playQueueItem(id: Long) { core?.playQueueItem(id) }
+
+    /** The players there are, and which one is followed (-1 for none). */
+    val players: Pair<Int, Int> get() = core?.players ?: (0 to -1)
+    /** Follows the player [by] places along instead, until it goes away or [unpinPlayer]. */
+    fun switchPlayer(by: Int) { core?.switchPlayer(by) }
+    /** Back to following whatever plays, unless the player picked by hand is playing. */
+    fun unpinPlayer() { core?.unpinPlayer() }
+
     companion object {
         /** The app's access to the players just came on (or back): what follows them and couldn't, connects now. */
         fun accessGranted() = SessionCore.accessGranted()
@@ -179,6 +190,39 @@ private class SessionCore(private val app: Context) {
         private set
 
     val playerPackage: String? get() = controller?.packageName
+
+    /** Picked by hand to be followed ([switchPlayer]), whatever else plays. */
+    private var pinned: MediaSession.Token? = null
+
+    private fun followable(): List<MediaController> = PlayerFilter.followable(
+        observedSessions.values.filter { it.metadata != null }.sortedBy { it.packageName },
+    )
+
+    val players: Pair<Int, Int> get() = followable().let { all -> all.size to all.indexOfFirst { it.sessionToken == controller?.sessionToken } }
+
+    fun switchPlayer(by: Int) {
+        val all = followable()
+        if (all.size < 2) return
+        val at = all.indexOfFirst { it.sessionToken == controller?.sessionToken }
+        pinned = all[Math.floorMod(at + by, all.size)].sessionToken
+        refreshSessions()
+    }
+
+    fun unpinPlayer() {
+        if (pinned == null || isPlaying) return
+        pinned = null
+        refreshSessions()
+    }
+
+    val queue: List<MediaSession.QueueItem>
+        get() {
+            val session = controller ?: return emptyList()
+            val all = runCatching { session.queue }.getOrNull().orEmpty()
+            val at = all.indexOfFirst { it.queueId == session.playbackState?.activeQueueItemId }
+            return if (at < 0) emptyList() else all.drop(at + 1)
+        }
+
+    fun playQueueItem(id: Long) { controller?.transportControls?.skipToQueueItem(id) }
 
     /** The next [count] songs in the followed player's queue, as lyrics lookups. */
     fun upcoming(count: Int): List<com.tx24.spicyplayer.network.data.LyricsLookupRequest> {
@@ -419,7 +463,7 @@ private class SessionCore(private val app: Context) {
             }
         }
         val now = SystemClock.elapsedRealtime()
-        val best = bestSession(sessions, controller?.sessionToken, stickiness, now)
+        val best = bestSession(sessions, controller?.sessionToken, stickiness, now, SearchedSong.token ?: pinned)
         main.removeCallbacks(sessionRecheck)
         if (best?.sessionToken == controller?.sessionToken) {
             stickiness.remainingMs(now)?.takeIf { it > 0 }?.let { main.postDelayed(sessionRecheck, it + 50L) }

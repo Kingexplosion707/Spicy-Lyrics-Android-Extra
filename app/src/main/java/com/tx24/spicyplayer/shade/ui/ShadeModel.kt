@@ -1,0 +1,235 @@
+package com.tx24.spicyplayer.shade.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.tx24.spicyplayer.shade.PlayerSize
+import com.tx24.spicyplayer.shade.ShadeLayout
+import com.tx24.spicyplayer.shade.ShadeMotion
+import com.tx24.spicyplayer.shade.ShadePart
+import com.tx24.spicyplayer.shade.ShadeParts
+import com.tx24.spicyplayer.shade.notes.NoteAction
+import com.tx24.spicyplayer.shade.notes.NoteKind
+import com.tx24.spicyplayer.shade.notes.NoteSection
+import com.tx24.spicyplayer.shade.notes.ShadeNote
+import com.tx24.spicyplayer.shade.tiles.TileFace
+import com.tx24.spicyplayer.shade.tiles.TileLayout
+import com.tx24.spicyplayer.shade.tiles.TilePlace
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+
+/** The song in the player card; its position is read every frame through [ShadeSlots.positionMs]. */
+@Immutable
+data class PlayerFace(
+    val title: String,
+    val artist: String,
+    val app: String,
+    val playing: Boolean,
+    val durationMs: Long,
+    val hasLyrics: Boolean = false,
+    /** The player's own like and shuffle (or repeat) buttons, by the action to send. */
+    val like: PlayerButton? = null,
+    val mode: PlayerButton? = null,
+    /** Where the sound goes: "Pixel Buds Pro", "Phone speaker". */
+    val output: String? = null,
+    /** How many players are going, and which of them this is. */
+    val players: Int = 1,
+    val player: Int = 0,
+    val canSeek: Boolean = true,
+)
+
+@Immutable
+data class PlayerButton(val action: String, val label: String, val icon: ImageBitmap? = null)
+
+@Immutable
+data class QueueSong(val id: Long, val title: String, val artist: String)
+
+/** What the header says beside the clock. */
+@Immutable
+data class HeaderFace(
+    val time: String = "",
+    val date: String = "",
+    val alarm: String? = null,
+    val weather: String? = null,
+    val battery: Int = 100,
+    val charging: Boolean = false,
+    /** "Full in 40 min", "1 day left". */
+    val batteryNote: String? = null,
+)
+
+/** A sound slider: media, ring, notifications, alarm, call. */
+@Immutable
+data class VolumeFace(val id: Int, val label: String, val level: Float)
+
+/** Another app's tile that can be added. */
+@Immutable
+data class ForeignTile(val id: String, val label: String, val icon: ImageBitmap? = null)
+
+/** Everything the control centre draws, as Compose state; what Android says is written in from outside. */
+@Stable
+class ShadeModel {
+    /** On screen, even a little. Everything that ticks or moves by itself waits for this ([ticking]). */
+    var open by mutableStateOf(false)
+
+    var look by mutableStateOf<ShadeLook?>(null)
+    var layout by mutableStateOf(ShadeLayout.Together)
+    var motion by mutableStateOf(ShadeMotion.Cascade)
+    var parts by mutableStateOf(ShadeParts.Default)
+    var columns by mutableStateOf(4)
+    var tileLabels by mutableStateOf(true)
+    var bigClock by mutableStateOf(true)
+    var slidersSideBySide by mutableStateOf(false)
+    var playerSize by mutableStateOf(PlayerSize.Lyrics)
+    var playerCanvas by mutableStateOf(true)
+
+    var header by mutableStateOf(HeaderFace())
+    var tiles by mutableStateOf(TileLayout.Default)
+    val faces = mutableStateMapOf<String, TileFace>()
+    val foreignTiles = mutableStateMapOf<String, ForeignTile>()
+
+    /** 0 to 1, as the phone's own slider would show it. */
+    var brightness by mutableStateOf(0.5f)
+    var autoBrightness by mutableStateOf(true)
+    var volume by mutableStateOf(0.4f)
+    var volumes by mutableStateOf<List<VolumeFace>>(emptyList())
+
+    var player by mutableStateOf<PlayerFace?>(null)
+    /** The song's Canvas is running behind the player, which then goes dark with white ink. */
+    var canvasShowing by mutableStateOf(false)
+    var queue by mutableStateOf<List<QueueSong>>(emptyList())
+
+    var sections by mutableStateOf<List<NoteSection>>(emptyList())
+    /** Lately dismissed, newest first; kept only in memory. */
+    var history by mutableStateOf<List<ShadeNote>>(emptyList())
+    /** Notifications can't be read until the app is allowed to. */
+    var notesAllowed by mutableStateOf(true)
+    /** Just swiped away and still able to come back. */
+    var undo by mutableStateOf<String?>(null)
+
+    /** A short line at the bottom: why something didn't work. */
+    var message by mutableStateOf<String?>(null)
+
+    // Where in the panel the user is; reset as it closes.
+    var editing by mutableStateOf(false)
+    var page by mutableStateOf(ShadePage.Controls)
+    var sheet by mutableStateOf<ShadeSheet?>(null)
+    var showHistory by mutableStateOf(false)
+    /** Only this kind of notification, after a tap on its chip. */
+    var only by mutableStateOf<NoteKind?>(null)
+
+    fun shown(part: ShadePart): Boolean = parts.any { it.first == part && it.second }
+
+    fun closed() {
+        editing = false
+        sheet = null
+        showHistory = false
+        message = null
+        only = null
+    }
+}
+
+/**
+ * Runs [step] every [everyMs] while the panel is on screen, and sleeps while it's closed: the
+ * panel stays put together between openings, and mustn't cost anything then.
+ */
+internal suspend fun ShadeModel.ticking(everyMs: Long, step: () -> Boolean) {
+    while (true) {
+        if (!open) snapshotFlow { open }.first { it }
+        if (!step()) return
+        delay(everyMs)
+    }
+}
+
+/** The two halves of the split layout. */
+enum class ShadePage { Notes, Controls }
+
+/** What can open over the panel. */
+enum class ShadeSheet { Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue, Power }
+
+/** What the control centre asks of the phone. Everything does nothing by default, for previews. */
+interface ShadeActions {
+    fun close() = Unit
+    fun tapTile(place: TilePlace) = Unit
+    fun holdTile(place: TilePlace) = Unit
+    fun saveTiles(tiles: List<TilePlace>) = Unit
+    /** The edit page is up: other apps' tiles are wanted. */
+    fun loadStore() = Unit
+    fun brightness(level: Float, done: Boolean) = Unit
+    fun toggleAutoBrightness() = Unit
+    fun volume(level: Float, done: Boolean) = Unit
+    fun volumeOf(id: Int, level: Float) = Unit
+    fun outputs() = Unit
+    fun flashlightStrength(level: Float) = Unit
+    fun startTimer(minutes: Int) = Unit
+    fun keepAwake(minutes: Int) = Unit
+    fun sleepTimer(minutes: Int) = Unit
+
+    fun playPause() = Unit
+    fun next() = Unit
+    fun previous() = Unit
+    fun seek(positionMs: Long) = Unit
+    fun playerButton(button: PlayerButton) = Unit
+    fun openPlayer() = Unit
+    fun openLyrics() = Unit
+    fun switchPlayer(by: Int) = Unit
+    fun playFromQueue(song: QueueSong) = Unit
+    fun resizePlayer(size: PlayerSize) = Unit
+
+    fun openNote(note: ShadeNote) = Unit
+    fun noteAction(note: ShadeNote, action: NoteAction, reply: String? = null) = Unit
+    fun dismiss(notes: List<ShadeNote>) = Unit
+    fun undoDismiss() = Unit
+    fun clearAll(quietOnly: Boolean = false) = Unit
+    fun snooze(note: ShadeNote, minutes: Int) = Unit
+    fun pinApp(pkg: String) = Unit
+    fun quietApp(pkg: String) = Unit
+    fun noteSettings(note: ShadeNote) = Unit
+    fun copy(text: String) = Unit
+    fun allowNotes() = Unit
+    /** Typing a reply needs the keyboard, which the window has to allow. */
+    fun typing(on: Boolean) = Unit
+
+    fun openClock() = Unit
+    fun openCalendar() = Unit
+    fun openBattery() = Unit
+    fun openSettings() = Unit
+    fun openOwnSettings() = Unit
+    fun openSystemPanel() = Unit
+    fun power() = Unit
+    fun lock() = Unit
+    fun haptic(kind: ShadeHaptic) = Unit
+}
+
+enum class ShadeHaptic { Tick, Tap, On, Off, Long, Edge }
+
+/** The moving pictures and the lyrics: drawn by Android views in the app, by stand-ins in a preview. */
+@Stable
+class ShadeSlots(
+    /** The song's Canvas filling its box, or nothing where it has none. */
+    val canvas: @Composable (Modifier) -> Unit = {},
+    /** The cover, its animated one where the record has it. */
+    val cover: @Composable (Modifier) -> Unit = {},
+    /** The word-by-word lyrics; the text's scale against the lyrics screen's. */
+    val lyrics: @Composable (Modifier, Float) -> Unit = { _, _ -> },
+    /** The song's picture blurred behind the whole panel. */
+    val backdrop: @Composable (Modifier) -> Unit = {},
+    val positionMs: () -> Long = { 0L },
+    val appIcon: (String) -> ImageBitmap? = { null },
+    val noteIcon: (ShadeNote) -> ImageBitmap? = { null },
+    val notePicture: (ShadeNote) -> ImageBitmap? = { null },
+    val now: () -> Long = { 0L },
+    val dayName: (Long) -> String = { "" },
+)
+
+/** The screen's own edges: the status bar, the gesture bar. */
+@Immutable
+data class ShadeInsets(val top: Dp = 0.dp, val bottom: Dp = 0.dp)
