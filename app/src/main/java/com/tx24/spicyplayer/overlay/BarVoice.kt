@@ -13,6 +13,7 @@ import com.tx24.spicyplayer.lyrics.spicy.models.Word
 import com.tx24.spicyplayer.lyrics.spicy.parser.LetterSynthesizer
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * A sung row of the status bar, moving as a line of the lyrics screen does: the same animator
@@ -89,19 +90,27 @@ internal class BarVoice(source: LineText, private val config: RenderConfig, scop
         return changed
     }
 
-    /** The line as if it were being sung, whatever the time: lit as far as its words are, at full strength. */
+    /**
+     * The line as if it were being sung, whatever the time: lit as far as its words are, at full
+     * strength. Glows go in steps too fine to see on text this small: each is blurred anew.
+     */
     private fun raised(state: LineAnimState) = state.copy(
         state = ElementState.Active, isActive = true, opacity = 1f, blur = 0f, scale = 1f, lit = 1f,
-        wordStates = if (lift == 1f) state.wordStates else state.wordStates.map { word ->
-            word.copy(yOffset = raise(word.yOffset), letterStates = word.letterStates.map { it.copy(yOffset = raise(it.yOffset)) })
+        wordStates = state.wordStates.map { word ->
+            word.copy(
+                yOffset = raise(word.yOffset), glow = step(word.glow),
+                letterStates = word.letterStates.map { it.copy(yOffset = raise(it.yOffset), glow = step(it.glow)) },
+            )
         },
     )
 
+    private fun step(glow: Float) = (glow * GLOW_STEPS).roundToInt() / GLOW_STEPS
     private fun raise(y: Float) = if (y < 0f) y * lift else y
 
     companion object {
         private const val UP_FOR_MS = 3_600_000L
         private const val QUIET_FRAMES = 8
+        private const val GLOW_STEPS = 12f
         /** The highest a word stands over its place, in em of the text at [lift] 1 and the desktop's motion. */
         fun peakEm(bloom: Boolean): Float = if (bloom) BloomMotion.LIFT_EM * 1.1f else 0.058f
 
