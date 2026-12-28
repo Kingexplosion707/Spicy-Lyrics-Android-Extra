@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
@@ -63,8 +65,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
 
-private val TILE_HEIGHT = 72.dp
-
 /** The tiles on their grid; while [ShadeModel.editing] they're dragged about, resized and taken off. */
 @Composable
 internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
@@ -77,11 +77,15 @@ internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifi
     val scope = rememberCoroutineScope()
     val glides = remember { HashMap<String, Glide>() }
     val columns = model.columns
+    val tall = model.tune.tileHeight.dp
     fun save(next: List<TilePlace>) { tiles = next; actions.saveTiles(next) }
 
-    val shown = tiles
+    // Only the first rows until the rest are asked for; every one of them while editing.
+    val rows = model.tune.tileRows
+    val shown = if (rows == 0 || model.editing || model.allTiles) tiles else remember(tiles, rows, columns) { firstRows(tiles, columns, rows) }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     Layout(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         content = {
             shown.forEach { place ->
                 key(place.id) {
@@ -103,7 +107,7 @@ internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifi
                                 drag += by
                                 val at = (map.centres[place.id] ?: return@detectDragGestures) + drag
                                 val over = map.centres.filterKeys { it != place.id }.minByOrNull { (_, c) -> hypot(c.x - at.x, c.y - at.y) } ?: return@detectDragGestures
-                                val reach = TILE_HEIGHT.toPx() * 0.55f
+                                val reach = tall.toPx() * 0.55f
                                 if (hypot(over.value.x - at.x, over.value.y - at.y) < reach) {
                                     val from = tiles.indexOfFirst { it.id == place.id }
                                     val to = tiles.indexOfFirst { it.id == over.key }
@@ -126,7 +130,7 @@ internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifi
     ) { measurables, constraints ->
         val gap = look.gap.roundToPx()
         val cell = (constraints.maxWidth - gap * (columns - 1)) / columns
-        val height = TILE_HEIGHT.roundToPx()
+        val height = tall.roundToPx()
         val cells = packTiles(shown.map { it.size }, columns)
         map.cell = cell; map.height = height; map.gap = gap
         val placeables = measurables.mapIndexed { i, m ->
@@ -147,6 +151,17 @@ internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifi
             }
         }
     }
+    if (rows > 0 && !model.editing && (model.allTiles || shown.size < tiles.size)) Box(
+        Modifier.pressable(if (model.allTiles) "Fewer tiles" else "More tiles", onTap = { actions.haptic(ShadeHaptic.Tick); model.allTiles = !model.allTiles }).fillMaxWidth().height(30.dp),
+        contentAlignment = Alignment.Center,
+    ) { Icon(if (model.allTiles) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = look.inkSoft, modifier = Modifier.size(24.dp)) }
+    }
+}
+
+/** The tiles that fit whole in the first [rows]. */
+internal fun firstRows(tiles: List<TilePlace>, columns: Int, rows: Int): List<TilePlace> {
+    val cells = packTiles(tiles.map { it.size }, columns)
+    return tiles.filterIndexed { i, _ -> cells[i].row + cells[i].height <= rows }
 }
 
 /** Where each tile's middle is, and the grid's own sizes: written as it's laid out, read by the drag. Not state. */
@@ -228,36 +243,39 @@ internal fun Tile(place: TilePlace, model: ShadeModel, actions: ShadeActions, mo
     val look = LocalShadeLook.current
     val face = model.faces[place.id] ?: TileFace()
     val on = face.on && !face.missing
-    val fill by animateColorAsState(if (on) look.tileOn else look.tileOff, spring(stiffness = Spring.StiffnessMediumLow), label = "tile")
-    val ink by animateColorAsState((if (on) look.tileOnInk else look.tileOffInk).copy(alpha = if (face.missing) 0.4f else 1f), label = "tileInk")
+    val icon = model.tune.tileIcon / 100f
+    val kind = if (look.byKind) kindColour(place.own?.group ?: TileGroup.Apps, look.dark) else null
+    val lit = kind?.first ?: look.tileOn
+    val fill by animateColorAsState(if (on) lit else look.tileOff, spring(stiffness = Spring.StiffnessMediumLow), label = "tile")
+    val ink by animateColorAsState((if (on) kind?.second ?: look.tileOnInk else look.tileOffInk).copy(alpha = if (face.missing) 0.4f else 1f), label = "tileInk")
     val radius by animateDpAsState(if (on) look.tileRadiusOn else look.tileRadius, spring(dampingRatio = 0.6f, stiffness = 350f), label = "tileShape")
     val label = tileLabel(place, model)
     val box = modifier.pressable(
         label, enabled = enabled, role = Role.Switch, state = face.detail ?: if (on) "On" else "Off",
         onHold = { actions.haptic(ShadeHaptic.Long); actions.holdTile(place) },
         onTap = { actions.haptic(if (on) ShadeHaptic.Off else ShadeHaptic.On); actions.tapTile(place) },
-    ).shadeSurface(look, if (on) Surface.TileOn else Surface.Tile, radius, fill, glow = if (on) look.tileOn else null)
+    ).shadeSurface(look, if (on) Surface.TileOn else Surface.Tile, radius, fill, glow = if (on) lit else null)
     when (place.size) {
         TileSize.Small -> Column(box, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            TileGlyph(place, model, on, ink, 24.dp)
+            TileGlyph(place, model, on, ink, 24.dp * icon)
             if (model.tileLabels) {
                 Spacer(Modifier.height(4.dp))
                 Words(shortLabel(label), Modifier.padding(horizontal = 4.dp), size = 10.5.sp, weight = FontWeight.Medium, color = ink.copy(alpha = ink.alpha * 0.86f))
             }
         }
         TileSize.Wide -> Row(box.padding(start = 16.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            TileGlyph(place, model, on, ink, 26.dp)
+            TileGlyph(place, model, on, ink, 26.dp * icon)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Words(label, size = 14.sp, weight = FontWeight.SemiBold, color = ink)
-                Words(face.detail ?: if (on) "On" else "Off", size = 12.sp, weight = FontWeight.Normal, color = ink.copy(alpha = ink.alpha * 0.75f))
+                if (model.tune.tileDetail) Words(face.detail ?: if (on) "On" else "Off", size = 12.sp, weight = FontWeight.Normal, color = ink.copy(alpha = ink.alpha * 0.75f))
             }
         }
         TileSize.Large -> Column(box.padding(16.dp)) {
-            TileGlyph(place, model, on, ink, 32.dp)
+            TileGlyph(place, model, on, ink, 32.dp * icon)
             Spacer(Modifier.weight(1f))
             Words(label, size = 16.sp, weight = FontWeight.SemiBold, color = ink, lines = 2)
-            Words(face.detail ?: if (on) "On" else "Off", size = 13.sp, weight = FontWeight.Normal, color = ink.copy(alpha = ink.alpha * 0.75f), lines = 2)
+            if (model.tune.tileDetail) Words(face.detail ?: if (on) "On" else "Off", size = 13.sp, weight = FontWeight.Normal, color = ink.copy(alpha = ink.alpha * 0.75f), lines = 2)
         }
     }
 }
@@ -312,7 +330,7 @@ internal fun TileStore(model: ShadeModel, actions: ShadeActions) {
                     all.chunked(model.columns).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(look.gap)) {
                             row.forEach { place ->
-                                Box(Modifier.weight(1f).height(TILE_HEIGHT)) {
+                                Box(Modifier.weight(1f).height(model.tune.tileHeight.dp)) {
                                     val label = tileLabel(place, model)
                                     Column(
                                         Modifier.fillMaxSize().pressable("Add $label") { actions.haptic(ShadeHaptic.On); actions.saveTiles(model.tiles + place) }

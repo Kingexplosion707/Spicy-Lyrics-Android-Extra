@@ -46,10 +46,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.NoteBit
+import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.ShadeLayout
 import com.tx24.spicyplayer.shade.ShadeMotion
 import com.tx24.spicyplayer.shade.ShadePart
@@ -77,7 +80,8 @@ fun ShadeScreen(
     CompositionLocalProvider(LocalShadeLook provides look) {
         Box(
             modifier.fillMaxSize()
-                .pointerInput(Unit) { detectTapGestures { if (model.sheet != null) model.sheet = null else actions.close() } },
+                .pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); actions.touched() } } }
+                .pointerInput(Unit) { detectTapGestures { if (model.sheet != null) model.sheet = null else if (model.tune.closeOnTap) actions.close() } },
         ) {
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) {
                 slots.backdrop(Modifier.fillMaxSize())
@@ -96,6 +100,12 @@ fun ShadeScreen(
                             scaleX = s; scaleY = s
                             alpha = (near * 1.6f - 0.2f).coerceIn(0f, 1f)
                         }
+                        ShadeMotion.Zoom -> {
+                            val s = 0.86f + 0.14f * near + (p - near) * 0.1f
+                            scaleX = s; scaleY = s
+                            alpha = (near * 1.5f - 0.2f).coerceIn(0f, 1f)
+                        }
+                        ShadeMotion.Rise -> { translationY = (1f - near) * size.height * 0.22f + (p - near) * size.height * 0.1f; alpha = (near * 1.4f).coerceAtMost(1f) }
                         ShadeMotion.Fade -> alpha = near
                     }
                 },
@@ -132,18 +142,20 @@ private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, p
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // Sideways there's room for the controls and the notifications beside each other.
-        val beside = maxWidth > maxHeight && maxWidth >= 620.dp && !model.editing
+        val tune = model.tune
+        val beside = tune.wide && maxWidth > maxHeight && maxWidth >= 620.dp && !model.editing
         val split = model.layout == ShadeLayout.Split && !model.editing && !beside
-        val padding = PaddingValues(start = 14.dp, end = 14.dp, top = insets.top + 6.dp, bottom = insets.bottom + 26.dp)
+        val padding = PaddingValues(start = tune.side.dp, end = tune.side.dp, top = insets.top + 6.dp + (if (beside) 0 else tune.drop).dp, bottom = insets.bottom + 26.dp)
         Row(
             Modifier.widthIn(max = if (beside) 1000.dp else 520.dp).fillMaxSize().nestedScroll(nested).imePadding()
                 .then(if (split) Modifier.pageSwipes(model, actions) else Modifier),
         ) {
+            if (beside && tune.swapped) Pane(model, actions, slots, pull, controls, padding, Modifier.weight(1f), header = false, side = ShadePage.Notes)
             Pane(
                 model, actions, slots, pull, if (split && model.page == ShadePage.Controls) controls else list, padding, Modifier.weight(1f), pages = split,
                 side = if (beside) ShadePage.Controls else if (split) model.page else null, foot = !beside,
             )
-            if (beside) Pane(model, actions, slots, pull, controls, padding, Modifier.weight(1f), header = false, side = ShadePage.Notes)
+            if (beside && !tune.swapped) Pane(model, actions, slots, pull, controls, padding, Modifier.weight(1f), header = false, side = ShadePage.Notes)
         }
     }
 }
@@ -153,7 +165,7 @@ private fun Modifier.pageSwipes(model: ShadeModel, actions: ShadeActions): Modif
     var by = 0f
     detectHorizontalDragGestures(
         onDragStart = { by = 0f },
-        onDragEnd = { if (abs(by) > 56.dp.toPx()) { actions.haptic(ShadeHaptic.Tick); model.page = if (by < 0) ShadePage.Controls else ShadePage.Notes } },
+        onDragEnd = { if (abs(by) > 56.dp.toPx()) { actions.haptic(ShadeHaptic.Tick); model.page = if ((by < 0) != model.tune.swapped) ShadePage.Controls else ShadePage.Notes } },
     ) { change, d -> change.consume(); by += d }
 }
 
@@ -178,12 +190,12 @@ private fun Pane(
             when (part) {
                 ShadePart.Player -> if (model.player != null) piece("player", at++, model, pull) { PlayerCard(model, actions, slots) }
                 ShadePart.Tiles -> piece("tiles", at++, model, pull) { TileGrid(model, actions) }
-                ShadePart.Sliders -> piece("sliders", at++, model, pull) { Sliders(model, actions) }
+                ShadePart.Sliders -> if (model.tune.sliders.isNotEmpty()) piece("sliders", at++, model, pull) { Sliders(model, actions) }
                 ShadePart.Notes -> at = notes(at, model, actions, slots, pull)
             }
         }
         if (foot) {
-            piece("foot", at++, model, pull) { Foot(model, actions) }
+            if (model.tune.foot) piece("foot", at++, model, pull) { Foot(model, actions) }
             if (model.showHistory) piece("history", at, model, pull) { HistoryCard(model, slots, actions) }
         }
     }
@@ -194,16 +206,23 @@ private val Dragged = NestedScrollSource.Drag
 
 private fun LazyListScope.notes(from: Int, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull): Int {
     var at = from
-    val sections = model.sections
+    val tune = model.tune
+    val sections = if (tune.quiet == QuietNotes.Hidden) model.sections.filter { it.kind != NoteKind.Quiet } else model.sections
     if (!model.notesAllowed || sections.isEmpty()) {
         piece("none", at++, model, pull) { NoNotes(model, actions) }
         return at
     }
-    if (sections.count { it.kind != null } >= 3) piece("chips", at++, model, pull) { KindChips(model, actions, Modifier.padding(top = 4.dp)) }
+    if (tune.shows(NoteBit.Chips) && sections.count { it.kind != null } >= 3) piece("chips", at++, model, pull) { KindChips(model, actions, Modifier.padding(top = 4.dp)) }
     val only = model.only?.takeIf { k -> sections.any { it.kind == k } }
     sections.filter { only == null || it.kind == only }.forEach { section ->
         val quiet = section.kind == NoteKind.Quiet
-        piece("title:${section.title}", at++, model, pull) { SectionTitle(section, actions) }
+        val folds = quiet && tune.quiet == QuietNotes.Folded && only == null
+        val folded = folds && !model.quietOpen
+        // A folded one needs its heading: that's what opens it.
+        if (folds || tune.shows(NoteBit.Titles)) piece("title:${section.title}", at++, model, pull) {
+            SectionTitle(section, actions, folded = if (folds) folded else null) { actions.haptic(ShadeHaptic.Tick); model.quietOpen = !model.quietOpen }
+        }
+        if (folded) return@forEach
         section.stacks.forEach { stack ->
             piece("stack:${section.title}:${stack.id}", at++, model, pull) { StackCard(stack, model, actions, slots, quiet = quiet) }
         }
@@ -235,8 +254,10 @@ private fun LazyListScope.piece(id: String, index: Int, model: ShadeModel, pull:
 private fun Pages(model: ShadeModel, actions: ShadeActions) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val count = model.sections.sumOf { it.count }
-        Pill(if (count > 0) "Notifications $count" else "Notifications", on = model.page == ShadePage.Notes) { actions.haptic(ShadeHaptic.Tick); model.page = ShadePage.Notes }
-        Pill("Controls", on = model.page == ShadePage.Controls) { actions.haptic(ShadeHaptic.Tick); model.page = ShadePage.Controls }
+        (if (model.tune.swapped) listOf(ShadePage.Controls, ShadePage.Notes) else listOf(ShadePage.Notes, ShadePage.Controls)).forEach { page ->
+            val words = if (page == ShadePage.Controls) "Controls" else if (count > 0) "Notifications $count" else "Notifications"
+            Pill(words, on = model.page == page) { actions.haptic(ShadeHaptic.Tick); model.page = page }
+        }
     }
 }
 
@@ -248,7 +269,7 @@ private fun Foot(model: ShadeModel, actions: ShadeActions) {
         RoundButton(Icons.Rounded.History, "Cleared lately", size = 40.dp, glyph = 19.dp, on = model.showHistory) { actions.haptic(ShadeHaptic.Tap); model.showHistory = !model.showHistory }
         Box(Modifier.weight(1f))
         val any = model.sections.any { s -> s.stacks.any { t -> t.notes.any { it.clearable } } }
-        if (any && model.shown(ShadePart.Notes)) Pill("Clear all", icon = Icons.Rounded.ClearAll) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
+        if (any && model.shown(ShadePart.Notes) && model.tune.shows(NoteBit.ClearAll)) Pill("Clear all", icon = Icons.Rounded.ClearAll) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
     }
 }
 

@@ -5,10 +5,17 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tx24.spicyplayer.shade.LookTune
+import com.tx24.spicyplayer.shade.ShadeGlow
 import com.tx24.spicyplayer.shade.ShadeStyle
+import com.tx24.spicyplayer.shade.TileColour
+import com.tx24.spicyplayer.shade.TileShape
+import com.tx24.spicyplayer.shade.tiles.TileGroup
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -59,6 +66,15 @@ data class ShadeLook(
     val tileRadiusOn: Dp = 28.dp,
     val sliderRadius: Dp = 28.dp,
     val gap: Dp = 10.dp,
+    /** How strong the glow is, and how far the glass bends, against what the style has. */
+    val glowing: Float = 1f,
+    val bend: Float = 1f,
+    /** The panel's letters: their size, how much heavier they are, and which they are (null for the phone's own). */
+    val textScale: Float = 1f,
+    val heavier: Int = 0,
+    val font: FontFamily? = null,
+    /** What's on is coloured by its kind ([kindColour]). */
+    val byKind: Boolean = false,
 )
 
 val LocalShadeLook = staticCompositionLocalOf { shadeLook(ShadeStyle.LiquidGlass, dark = true, accent = Color(0xFF8AB4F8)) }
@@ -209,6 +225,50 @@ fun shadeLook(
         cardRadius = base.cardRadius * round, tileRadius = base.tileRadius * round,
         tileRadiusOn = base.tileRadiusOn * round, sliderRadius = base.sliderRadius * round,
     )
+}
+
+/** This look with the user's finer choices on top; as it is with none made. */
+fun ShadeLook.tuned(t: LookTune, accent: Color, font: FontFamily? = null): ShadeLook {
+    fun Color.times(percent: Int) = copy(alpha = (alpha * percent / 100f).coerceIn(0f, 1f))
+    fun tinted(c: Color): Color {
+        if (t.tint == 0) return c
+        val to = tone(accent, if (dark) 0.50f else 0.80f, 1.1f)
+        return lerp(c, to.copy(alpha = c.alpha.coerceAtLeast(0.30f)), t.tint / 100f * 0.85f)
+    }
+    val round = t.round / 100f
+    val corner = when (t.shape) { TileShape.Auto -> null; TileShape.Round -> 40.dp; TileShape.Soft -> 22.dp * round; TileShape.Square -> 10.dp * round }
+    // A style without outlines gets faint ones from the upper half.
+    val edges = if (edge.alpha == 0f) ink.copy(alpha = (t.edge - 100).coerceAtLeast(0) / 100f * 0.22f) else edge.times(t.edge)
+    val bright = tone(accent, if (dark) 0.78f else 0.56f, 1.2f)
+    val (on, onInk) = when (t.on) {
+        TileColour.Accent -> bright to inkOn(bright)
+        TileColour.Plain -> if (dark) Color(0xFFF4F5F7) to Color(0xFF15171B) else Color(0xFF15171B) to Color.White
+        else -> tileOn to tileOnInk
+    }
+    return copy(
+        scrim = scrim.times(t.dim), card = tinted(card), tileOff = tinted(tileOff), track = tinted(track), edge = edges,
+        tileOn = on, tileOnInk = onInk,
+        fill = if (t.on == TileColour.Accent) bright else fill, fillInk = if (t.on == TileColour.Accent) onInk else fillInk,
+        glow = if (t.glow == ShadeGlow.Auto) glow else t.glow != ShadeGlow.Off, glowing = t.glow.strength, bend = t.bend / 100f,
+        gap = gap * (t.gap / 100f),
+        tileRadius = corner ?: tileRadius, tileRadiusOn = corner ?: tileRadiusOn, sliderRadius = corner ?: sliderRadius,
+        textScale = t.text / 100f, heavier = t.weight.shift, font = font, byKind = t.on == TileColour.Kinds,
+    )
+}
+
+/** The colour of what's on for each kind of tile, and the ink on it. */
+internal fun kindColour(group: TileGroup, dark: Boolean): Pair<Color, Color> {
+    val hue = when (group) {
+        TileGroup.Connect -> Color(0xFF2F7BFF)
+        TileGroup.Sound -> Color(0xFFEE4C8B)
+        TileGroup.Screen -> Color(0xFFF2A01F)
+        TileGroup.Music -> Color(0xFF8A5CF6)
+        TileGroup.Tools -> Color(0xFF22A861)
+        TileGroup.Privacy -> Color(0xFFE5533D)
+        TileGroup.Apps -> Color(0xFF16A3B8)
+    }
+    val colour = if (dark) tone(hue, 0.72f, 1.1f) else tone(hue, 0.60f, 1.1f)
+    return colour to if (dark) tone(hue, 0.20f, 0.7f) else Color.White
 }
 
 /** What [ShadeLook.card] looks like over the scrim, for pieces that need a solid colour to fade into. */
