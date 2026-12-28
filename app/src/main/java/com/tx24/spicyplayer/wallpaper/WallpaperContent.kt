@@ -93,6 +93,8 @@ internal class WallpaperUi {
     var appleUrl by mutableStateOf<String?>(null)
     var cover by mutableStateOf<Bitmap?>(null)
     var playing by mutableStateOf(false)
+    /** When (uptime) the music last stopped: a fade missed out of sight isn't played late. */
+    var stoppedAtMs = 0L
     var visible by mutableStateOf(false)
     /** The home screen's page position, 0..1, for the background's drift. */
     var xOffset by mutableStateOf(0.5f)

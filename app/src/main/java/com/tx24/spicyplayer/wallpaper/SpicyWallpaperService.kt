@@ -267,6 +267,9 @@ class SpicyWallpaperService : WallpaperService() {
                 if (visible) syncLock(play = unlock.shown(keyguardLocked())) else unlock.hidden()
             }
             if (visible) retryVisuals()
+            // Nothing playing, the host holds its last frame: paused in another app, that one was
+            // from while it played, with the screen edge visualizer lit. A few frames put it right.
+            if (visible && !session.isPlaying) drawFor(CATCH_UP_MS)
             if (host != null) {
                 syncHost()
                 return
@@ -345,6 +348,7 @@ class SpicyWallpaperService : WallpaperService() {
         }
 
         private fun onPlayingChanged(playing: Boolean) {
+            if (!playing && ui.playing) ui.stoppedAtMs = SystemClock.uptimeMillis()
             ui.playing = playing
             // The screen edge visualizer fades out rather than freezing.
             if (!playing && prefs.getBoolean(PREF_EDGE, false)) drawFor(com.tx24.spicyplayer.edge.EDGE_FADE_OUT_MS + EDGE_FADE_SPARE_MS)
@@ -630,7 +634,7 @@ class SpicyWallpaperService : WallpaperService() {
             host = created
             ui.playing = session.isPlaying
             ui.visible = visible
-            syncHost()
+            drawFor(CATCH_UP_MS)
             if (!isPreview) syncLock(play = false)
         }
 
@@ -942,6 +946,8 @@ class SpicyWallpaperService : WallpaperService() {
         /** The screen edge visualizer on the wallpaper ([WallpaperEdge]). */
         const val PREF_EDGE = "wallpaperEdge"
         private const val EDGE_FADE_SPARE_MS = 300L
+        /** How long the host draws as the wallpaper shows with nothing playing, to show things as they are now. */
+        private const val CATCH_UP_MS = 500L
         /** How long the host keeps drawing for it, with nothing else moving. */
         private const val UNLOCK_ANIMATION_MS = 2_000L
         /** Long enough to put the locked look on screen while nothing plays. */
