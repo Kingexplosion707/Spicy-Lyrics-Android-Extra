@@ -572,6 +572,9 @@ private fun layOutRows(line: BarLine, look: BarLook, measurer: TextMeasurer, sco
     val moves = look.words
     // Moving, the text is the lyrics screen's in its font and weight too.
     fun style(text: String, fontPx: Float, weight: FontWeight) = TextStyle(
+        // The renderer fills text with a brush, and Android takes how solid that is from here: without
+        // a colour it kept the see-through one its glow is drawn with, and lit words vanished.
+        color = Color.White,
         fontSize = with(density) { fontPx.toSp() }, fontWeight = weight,
         fontFamily = if (moves != null) LyricsLayoutCalculator.fontFamilyFor(text) else look.font,
         textMotion = if (moves != null) TextMotion.Animated else null,
