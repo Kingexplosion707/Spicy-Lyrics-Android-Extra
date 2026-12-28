@@ -89,9 +89,13 @@ half4 main(float2 p) {
     float d = -box(c, b, radius);
     float cover = clamp(d + 0.5, 0.0, 1.0);
     if (cover <= 0.0) return half4(0.0);
-    float2 n = float2(box(c + float2(1.0, 0.0), b, radius) - box(c - float2(1.0, 0.0), b, radius),
-                      box(c + float2(0.0, 1.0), b, radius) - box(c - float2(0.0, 1.0), b, radius));
-    n = n / max(length(n), 0.001);
+    // Which way the edge faces; only its own pixels need it, not the flat middle.
+    float2 n = float2(0.0);
+    if (d < bezel) {
+        n = float2(box(c + float2(1.0, 0.0), b, radius) - box(c - float2(1.0, 0.0), b, radius),
+                   box(c + float2(0.0, 1.0), b, radius) - box(c - float2(0.0, 1.0), b, radius));
+        n = n / max(length(n), 0.001);
+    }
     float k = 1.0 - clamp(d / bezel, 0.0, 1.0);
     float slope = k * k * k / pow(max(1.0 - k * k * k * k, 0.02), 0.75);
     float push = bend * min(slope, 3.0) / 3.0;
