@@ -239,6 +239,8 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     fun pullEnd(opens: Boolean, speed: Float) {
         touching = false
+        // The screen went off, or something came up over it, mid-pull.
+        if (!window.shown) return
         if (opens) { haptic(ShadeHaptic.Edge); settleOpen(speed / travelPx) } else settleClosed(speed / travelPx)
     }
 

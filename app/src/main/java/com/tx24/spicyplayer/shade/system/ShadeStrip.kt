@@ -203,7 +203,7 @@ internal class ShadeStrip(
                         PullGesture.Kind.Pull -> if (allowed && !longPressed) {
                             // Taken away while still going down, Android has given it to its own shade after
                             // all: the pull was meant, so it opens (and closes that one under it).
-                            controller.pullEnd(if (up) gesture.opens(gesture.progress(y), speed) else speed >= 0f, if (up) speed else 0f)
+                            controller.pullEnd(if (up) gesture.opens(gesture.progress(y), speed) else speed >= 0f && service.mayOpen(), if (up) speed else 0f)
                         }
                         PullGesture.Kind.Sideways -> if (allowed && !longPressed) controller.barSwipe((x - startX) / controller.screenWidth, start = false, done = true)
                         PullGesture.Kind.Waiting -> if (up && !longPressed && abs(x - startX) < 24f * density) tapped(x, y)
