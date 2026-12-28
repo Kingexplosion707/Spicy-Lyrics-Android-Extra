@@ -30,9 +30,10 @@ for s in LiquidGlass MaterialYou Midnight; do demo --es do set --es shadeStyle $
 adb shell dumpsys gfxinfo $P reset > /dev/null; for i in 1 2 3 4; do pull 800 160 1; adb shell input keyevent 4; sleep 0.6; done; echo "$s pulls: $(frames)"
 pull; adb shell dumpsys gfxinfo $P reset > /dev/null; sleep 4; echo "$s resting open: $(frames)"; closeit; done
 note "Android's own shade, for comparison"; demo --es do off; sleep 2; adb shell dumpsys gfxinfo com.android.systemui reset > /dev/null; for i in 1 2 3 4; do pull 800 160 1; adb shell cmd statusbar collapse; sleep 0.6; done; P0=$P; P=com.android.systemui; echo "system: $(frames)"; P=$P0; demo --es do on; sleep 4
-note "lock screen keeps the phone's own"
-adb shell svc power stayon false; adb shell input keyevent 26; sleep 2; adb shell input keyevent 26; sleep 2
-pull 800; ours; focus; pic 42-lock; adb shell input keyevent 4; adb shell wm dismiss-keyguard; sleep 2; adb shell svc power stayon true
+note "lock screen keeps the phone's own (with a PIN)"
+closeit; ours; adb shell locksettings set-pin 1234; adb shell svc power stayon false; adb shell input keyevent 26; sleep 2; adb shell input keyevent 26; sleep 2
+adb shell dumpsys window | grep -m2 -i "keyguardshowing\|isKeyguardShowing\|mKeyguardShowing"
+pull 800; ours; focus; pic 42-lock; adb shell cmd statusbar collapse; adb shell locksettings clear --old 1234; adb shell wm dismiss-keyguard; sleep 3; adb shell svc power stayon true
 pull; ours; closeit
 note "cost while closed: CPU ticks over 30 s, music playing in the made-up session"
 sleep 121
