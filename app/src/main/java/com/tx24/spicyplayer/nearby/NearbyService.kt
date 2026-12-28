@@ -208,8 +208,14 @@ class NearbyService : Service() {
                     // A song that ended, or a video between two: not every gap is the room's turn.
                     if (following == null) delay(SETTLE_MS)
                     following?.let {
+                        // Looked at again soon: with the screen off a while, it may be another song by now.
+                        it.checks = 0
                         // Interrupted before its place was found: from the top. Otherwise the song ran on meanwhile.
-                        if (!it.tried) adopt(it.name) else if (!NearbySong.playing && it.quiet < 2 && it.startsAt != null) place()
+                        when {
+                            !it.tried -> adopt(it.name)
+                            it.startsAt != null -> if (it.quiet < 2) place() else say(it.name.line()!!, STOPPED)
+                            else -> say(it.name.line()!!, TAP)
+                        }
                     }
                     while (true) if (following == null) search() else follow()
                 }
@@ -373,7 +379,7 @@ class NearbyService : Service() {
 
     /** The place couldn't be found: the listener's tap on a line gives it. */
     private fun byHand(current: Following) {
-        say(current.name.line()!!, "Couldn't find the place in the song. Tap the line you hear.")
+        say(current.name.line()!!, TAP)
         messages.tryEmit("${current.name.title}: tap the line you hear and the lyrics carry on from there.")
     }
 
@@ -441,7 +447,7 @@ class NearbyService : Service() {
             // A pause, or a quiet passage: only once it lasts is the music taken to have stopped.
             if (++current.quiet == 2) {
                 NearbySong.hold()
-                say(current.name.line()!!, "The music stopped. Listening for it to come back.")
+                say(current.name.line()!!, STOPPED)
             }
             if (SystemClock.elapsedRealtime() - current.goodAt > GONE_MS) over()
             return
@@ -495,7 +501,11 @@ class NearbyService : Service() {
         val current = following ?: return
         val startsAt = current.startsAt ?: return
         NearbySong.play(startsAt + current.shiftMs + prefs.getInt(PREF_NUDGE, 0))
-        say(current.name.line()!!, "In time with the music. The microphone opens now and then to keep it there.", following = true)
+        say(
+            current.name.line()!!,
+            if (current.byTap) "Running from the line you tapped. The microphone opens now and then to check it." else "In time with the music. The microphone opens now and then to keep it there.",
+            following = true,
+        )
     }
 
     /** The listener put the lyrics at [positionMs]. */
@@ -602,6 +612,8 @@ class NearbyService : Service() {
         private const val STRETCH_MS = 4_000
         private const val LISTENING = "Listening for music nearby"
         private const val FINDING = "Finding out what's playing"
+        private const val STOPPED = "The music stopped. Listening for it to come back."
+        private const val TAP = "Couldn't find the place in the song. Tap the line you hear."
         /** Heard before a song is picked out of the ones known, with no name to go by. */
         private const val STRANGER_MS = 7_900
         /** What Now Playing said longer ago than this may be over. */
