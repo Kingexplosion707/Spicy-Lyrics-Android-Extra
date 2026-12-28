@@ -290,7 +290,5 @@ private fun openAccessibility(context: Context) {
     if (runCatching { context.startActivity(details) }.isFailure) open(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 }
 
-/** A settings page asked for from outside the app's screens (the control centre's own button). Main thread. */
-internal object SettingsRequest {
-    val page = mutableStateOf<SettingsPage?>(null)
-}
+/** Whether there's a shade to stand in for; the desktop app says no. */
+internal const val SHADE_AVAILABLE = true

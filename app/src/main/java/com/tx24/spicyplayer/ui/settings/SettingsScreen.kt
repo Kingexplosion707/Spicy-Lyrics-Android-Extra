@@ -166,6 +166,11 @@ import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
+/** A settings page asked for from outside the app's screens (the control centre's own button). Main thread. */
+internal object SettingsRequest {
+    val page = mutableStateOf<SettingsPage?>(null)
+}
+
 /** A page of settings; one with a [parent] opens from a group card on that page instead of the first page. */
 internal enum class SettingsPage(
     val title: String,
@@ -803,12 +808,14 @@ private fun HomeGroups(state: PlayerUiState, settings: AppSettings, updater: Upd
             },
         ) { onOpen(SettingsPage.Sources) }
         GroupDivider()
-        GroupRow(
-            Icons.Rounded.SwipeDown,
-            SettingsPage.Shade.title,
-            if (settings.shadeOn) "${settings.shadeStyle.label} · in place of the phone's shade" else "Your tiles, notifications and music in place of the phone's shade",
-        ) { onOpen(SettingsPage.Shade) }
-        GroupDivider()
+        if (SHADE_AVAILABLE) {
+            GroupRow(
+                Icons.Rounded.SwipeDown,
+                SettingsPage.Shade.title,
+                if (settings.shadeOn) "${settings.shadeStyle.label} · in place of the phone's shade" else "Your tiles, notifications and music in place of the phone's shade",
+            ) { onOpen(SettingsPage.Shade) }
+            GroupDivider()
+        }
         GroupRow(
             Icons.Rounded.Smartphone,
             SettingsPage.Device.title,
