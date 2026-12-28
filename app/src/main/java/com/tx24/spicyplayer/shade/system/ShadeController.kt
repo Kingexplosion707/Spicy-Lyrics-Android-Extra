@@ -111,6 +111,9 @@ internal class ShadeController(private val service: ShadeService, private val se
     var insets by androidx.compose.runtime.mutableStateOf(ShadeInsets())
         private set
 
+    /** Where the phone is asked things: each is a call to another process, too slow for a frame. */
+    private val reader = Dispatchers.IO.limitedParallelism(1)
+
     private var motion: Job? = null
     private var ticker: Job? = null
     private var closing = false
@@ -187,16 +190,18 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private fun restyle() { model.look = ShadeColors.look(service, settings, coverAccent) }
 
-    /** What shows behind the cards, with "By style" and a missing song worked out. */
-    fun backdropKind(): ShadeBackdrop {
-        val picked = settings.shadeBackdrop.takeIf { it != ShadeBackdrop.Auto } ?: when (settings.shadeStyle) {
+    private val pickedBackdrop: ShadeBackdrop
+        get() = settings.shadeBackdrop.takeIf { it != ShadeBackdrop.Auto } ?: when (settings.shadeStyle) {
             ShadeStyle.Spicy -> ShadeBackdrop.Song
             ShadeStyle.Midnight -> ShadeBackdrop.Plain
             else -> ShadeBackdrop.Blur
         }
-        val song = picked == ShadeBackdrop.Song || picked == ShadeBackdrop.Canvas
-        return if (song && live.track?.cover == null) ShadeBackdrop.Blur else picked
-    }
+
+    /** The song shows behind everything, so it has to be there from the first frame. */
+    private val wantsSong: Boolean get() = pickedBackdrop.let { it == ShadeBackdrop.Song || it == ShadeBackdrop.Canvas }
+
+    /** What shows behind the cards, with "By style" and a missing song worked out. */
+    fun backdropKind(): ShadeBackdrop = if (wantsSong && live.track?.cover == null) ShadeBackdrop.Blur else pickedBackdrop
 
     // ---- Pulling, opening, closing ---------------------------------------------------------------
 
@@ -209,12 +214,18 @@ internal class ShadeController(private val service: ShadeService, private val se
     /** A finger landed on the strip: whatever it turns out to be, the picture behind is started now. */
     fun fingerDown() {
         touching = true
-        if (!window.shown && backdropKind() == ShadeBackdrop.Blur) backdrop.takeScreen()
+        if (window.shown) return
+        if (wantsSong) { main.removeCallbacks(restPlayer); startPlayer() }
+        if (backdropKind() == ShadeBackdrop.Blur) backdrop.takeScreen()
+        readPhone()
+        board.refresh()
     }
 
     fun fingerLeft() {
         touching = false
-        if (!window.shown) backdrop.clear()
+        if (window.shown) return
+        backdrop.clear()
+        if (liveOn) { main.removeCallbacks(restPlayer); main.postDelayed(restPlayer, PLAYER_REST_MS) }
     }
 
     fun pullStart(across: Float) {
@@ -243,17 +254,25 @@ internal class ShadeController(private val service: ShadeService, private val se
         closing = false
         if (window.shown) return
         main.removeCallbacks(restPlayer)
-        startPlayer()
+        if (wantsSong) startPlayer()
+        model.open = true
+        window.show()
+        // The rest waits its turn behind the first frame, so the panel is under the finger at once.
+        window.view?.postOnAnimation { main.post(arrive) } ?: main.post(arrive)
         when (backdropKind()) {
             ShadeBackdrop.Song, ShadeBackdrop.Canvas -> backdrop.useCover(live.track?.cover)
             ShadeBackdrop.Plain -> backdrop.clear()
             else -> Unit
         }
         restyle()
-        readHeader()
-        readSound()
-        model.open = true
-        window.show()
+    }
+
+    private val arrive = Runnable { if (window.shown) arrived() }
+
+    /** Everything it shows, read and followed for as long as it's on screen. */
+    private fun arrived() {
+        startPlayer()
+        readPhone()
         readNotes()
         board.opened()
         ShadeNoteFeed.onChanged = { main.post(notesSoon) }
@@ -263,7 +282,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             if (AodWeather.enabled(service)) runCatching { AodWeather.refreshIfStale(service) }
             while (true) {
                 delay(TICK_MS)
-                readHeader()
+                model.header = withContext(reader) { headerNow() }
                 board.refresh()
             }
         }
@@ -306,6 +325,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun gone() {
         progress = 0f
         closing = false
+        main.removeCallbacks(arrive)
         ticker?.cancel()
         ShadeNoteFeed.onChanged = null
         watchPhone(false)
@@ -551,7 +571,18 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     // ---- Header, brightness, sound ---------------------------------------------------------------
 
-    private fun readHeader() {
+    /** The clock, battery, sliders and volumes, asked of the phone off the main thread. */
+    private fun readPhone() {
+        scope.launch {
+            model.header = withContext(reader) { headerNow() }
+            val sound = withContext(reader) { soundNow() }
+            if (SystemClock.uptimeMillis() > brightnessHeldUntil) model.brightness = sound.brightness
+            model.autoBrightness = sound.auto
+            if (sound.volumes.isNotEmpty()) { model.volumes = sound.volumes; model.volume = sound.volumes.first().level }
+        }
+    }
+
+    private fun headerNow(): HeaderFace {
         val now = Date()
         val battery = service.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = battery?.let { it.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / it.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1) } ?: 100
@@ -562,7 +593,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             val degrees = if (AodWeather.fahrenheit(service)) it.temperatureC * 9 / 5 + 32 else it.temperatureC
             "${degrees.roundToInt()}°"
         } else null
-        model.header = HeaderFace(
+        return HeaderFace(
             // The clock without AM or PM: it's large, and the day says the rest.
             time = DateFormat.format(if (DateFormat.is24HourFormat(service)) "HH:mm" else "h:mm", now).toString(),
             date = DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), now).toString(),
@@ -591,16 +622,18 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private var brightnessHeldUntil = 0L
 
-    private fun readSound() {
-        if (SystemClock.uptimeMillis() > brightnessHeldUntil) model.brightness = readBrightness()
-        model.autoBrightness = Settings.System.getInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == 1
-        val a = audio ?: return
-        model.volumes = STREAMS.map { (stream, label) ->
-            val most = a.getStreamMaxVolume(stream)
-            VolumeFace(stream, label, if (most > 0) a.getStreamVolume(stream).toFloat() / most else 0f)
-        }
-        model.volume = model.volumes.first().level
-    }
+    private class Sound(val brightness: Float, val auto: Boolean, val volumes: List<VolumeFace>)
+
+    private fun soundNow() = Sound(
+        readBrightness(),
+        Settings.System.getInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == 1,
+        audio?.let { a ->
+            STREAMS.map { (stream, label) ->
+                val most = a.getStreamMaxVolume(stream)
+                VolumeFace(stream, label, if (most > 0) a.getStreamVolume(stream).toFloat() / most else 0f)
+            }
+        }.orEmpty(),
+    )
 
     private var lastLevel = -1
 
@@ -649,9 +682,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             main.postDelayed(rereadPhone, 60)
         }
     }
-    private val rereadPhone = Runnable { if (window.shown) { readSoundUnlessHeld(); board.refresh() } }
-
-    private fun readSoundUnlessHeld() { if (SystemClock.uptimeMillis() > brightnessHeldUntil) readSound() }
+    private val rereadPhone = Runnable { if (window.shown) { if (SystemClock.uptimeMillis() > brightnessHeldUntil) readPhone(); board.refresh() } }
 
     /** Settings changing while it's open (the volume keys, another app) show at once. */
     private fun watchPhone(on: Boolean) {

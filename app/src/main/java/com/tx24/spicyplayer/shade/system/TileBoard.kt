@@ -46,6 +46,7 @@ import com.tx24.spicyplayer.shade.ui.ShadeSheet
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -124,13 +125,23 @@ internal class TileBoard(
     private fun secure(key: String) = Settings.Secure.getInt(service.contentResolver, key, 0)
     private fun system(key: String, default: Int = 0) = Settings.System.getInt(service.contentResolver, key, default)
 
-    /** Reads the placed tiles again. Quick: settings and managers only, never the shell. */
+    /** Reads the placed tiles again, off the main thread: settings and managers only, never the shell. */
     fun refresh() {
+        reading?.cancel()
+        val places = model.tiles
+        reading = scope.launch {
+            val read = withContext(reader) { places.mapNotNull { place -> place.own?.let { id -> Triple(place, id, runCatching { read(id) }.getOrDefault(TileFace())) } } }
+            show(read)
+        }
+    }
+
+    private var reading: Job? = null
+    private val reader = Dispatchers.IO.limitedParallelism(1)
+
+    private fun show(read: List<Triple<TilePlace, TileId, TileFace>>) {
         val now = SystemClock.uptimeMillis()
         expected.entries.removeAll { now > it.value.second }
-        for (place in model.tiles) {
-            val id = place.own ?: continue
-            val face = runCatching { read(id) }.getOrDefault(TileFace())
+        for ((place, id, face) in read) {
             val shown = expected[id]?.let { face.copy(on = it.first, detail = if (it.first == face.on) face.detail else null) } ?: face
             if (model.faces[place.id] != shown) model.faces[place.id] = shown
         }
