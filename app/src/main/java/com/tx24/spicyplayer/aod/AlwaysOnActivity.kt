@@ -161,6 +161,8 @@ class AlwaysOnActivity : ComponentActivity() {
                 }
             }) {
                 AlwaysOnContent(live, settings, canvas, controls, extras, onDismiss = ::tapToLeave)
+                // The screen edge visualizer, over it and dimmed with it; off with the battery saver, as the Canvas.
+                if (settings.aodEdge && !batterySaver && !hidden) AodEdge(live, settings)
             }
         }
     }
@@ -509,6 +511,31 @@ class AlwaysOnActivity : ComponentActivity() {
         }
     }
 }
+
+/** The screen edge visualizer here: at half the frames, and a little further in or out each minute against burn-in. */
+@Composable
+private fun AodEdge(live: LiveLyrics, settings: AppSettings) {
+    val look = remember { settings.edgeLook() }
+    var drift by remember { mutableStateOf(0f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            drift = Random.nextInt(0, EDGE_DRIFT_PX + 1).toFloat()
+        }
+    }
+    com.tx24.spicyplayer.edge.EdgeVisualizer(
+        look = look,
+        playing = live.playing,
+        cover = live.track?.cover,
+        wordTimes = com.tx24.spicyplayer.edge.rememberWordTimes(live.lyrics),
+        positionMs = live::positionMs,
+        maxFrameRate = EDGE_FRAME_RATE,
+        drift = { drift },
+    )
+}
+
+private const val EDGE_DRIFT_PX = 8
+private const val EDGE_FRAME_RATE = 30f
 
 @Composable
 private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boolean, controls: Boolean, extras: AodExtras, onDismiss: () -> Unit) {

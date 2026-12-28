@@ -21,12 +21,16 @@ ui/profile/ProfileModal.kt
 ui/settings/HapticsSettings.kt
 ui/settings/WallpaperSettings.kt
 ui/settings/StatusBarLyricsSettings.kt
+ui/settings/EdgeSettings.kt
 lyrics/spicy/canvas/kawarp/KawarpSnapshot.kt
 translation/AiTranslators.kt
 translation/SystemLanguageDetector.kt
 spotify/SpotifyPlayRoute.kt
 ui/settings/AlwaysOnSettings.kt
 aod/AodFingerprint.kt
+edge/EdgeSound.kt
+edge/EdgeVisualizer.kt
+wallpaper/WallpaperEdge.kt
 overlay/StatusBarClock.kt
 update/UpdateViewModel.kt
 flipper/FlipperService.kt

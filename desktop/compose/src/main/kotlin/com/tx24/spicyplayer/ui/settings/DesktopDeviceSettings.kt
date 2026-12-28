@@ -27,6 +27,9 @@ internal fun LyricsOverlaySection(settings: AppSettings) {}
 @Composable
 internal fun StatusBarLyricsContent(settings: AppSettings) {}
 
+@Composable
+internal fun EdgeContent(settings: AppSettings) {}
+
 internal fun askOverlayPermission(context: Context) {}
 
 @Composable

@@ -5,6 +5,9 @@ com/tx24/spicyplayer/analytics/UsageStats.kt
 com/tx24/spicyplayer/aod/AodClock.kt
 com/tx24/spicyplayer/backup/SettingsBackup.kt
 com/tx24/spicyplayer/backup/SettingsBackupStore.kt
+com/tx24/spicyplayer/edge/EdgeLook.kt
+com/tx24/spicyplayer/edge/EdgeMotion.kt
+com/tx24/spicyplayer/edge/EdgeOutline.kt
 com/tx24/spicyplayer/flipper/FlipperProtocol.kt
 com/tx24/spicyplayer/flipper/FlipperRelay.kt
 com/tx24/spicyplayer/flipper/FlipperSettings.kt

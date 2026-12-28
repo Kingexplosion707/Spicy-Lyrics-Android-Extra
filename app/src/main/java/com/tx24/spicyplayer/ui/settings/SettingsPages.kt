@@ -1327,6 +1327,17 @@ internal fun DeviceContent(settings: AppSettings) {
         )
         GroupDivider()
         SubPageRow(
+            SettingsPage.ScreenEdge,
+            Icons.Rounded.GraphicEq,
+            when {
+                settings.wallpaperEdge && settings.aodEdge -> "${settings.edgeStyle.label} · on the wallpaper and always-on display"
+                settings.wallpaperEdge -> "${settings.edgeStyle.label} · on the wallpaper"
+                settings.aodEdge -> "${settings.edgeStyle.label} · on the always-on display"
+                else -> "Off"
+            },
+        )
+        GroupDivider()
+        SubPageRow(
             SettingsPage.BatterySaver,
             Icons.Rounded.BatterySaver,
             batterySaverSummary(settings, com.tx24.spicyplayer.power.rememberBatterySaverOn()),

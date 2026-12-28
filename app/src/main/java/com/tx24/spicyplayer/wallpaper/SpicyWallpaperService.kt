@@ -345,6 +345,8 @@ class SpicyWallpaperService : WallpaperService() {
 
         private fun onPlayingChanged(playing: Boolean) {
             ui.playing = playing
+            // The screen edge visualizer fades out rather than freezing.
+            if (!playing && prefs.getBoolean(PREF_EDGE, false)) drawFor(com.tx24.spicyplayer.edge.EDGE_FADE_OUT_MS + EDGE_FADE_SPARE_MS)
             syncHost()
             setStreamsOnScreen(visible && playing)
             // Paused, one frozen frame is drawn; playing, the draw loop restarts.
@@ -602,6 +604,7 @@ class SpicyWallpaperService : WallpaperService() {
                             onCoverFailed = ::coverFailed,
                         )
                     }
+                    WallpaperEdge(ui, prefs, session::positionMs)
                 }
             }.onFailure { android.util.Log.w(TAG, "No Compose host for the wallpaper; drawing by hand", it) }.getOrNull()
             if (created == null) {
@@ -925,6 +928,9 @@ class SpicyWallpaperService : WallpaperService() {
         private const val TAG = "SpicyWallpaper"
         /** The unlock animation's style (Settings → Device → Live wallpaper; [UnlockMotion]). */
         const val PREF_UNLOCK_ANIMATION = "wallpaperUnlockAnimation"
+        /** The screen edge visualizer on the wallpaper ([WallpaperEdge]). */
+        const val PREF_EDGE = "wallpaperEdge"
+        private const val EDGE_FADE_SPARE_MS = 300L
         /** How long the host keeps drawing for it, with nothing else moving. */
         private const val UNLOCK_ANIMATION_MS = 2_000L
         /** Long enough to put the locked look on screen while nothing plays. */

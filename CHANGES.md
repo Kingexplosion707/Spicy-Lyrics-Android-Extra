@@ -25,6 +25,11 @@ Modified by Behnoud.
 - A status bar style that fills word by word; with Shizuku, the status bar clock hides while it shows.
 - Colour (presets or from the cover), glow and glow strength, text brightness, lyrics and backdrop opacity, size, width; hides in landscape and on the home screen.
 
+### Screen edge visualizer (`edge/`) (December 2026)
+- Light round the edge of the screen that moves with the music and fades away without it, on the live wallpaper and the always-on display, each switched on by itself (Settings → Device → Screen edge visualizer). Six styles: Fade, Spectrum, Wave, Bars, Chase and Beat; coloured from the cover, as a rainbow or in one colour.
+- It follows the phone's own rounded corners and stops short of the camera (or rings it), with its thickness, glow, reach, gap from the edge, corners, brightness and movement adjustable, and a preview that shows them.
+- It moves to the sound the phone plays where Android shares it (its microphone permission), else to when the lyrics' words start. On the always-on display it draws at half the frames, shifts each minute against burn-in, and rests with the battery saver; on the wallpaper, Power saving can stop it.
+
 ### Windows screen saver (`desktop/compose` `desktop/saver/`, `desktop/native/`) (December 2026)
 - Left alone for 5 minutes (adjustable) while music plays, the lyrics, cover and a dim clock fill the main screen over bars that follow the sound playing; the other screens show a big visualizer in the cover's colours. Without music the visualizer fills the main screen too, under a dim clock, and follows any other sound; it changes to the lyrics when music starts and back a minute after it stops. It never plays or resumes anything. A key or the mouse ends it. Not on battery (unless allowed), and never over something full screen.
 - Keeps the screen and computer awake while music plays or the visualizer hears something, up to a minute after; opens quietly at sign-in; closing the window leaves the app in the tray. Each can be switched off under Settings → Device → Screen saver (the tray goes with the screen saver).

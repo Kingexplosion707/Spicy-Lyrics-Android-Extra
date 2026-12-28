@@ -1,0 +1,72 @@
+package com.tx24.spicyplayer.edge
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.hypot
+
+class EdgeOutlineTest {
+    private val radii = floatArrayOf(110f, 110f, 90f, 90f)
+    private fun outline(inset: Float = 0f, cutout: EdgeRect? = null, radii: FloatArray = this.radii) =
+        EdgeOutline(1080f, 2424f, inset, radii, 400, cutout, 10f)
+
+    @Test
+    fun `every point is on the screen and evenly spaced`() {
+        for (inset in listOf(0f, 12f, 60f)) {
+            val o = outline(inset)
+            val step = o.length / o.count
+            for (i in 0 until o.count) {
+                assertTrue(o.x[i] in inset - 0.01f..1080f - inset + 0.01f)
+                assertTrue(o.y[i] in inset - 0.01f..2424f - inset + 0.01f)
+                val next = (i + 1) % o.count
+                val gap = hypot(o.x[next] - o.x[i], o.y[next] - o.y[i])
+                assertTrue("$gap at $i of $step", gap in step * 0.9f..step * 1.01f)
+                assertEquals(1f, hypot(o.inX[i], o.inY[i]), 0.001f)
+            }
+        }
+    }
+
+    @Test
+    fun `it points into the screen all the way round`() {
+        val o = outline()
+        for (i in 0 until o.count) {
+            assertTrue(o.x[i] + o.inX[i] * 5f in 0f..1080f)
+            assertTrue(o.y[i] + o.inY[i] * 5f in 0f..2424f)
+            assertTrue((540f - o.x[i]) * o.inX[i] + (1212f - o.y[i]) * o.inY[i] > 0f)
+        }
+    }
+
+    @Test
+    fun `it starts at the middle of the bottom and goes up the left first`() {
+        val o = outline()
+        assertEquals(540f, o.x[0], 0.01f)
+        assertEquals(2424f, o.y[0], 0.01f)
+        assertTrue(o.x[100] < 540f)
+        assertEquals(0f, EdgeOutline.climb(0, 400), 0f)
+        assertEquals(1f, EdgeOutline.climb(200, 400), 0f)
+        assertEquals(EdgeOutline.climb(40, 400), EdgeOutline.climb(360, 400), 1e-5f)
+    }
+
+    @Test
+    fun `square corners and corners bigger than the screen work`() {
+        for (r in listOf(0f, 5_000f)) {
+            val o = outline(radii = FloatArray(4) { r })
+            for (i in 0 until o.count) assertTrue(o.x[i].isFinite() && o.y[i].isFinite() && o.inX[i].isFinite())
+        }
+    }
+
+    @Test
+    fun `it stops short of the camera, only in front of it`() {
+        val o = outline(cutout = EdgeRect(490f, 40f, 590f, 140f))
+        var held = 0
+        for (i in 0 until o.count) {
+            if (o.y[i] == 0f && o.x[i] in 480f..600f) {
+                assertEquals(30f, o.room[i], 0.01f)
+                held++
+            } else if (o.x[i] == 0f && o.y[i] > 200f) {
+                assertEquals(Float.MAX_VALUE, o.room[i], 0f)
+            }
+        }
+        assertTrue(held > 3)
+    }
+}
