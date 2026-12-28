@@ -1,0 +1,110 @@
+package com.tx24.spicyplayer.overlay
+
+import com.tx24.spicyplayer.lyrics.spicy.RenderConfig
+import com.tx24.spicyplayer.lyrics.spicy.animation.BloomMotion
+import com.tx24.spicyplayer.lyrics.spicy.animation.ElementState
+import com.tx24.spicyplayer.lyrics.spicy.animation.LineAnimState
+import com.tx24.spicyplayer.lyrics.spicy.animation.LineSweepGeometry
+import com.tx24.spicyplayer.lyrics.spicy.animation.LyricsAnimator
+import com.tx24.spicyplayer.lyrics.spicy.models.Line
+import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
+import com.tx24.spicyplayer.lyrics.spicy.models.Word
+import com.tx24.spicyplayer.lyrics.spicy.parser.LetterSynthesizer
+import kotlinx.coroutines.CoroutineScope
+import kotlin.math.abs
+
+/**
+ * A sung row of the status bar, moving as a line of the lyrics screen does: the same animator
+ * ([LyricsAnimator]) works out how far each word has risen, swelled, lit up and filled, and cuts
+ * held words into letters that go one after another. [text] is the row's text with its words as
+ * that animates them (syllables merged where the lyrics screen merges them).
+ *
+ * [lift] multiplies how far words rise: small text moved by its own size would hardly seem to.
+ */
+internal class BarVoice(source: LineText, private val config: RenderConfig, scope: CoroutineScope, private val lift: Float = 1f) {
+    val line: Line
+    val text: LineText
+    /** What Bloom's fill runs along; set once the words are measured. */
+    var geometry: LineSweepGeometry? = null
+
+    private val lines: List<Line>
+    private val animator = LyricsAnimator(scope, config)
+    /** The pose to draw. */
+    var pose: LineAnimState? = null
+        private set
+    private var mark: LineAnimState? = null
+    private var quiet = 0
+
+    /** Something still moves: a word being sung, or one settling after it. */
+    var moving = true
+        private set
+
+    init {
+        val words = source.words.map { Word(source.text.substring(it.start, it.end), it.startMs, it.endMs, isPartOfWord = it.attached) }
+        val whole = Line(
+            words, startMs = words.minOfOrNull { it.startMs } ?: 0L,
+            // Being sung for as long as it's up: the lyrics screen would dim it as it ends.
+            endMs = (words.maxOfOrNull { it.endMs } ?: 0L) + UP_FOR_MS,
+        )
+        lines = LetterSynthesizer.apply(listOf(whole), config, romanized = false)
+        line = lines.first()
+        var at = 0
+        text = LineText(source.text, line.words.map { word ->
+            val parts = source.words.subList(at, at + word.syllables.size.coerceAtLeast(1))
+            at += parts.size
+            // The words' own times: a held one's were moved to its letters'.
+            Span(parts.first().start, parts.last().end, parts.first().startMs, parts.maxOf { it.endMs }, parts.first().attached)
+        })
+    }
+
+    /** Moves on to [now] in the song, [dt] seconds after the last time; true when it looks any different. */
+    fun step(now: Long, dt: Float): Boolean {
+        val next = raised(animator.animate(lines, now, dt, lyricsType = LyricsType.Syllable, lineGeometry = { geometry }).first())
+        // At rest once it has stayed as good as still for a while: a spring also slows as it turns.
+        if (differs(mark, next)) {
+            mark = next
+            quiet = 0
+        } else quiet++
+        moving = quiet < QUIET_FRAMES
+        val changed = differs(pose, next)
+        if (changed) pose = next
+        return changed
+    }
+
+    /** The line as if it were being sung, whatever the time: lit as far as its words are, at full strength. */
+    private fun raised(state: LineAnimState) = state.copy(
+        state = ElementState.Active, isActive = true, opacity = 1f, blur = 0f, scale = 1f, lit = 1f,
+        wordStates = if (lift == 1f) state.wordStates else state.wordStates.map { word ->
+            word.copy(yOffset = raise(word.yOffset), letterStates = word.letterStates.map { it.copy(yOffset = raise(it.yOffset)) })
+        },
+    )
+
+    private fun raise(y: Float) = if (y < 0f) y * lift else y
+
+    companion object {
+        private const val UP_FOR_MS = 3_600_000L
+        private const val QUIET_FRAMES = 8
+        /** The highest a word stands over its place, in em of the text at [lift] 1 and the desktop's motion. */
+        fun peakEm(bloom: Boolean): Float = if (bloom) BloomMotion.LIFT_EM * 1.1f else 0.058f
+
+        /** Whether [b] would look any different from [a]. */
+        internal fun differs(a: LineAnimState?, b: LineAnimState): Boolean {
+            if (a == null || a.wordStates.size != b.wordStates.size) return true
+            for (i in a.wordStates.indices) {
+                val v = a.wordStates[i]
+                val w = b.wordStates[i]
+                if (abs(v.scale - w.scale) > 0.001f || abs(v.yOffset - w.yOffset) > 0.002f || abs(v.glow - w.glow) > 0.01f ||
+                    abs(v.gradientPosition - w.gradientPosition) > 0.4f || v.letterStates.size != w.letterStates.size
+                ) return true
+                for (j in v.letterStates.indices) {
+                    val l = v.letterStates[j]
+                    val m = w.letterStates[j]
+                    if (abs(l.scale - m.scale) > 0.001f || abs(l.yOffset - m.yOffset) > 0.002f || abs(l.glow - m.glow) > 0.01f ||
+                        abs(l.gradientPosition - m.gradientPosition) > 0.4f || abs(l.xOffset - m.xOffset) > 0.001f
+                    ) return true
+                }
+            }
+            return false
+        }
+    }
+}
