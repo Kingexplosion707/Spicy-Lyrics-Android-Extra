@@ -78,4 +78,21 @@ class EdgeMotionTest {
         assertEquals(0, EdgeMotion.lastAtOrBefore(times, 10))
         assertEquals(2, EdgeMotion.lastAtOrBefore(times, 99))
     }
+
+    @Test fun `a block drawn over several frames moves on as one`() {
+        val motion = EdgeMotion()
+        val rate = 44_100
+        val tone = FloatArray(1024) { kotlin.math.sin(2 * Math.PI * 80 * it / rate).toFloat() * 0.8f }
+        assertTrue(motion.hear(tone, rate, 1 / 60f))
+        val first = motion.level
+        val beats = motion.beats
+        repeat(3) { assertTrue(motion.hear(tone, rate, 1 / 60f)) }
+        assertTrue(motion.level > first)
+        assertEquals(beats, motion.beats)
+        // After a rest the same block is taken in afresh.
+        repeat(120) { motion.rest(1 / 60f) }
+        val rested = motion.level
+        motion.hear(tone, rate, 1 / 60f)
+        assertTrue(motion.level > rested)
+    }
 }

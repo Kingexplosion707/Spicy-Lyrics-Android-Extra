@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.ui.settings
 
 import android.Manifest
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.CameraFront
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LineWeight
 import androidx.compose.material.icons.rounded.Nightlight
 import androidx.compose.material.icons.rounded.OpenInFull
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tx24.spicyplayer.edge.EdgeColor
+import com.tx24.spicyplayer.edge.EdgeEverywhere
 import com.tx24.spicyplayer.edge.EdgeStyle
 import com.tx24.spicyplayer.edge.EdgeVisualizer
 import com.tx24.spicyplayer.edge.PhoneScreen
@@ -54,6 +57,25 @@ internal fun EdgeContent(settings: AppSettings) {
     val phone = remember { PhoneScreen.of(context) }
     val askSound = rememberEdgeSoundAsk(settings)
     if (LocalSettingsQuery.current.isBlank()) EdgePreview(settings)
+    if (EdgeEverywhere.available) {
+        ResyncOnResume()
+        val allowed = Settings.canDrawOverlays(context)
+        ToggleRow(
+            label = "Over every app",
+            checked = settings.edgeEverywhere && allowed,
+            onCheckedChange = { on ->
+                settings.edgeEverywhere = on
+                EdgeEverywhere.sync(context)
+                if (on) {
+                    if (!allowed) askOverlayPermission(context)
+                    askSound()
+                }
+            },
+            description = "All the time, for any sound the phone plays: music, videos, games. Touches go through it, and it's gone when nothing plays. " +
+                "Rests on the lock screen and with the battery saver. Android keeps calls from it, and hides it over its own Settings.",
+            icon = Icons.Rounded.Layers,
+        )
+    }
     ToggleRow(
         label = "On the live wallpaper",
         checked = settings.wallpaperEdge,
@@ -149,7 +171,7 @@ private fun SoundRow(settings: AppSettings, ask: () -> Unit) {
             if (on) ask()
         },
         description = "Moves to what the phone is playing. Android files this under the microphone permission; nothing is recorded or sent. " +
-            "Off, or when Android won't share the sound, it moves on the lyrics' timing.",
+            "Off, or when Android won't share the sound, it moves on the lyrics' timing, or to a steady pulse over other apps.",
         icon = Icons.Rounded.GraphicEq,
     )
 }

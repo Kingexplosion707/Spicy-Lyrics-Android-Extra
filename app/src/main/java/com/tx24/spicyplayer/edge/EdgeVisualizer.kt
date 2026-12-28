@@ -6,8 +6,7 @@ import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
 import android.view.RoundedCorner
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -100,17 +100,25 @@ internal fun EdgeVisualizer(
     maxFrameRate: Float = 60f,
     /** Moves it in from the edge this many pixels more, so it doesn't rest on the same ones. */
     drift: () -> Float = { 0f },
-    /** When (uptime) [playing] last ended, where this isn't drawn all the time: a fade whose time has passed is over, not still to come. */
+    /** When (uptime) [playing] last ended, where this isn't drawn all the time: the fade runs from then. */
     stoppedAtMs: () -> Long = { Long.MAX_VALUE },
     /** The settings' small preview: sizes shrink to its width, and it isn't the phone's own screen. */
     preview: Boolean = false,
 ) {
-    val presence = remember { Animatable(0f) }
+    // By the clock, not by the frames drawn: hidden halfway through a fade, it's over when seen again.
+    var presence by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(playing) {
-        if (!playing && android.os.SystemClock.uptimeMillis() - EDGE_FADE_OUT_MS > stoppedAtMs()) presence.snapTo(0f)
-        else presence.animateTo(if (playing) 1f else 0f, tween(if (playing) FADE_IN_MS else EDGE_FADE_OUT_MS))
+        val from = presence
+        val now = android.os.SystemClock.uptimeMillis()
+        val since = if (playing) now else minOf(now, stoppedAtMs())
+        do {
+            withFrameNanos {}
+            val passed = (android.os.SystemClock.uptimeMillis() - since) / (if (playing) FADE_IN_MS else EDGE_FADE_OUT_MS).toFloat()
+            val eased = FastOutSlowInEasing.transform(passed.coerceIn(0f, 1f))
+            presence = from + ((if (playing) 1f else 0f) - from) * eased
+        } while (passed < 1f)
     }
-    val gone by remember { derivedStateOf { presence.value < 0.004f } }
+    val gone by remember { derivedStateOf { presence < 0.004f } }
     if (gone && !playing) return
 
     val context = LocalContext.current
@@ -118,13 +126,12 @@ internal fun EdgeVisualizer(
         value = cover?.let { withContext(Dispatchers.Default) { hueOf(it) } } ?: value
     }
     val times by rememberUpdatedState(wordTimes)
-    val motion = remember { EdgeMotion() }
+    val stage = remember { EdgeStage() }
     val sound = remember(look.sound, preview) { if (look.sound && !preview) EdgeSound(context) else null }
     DisposableEffect(sound) { onDispose { sound?.close() } }
     val isPlaying by rememberUpdatedState(playing)
     val position by rememberUpdatedState(positionMs)
-    // Seconds it has been moving, in steps of a frame: read while drawing, so each step redraws.
-    val clock = remember { Clock() }
+    // The last frame's time: read while drawing, so each step redraws.
     var frame by remember { mutableLongStateOf(0L) }
     LaunchedEffect(sound, maxFrameRate) {
         val step = (1_000_000_000f / maxFrameRate * 0.9f).toLong()
@@ -135,11 +142,11 @@ internal fun EdgeVisualizer(
             last = now
             val block = sound?.latest()
             when {
-                !isPlaying -> motion.rest(dt)
-                block == null -> motion.follow(position(), times, dt)
-                else -> motion.hear(block.samples, block.sampleRate, dt)
+                !isPlaying -> stage.motion.rest(dt)
+                block == null -> stage.motion.follow(position(), times, dt)
+                else -> stage.motion.hear(block.samples, block.sampleRate, dt)
             }
-            clock.advance(dt, motion)
+            stage.step(dt)
             frame = now
         }
     }
@@ -148,18 +155,46 @@ internal fun EdgeVisualizer(
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     Canvas(modifier.fillMaxSize()) {
         if (frame < 0L || size.minDimension < 2f) return@Canvas
-        val shown = presence.value * look.brightness
-        if (shown <= 0f) return@Canvas
         val dp = if (preview) size.width / PREVIEW_WIDTH_DP else density
-        clock.screen(size, configuration, preview) { if (preview) PhoneScreen.NONE else PhoneScreen.of(context) }
+        with(stage) {
+            drawLight(
+                look, coverHue, presence * look.brightness, dp, configuration to preview,
+                { if (preview) PhoneScreen.NONE else PhoneScreen.of(context) }, drift(),
+            )
+        }
+    }
+}
+
+/**
+ * The light itself: what moves it ([motion]), what carries over from frame to frame, and how it's
+ * drawn. For [EdgeVisualizer], and for the windows over every app ([EdgeOverlayService]).
+ */
+internal class EdgeStage {
+    val motion = EdgeMotion()
+    private val clock = Clock()
+
+    /** [dt] seconds pass. */
+    fun step(dt: Float) = clock.advance(dt, motion)
+
+    /**
+     * Draws it round a screen the size of this scope, [shown] (0 to 1) bright, with [dp] pixels to
+     * a dp. [phone] is asked again only when the size or [screenKey] changes. [only]: the part of
+     * the screen that will be seen, to leave out what's elsewhere.
+     */
+    fun DrawScope.drawLight(
+        look: EdgeLook, coverHue: FloatArray?, shown: Float, dp: Float, screenKey: Any, phone: () -> PhoneScreen,
+        drift: Float = 0f, only: EdgeRect? = null,
+    ) {
+        if (shown <= 0f) return
+        clock.screen(size, screenKey, phone)
         val thick = look.thickness * dp
-        val outline = clock.outline(size, look, dp, drift())
-        drawEdge(look, outline, motion, clock, EdgePaint(look.color, coverHue, clock.seconds), thick, look.reach * dp, shown)
+        val outline = clock.outline(size, look, dp, drift)
+        val paint = EdgePaint(look.color, coverHue, clock.seconds)
+        drawEdge(look, outline, motion, clock, paint, thick, look.reach * dp, shown, only)
         val camera = clock.phone.camera
         if (look.cameraRing && camera != null) {
             val grow = thick * (1f + motion.level * look.strength) + 2f * dp
-            val color = EdgePaint(look.color, coverHue, clock.seconds).at(0.5f)
-            glowRing(camera, grow, thick * 0.7f, look.glow, color, shown * lit(motion.level * look.strength))
+            glowRing(camera, grow, thick * 0.7f, look.glow, paint.at(0.5f), shown * lit(motion.level * look.strength))
         }
     }
 }
@@ -193,7 +228,23 @@ private class Clock {
     var path = Path()
         private set
 
+    /** What this frame is drawn with, kept while it's drawn in several windows. */
+    private var brush: Brush? = null
+    private var brushFor: Any? = null
+    private var inner: Path? = null
+    private var innerFor: Any? = null
+
+    /** [make]'s brush, made once a frame for each outline. */
+    fun brush(o: EdgeOutline, make: () -> Brush): Brush =
+        brush?.takeIf { brushFor === o } ?: make().also { brush = it; brushFor = o }
+
+    /** The same for the Wave's inner line. */
+    fun inner(o: EdgeOutline, make: () -> Path): Path =
+        inner?.takeIf { innerFor === o } ?: make().also { inner = it; innerFor = o }
+
     fun advance(dt: Float, motion: EdgeMotion) {
+        brush = null
+        inner = null
         seconds += dt
         run = (run + dt * (0.09f + 0.3f * motion.level + 0.12f * motion.beat)) % 1f
         sinceBeat += dt
@@ -204,8 +255,8 @@ private class Clock {
     }
 
     /** The phone's corners and camera, looked up again only when the screen's size or way up changes. */
-    fun screen(size: Size, configuration: Any, preview: Boolean, look: () -> PhoneScreen) {
-        val key = Triple(size, configuration, preview)
+    fun screen(size: Size, screenKey: Any, look: () -> PhoneScreen) {
+        val key = size to screenKey
         if (key == phoneFor) return
         phoneFor = key
         phone = look()
@@ -267,6 +318,7 @@ private fun lit(level: Float) = (0.32f + 0.95f * level).coerceIn(0f, 1f)
 
 private fun DrawScope.drawEdge(
     look: EdgeLook, o: EdgeOutline, motion: EdgeMotion, clock: Clock, paint: EdgePaint, thick: Float, reach: Float, shown: Float,
+    only: EdgeRect? = null,
 ) {
     val level = (motion.level * look.strength).coerceIn(0f, 1.2f)
     val n = o.count
@@ -277,28 +329,32 @@ private fun DrawScope.drawEdge(
             glowEdge(o, clock.path, brush, thick * (0.7f + 0.9f * level), look.glow, shown * lit(level))
         }
         EdgeStyle.Spectrum -> {
-            val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lit(band(i))) }
+            val brush = around(o, clock) { i -> paint.at(i.toFloat() / n).copy(alpha = lit(band(i))) }
             glowEdge(o, clock.path, brush, thick * (0.75f + 0.7f * level), look.glow, shown)
         }
         EdgeStyle.Wave -> {
-            val inner = Path()
-            val body = Path().apply { fillType = PathFillType.EvenOdd }
-            for (i in 0..n) {
-                val k = i % n
-                val ripple = 0.72f + 0.28f * sin(i * 2f * PI.toFloat() * 9f / n + clock.seconds * 2.2f)
-                val far = minOf(thick * 0.5f + reach * band(k) * ripple, o.room[k])
-                val px = o.x[k] + o.inX[k] * far
-                val py = o.y[k] + o.inY[k] * far
-                if (i == 0) inner.moveTo(px, py) else inner.lineTo(px, py)
+            val inner = clock.inner(o) {
+                Path().apply {
+                    for (i in 0..n) {
+                        val k = i % n
+                        val ripple = 0.72f + 0.28f * sin(i * 2f * PI.toFloat() * 9f / n + clock.seconds * 2.2f)
+                        val far = minOf(thick * 0.5f + reach * band(k) * ripple, o.room[k])
+                        val px = o.x[k] + o.inX[k] * far
+                        val py = o.y[k] + o.inY[k] * far
+                        if (i == 0) moveTo(px, py) else lineTo(px, py)
+                    }
+                    close()
+                }
             }
-            inner.close()
+            val body = Path().apply { fillType = PathFillType.EvenOdd }
             body.addPath(clock.path)
             body.addPath(inner)
-            val brush = around(o) { i -> paint.at(i.toFloat() / n) }
+            val brush = around(o, clock) { i -> paint.at(i.toFloat() / n) }
             drawPath(body, brush, alpha = 0.3f * shown * look.glow.coerceAtMost(1.5f))
             glowLine(inner, brush, thick * 0.8f, look.glow, shown * lit(level))
         }
         EdgeStyle.Bars -> for (i in 0 until n) {
+            if (only != null && !only.near(o.x[i], o.y[i], reach * 1.2f + thick * 2f)) continue
             val far = minOf(thick * 0.5f + reach * band(i), o.room[i])
             val color = paint.at(i.toFloat() / n)
             val from = Offset(o.x[i], o.y[i])
@@ -312,7 +368,7 @@ private fun DrawScope.drawEdge(
                 val behind = ((clock.run - i.toFloat() / n) * 2f % 1f + 1f) % 1f
                 return exp(-behind * 3.4f)
             }
-            val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
+            val brush = around(o, clock) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
             glowEdge(o, clock.path, brush, thick * (0.9f + 0.8f * level), look.glow, shown * (0.6f + 0.4f * level.coerceAtMost(1f)))
         }
         EdgeStyle.Beat -> {
@@ -324,7 +380,7 @@ private fun DrawScope.drawEdge(
                 val burst = exp(-away * away * (if (away > 0f) 260f else 9f)) * left
                 return (0.1f + 0.2f * level + burst * look.strength).coerceIn(0f, 1f)
             }
-            val brush = around(o) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
+            val brush = around(o, clock) { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i)) }
             glowEdge(o, clock.path, brush, thick * (0.8f + 1.1f * motion.beat), look.glow, shown)
         }
     }
@@ -364,7 +420,7 @@ private fun DrawScope.glowRing(box: EdgeRect, grow: Float, width: Float, glow: F
 }
 
 /** A sweep of colours round the screen's middle, each at the angle its place on the edge has from there. */
-private fun DrawScope.around(o: EdgeOutline, colorAt: (Int) -> Color): Brush {
+private fun DrawScope.around(o: EdgeOutline, clock: Clock, colorAt: (Int) -> Color): Brush = clock.brush(o) {
     val stops = ArrayList<Pair<Float, Color>>(STOPS + 2)
     for (s in 0 until STOPS) {
         val i = s * o.count / STOPS
@@ -378,11 +434,11 @@ private fun DrawScope.around(o: EdgeOutline, colorAt: (Int) -> Color): Brush {
     val gap = first.first + 1f - last.first
     val seam = androidx.compose.ui.graphics.lerp(last.second, first.second, if (gap > 0f) (1f - last.first) / gap else 0.5f)
     val all = listOf(0f to seam) + stops + listOf(1f to seam)
-    return Brush.sweepGradient(*all.toTypedArray(), center = center)
+    Brush.sweepGradient(*all.toTypedArray(), center = center)
 }
 
 /** The cover's colour as hue, saturation and value. */
-private fun hueOf(cover: Bitmap): FloatArray =
+internal fun hueOf(cover: Bitmap): FloatArray =
     FloatArray(3).also { android.graphics.Color.colorToHSV(songColor(cover).toArgb(), it) }
 
 private const val FADE_IN_MS = 700
@@ -396,4 +452,4 @@ internal const val DEFAULT_CORNER_DP = 36f
 private const val CAMERA_CLEARANCE_DP = 5f
 private const val PREVIEW_WIDTH_DP = 300f
 /** The glow's strokes: how much wider than the line, and how faint. */
-private val GLOW = listOf(7f to 0.07f, 3.6f to 0.13f, 1.4f to 0.26f)
+private val GLOW = listOf(EDGE_GLOW_WIDEST to 0.07f, 3.6f to 0.13f, 1.4f to 0.26f)

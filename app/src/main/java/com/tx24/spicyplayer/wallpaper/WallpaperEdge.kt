@@ -7,14 +7,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.tx24.spicyplayer.edge.EdgeEverywhere
 import com.tx24.spicyplayer.edge.EdgeVisualizer
 import com.tx24.spicyplayer.edge.rememberWordTimes
 import com.tx24.spicyplayer.ui.settings.AppSettings
 
 /**
  * The screen edge visualizer over the wallpaper, when it's on (Settings → Device → Screen edge
- * visualizer) and power saving hasn't stopped it. It stays put while the unlock animation moves
- * the rest.
+ * visualizer) and power saving hasn't stopped it. It steps aside while the one over every app
+ * ([EdgeEverywhere]) has the sound, and stays put while the unlock animation moves the rest.
  */
 @Composable
 internal fun WallpaperEdge(ui: WallpaperUi, prefs: SharedPreferences, positionMs: () -> Long) {
@@ -26,7 +27,7 @@ internal fun WallpaperEdge(ui: WallpaperUi, prefs: SharedPreferences, positionMs
     }
     val settings = remember(settingsVersion) { AppSettings(prefs) }
     val saving = remember(settingsVersion) { PowerSaving.from(prefs) }.cuts(prefs, ui.batterySaver)
-    if (!settings.wallpaperEdge || saving.noEdge || saving.stopAll) return
+    if (!settings.wallpaperEdge || saving.noEdge || saving.stopAll || EdgeEverywhere.covering.value) return
     EdgeVisualizer(
         look = settings.edgeLook(),
         playing = ui.playing,
