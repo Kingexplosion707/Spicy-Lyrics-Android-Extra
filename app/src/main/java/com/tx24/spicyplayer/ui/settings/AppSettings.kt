@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.ui.settings
 
 import kotlin.math.roundToInt
+import com.tx24.spicyplayer.ui.background.BackgroundFeel
 import com.tx24.spicyplayer.ui.background.LEGACY_BLUR_DP
 import android.content.SharedPreferences
 import android.os.Build
@@ -241,6 +242,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     var dynamicBackgroundBlur by int("dynamicBackgroundBlur", DEFAULT_DYNAMIC_BLUR, 0..100)
     /** The Legacy background's blur, in dp. */
     var legacyBackgroundBlur by int("legacyBackgroundBlur", LEGACY_BLUR_DP, 0..MAX_BACKGROUND_BLUR)
+    /** How fast the background moves, how strong its colours are and how far they swirl, in percent of how it comes. */
+    var backgroundSpeed by int("backgroundSpeed", 100, 25..300)
+    var backgroundColours by int("backgroundColours", 100, 0..200)
+    var backgroundSwirl by int("backgroundSwirl", 100, 0..200)
+    val backgroundFeel: BackgroundFeel get() = BackgroundFeel(backgroundSpeed / 100f, backgroundColours / 100f, backgroundSwirl / 100f)
 
     /** [BackgroundType.Custom]'s colour, as `#RRGGBB`. */
     var backgroundColor by string("backgroundColor", "#000000")

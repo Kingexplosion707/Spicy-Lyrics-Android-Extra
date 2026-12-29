@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
@@ -80,9 +81,11 @@ fun StillImageBackground(
     modifier: Modifier = Modifier,
     refined: Boolean = false,
     retired: Boolean = false,
+    /** Over the picture's own grade, for stronger or weaker colours ([BackgroundFeel.filter]). */
+    filter: ColorFilter? = null,
 ) {
     if (refined) {
-        RefinedStillImageBackground(image, blurDp, modifier, retired)
+        RefinedStillImageBackground(image, blurDp, modifier, retired, filter)
         return
     }
     var current by remember { mutableStateOf<StillPicture?>(null) }
@@ -114,8 +117,8 @@ fun StillImageBackground(
 
     val blurPx = with(LocalDensity.current) { blurDp.coerceAtLeast(0) * density }
     Box(modifier.fillMaxSize().clipToBounds().background(Color.Black)) {
-        current?.let { StillLayer(it.bitmap, blurPx) { size -> -slide.value * size } }
-        incoming?.let { StillLayer(it.bitmap, blurPx) { size -> (1f - slide.value) * size } }
+        current?.let { StillLayer(it.bitmap, blurPx, filter) { size -> -slide.value * size } }
+        incoming?.let { StillLayer(it.bitmap, blurPx, filter) { size -> (1f - slide.value) * size } }
     }
 }
 
@@ -126,7 +129,7 @@ fun StillImageBackground(
  * Transparent until the first picture is in, so whatever is beneath shows through.
  */
 @Composable
-private fun RefinedStillImageBackground(image: SessionArtwork?, blurDp: Int, modifier: Modifier, retired: Boolean) {
+private fun RefinedStillImageBackground(image: SessionArtwork?, blurDp: Int, modifier: Modifier, retired: Boolean, filter: ColorFilter?) {
     val layers = remember { mutableStateListOf<FadingPicture>() }
     // Animations and removals outlive a newer picture's arrival, so it doesn't freeze them.
     val scope = rememberCoroutineScope()
@@ -151,7 +154,7 @@ private fun RefinedStillImageBackground(image: SessionArtwork?, blurDp: Int, mod
     val blurPx = with(LocalDensity.current) { blurDp.coerceAtLeast(0) * density }
     Box(modifier.fillMaxSize().clipToBounds()) {
         for (layer in layers) {
-            key(layer) { RefinedStillLayer(layer, blurPx) }
+            key(layer) { RefinedStillLayer(layer, blurPx, filter) }
         }
     }
 }
@@ -162,11 +165,12 @@ private class FadingPicture(val picture: StillPicture) {
 }
 
 @Composable
-private fun RefinedStillLayer(layer: FadingPicture, blurPx: Float) {
+private fun RefinedStillLayer(layer: FadingPicture, blurPx: Float, filter: ColorFilter?) {
     Image(
         layer.picture.bitmap,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        colorFilter = filter,
         modifier = Modifier
             .fillMaxSize()
             .overhang(2f * blurPx)
@@ -215,7 +219,10 @@ fun MotionImageBackground(
     refined: Boolean = false,
     /** Covered by something opaque: the loop holds its frame. */
     held: Boolean = false,
+    /** How strong its colours are ([BackgroundFeel.colours]). */
+    colours: Float = 1f,
 ) {
+    val grade = remember(colours) { stillGradePaint(colours) }
     val blurPx = with(LocalDensity.current) { blurDp.coerceAtLeast(0) * density }
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center) {
         // The loop is square: cropped to cover the page, then 1.25× like the still (refined: twice
@@ -225,7 +232,7 @@ fun MotionImageBackground(
             url = url,
             visible = true,
             onFailed = onFailed,
-            layerPaint = StillGradePaint,
+            layerPaint = grade,
             held = held,
             modifier = Modifier
                 .requiredSize(side)
@@ -240,10 +247,11 @@ fun MotionImageBackground(
 }
 
 /**
- * [filtered]'s grade as one colour matrix, for video. Brightness first leaves nothing above 1, so
- * only contrast's slight dip below 0 goes unclamped between the steps, which doesn't show.
+ * [filtered]'s grade as one colour matrix, for video, its colours [colours] times as strong.
+ * Brightness first leaves nothing above 1, so only contrast's slight dip below 0 goes unclamped
+ * between the steps, which doesn't show.
  */
-private val StillGradePaint = Paint().apply {
+private fun stillGradePaint(colours: Float) = Paint().apply {
     val matrix = ColorMatrix().apply { setScale(0.55f, 0.55f, 0.55f, 1f) }
     val offset = (0.5f - 0.5f * 1.05f) * 255f
     matrix.postConcat(
@@ -256,18 +264,19 @@ private val StillGradePaint = Paint().apply {
             ),
         ),
     )
-    matrix.postConcat(ColorMatrix().apply { setSaturation(1.7f) })
+    matrix.postConcat(ColorMatrix().apply { setSaturation(1.7f * colours) })
     colorFilter = ColorMatrixColorFilter(matrix)
 }
 
 private class StillPicture(val fingerprint: Int, val bitmap: ImageBitmap)
 
 @Composable
-private fun StillLayer(bitmap: ImageBitmap, blurPx: Float, offsetX: (Float) -> Float) {
+private fun StillLayer(bitmap: ImageBitmap, blurPx: Float, filter: ColorFilter?, offsetX: (Float) -> Float) {
     Image(
         bitmap,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        colorFilter = filter,
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer {
@@ -335,7 +344,14 @@ private const val MAX_STILL_PX = 1280
  * new cover.
  */
 @Composable
-fun ColorBackground(cover: SessionArtwork?, modifier: Modifier = Modifier, refined: Boolean = false, retired: Boolean = false) {
+fun ColorBackground(
+    cover: SessionArtwork?,
+    modifier: Modifier = Modifier,
+    refined: Boolean = false,
+    retired: Boolean = false,
+    /** How strong the colours are ([BackgroundFeel.colours]). */
+    strength: Float = 1f,
+) {
     val colors by produceState<CoverColors?>(null, cover?.fingerprint, retired) {
         if (retired) return@produceState
         val bitmap = cover?.bitmap ?: return@produceState
@@ -347,20 +363,20 @@ fun ColorBackground(cover: SessionArtwork?, modifier: Modifier = Modifier, refin
         }
     }
     if (refined) {
-        RefinedColorBackground(colors, modifier)
+        RefinedColorBackground(colors, modifier, strength)
         return
     }
     val base by animateColorAsState(colors?.let { Color(it.minContrast) } ?: Color.Black, tween(COLOR_CHANGE_MS), label = "colorBase")
     val top by animateColorAsState(colors?.let { Color(it.highContrast) } ?: Color.Black, tween(COLOR_CHANGE_MS), label = "colorTop")
     Canvas(modifier.fillMaxSize()) {
-        drawShades(base, top)
+        drawShades(base.withSaturation(strength), top.withSaturation(strength))
         drawBottomShade()
     }
 }
 
 /** Each new set of colours fades in over the ones before as one layer; those go once it's in. */
 @Composable
-private fun RefinedColorBackground(colors: CoverColors?, modifier: Modifier) {
+private fun RefinedColorBackground(colors: CoverColors?, modifier: Modifier, strength: Float) {
     val layers = remember { mutableStateListOf<FadingColors>() }
     val scope = rememberCoroutineScope()
     LaunchedEffect(colors) {
@@ -378,7 +394,7 @@ private fun RefinedColorBackground(colors: CoverColors?, modifier: Modifier) {
         for (layer in layers) {
             key(layer) {
                 Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = layer.alpha.value }) {
-                    drawShades(Color(layer.colors.higherContrast), Color(layer.colors.highContrast))
+                    drawShades(Color(layer.colors.higherContrast).withSaturation(strength), Color(layer.colors.highContrast).withSaturation(strength))
                 }
             }
         }

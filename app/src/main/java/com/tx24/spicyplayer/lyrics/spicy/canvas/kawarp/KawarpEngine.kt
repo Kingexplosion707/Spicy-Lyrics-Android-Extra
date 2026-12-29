@@ -38,10 +38,10 @@ class KawarpEngine(options: KawarpOptions) {
         private set
     private var transitionStartMs: Long = 0L
 
-    /** Advance the warp clock by one frame; returns the new accumulated time. */
-    fun tick(dtSeconds: Float): Float {
+    /** Advance the warp clock by one frame, [speed] times as far as it comes; returns the new accumulated time. */
+    fun tick(dtSeconds: Float, speed: Float = 1f): Float {
         currentAnimationSpeed += (targetAnimationSpeed - currentAnimationSpeed) * 0.05f
-        accumulatedTime += dtSeconds * currentAnimationSpeed
+        accumulatedTime += dtSeconds * currentAnimationSpeed * speed
         return accumulatedTime
     }
 

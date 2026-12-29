@@ -1225,6 +1225,7 @@ internal fun LyricsApp(
                         motionCoverHeld = ambientOpaque,
                         customColor = Color(settings.backgroundColorArgb),
                         photo = settings.backgroundPhoto,
+                        feel = settings.backgroundFeel,
                     )
                     ambientUrl?.takeIf { ambientVisible }?.let { url ->
                         CanvasBackdrop(
@@ -1236,6 +1237,7 @@ internal fun LyricsApp(
                             onFailed = { viewModel.canvasFailed(url) },
                             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = ambientShown },
                             held = ambientOpaque,
+                            colours = settings.backgroundFeel.colours,
                         )
                     }
                     // ivLyrics' music video, over the picked background, where the song has one.
@@ -1998,11 +2000,18 @@ private fun PipLyrics(
             refined = settings.refinedBackground,
             customColor = Color(settings.backgroundColorArgb),
             photo = settings.backgroundPhoto,
+            feel = settings.backgroundFeel,
         )
         var shownCanvasUrl by remember { mutableStateOf<String?>(null) }
         canvasUrl?.let { shownCanvasUrl = it }
         shownCanvasUrl?.takeIf { canvasShown > 0f }?.let { url ->
-            CanvasBackdrop(url, settings.canvasBlur, onFailed = { viewModel.canvasFailed(url) }, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = canvasShown })
+            CanvasBackdrop(
+                url,
+                settings.canvasBlur,
+                onFailed = { viewModel.canvasFailed(url) },
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = canvasShown },
+                colours = settings.backgroundFeel.colours,
+            )
         }
         val songCard = !settings.pipShowLyrics ||
             (state.lyrics is LyricsState.Error && settings.pipWithoutLyrics == PipWithoutLyrics.SongCard)

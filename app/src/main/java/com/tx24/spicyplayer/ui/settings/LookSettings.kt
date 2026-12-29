@@ -10,11 +10,14 @@ import androidx.compose.material.icons.rounded.TouchApp
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.media.AudioManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessLow
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Cyclone
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Height
@@ -22,6 +25,7 @@ import androidx.compose.material.icons.rounded.Notes
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Panorama
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerticalAlignCenter
@@ -291,6 +295,67 @@ internal fun BackgroundDimRow(settings: AppSettings) {
             default = 0,
             unit = "%",
         )
+    }
+}
+
+@Composable
+internal fun BackgroundColoursRow(settings: AppSettings) {
+    SettingRow(
+        label = "Background colours",
+        description = "How strong they are: grey at 0%, twice as strong at 200%.",
+        icon = Icons.Rounded.ColorLens,
+        stacked = true,
+    ) {
+        SpicyBipolarSlider(
+            value = settings.backgroundColours,
+            range = 0..200,
+            step = 5,
+            onValueChange = { settings.backgroundColours = it },
+            default = 100,
+            unit = "%",
+        )
+    }
+}
+
+/** How the moving backgrounds move: their speed, and how far the moving cover's colours swirl. */
+@Composable
+internal fun BackgroundMotionRows(settings: AppSettings) {
+    val held = settings.staticBackground || settings.lowPerformance
+    SettingRow(
+        label = "Background speed",
+        description = if (held) "Off while the background is held still." else "How fast the background moves.",
+        searchDescription = "How fast the background moves.",
+        icon = Icons.Rounded.Speed,
+        stacked = true,
+        enabled = !held,
+    ) {
+        SpicyBipolarSlider(
+            value = settings.backgroundSpeed,
+            range = 25..300,
+            step = 25,
+            onValueChange = { settings.backgroundSpeed = it },
+            default = 100,
+            unit = "%",
+            enabled = !held,
+        )
+    }
+    // The shader that swirls needs Android 13; before it the cover turns in circles instead.
+    if (settings.backgroundType == BackgroundType.Default && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        SettingRow(
+            label = "Background swirl",
+            description = "How far the cover's colours are carried around. At 0% they stay where they are.",
+            icon = Icons.Rounded.Cyclone,
+            stacked = true,
+        ) {
+            SpicyBipolarSlider(
+                value = settings.backgroundSwirl,
+                range = 0..200,
+                step = 10,
+                onValueChange = { settings.backgroundSwirl = it },
+                default = 100,
+                unit = "%",
+            )
+        }
     }
 }
 

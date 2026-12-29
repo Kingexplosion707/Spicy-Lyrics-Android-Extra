@@ -568,7 +568,8 @@ internal object NowPlayingHolder {
         val pixels = IntArray(SAMPLE_PX * SAMPLE_PX)
         small.getPixels(pixels, 0, SAMPLE_PX, 0, 0, SAMPLE_PX, SAMPLE_PX)
         colors = CoverColors.of(pixels)
-        backdrop = runCatching { KawarpSnapshot.render(readable) }.getOrNull()
+        val colours = context?.getSharedPreferences("ui", Context.MODE_PRIVATE)?.getInt("backgroundColours", 100) ?: 100
+        backdrop = runCatching { KawarpSnapshot.render(readable, colours / 100f) }.getOrNull()
         val thumb = Bitmap.createBitmap(COVER_PX, COVER_PX, Bitmap.Config.ARGB_8888)
         Canvas(thumb).apply {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)

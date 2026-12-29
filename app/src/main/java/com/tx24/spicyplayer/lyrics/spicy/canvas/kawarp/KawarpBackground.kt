@@ -34,6 +34,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import android.util.Log
 import com.tx24.spicyplayer.BuildConfig
+import com.tx24.spicyplayer.ui.background.BackgroundFeel
 import java.util.Locale
 import kotlin.math.exp
 import android.graphics.ColorSpace
@@ -51,7 +52,8 @@ import kotlin.math.roundToInt
  * RGBA_F16 "album" bitmaps (half-float FBO parity). Per-frame path: one fused AGSL
  * shader = the original's BLEND + DOMAIN_WARP + OUTPUT passes, PLUS the
  * `saturate(2.5) brightness(0.65)` filter over the whole canvas — composed in one shader since blend/warp/output are
- * pure functions of uv and the CSS filter is just a final per-pixel color transform.
+ * pure functions of uv and the CSS filter is just a final per-pixel color transform. That
+ * saturation is `uGrade`, [KAWARP_GRADE] unless the settings make it more or less.
  */
 internal const val KAWARP_FUSED_AGSL = """
 uniform float2 uResolution;
@@ -59,6 +61,7 @@ uniform float uTime;
 uniform float uBlend;
 uniform float uIntensity;
 uniform float uSaturation;
+uniform float uGrade;
 uniform float uDithering;
 uniform float uScale;
 uniform shader texCur;
@@ -151,15 +154,15 @@ half4 main(float2 fragCoord) {
     // clamps before CSS ever sees the pixels, same as here.
     color.rgb = clamp(color.rgb, half3(0.0), half3(1.0));
 
-    // `filter: saturate(2.5) brightness(0.65)` over the whole canvas, on top of the shader's own
+    // `filter: saturate(uGrade) brightness(0.65)` over the whole canvas, on top of the shader's own
     // internal saturation/vignette/dither above. CSS saturate() is a luma-preserving mix
     // using Rec.709-ish weights (0.213/0.715/0.072), distinct from the shader's own 0.299/
     // 0.587/0.114 (Rec.601) — kept separate to match the spec exactly. Chained CSS filter
     // primitives each rasterize to 8-bit before the next runs, so clamp between them too —
-    // skipping this let saturate(2.5) push channels past 1.0 where brightness(0.65)
+    // skipping this let the saturation push channels past 1.0 where brightness(0.65)
     // could no longer pull them back down, which is why the port looked too bright.
     half cssGray = dot(color.rgb, half3(0.213, 0.715, 0.072));
-    color.rgb = mix(half3(cssGray), color.rgb, half(2.5));
+    color.rgb = mix(half3(cssGray), color.rgb, half(uGrade));
     color.rgb = clamp(color.rgb, half3(0.0), half3(1.0));
     color.rgb *= half(0.65);
 
@@ -178,6 +181,9 @@ internal val SPICY_OPTIONS = KawarpOptions(
     tintIntensity = 0f,
     scale = 1f,
 )
+
+/** The `saturate()` over the finished background. */
+internal const val KAWARP_GRADE = 2.5f
 
 /** dynamicBackground.ts: after transitionDuration*2 ms, bump to 1000ms. */
 private const val KAWARP_TRANSITION_DURATION_MS = 1000f
@@ -235,6 +241,8 @@ fun KawarpBackground(
      * one has come in they own the page; when they stop (null again) the cover crossfades back.
      */
     videoFrames: Flow<KawarpVideoFrame>? = null,
+    /** Speed, colour strength and swirl from the settings. */
+    feel: BackgroundFeel = BackgroundFeel(),
 ) {
     // Kawarp's default is blurPasses=8; this app exposes one shared
     // slider for both engines. Kawase blur passes are much stronger per-step than the
@@ -257,6 +265,7 @@ fun KawarpBackground(
 
     // Paused: a tenth of the speed. Playing: the song's energy sets the flow where there is an analysis.
     val latestMotion by rememberUpdatedState(motion)
+    val latestFeel by rememberUpdatedState(feel)
     val motionClock = remember { MotionClock() }
     var motionDriving by remember { mutableStateOf(false) }
 
@@ -378,11 +387,11 @@ fun KawarpBackground(
                 if (source != null) {
                     // Taking over from the plain clock: pick up where the field is.
                     if (!motionDriving) { motionClock.seed(engine.accumulatedTime); motionDriving = true }
-                    motionClock.step(dt, source.positionSeconds(), isPlayingUpdated, source.track())
+                    motionClock.step(dt, source.positionSeconds(), isPlayingUpdated, source.track(), latestFeel.speed)
                 } else {
                     if (motionDriving) { engine.seedTime(motionClock.time); motionDriving = false }
                     engine.targetAnimationSpeed = if (isPlayingUpdated) 1f else 0.1f
-                    if (last != 0L) engine.tick(dt)
+                    if (last != 0L) engine.tick(dt, latestFeel.speed)
                 }
                 last = now
                 frameTick = now // invalidate the Canvas
@@ -427,8 +436,9 @@ fun KawarpBackground(
             shader.setFloatUniform("uResolution", size.width, size.height)
             shader.setFloatUniform("uTime", if (motionDriving) motionClock.time else engine.accumulatedTime)
             shader.setFloatUniform("uBlend", blend)
-            shader.setFloatUniform("uIntensity", SPICY_OPTIONS.warpIntensity)
+            shader.setFloatUniform("uIntensity", SPICY_OPTIONS.warpIntensity * latestFeel.swirl)
             shader.setFloatUniform("uSaturation", SPICY_OPTIONS.saturation)
+            shader.setFloatUniform("uGrade", KAWARP_GRADE * latestFeel.colours)
             shader.setFloatUniform("uDithering", SPICY_OPTIONS.dithering)
             shader.setFloatUniform("uScale", SPICY_OPTIONS.scale * if (motionDriving) motionClock.scale else 1f)
             shader.setInputShader("texCur", texCur)

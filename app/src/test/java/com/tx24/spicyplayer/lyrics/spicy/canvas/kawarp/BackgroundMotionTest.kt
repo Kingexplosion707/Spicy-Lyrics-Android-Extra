@@ -143,4 +143,25 @@ class BackgroundMotionTest {
         clock.seed(Float.NaN)
         assertEquals(12.5f, clock.time, 0f)
     }
+
+    @Test
+    fun `the speed setting only changes how far the field flows`() {
+        val normal = MotionClock()
+        val fast = MotionClock()
+        repeat(600) {
+            normal.step(1f / 60f, 0f, playing = true, track = null)
+            fast.step(1f / 60f, 0f, playing = true, track = null, speed = 3f)
+        }
+        assertEquals(normal.time * 3f, fast.time, normal.time * 0.001f)
+        assertEquals(normal.rate, fast.rate, 0f)
+        assertEquals(normal.scale, fast.scale, 0f)
+
+        val engine = KawarpEngine(SPICY_OPTIONS)
+        val slow = KawarpEngine(SPICY_OPTIONS)
+        repeat(600) {
+            engine.tick(1f / 60f)
+            slow.tick(1f / 60f, speed = 0.25f)
+        }
+        assertEquals(engine.accumulatedTime * 0.25f, slow.accumulatedTime, engine.accumulatedTime * 0.001f)
+    }
 }

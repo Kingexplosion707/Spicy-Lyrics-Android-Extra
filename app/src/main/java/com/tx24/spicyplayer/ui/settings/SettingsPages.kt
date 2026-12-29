@@ -748,6 +748,7 @@ internal fun BackgroundContent(settings: AppSettings, viewModel: ExternalPlaybac
     }
     if (type == BackgroundType.Photo) BackgroundPhotoRow(settings)
     BackgroundDimRow(settings)
+    if (type != BackgroundType.Custom) BackgroundColoursRow(settings)
     // Each background keeps its own blur: they're measured differently and start from different looks.
     if (type != BackgroundType.Color && type != BackgroundType.Custom) {
         SettingRow(
@@ -830,7 +831,8 @@ internal fun BackgroundContent(settings: AppSettings, viewModel: ExternalPlaybac
             )
         }
     }
-    MoreOptions("Refined background, still background, moving with the music") {
+    MoreOptions(if (type.moving) "Speed, swirl, refined background, still background, moving with the music" else "Refined background") {
+        if (type.moving) BackgroundMotionRows(settings)
         ToggleRow(
             label = "Refined Background",
             checked = settings.refinedBackground,

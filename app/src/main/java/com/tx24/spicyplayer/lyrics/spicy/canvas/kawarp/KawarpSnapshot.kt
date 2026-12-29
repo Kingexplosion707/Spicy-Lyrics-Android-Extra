@@ -16,6 +16,7 @@ import android.hardware.HardwareBuffer
 import android.media.ImageReader
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.tx24.spicyplayer.ui.background.BackgroundFeel
 
 /**
  * One still frame of the Kawarp background, for a place that can't run it live (the home screen
@@ -29,7 +30,8 @@ internal object KawarpSnapshot {
     /** The cover is shrunk to this before blurring; the blur works at 128px anyway. */
     private const val SOURCE_PX = 256
 
-    fun render(cover: Bitmap): Bitmap {
+    /** [colours] is how strong the background's colours are set to be ([BackgroundFeel.colours]). */
+    fun render(cover: Bitmap, colours: Float = 1f): Bitmap {
         val source = Bitmap.createScaledBitmap(cover, SOURCE_PX, SOURCE_PX, true)
         val (floats, w, h) = bitmapToFloats(source)
         val blurred = KawarpBlurCore.process(
@@ -39,13 +41,13 @@ internal object KawarpSnapshot {
             tintIntensity = SPICY_OPTIONS.tintIntensity,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            runCatching { return warped(blurred) }
+            runCatching { return warped(blurred, colours) }
         }
-        return graded(blurred)
+        return graded(blurred, colours)
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun warped(blurred: FloatArray): Bitmap {
+    private fun warped(blurred: FloatArray, colours: Float): Bitmap {
         val album = BitmapShader(floatsToF16Bitmap(blurred, KawarpBlurCore.BLUR_SIZE), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
             .apply { filterMode = BitmapShader.FILTER_MODE_LINEAR }
         val shader = RuntimeShader(KAWARP_FUSED_AGSL).apply {
@@ -54,6 +56,7 @@ internal object KawarpSnapshot {
             setFloatUniform("uBlend", 0f)
             setFloatUniform("uIntensity", SPICY_OPTIONS.warpIntensity)
             setFloatUniform("uSaturation", SPICY_OPTIONS.saturation)
+            setFloatUniform("uGrade", KAWARP_GRADE * colours)
             setFloatUniform("uDithering", SPICY_OPTIONS.dithering)
             setFloatUniform("uScale", SPICY_OPTIONS.scale)
             setInputShader("texCur", album)
@@ -86,7 +89,7 @@ internal object KawarpSnapshot {
     }
 
     /** The blurred cover with the output's grading (`saturate(2.5) brightness(0.65)`), at 128px. */
-    private fun graded(blurred: FloatArray): Bitmap {
+    private fun graded(blurred: FloatArray, colours: Float): Bitmap {
         val n = KawarpBlurCore.BLUR_SIZE
         val pixels = IntArray(n * n) { i ->
             fun channel(c: Int) = (blurred[i * 4 + c].coerceIn(0f, 1f) * 255f).toInt()
@@ -94,7 +97,7 @@ internal object KawarpSnapshot {
         }
         val album = Bitmap.createBitmap(pixels, n, n, Bitmap.Config.ARGB_8888)
         val grade = ColorMatrix().apply {
-            setSaturation(SPICY_OPTIONS.saturation * 2.5f)
+            setSaturation(SPICY_OPTIONS.saturation * KAWARP_GRADE * colours)
             postConcat(ColorMatrix().apply { setScale(0.65f, 0.65f, 0.65f, 1f) })
         }
         return Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888).also {

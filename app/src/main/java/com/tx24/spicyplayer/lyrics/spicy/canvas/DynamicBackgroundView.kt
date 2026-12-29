@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import com.tx24.spicyplayer.ui.background.BackgroundFeel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -27,8 +28,11 @@ fun DynamicBackgroundView(
     modifier: Modifier = Modifier,
     blurIntensity: Int = 60,
     animate: Boolean = true,
+    /** Speed and colour strength from the settings. */
+    feel: BackgroundFeel = BackgroundFeel(),
 ) {
     val bgRenderer = remember { DynamicBackgroundRenderer() }
+    val latestFeel by rememberUpdatedState(feel)
     
     // Use a state to trigger a redraw once setImage is done
     var textureUpdateTrigger by remember { mutableIntStateOf(0) }
@@ -68,7 +72,7 @@ fun DynamicBackgroundView(
             withFrameNanos { frameTimeNanos ->
                 if (lastFrameNanos != 0L) {
                     val deltaSeconds = (frameTimeNanos - lastFrameNanos) / 1_000_000_000f
-                    rotationAngle += deltaSeconds * DynamicBackgroundRenderer.ROTATION_SPEED
+                    rotationAngle += deltaSeconds * DynamicBackgroundRenderer.ROTATION_SPEED * latestFeel.speed
                 }
                 lastFrameNanos = frameTimeNanos
             }
@@ -79,6 +83,7 @@ fun DynamicBackgroundView(
     Canvas(modifier = modifier.fillMaxSize()) {
         val trigger = textureUpdateTrigger // Observe trigger
         val progress = transitionProgress.value // Observe progress
+        bgRenderer.colours = latestFeel.colours
         if (bgRenderer.hasTexture()) {
             drawIntoCanvas { canvas ->
                 bgRenderer.draw(canvas.nativeCanvas, size.width, size.height, rotationAngle, progress)

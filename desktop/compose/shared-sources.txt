@@ -91,6 +91,7 @@ com/tx24/spicyplayer/spotify/SpotifyAccount.kt
 com/tx24/spicyplayer/spotify/SpotifyConnectSession.kt
 com/tx24/spicyplayer/stats/ListeningTracker.kt
 com/tx24/spicyplayer/stats/Scrobbler.kt
+com/tx24/spicyplayer/ui/background/BackgroundFeel.kt
 com/tx24/spicyplayer/ui/background/BackgroundPhoto.kt
 com/tx24/spicyplayer/ui/background/CanvasAmbient.kt
 com/tx24/spicyplayer/ui/background/CoverColors.kt
