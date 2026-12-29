@@ -29,7 +29,7 @@ internal fun rowSweepGeometry(layout: LineLayout): LineSweepGeometry? {
 }
 
 /** [splitLetters] says how many letters word `i` is cut into, 0 for a word drawn whole. */
-private fun measureSweep(count: Int, pieces: List<WordLayout>, splitLetters: (Int) -> Int): LineSweepGeometry? {
+internal fun measureSweep(count: Int, pieces: List<WordLayout>, splitLetters: (Int) -> Int): LineSweepGeometry? {
     if (count <= 0) return null
     val widths = FloatArray(count)
     val letters = arrayOfNulls<FloatArray>(count)

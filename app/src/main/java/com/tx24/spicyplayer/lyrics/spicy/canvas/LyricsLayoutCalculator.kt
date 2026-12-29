@@ -256,7 +256,7 @@ internal object LyricsLayoutCalculator {
         },
     )
 
-    private fun fontFamilyFor(text: String): FontFamily = fontOverride ?: when (ScriptFontSelector.select(text)) {
+    internal fun fontFamilyFor(text: String): FontFamily = fontOverride ?: when (ScriptFontSelector.select(text)) {
         LyricScriptFont.DEFAULT -> spicyFontFamily
         LyricScriptFont.VAZIRMATN -> vazirmatnFontFamily
         LyricScriptFont.NOTO_SANS_GEORGIAN -> georgianFontFamily

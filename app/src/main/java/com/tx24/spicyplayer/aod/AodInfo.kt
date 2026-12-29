@@ -46,6 +46,7 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Grain
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Thunderstorm
 import androidx.compose.material.icons.rounded.Umbrella
@@ -66,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -305,7 +307,8 @@ internal fun AodNotificationIcons(
 /**
  * A notification coming in on the always-on display: a pill drops in from the top with its app
  * (and, as the lock screen would show it, what it says) while light runs round the screen's edge,
- * then both fade after a few seconds. Tapping the pill opens it.
+ * then both fade after a few seconds. It goes under the camera ([arrivalTop]), and what's behind
+ * it darkens while it's there, so the clock doesn't show through. Tapping the pill opens it.
  */
 @Composable
 internal fun AodArrival(
@@ -316,11 +319,27 @@ internal fun AodArrival(
     val arrival = AodNotifications.arrival.value
     val at = AodNotifications.arrivalAt.value
     var shown by remember { mutableStateOf<AodNotifications.Detail?>(null) }
+    // Kept as it leaves, so it fades out with its words.
+    var last by remember { mutableStateOf<AodNotifications.Detail?>(null) }
     val glow = remember { androidx.compose.animation.core.Animatable(0f) }
+    val context = LocalContext.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val top = remember(configuration, density) {
+        with(density) {
+            arrivalTop(
+                com.tx24.spicyplayer.edge.PhoneScreen.of(context).camera, configuration.screenHeightDp.dp.toPx(),
+                usual = 28.dp.toPx(), clear = ARRIVAL_CAMERA_GAP.toPx(),
+            ).toDp()
+        }
+    }
+    var pillHeight by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val shade by androidx.compose.animation.core.animateFloatAsState(if (shown != null) 1f else 0f, androidx.compose.animation.core.tween(300), label = "arrivalShade")
     androidx.compose.runtime.LaunchedEffect(arrival, at) {
         // Only one that just came: not one from before the screen came on.
         if (arrival == null || android.os.SystemClock.uptimeMillis() - at > ARRIVAL_FRESH_MS) return@LaunchedEffect
         shown = arrival
+        last = arrival
         repeat(2) {
             glow.animateTo(1f, androidx.compose.animation.core.tween(450, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             glow.animateTo(0.25f, androidx.compose.animation.core.tween(650))
@@ -332,6 +351,13 @@ internal fun AodArrival(
     Box(modifier.fillMaxSize()) {
         // The light round the edge, drawn only: touches go through.
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            if (shade > 0f) {
+                val end = top.toPx() + pillHeight + ARRIVAL_SHADE_FADE.toPx()
+                drawRect(
+                    Brush.verticalGradient(0f to Color.Black, 1f - ARRIVAL_SHADE_FADE.toPx() / end to Color.Black, 1f to Color.Transparent, endY = end),
+                    size = androidx.compose.ui.geometry.Size(size.width, end), alpha = shade,
+                )
+            }
             val a = glow.value
             if (a <= 0.01f) return@Canvas
             val stroke = 3.dp.toPx()
@@ -355,17 +381,18 @@ internal fun AodArrival(
             visible = shown != null,
             enter = androidx.compose.animation.slideInVertically { -it * 2 } + fadeIn(),
             exit = androidx.compose.animation.slideOutVertically { -it * 2 } + fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 28.dp, start = 24.dp, end = 24.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = top, start = 32.dp, end = 32.dp),
         ) {
-            val detail = shown ?: return@AnimatedVisibility
+            val detail = shown ?: last ?: return@AnimatedVisibility
             val unlocked = rememberDeviceUnlocked() || AodNotifications.revealed.value
             val full = unlocked || (!hideTextUntilUnlocked && !detail.private)
             val title = if (full) detail.title else detail.lockedTitle
             val text = if (full) detail.text else detail.lockedText
             Row(
                 Modifier
+                    .onSizeChanged { pillHeight = it.height }
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Color.White.copy(alpha = 0.12f))
+                    .background(Color(0xFF232326))
                     .clickable(enabled = onOpen != null) { onOpen?.invoke(detail) }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -398,7 +425,12 @@ private fun AppIcon(packageName: String, icon: android.graphics.drawable.Icon, a
     val context = LocalContext.current
     val bitmap = remember(packageName, icon) {
         runCatching { icon.loadDrawable(context)?.toBitmap(ICON_PX, ICON_PX)?.asImageBitmap() }.getOrNull()
-    } ?: return
+    }
+    if (bitmap == null) {
+        // Its own can't be read from here: a bell, rather than a gap.
+        Icon(Icons.Rounded.Notifications, null, tint = Color.White.copy(alpha = alpha), modifier = Modifier.size(size))
+        return
+    }
     Image(bitmap, null, colorFilter = ColorFilter.tint(Color.White.copy(alpha = alpha)), modifier = Modifier.size(size))
 }
 
@@ -493,6 +525,9 @@ private const val ICON_PX = 64
 /** The open list is at most this share of the screen's height, and scrolls past it. */
 private const val LIST_HEIGHT_SHARE = 0.5f
 /** An arrival counts if it came this recently, and its pill stays this long after the light. */
+/** Room under the camera for its light ring, and for what other apps draw round it. */
+private val ARRIVAL_CAMERA_GAP = 36.dp
+private val ARRIVAL_SHADE_FADE = 40.dp
 private const val ARRIVAL_FRESH_MS = 3_000L
 private const val ARRIVAL_SHOW_MS = 3_500L
 private const val LIST_OPEN_MS = 20_000L

@@ -517,6 +517,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var overlayBarTranslation by boolean("overlayBarTranslation", true)
     /** How a status bar line gives way to the next, and how long that takes in ms. */
     internal var overlayBarMotion by enum("overlayBarMotion", com.tx24.spicyplayer.overlay.BarMotion.Cascade)
+    /** How strongly the bar's words rise, swell and light up as they're sung, in percent of the lyrics screen's; 0 only fills them. */
+    var overlayBarWords by int("overlayBarWords", 100, BAR_WORDS)
     var overlayBarMotionMs by int("overlayBarMotionMs", BAR_MOTION_MS_DEFAULT, BAR_MOTION_MS)
 
     /** The control centre in place of the phone's own shade ([com.tx24.spicyplayer.shade.system.ShadeService]). */
@@ -751,6 +753,7 @@ internal val BAR_SIZES = 50..175
 internal val BAR_EDGES = 0..200
 internal val BAR_DOWN = -20..80
 internal val BAR_MOTION_MS = 150..900
+internal val BAR_WORDS = 0..200
 internal const val BAR_MOTION_MS_DEFAULT = 450
 
 /** What the control centre's corners (percent) and columns can be set to. */
