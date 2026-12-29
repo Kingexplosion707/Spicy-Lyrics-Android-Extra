@@ -1,0 +1,10 @@
+sent: Bundle[EMPTY_PARCEL]
+process sh -c CLASSPATH='/data/app/~~cVCyeLf3zVQpS7X6-Hga-w==/com.behnoud.spicylyrics.debug-5JfNJCPWzUpj4cLLI4hVWg==/base.apk' exec app_process /system/bin --nice-name=
+process sh -c CLASSPATH='/data/app/~~cVCyeLf3zVQpS7X6-Hga-w==/com.behnoud.spicylyrics.debug-5JfNJCPWzUpj4cLLI4hVWg==/base.apk' exec app_process /system/bin --nice-name=
+process cmd wifi status
+process cmd wifi status
+process cmd wifi status
+process cmd wifi status
+process cmd wifi status
+process svc wifi disable
+helper wanted true

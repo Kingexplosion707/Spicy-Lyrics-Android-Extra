@@ -1,0 +1,150 @@
+12-29 02:36:04.640 I/ShadeLog( 3430): appear
+12-29 02:36:05.177 I/ShadeLog( 3430): touch 2 200,233 Pull
+12-29 02:36:05.238 I/ShadeLog( 3430): touch 1 200,1500 Pull
+12-29 02:36:05.238 I/ShadeLog( 3430): settleOpen
+12-29 02:36:05.773 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:05.933 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:15.817 I/ShadeLog( 3430): settleClosed
+12-29 02:36:16.316 I/ShadeLog( 3430): gone
+12-29 02:36:16.574 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:17.921 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 02:36:17.928 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 02:36:17.933 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 02:36:17.941 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 02:36:17.942 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 02:36:18.777 I/ShadeLog( 3430): touch 0 200,30 Pull
+12-29 02:36:19.049 I/ShadeLog( 3430): touch 2 200,182 Waiting
+12-29 02:36:19.050 I/ShadeLog( 3430): appear
+12-29 02:36:19.285 I/ShadeLog( 3430): touch 1 200,1500 Pull
+12-29 02:36:19.285 I/ShadeLog( 3430): settleOpen
+12-29 02:36:19.644 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:20.410 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:30.167 I/ShadeLog( 3430): settleClosed
+12-29 02:36:30.723 I/ShadeLog( 3430): gone
+12-29 02:36:30.882 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:33.378 I/ShadeLog( 3430): touch 0 860,30 Pull
+12-29 02:36:33.519 I/ShadeLog( 3430): touch 2 860,106 Waiting
+12-29 02:36:33.520 I/ShadeLog( 3430): appear
+12-29 02:36:34.166 I/ShadeLog( 3430): touch 2 860,912 Pull
+12-29 02:36:34.225 I/ShadeLog( 3430): touch 1 860,1500 Pull
+12-29 02:36:34.225 I/ShadeLog( 3430): settleOpen
+12-29 02:36:34.381 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:34.783 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:36:35.665 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:37:51.538 I/ShadeLog( 3430): settleClosed
+12-29 02:37:52.323 I/ShadeLog( 3430): gone
+12-29 02:37:52.441 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:37:54.618 I/ShadeLog( 3430): touch 0 440,30 Pull
+12-29 02:37:54.631 I/ShadeLog( 3430): touch 2 440,77 Waiting
+12-29 02:37:54.632 I/ShadeLog( 3430): appear
+12-29 02:37:55.180 I/ShadeLog( 3430): touch 2 440,233 Pull
+12-29 02:37:55.266 I/ShadeLog( 3430): touch 1 440,1500 Pull
+12-29 02:37:55.266 I/ShadeLog( 3430): settleOpen
+12-29 02:37:55.886 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:37:56.368 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:37:59.406 I/ShadeLog( 3430): settleClosed
+12-29 02:38:00.398 I/ShadeLog( 3430): gone
+12-29 02:38:00.466 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:01.901 I/ShadeLog( 3430): touch 0 200,30 Pull
+12-29 02:38:01.915 I/ShadeLog( 3430): touch 2 200,79 Waiting
+12-29 02:38:01.915 I/ShadeLog( 3430): appear
+12-29 02:38:02.538 I/ShadeLog( 3430): touch 2 200,210 Pull
+12-29 02:38:02.584 I/ShadeLog( 3430): touch 1 200,1500 Pull
+12-29 02:38:02.598 I/ShadeLog( 3430): settleOpen
+12-29 02:38:03.076 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:03.976 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:06.397 I/ShadeLog( 3430): settleClosed
+12-29 02:38:07.147 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:07.192 I/ShadeLog( 3430): gone
+12-29 02:38:07.337 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:08.656 I/ShadeLog( 3430): touch 0 200,30 Pull
+12-29 02:38:08.818 I/ShadeLog( 3430): touch 2 200,97 Waiting
+12-29 02:38:08.818 I/ShadeLog( 3430): appear
+12-29 02:38:09.317 I/ShadeLog( 3430): touch 2 200,1132 Pull
+12-29 02:38:09.375 I/ShadeLog( 3430): touch 1 200,1500 Pull
+12-29 02:38:09.375 I/ShadeLog( 3430): settleOpen
+12-29 02:38:10.007 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:10.925 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:12.196 I/ShadeLog( 3430): settleClosed
+12-29 02:38:12.948 I/ShadeLog( 3430): touch 0 860,30 Pull
+12-29 02:38:13.156 I/ShadeLog( 3430): gone
+12-29 02:38:13.189 I/ShadeLog( 3430): touch 1 860,1500 Waiting
+12-29 02:38:13.189 I/ShadeLog( 3430): appear
+12-29 02:38:13.213 I/ShadeLog( 3430): settleOpen
+12-29 02:38:13.455 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:13.890 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:17.313 I/ShadeLog( 3430): settleClosed
+12-29 02:38:18.336 I/ShadeLog( 3430): gone
+12-29 02:38:18.422 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:20.146 I/ShadeLog( 3430): touch 0 200,30 Pull
+12-29 02:38:20.252 I/ShadeLog( 3430): touch 2 200,90 Waiting
+12-29 02:38:20.252 I/ShadeLog( 3430): appear
+12-29 02:38:20.664 I/ShadeLog( 3430): touch 2 200,200 Pull
+12-29 02:38:20.808 I/ShadeLog( 3430): touch 2 200,330 Pull
+12-29 02:38:20.923 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics status bar touch:1x1@136, 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:20.931 I/ShadeLog( 3430): touch 2 200,460 Pull
+12-29 02:38:21.140 I/ShadeLog( 3430): touch 2 200,700 Pull
+12-29 02:38:21.302 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics status bar touch:1x1@136, 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:21.315 I/ShadeLog( 3430): touch 2 200,1100 Pull
+12-29 02:38:25.107 I/ShadeLog( 3430): touch 1 200,1100 Pull
+12-29 02:38:25.114 I/ShadeLog( 3430): settleOpen
+12-29 02:38:27.066 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:29.769 I/ShadeLog( 3430): settleClosed
+12-29 02:38:30.819 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:30.839 I/ShadeLog( 3430): gone
+12-29 02:38:32.621 I/ShadeLog( 3430): touch 0 860,30 Pull
+12-29 02:38:32.832 I/ShadeLog( 3430): touch 2 860,90 Waiting
+12-29 02:38:32.832 I/ShadeLog( 3430): appear
+12-29 02:38:33.289 I/ShadeLog( 3430): touch 2 860,200 Pull
+12-29 02:38:33.373 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics status bar touch:1x1@136, 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:33.570 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics status bar touch:1x1@136, 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:33.581 I/ShadeLog( 3430): touch 2 860,330 Pull
+12-29 02:38:33.798 I/ShadeLog( 3430): touch 2 860,460 Pull
+12-29 02:38:34.435 I/ShadeLog( 3430): touch 2 860,700 Pull
+12-29 02:38:34.744 I/ShadeLog( 3430): touch 2 860,1100 Pull
+12-29 02:38:37.806 I/ShadeLog( 3430): touch 1 860,1100 Pull
+12-29 02:38:37.807 I/ShadeLog( 3430): settleOpen
+12-29 02:38:38.918 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:42.767 I/ShadeLog( 3430): settleClosed
+12-29 02:38:43.704 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:43.705 I/ShadeLog( 3430): gone
+12-29 02:38:49.704 I/ShadeLog( 3430): touch 0 400,20 Pull
+12-29 02:38:49.884 I/ShadeLog( 3430): touch 2 400,60 Waiting
+12-29 02:38:49.887 I/ShadeLog( 3430): appear
+12-29 02:38:50.287 I/ShadeLog( 3430): touch 2 400,646 Pull
+12-29 02:38:50.359 I/ShadeLog( 3430): touch 1 400,900 Pull
+12-29 02:38:50.359 I/ShadeLog( 3430): settleOpen
+12-29 02:38:50.921 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:51.810 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:56.148 I/ShadeLog( 3430): settleClosed
+12-29 02:38:56.729 I/ShadeLog( 3430): gone
+12-29 02:38:56.872 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:38:56.928 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 02:39:05.054 E/ActivityTaskManager(  671): Activity start ONLY allowed by BAL_ALLOW_NON_APP_VISIBLE_WINDOW uid has non-app visible window {2032=1}: [callingPackage: com.behnoud.spicylyrics.debug; callingPackageTargetSdk: 36; callingUid: 10234; callingPid: 3430; appSwitchState: 1; callingUidHasVisibleActivity: false; callingUidHasVisibleNotPinnedActivity: false; callingUidHasNonAppVisibleWindow: true; callingUidProcState: BOUND_FOREGROUND_SERVICE; isCallingUidPersistentSystemProcess: false; allowBalExemptionForSystemProcess: false; intent: Intent { flg=0x30000000 xflg=0x4 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.LyricsActivity }; callerApp: ProcessRecord{1101462 3430:com.behnoud.spicylyrics.debug/u0a234}; inVisibleTask: false; balAllowedByPiCreator: BSP.ALLOW_BAL; resultIfPiCreatorAllowsBal: BAL_ALLOW_NON_APP_VISIBLE_WINDOW; callerStartMode: MODE_BACKGROUND_ACTIVITY_START_SYSTEM_DEFINED; hasRealCaller: true; isCallForResult: false; isPendingIntent: false; autoOptInReason: notPendingIntent; realCallingPackage: com.behnoud.spicylyrics.debug; realCallingPackageTargetSdk: 36; realCallingUid: 10234; realCallingPid: 3430; realCallingUidHasVisibleActivity: false; realCallingUidHasVisibleNotPinnedActivity: false; realCallingUidHasNonAppVisibleWindow: true; realCallingUidProcState: BOUND_FOREGROUND_SERVICE; isRealCallingUidPersistentSystemProcess: false; originatingPendingIntent: null; realCallerApp: ProcessRecord{1101462 3430:com.behnoud.spicylyrics.debug/u0a234}; realInVisibleTask: false; balAllowedByPiSender: BSP.ALLOW_BAL; resultIfPiSenderAllowsBal: BAL_ALLOW_NON_APP_VISIBLE_WINDOW; realCallerStartMode: MODE_BACKGROUND_ACTIVITY_START_SYSTEM_DEFINED; balDontBringExistingBackgroundTaskStackToFg: true]
+12-29 02:39:07.429 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:1080x2400@0
+12-29 02:39:08.135 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x135@-31, 1:Spicy Lyrics Plus Debug:1080x2400@0
+12-29 02:39:08.644 I/ShadeLog( 3430): strip flags touchable=false
+12-29 02:39:08.646 I/ShadeLog( 3430): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0, 1:Spicy Lyrics Plus Debug:1080x2400@0
+12-29 02:39:09.259 I/ShadeLog( 3430): look shade=false bar=false open=false 1:Spicy Lyrics Plus Debug:1080x2400@0
+12-29 02:39:17.553 E/TransitionChain(  671):    ChangeInfo{4a3104f container=ActivityRecord{17403166 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity t9} flags=0x40}
+12-29 02:39:17.553 E/TransitionChain(  671):    ChangeInfo{7aeb3e3 container=Task{d4469ff #9 type=standard A=10234:com.behnoud.spicylyrics.debug} flags=0x0}
+12-29 02:39:17.553 E/TransitionChain(  671):    ChangeInfo{4a3104f container=ActivityRecord{17403166 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity t9} flags=0x40}
+12-29 02:39:17.553 E/TransitionChain(  671):    ChangeInfo{7aeb3e3 container=Task{d4469ff #9 type=standard A=10234:com.behnoud.spicylyrics.debug} flags=0x0}
+12-29 02:39:18.751 I/ShadeLog( 3430): strip flags touchable=true
+12-29 02:39:18.751 I/ShadeLog( 3430): look shade=false bar=true open=false 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:1080x2400@0
+12-29 02:39:19.032 E/ActivityTaskManager(  671): Activity start ONLY allowed by BAL_ALLOW_NON_APP_VISIBLE_WINDOW uid has non-app visible window {2032=1}: [callingPackage: com.behnoud.spicylyrics.debug; callingPackageTargetSdk: 36; callingUid: 10234; callingPid: 3430; appSwitchState: 1; callingUidHasVisibleActivity: true; callingUidHasVisibleNotPinnedActivity: false; callingUidHasNonAppVisibleWindow: true; callingUidProcState: TOP; isCallingUidPersistentSystemProcess: false; allowBalExemptionForSystemProcess: false; intent: Intent { flg=0x30000000 xflg=0x4 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.LyricsActivity }; callerApp: ProcessRecord{1101462 3430:com.behnoud.spicylyrics.debug/u0a234}; inVisibleTask: true; balAllowedByPiCreator: BSP.ALLOW_BAL; resultIfPiCreatorAllowsBal: BAL_ALLOW_NON_APP_VISIBLE_WINDOW; callerStartMode: MODE_BACKGROUND_ACTIVITY_START_SYSTEM_DEFINED; hasRealCaller: true; isCallForResult: false; isPendingIntent: false; autoOptInReason: notPendingIntent; realCallingPackage: com.behnoud.spicylyrics.debug; realCallingPackageTargetSdk: 36; realCallingUid: 10234; realCallingPid: 3430; realCallingUidHasVisibleActivity: true; realCallingUidHasVisibleNotPinnedActivity: false; realCallingUidHasNonAppVisibleWindow: true; realCallingUidProcState: TOP; isRealCallingUidPersistentSystemProcess: false; originatingPendingIntent: null; realCallerApp: ProcessRecord{1101462 3430:com.behnoud.spicylyrics.debug/u0a234}; realInVisibleTask: true; balAllowedByPiSender: BSP.ALLOW_BAL; resultIfPiSenderAllowsBal: BAL_ALLOW_NON_APP_VISIBLE_WINDOW; realCallerStartMode: MODE_BACKGROUND_ACTIVITY_START_SYSTEM_DEFINED; balDontBringExistingBackgroundTaskStackToFg: true]
+12-29 02:39:19.073 I/ShadeLog( 3430): look shade=false bar=true open=false 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:1080x2400@0
+12-29 02:39:19.850 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:598x336@1959, 1:Home:1080x2400@0
+12-29 02:39:20.010 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:598x336@1922, 1:Home:1080x2400@0
+12-29 02:39:20.312 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:598x336@1527, 1:Home:1080x2400@0
+12-29 02:39:20.554 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:598x336@1527, 1:Home:1080x2400@0
+12-29 02:39:28.764 I/ShadeLog( 3430): touch 0 800,30 Pull
+12-29 02:39:29.091 I/ShadeLog( 3430): touch 2 800,793 Waiting
+12-29 02:39:29.091 I/ShadeLog( 3430): appear
+12-29 02:39:29.550 I/ShadeLog( 3430): touch 1 800,1500 Pull
+12-29 02:39:29.552 I/ShadeLog( 3430): settleOpen
+12-29 02:39:30.172 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:598x336@1527, 1:Home:1080x2400@0
+12-29 02:39:30.801 I/ShadeLog( 3430): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:598x336@1527, 1:Home:1080x2400@0
+12-29 02:39:36.033 I/ShadeLog( 3430): settleClosed
+12-29 02:39:36.704 I/ShadeLog( 3430): gone
+12-29 02:39:36.832 I/ShadeLog( 3430): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Spicy Lyrics Plus Debug:598x336@1527, 1:Home:1080x2400@0
