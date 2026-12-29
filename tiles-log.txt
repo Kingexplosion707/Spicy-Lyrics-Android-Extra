@@ -1,0 +1,128 @@
+12-29 00:33:49.213 I/bimp    ( 1809): (REDACTED) #FCF: Demo mode check status : %s
+12-29 00:34:06.529 E/dex2oat64( 3071): hiddenapi: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo$AccessibilityAction;->ACTION_SET_EXTENDED_SELECTION:Landroid/view/accessibility/AccessibilityNodeInfo$AccessibilityAction; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.530 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;-><init>(Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.530 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;->getEnd()Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.530 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;->getStart()Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.533 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/View;I)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.533 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/View;II)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.533 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/accessibility/AccessibilityNodeInfo;I)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.533 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;->getNode()Landroid/view/accessibility/AccessibilityNodeInfo; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.533 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;->getOffset()I (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.537 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSelection()Landroid/view/accessibility/AccessibilityNodeInfo$Selection; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.538 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:06.538 E/dex2oat64( 3071): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:34:48.229 I/ShadeLog( 3057): strip flags touchable=false
+12-29 00:34:48.229 I/ShadeLog( 3057): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 00:34:48.503 I/ShadeLog( 3057): strip flags touchable=true
+12-29 00:34:48.517 I/ShadeLog( 3057): look shade=false bar=true open=false 
+12-29 00:34:48.596 I/ShadeLog( 3057): look shade=false bar=true open=false 
+12-29 00:34:51.222 I/Demo    ( 3057): on=true allowed=true running=true crashes=
+12-29 00:34:51.510 I/ShadeLog( 3057): strip flags touchable=false
+12-29 00:34:51.511 I/ShadeLog( 3057): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 00:34:54.108 I/ShadeLog( 3057): strip flags touchable=true
+12-29 00:34:54.167 I/ShadeLog( 3057): look shade=false bar=true open=false 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:34:54.541 I/ShadeLog( 3057): look shade=false bar=true open=false 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:34:55.283 I/ShadeLog( 3057): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:35:02.710 I/ShadeLog( 3057): touch 0 800,30 Waiting
+12-29 00:35:02.730 I/ShadeLog( 3057): touch 2 800,111 Waiting
+12-29 00:35:02.735 I/ShadeLog( 3057): appear
+12-29 00:35:04.702 I/ShadeLog( 3057): touch 2 800,250 Pull
+12-29 00:35:04.815 I/ShadeLog( 3057): touch 1 800,1500 Pull
+12-29 00:35:04.816 I/ShadeLog( 3057): settleOpen
+12-29 00:35:05.636 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:35:06.748 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:35:07.094 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:35:08.514 E/icylyrics.debug( 3057): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSelection()Landroid/view/accessibility/AccessibilityNodeInfo$Selection; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:35:08.517 E/icylyrics.debug( 3057): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:35:08.517 E/icylyrics.debug( 3057): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~tDujRhhmpHdYKmsvT_hZZw==/com.behnoud.spicylyrics.debug-3TMFNNrYNmcyZXfJotssuw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:35:14.966 I/ShadeLog( 3057): settleClosed
+12-29 00:35:16.522 I/ShadeLog( 3057): gone
+12-29 00:35:16.935 I/ShadeLog( 3057): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:35:20.068 I/ShadeLog( 3057): touch 0 800,30 Pull
+12-29 00:35:20.097 I/ShadeLog( 3057): touch 2 800,97 Waiting
+12-29 00:35:20.098 I/ShadeLog( 3057): appear
+12-29 00:35:21.098 I/ShadeLog( 3057): touch 2 800,233 Pull
+12-29 00:35:21.147 I/ShadeLog( 3057): touch 1 800,1500 Pull
+12-29 00:35:21.147 I/ShadeLog( 3057): settleOpen
+12-29 00:35:22.155 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:35:22.382 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:36:32.381 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:36:33.445 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:36:33.589 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x951@751
+12-29 00:36:34.607 I/ShadeLog( 3057): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:37:03.432 E/AndroidRuntime( 3057): FATAL EXCEPTION: main
+12-29 00:37:03.432 E/AndroidRuntime( 3057): Process: com.behnoud.spicylyrics.debug, PID: 3057
+12-29 00:37:03.432 E/AndroidRuntime( 3057): java.lang.RuntimeException: Unable to create service io.music_assistant.client.services.AndroidAutoPlaybackService: java.lang.IllegalStateException: KoinApplication has not been started
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5295)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.app.ActivityThread.-$$Nest$mhandleCreateService(Unknown Source:0)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2597)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.os.Handler.dispatchMessage(Handler.java:110)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.os.Looper.loopOnce(Looper.java:248)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.os.Looper.loop(Looper.java:338)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): Caused by: java.lang.IllegalStateException: KoinApplication has not been started
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at org.koin.core.context.GlobalContext.get(GlobalContext.kt:36)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at org.koin.android.ext.android.AndroidKoinScopeExtKt.getKoinScope(AndroidKoinScopeExt.kt:33)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at io.music_assistant.client.services.AndroidAutoPlaybackService$special$$inlined$inject$default$1.invoke(ComponentCallbackExt.kt:59)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at io.music_assistant.client.services.AndroidAutoPlaybackService.getDataSource(AndroidAutoPlaybackService.kt:45)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at io.music_assistant.client.services.AndroidAutoPlaybackService.<init>(AndroidAutoPlaybackService.kt:49)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at java.lang.Class.newInstance(Native Method)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.app.AppComponentFactory.instantiateService(AppComponentFactory.java:129)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at androidx.core.app.CoreComponentFactory.instantiateService(CoreComponentFactory.java:73)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5254)
+12-29 00:37:03.432 E/AndroidRuntime( 3057): 	... 9 more
+12-29 00:37:04.417 I/bimp    ( 1809): (REDACTED) #FCF: Demo mode check status : %s
+12-29 00:37:05.663 E/AndroidRuntime( 5960): FATAL EXCEPTION: main
+12-29 00:37:05.663 E/AndroidRuntime( 5960): Process: com.behnoud.spicylyrics.debug, PID: 5960
+12-29 00:37:05.663 E/AndroidRuntime( 5960): java.lang.RuntimeException: Unable to create service io.music_assistant.client.services.AndroidAutoPlaybackService: java.lang.IllegalStateException: KoinApplication has not been started
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5295)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.app.ActivityThread.-$$Nest$mhandleCreateService(Unknown Source:0)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2597)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.os.Handler.dispatchMessage(Handler.java:110)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.os.Looper.loopOnce(Looper.java:248)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.os.Looper.loop(Looper.java:338)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): Caused by: java.lang.IllegalStateException: KoinApplication has not been started
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at org.koin.core.context.GlobalContext.get(GlobalContext.kt:36)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at org.koin.android.ext.android.AndroidKoinScopeExtKt.getKoinScope(AndroidKoinScopeExt.kt:33)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at io.music_assistant.client.services.AndroidAutoPlaybackService$special$$inlined$inject$default$1.invoke(ComponentCallbackExt.kt:59)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at io.music_assistant.client.services.AndroidAutoPlaybackService.getDataSource(AndroidAutoPlaybackService.kt:45)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at io.music_assistant.client.services.AndroidAutoPlaybackService.<init>(AndroidAutoPlaybackService.kt:49)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at java.lang.Class.newInstance(Native Method)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.app.AppComponentFactory.instantiateService(AppComponentFactory.java:129)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at androidx.core.app.CoreComponentFactory.instantiateService(CoreComponentFactory.java:73)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5254)
+12-29 00:37:05.663 E/AndroidRuntime( 5960): 	... 9 more
+12-29 00:38:18.971 E/AndroidRuntime( 6331): FATAL EXCEPTION: main
+12-29 00:38:18.971 E/AndroidRuntime( 6331): Process: com.behnoud.spicylyrics.debug, PID: 6331
+12-29 00:38:18.971 E/AndroidRuntime( 6331): java.lang.RuntimeException: Unable to create service io.music_assistant.client.services.AndroidAutoPlaybackService: java.lang.IllegalStateException: KoinApplication has not been started
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5295)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.app.ActivityThread.-$$Nest$mhandleCreateService(Unknown Source:0)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2597)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.os.Handler.dispatchMessage(Handler.java:110)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.os.Looper.loopOnce(Looper.java:248)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.os.Looper.loop(Looper.java:338)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): Caused by: java.lang.IllegalStateException: KoinApplication has not been started
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at org.koin.core.context.GlobalContext.get(GlobalContext.kt:36)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at org.koin.android.ext.android.AndroidKoinScopeExtKt.getKoinScope(AndroidKoinScopeExt.kt:33)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at io.music_assistant.client.services.AndroidAutoPlaybackService$special$$inlined$inject$default$1.invoke(ComponentCallbackExt.kt:59)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at io.music_assistant.client.services.AndroidAutoPlaybackService.getDataSource(AndroidAutoPlaybackService.kt:45)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at io.music_assistant.client.services.AndroidAutoPlaybackService.<init>(AndroidAutoPlaybackService.kt:49)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at java.lang.Class.newInstance(Native Method)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.app.AppComponentFactory.instantiateService(AppComponentFactory.java:129)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at androidx.core.app.CoreComponentFactory.instantiateService(CoreComponentFactory.java:73)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5254)
+12-29 00:38:18.971 E/AndroidRuntime( 6331): 	... 9 more

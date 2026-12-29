@@ -1,0 +1,32 @@
+[00:34:53] == Shizuku not running
+[00:34:57]   NOT THERE: Hotspot
+[00:34:59] == running, not allowed
+[00:35:20] hotspot now 4, panel ours_closed
+[00:35:24] face [Hotspot=ON  open=true]
+[00:35:29] hotspot off again 3
+[00:35:29] == sound
+[00:35:35] sound 1 zen 0 Sound=off Vibrate open=true
+[00:35:41] sound 1 zen 1 Sound=off Silent open=true
+[00:35:47] sound 2 zen 0 Sound=ON Ring open=true
+[00:35:54] sound 1 zen 0 Sound=off Vibrate open=true
+[00:35:58] timeout 15000 ScreenTimeout=off 15 s open=true
+[00:35:58] == switched somewhere else while it's open
+[00:36:11] Internet [Internet=ON Connected open=true] -> [Internet=off Off open=true] -> [Internet=ON AndroidWifi open=true]
+[00:36:20] DoNotDisturb [DoNotDisturb=off  open=true] -> [DoNotDisturb=ON  open=true] -> [DoNotDisturb=off  open=true]
+[00:36:29] NightLight [NightLight=off  open=true] -> [NightLight=ON  open=true] -> [NightLight=off  open=true]
+[00:36:38] Location [Location=ON  open=true] -> [Location=off  open=true] -> [Location=ON  open=true]
+[00:36:47] DataSaver [DataSaver=off  open=true] -> [DataSaver=ON  open=true] -> [DataSaver=off  open=true]
+[00:36:56] BatterySaver [BatterySaver=off  open=true] -> [BatterySaver=ON  open=true] -> [BatterySaver=off  open=true]
+[00:37:06] Airplane [Airplane=off  open=true] -> [Airplane=ON  open=true] -> [java.lang.NullPointerException: null receiver]
+[00:37:16] LiveCaption [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+[00:37:24] ExtraDim [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+[00:37:33] OneHanded [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+[00:37:45] Hotspot [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+[00:37:46] == another app's tile
+[00:37:46] == without the helper
+[00:38:03]   NOT THERE: Hotspot
+[00:38:05]   NOT THERE: Airplane mode
+[00:38:08]   NOT THERE: Wi-Fi
+[00:38:08] == battery saver while charging
+[00:38:10]   NOT THERE: Battery Saver
+[00:39:23] Bluetooth [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]

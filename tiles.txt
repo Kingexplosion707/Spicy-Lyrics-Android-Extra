@@ -1,0 +1,59 @@
+Success
+Night mode: yes
+Success
+TotalTime: 7095
+WaitTime: 7097
+12-29 00:34:51.222  3057  3057 I Demo    : on=true allowed=true running=true crashes=
+[00:34:53] == Shizuku not running
+[00:34:57]   NOT THERE: Hotspot
+Hotspot=off  open=false
+[00:34:59] == running, not allowed
+  tapped '282|467|491x189|Hotspot'
+460|2200|733x86|Hotspot needs Shizuku, which hasn't allowed Spicy Lyrics yet.
+932|2200|159x89|Allow
+932|2201|85x40|Allow
+  tapped '932|2200|159x89|Allow'
+[00:35:20] hotspot now 4, panel ours_closed
+[00:35:24] face [Hotspot=ON  open=true]
+  tapped '282|467|491x189|Hotspot'
+[00:35:29] hotspot off again 3
+[00:35:29] == sound
+[00:35:35] sound 1 zen 0 Sound=off Vibrate open=true
+[00:35:41] sound 1 zen 1 Sound=off Silent open=true
+[00:35:47] sound 2 zen 0 Sound=ON Ring open=true
+[00:35:54] sound 1 zen 0 Sound=off Vibrate open=true
+[00:35:58] timeout 15000 ScreenTimeout=off 15 s open=true
+[00:35:58] == switched somewhere else while it's open
+[00:36:11] Internet [Internet=ON Connected open=true] -> [Internet=off Off open=true] -> [Internet=ON AndroidWifi open=true]
+[00:36:20] DoNotDisturb [DoNotDisturb=off  open=true] -> [DoNotDisturb=ON  open=true] -> [DoNotDisturb=off  open=true]
+[00:36:29] NightLight [NightLight=off  open=true] -> [NightLight=ON  open=true] -> [NightLight=off  open=true]
+[00:36:38] Location [Location=ON  open=true] -> [Location=off  open=true] -> [Location=ON  open=true]
+[00:36:47] DataSaver [DataSaver=off  open=true] -> [DataSaver=ON  open=true] -> [DataSaver=off  open=true]
+[00:36:56] BatterySaver [BatterySaver=off  open=true] -> [BatterySaver=ON  open=true] -> [BatterySaver=off  open=true]
+[00:37:06] Airplane [Airplane=off  open=true] -> [Airplane=ON  open=true] -> [java.lang.NullPointerException: null receiver]
+[00:37:16] LiveCaption [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+[00:37:24] ExtraDim [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+[00:37:33] OneHanded [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+ok
+ok
+[00:37:45] Hotspot [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+[00:37:46] == another app's tile
+com.google.android.apps.wellbeing/.focusmode.quicksettings.FocusModeTileService
+com.google.android.as/com.google.android.apps.miphone.aiai.captions.quicksetting.CaptionsTileService
+com.google.android.gms/.nearby.sharing.SharingTileService
+[00:37:46] == without the helper
+[00:38:08] == battery saver while charging
+[00:38:10]   NOT THERE: Battery Saver
+BluetoothShellCommand: Exec disable
+disable: Success
+BluetoothShellCommand: Exec enable
+enable: Success
+[00:39:23] Bluetooth [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver] -> [java.lang.NullPointerException: null receiver]
+taken away by Android: 0
+crashes: 3
+12-29 00:33:49.213 I/bimp    ( 1809): (REDACTED) #FCF: Demo mode check status : %s
+12-29 00:34:51.222 I/Demo    ( 3057): on=true allowed=true running=true crashes=
+12-29 00:37:04.417 I/bimp    ( 1809): (REDACTED) #FCF: Demo mode check status : %s
+      2 sent: Bundle[EMPTY_PARCEL]
+      1 helper wanted true
+      1 asked
