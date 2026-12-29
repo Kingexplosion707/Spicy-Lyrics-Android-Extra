@@ -57,6 +57,8 @@ class DemoReceiver : BroadcastReceiver() {
 
     /** What a screen reader finds in the open panel, with where it is: for tapping things by name. */
     private fun nodes() {
+        // The service isn't told of changes inside windows, so what it kept of them is old.
+        if (android.os.Build.VERSION.SDK_INT >= 33) ShadeService.running?.clearCache()
         Log.i("Node", "BEGIN")
         fun walk(n: android.view.accessibility.AccessibilityNodeInfo?) {
             if (n == null) return
@@ -147,7 +149,7 @@ class DemoReceiver : BroadcastReceiver() {
             nm.notify(100 + i, Notification.Builder(c, "demo").setSmallIcon(R.drawable.ic_tile_overlay).setGroup("tg").setCategory(Notification.CATEGORY_MESSAGE).setWhen(System.currentTimeMillis() - i * 60_000L)
                 .setStyle(Notification.MessagingStyle(Person.Builder().setName("Me").build()).addMessage("Message $i", System.currentTimeMillis() - i * 60_000L, p)).build())
         }
-        nm.notify(99, Notification.Builder(c, "demo").setSmallIcon(R.drawable.ic_tile_overlay).setOngoing(true).setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("Stays put").setContentText("Can't be cleared").build())
+        nm.notify(99, Notification.Builder(c, "demo").setSmallIcon(R.drawable.ic_tile_overlay).setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("Stays put").setContentText("Can't be cleared").setGroup("put").build().apply { flags = flags or Notification.FLAG_NO_CLEAR })
     }
 
     private companion object { var session: MediaSession? = null }
