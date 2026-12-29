@@ -51,6 +51,7 @@ import com.tx24.spicyplayer.shade.BarTap
 import com.tx24.spicyplayer.shade.BrightnessCurve
 import com.tx24.spicyplayer.shade.ClockHours
 import com.tx24.spicyplayer.shade.HapticStrength
+import com.tx24.spicyplayer.shade.Heading
 import com.tx24.spicyplayer.shade.PlayerSize
 import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.ShadeBackdrop
@@ -389,8 +390,11 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     override fun drag(px: Float): Boolean {
         if (!window.shown || closing) return false
+        if (!held) { pushed = 0f; push.start(0f) }
         held = true
         motion?.cancel()
+        pushed -= px
+        push.to(pushed)
         progress = (progress - px / (travelPx * 1.25f)).coerceIn(0f, 1f)
         return true
     }
@@ -407,6 +411,14 @@ internal class ShadeController(private val service: ShadeService, private val se
     override fun release(velocity: Float): Boolean {
         held = false
         if (!window.shown || closing) return false
+        return released(push.speed(velocity))
+    }
+
+    /** How far the finger on the open panel has gone, down being positive, and which way it's going. */
+    private var pushed = 0f
+    private val push = Heading(6f * density)
+
+    private fun released(velocity: Float): Boolean {
         val speed = velocity / travelPx
         if (velocity < -500f * density || (progress < 0.80f && velocity < 300f * density)) settleClosed(speed) else settleOpen(speed)
         return true
