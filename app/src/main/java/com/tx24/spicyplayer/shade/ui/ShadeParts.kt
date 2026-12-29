@@ -124,10 +124,12 @@ internal fun Modifier.pressable(
         }
         .then(
             if (!enabled) Modifier else Modifier.pointerInput(holds) {
+                var from = Offset.Zero
                 detectTapGestures(
-                    onPress = { down = true; tryAwaitRelease(); down = false },
+                    onPress = { from = it; down = true; tryAwaitRelease(); down = false },
                     onLongPress = if (holds) ({ hold?.invoke() }) else null,
-                    onTap = { tap() },
+                    // On a busy phone a whole swipe can come as a touch and a lift far from it: that's no tap.
+                    onTap = { if ((it - from).getDistance() < FAR * viewConfiguration.touchSlop) tap() },
                 )
             },
         )
