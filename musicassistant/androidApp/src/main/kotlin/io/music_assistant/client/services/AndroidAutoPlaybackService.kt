@@ -46,7 +46,8 @@ class AndroidAutoPlaybackService : MediaBrowserServiceCompat() {
     private val library: AutoLibrary by inject()
     private val sharedSession: SharedMediaSessionManager by inject()
     private val settingsRepository: io.music_assistant.client.settings.SettingsRepository by inject()
-    private val localPlayer = dataSource.localPlayer
+    // Asked for only once onCreate has put Music Assistant together: Android makes this service by itself.
+    private val localPlayer get() = dataSource.localPlayer
 
     // Promoted only once a real media host (not SystemUI's notification rendering) binds.
     // Until then this service is a passive browse/lifetime holder of the shared session.
