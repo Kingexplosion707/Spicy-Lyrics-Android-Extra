@@ -58,6 +58,7 @@ Modified by Behnoud.
 - A song on repeat counted as one play and one ListenBrainz listen, anything over 20 minutes counted as 20, and a player that dropped its song for a moment made it two plays.
 - The sleep timer left the volume down when the music was paused while it faded, and one waiting for the end of the song stopped the music as soon as the player dropped its song for a moment.
 - Lyrics saved as .lrc on a phone set to Arabic or Persian had times no other app could read.
+- A moment when Spotify was too busy to renew the account's sign-in signed it out, and one without network took the song playing on another device off the screen.
 - Changing the live haptics' sensitivity or strength did nothing until they were switched off and on.
 - With the controls hidden and a pop-up open, the first press of a remote's or gamepad's button was lost. Connecting a keyboard or gamepad closed whatever was open.
 - Windows app: the line just sung vanished until the next one started, and with the blur off every line but the one being sung was missing; a space typed in a search field paused the music, and holding Space or Page Down played and paused or skipped songs over and over.

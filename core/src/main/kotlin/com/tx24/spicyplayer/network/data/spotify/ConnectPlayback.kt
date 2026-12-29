@@ -131,6 +131,15 @@ class ConnectClock(private val toleranceMs: Long = TOLERANCE_MS) {
     }
 }
 
+/** What Spotify's answer to renewing a sign-in means. */
+object ConnectSignIn {
+    /**
+     * Whether an answer of [code] says the sign-in itself is no longer good (taken back, or its
+     * Client ID gone), so it has to be done again. A service that's busy or slow says nothing of the kind.
+     */
+    fun refused(code: Int): Boolean = code in 400..499 && code != 408 && code != 429
+}
+
 /** How long to wait before asking Spotify again, so a song change is seen soon without hammering the API. */
 object ConnectPolling {
     /** Quicker while the screen shows the lyrics, since a skip from another device should show quickly. */
