@@ -1,0 +1,393 @@
+--------- beginning of system
+12-29 00:35:41.099 W/ActivityManager(  678): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+12-29 00:35:41.101 W/ActivityManager(  678): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+12-29 00:35:41.101 W/ActivityManager(  678): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService } U=0: not found
+12-29 00:35:41.109 W/ActivityManager(  678): Unable to start service Intent { act=android.service.notification.NotificationAssistantService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService } U=0: not found
+12-29 00:35:41.787 W/ActivityManager(  678): Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+12-29 00:35:41.787 W/ActivityManager(  678): Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+12-29 00:35:41.873 W/ActivityManager(  678): com.android.systemui inode == 0 or app uninstalled with keep-data
+12-29 00:35:41.873 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:41.892 W/ActivityManager(  678): com.google.android.permissioncontroller inode == 0 or app uninstalled with keep-data
+12-29 00:35:41.892 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:41.919 W/ActivityManager(  678): com.android.emulator.multidisplay inode == 0 or app uninstalled with keep-data
+12-29 00:35:41.920 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.175 W/ActivityManager(  678): com.google.android.cellbroadcastservice inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.175 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.390 W/ActivityManager(  678): com.android.bluetooth inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.390 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.461 W/ActivityManager(  678): com.android.se inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.461 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.484 W/ActivityManager(  678): com.android.ons inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.484 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.495 W/ActivityManager(  678): com.google.android.googlesdksetup inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.495 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.502 W/ActivityManager(  678): com.android.bluetooth inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.502 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.867 W/ActivityManager(  678): com.android.emulator.multidisplay inode == 0 or app uninstalled with keep-data
+12-29 00:35:42.867 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:43.063 W/ActivityManager(  678): com.google.android.apps.nexuslauncher inode == 0 or app uninstalled with keep-data
+12-29 00:35:43.063 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:43.102 W/ActivityManager(  678): Unable to start service Intent { act=android.service.systemcaptions.SystemCaptionsManagerService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.captions.SystemCaptionsManagerService } U=0: not found
+12-29 00:35:43.104 W/ActivityManager(  678): Unable to start service Intent { act=android.service.contentcapture.ContentCaptureService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService } U=0: not found
+12-29 00:35:43.105 W/ActivityManager(  678): Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@68319ec
+12-29 00:35:43.105 W/ActivityManager(  678): Unable to start service Intent { act=android.service.contentcapture.ContentCaptureService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService } U=0: not found
+12-29 00:35:43.105 W/ActivityManager(  678): Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@facbbb
+12-29 00:35:43.275 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:43.805 W/ActivityManager(  678): Receiver with filter android.content.IntentFilter@7c8d65c already registered for pid 1095, callerPackage is com.android.systemui
+12-29 00:35:44.422 W/ActivityManager(  678): pid 1274 com.android.phone sent binder code 58 with flags 2 to frozen apps and got error -74
+12-29 00:35:44.931 W/ActivityManager(  678): com.google.android.ext.services inode == 0 or app uninstalled with keep-data
+12-29 00:35:44.931 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:44.980 W/ActivityManager(  678): Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-29 00:35:44.989 W/ActivityManager(  678): Slow operation: 59ms so far, now at startProcess: done updating battery stats
+12-29 00:35:44.989 W/ActivityManager(  678): Slow operation: 59ms so far, now at startProcess: building log message
+12-29 00:35:44.989 W/ActivityManager(  678): Slow operation: 59ms so far, now at startProcess: starting to update pids map
+12-29 00:35:44.989 W/ActivityManager(  678): Slow operation: 59ms so far, now at startProcess: done updating pids map
+12-29 00:35:44.989 W/ActivityManager(  678): Slow operation: 58ms so far, now at startProcess: asking zygote to start proc
+12-29 00:35:44.989 W/ActivityManager(  678): com.google.android.apps.wellbeing inode == 0 or app uninstalled with keep-data
+12-29 00:35:44.989 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:45.033 W/ActivityManager(  678): Slow operation: 102ms so far, now at startProcess: returned from zygote!
+12-29 00:35:45.059 W/ActivityManager(  678): Slow operation: 104ms so far, now at startProcess: done updating battery stats
+12-29 00:35:45.060 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: building log message
+12-29 00:35:45.060 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: starting to update pids map
+12-29 00:35:45.060 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: done updating pids map
+12-29 00:35:45.445 W/ActivityManager(  678): com.google.android.inputmethod.latin inode == 0 or app uninstalled with keep-data
+12-29 00:35:45.445 W/ActivityManager(  678): com.google.android.gms inode == 0 or app uninstalled with keep-data
+12-29 00:35:48.161 W/ActivityManager(  678): Slow operation: 2222ms so far, now at startProcess: done creating new process record
+12-29 00:35:48.161 W/ActivityManager(  678): Slow operation: 2222ms so far, now at startProcess: stepping in to startProcess
+12-29 00:35:48.161 W/ActivityManager(  678): Slow operation: 2223ms so far, now at startProcess: done starting proc!
+12-29 00:35:48.198 W/ActivityManager(  678): Slow operation: 1643ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-29 00:35:48.203 W/ActivityManager(  678): Slow operation: 1648ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-29 00:35:48.221 W/ActivityManager(  678): Slow operation: 60ms so far, now at startProcess: done updating battery stats
+12-29 00:35:48.221 W/ActivityManager(  678): Slow operation: 60ms so far, now at startProcess: building log message
+12-29 00:35:48.221 W/ActivityManager(  678): Slow operation: 61ms so far, now at startProcess: starting to update pids map
+12-29 00:35:48.221 W/ActivityManager(  678): Slow operation: 61ms so far, now at startProcess: done updating pids map
+12-29 00:35:48.288 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: asking zygote to start proc
+12-29 00:35:48.344 W/ActivityManager(  678): Slow operation: 124ms so far, now at startProcess: returned from zygote!
+12-29 00:35:48.372 W/ActivityManager(  678): Slow operation: 152ms so far, now at startProcess: done updating battery stats
+12-29 00:35:48.372 W/ActivityManager(  678): Slow operation: 152ms so far, now at startProcess: building log message
+12-29 00:35:48.372 W/ActivityManager(  678): Slow operation: 152ms so far, now at startProcess: starting to update pids map
+12-29 00:35:48.372 W/ActivityManager(  678): Slow operation: 153ms so far, now at startProcess: done updating pids map
+12-29 00:35:48.384 W/ActivityManager(  678): Slow operation: 134ms so far, now at startProcess: asking zygote to start proc
+12-29 00:35:48.441 W/ActivityManager(  678): Slow operation: 179ms so far, now at startProcess: returned from zygote!
+12-29 00:35:48.649 W/ActivityManager(  678): Slow operation: 62ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-29 00:35:48.649 W/ActivityManager(  678): Slow operation: 62ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-29 00:35:48.656 W/ActivityManager(  678): Slow operation: 69ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-29 00:35:48.752 W/ActivityManager(  678): Slow operation: 502ms so far, now at startProcess: done updating battery stats
+12-29 00:35:48.752 W/ActivityManager(  678): Slow operation: 502ms so far, now at startProcess: building log message
+12-29 00:35:48.752 W/ActivityManager(  678): Slow operation: 502ms so far, now at startProcess: starting to update pids map
+12-29 00:35:48.752 W/ActivityManager(  678): Slow operation: 502ms so far, now at startProcess: done updating pids map
+12-29 00:35:48.764 W/ActivityManager(  678): Slow operation: 504ms so far, now at startProcess: asking zygote to start proc
+12-29 00:35:48.772 W/ActivityManager(  678): Slow operation: 512ms so far, now at startProcess: returned from zygote!
+12-29 00:35:48.846 W/ActivityManager(  678): Slow operation: 586ms so far, now at startProcess: done updating battery stats
+12-29 00:35:48.846 W/ActivityManager(  678): Slow operation: 587ms so far, now at startProcess: building log message
+12-29 00:35:48.846 W/ActivityManager(  678): Slow operation: 587ms so far, now at startProcess: starting to update pids map
+12-29 00:35:48.846 W/ActivityManager(  678): Slow operation: 587ms so far, now at startProcess: done updating pids map
+12-29 00:35:48.846 W/ActivityManager(  678): Slow operation: 464ms so far, now at startProcess: asking zygote to start proc
+12-29 00:35:48.856 W/ActivityManager(  678): Slow operation: 474ms so far, now at startProcess: returned from zygote!
+12-29 00:35:48.858 W/ActivityManager(  678): Slow operation: 475ms so far, now at startProcess: done updating battery stats
+12-29 00:35:48.858 W/ActivityManager(  678): Slow operation: 476ms so far, now at startProcess: building log message
+12-29 00:35:48.858 W/ActivityManager(  678): Slow operation: 476ms so far, now at startProcess: starting to update pids map
+12-29 00:35:48.858 W/ActivityManager(  678): Slow operation: 476ms so far, now at startProcess: done updating pids map
+12-29 00:35:48.859 W/ActivityManager(  678): Slow operation: 84ms so far, now at startProcess: asking zygote to start proc
+12-29 00:35:48.873 W/ActivityManager(  678): Slow operation: 99ms so far, now at startProcess: returned from zygote!
+12-29 00:35:48.904 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: done updating battery stats
+12-29 00:35:48.904 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: building log message
+12-29 00:35:48.904 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: starting to update pids map
+12-29 00:35:48.904 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: done updating pids map
+12-29 00:35:48.904 W/ActivityManager(  678): Slow operation: 93ms so far, now at startProcess: asking zygote to start proc
+12-29 00:35:48.950 W/ActivityManager(  678): Slow operation: 139ms so far, now at startProcess: returned from zygote!
+12-29 00:35:48.968 W/ActivityManager(  678): Slow operation: 157ms so far, now at startProcess: done updating battery stats
+12-29 00:35:48.968 W/ActivityManager(  678): Slow operation: 157ms so far, now at startProcess: building log message
+12-29 00:35:48.968 W/ActivityManager(  678): Slow operation: 157ms so far, now at startProcess: starting to update pids map
+12-29 00:35:48.977 W/ActivityManager(  678): Slow operation: 166ms so far, now at startProcess: done updating pids map
+12-29 00:35:49.076 W/ActivityManager(  678): Slow operation: 76ms so far, now at startProcess: done creating new process record
+12-29 00:35:49.076 W/ActivityManager(  678): Slow operation: 76ms so far, now at startProcess: stepping in to startProcess
+12-29 00:35:49.078 W/ActivityManager(  678): Slow operation: 77ms so far, now at startProcess: done starting proc!
+12-29 00:35:49.147 W/ActivityManager(  678): Slow operation: 71ms so far, now at startProcess: done updating battery stats
+12-29 00:35:49.147 W/ActivityManager(  678): Slow operation: 71ms so far, now at startProcess: building log message
+12-29 00:35:49.147 W/ActivityManager(  678): Slow operation: 71ms so far, now at startProcess: starting to update pids map
+12-29 00:35:49.148 W/ActivityManager(  678): Slow operation: 71ms so far, now at startProcess: done updating pids map
+12-29 00:35:51.621 W/ActivityManager(  678): Slow operation: 107ms so far, now at startProcess: returned from zygote!
+12-29 00:35:51.621 W/ActivityManager(  678): Slow operation: 107ms so far, now at startProcess: done updating battery stats
+12-29 00:35:51.621 W/ActivityManager(  678): Slow operation: 107ms so far, now at startProcess: building log message
+12-29 00:35:51.622 W/ActivityManager(  678): Slow operation: 107ms so far, now at startProcess: starting to update pids map
+12-29 00:35:51.637 W/ActivityManager(  678): Slow operation: 122ms so far, now at startProcess: done updating pids map
+12-29 00:35:53.326 W/ActivityManager(  678): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-29 00:35:53.405 W/ActivityManager(  678): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-29 00:35:54.482 W/ActivityManager(  678): Slow operation: 59ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-29 00:35:54.482 W/ActivityManager(  678): Slow operation: 59ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-29 00:35:54.940 W/ActivityManager(  678): Slow operation: 85ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-29 00:35:57.500 W/ActivityManager(  678): Service lookup failed: association not allowed between packages com.google.android.as.oss and com.google.android.gms
+--------- beginning of main
+12-29 00:35:58.906 E/ActivityManager(  678): Sending non-protected broadcast android.intent.action.UPDATE_CT_LOGS from system uid 1000 pkg android
+12-29 00:35:58.906 E/ActivityManager(  678): java.lang.Throwable
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.BroadcastController.checkBroadcastFromSystem(BroadcastController.java:2145)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.BroadcastController.broadcastIntentLockedTraced(BroadcastController.java:1646)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.BroadcastController.broadcastIntentLocked(BroadcastController.java:807)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.BroadcastController.broadcastIntentInPackage(BroadcastController.java:774)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.ActivityManagerService$LocalService.broadcastIntentInPackage(ActivityManagerService.java:17221)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.PendingIntentRecord.sendInner(PendingIntentRecord.java:674)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.PendingIntentRecord.sendWithResult(PendingIntentRecord.java:380)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.am.ActivityManagerService.sendIntentSender(ActivityManagerService.java:5618)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at android.app.PendingIntent.sendAndReturnResult(PendingIntent.java:1116)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at android.app.PendingIntent.send(PendingIntent.java:1082)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.alarm.AlarmManagerService$DeliveryTracker.deliverLocked(AlarmManagerService.java:5358)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.alarm.AlarmManagerService.deliverAlarmsLocked(AlarmManagerService.java:4322)
+12-29 00:35:58.906 E/ActivityManager(  678): 	at com.android.server.alarm.AlarmManagerService$AlarmThread.run(AlarmManagerService.java:4598)
+12-29 00:35:59.524 W/ActivityManager(  678): Slow operation: 72ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-29 00:35:59.524 W/ActivityManager(  678): Slow operation: 72ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-29 00:35:59.997 W/ActivityManager(  678): Slow operation: 100ms so far, now at startProcess: done starting proc!
+12-29 00:36:00.002 W/ActivityManager(  678): Slow operation: 99ms so far, now at startProcess: returned from zygote!
+12-29 00:36:00.021 W/ActivityManager(  678): Slow operation: 194ms so far, now at startProcess: done updating battery stats
+12-29 00:36:00.022 W/ActivityManager(  678): Slow operation: 195ms so far, now at startProcess: building log message
+12-29 00:36:00.022 W/ActivityManager(  678): Slow operation: 195ms so far, now at startProcess: starting to update pids map
+12-29 00:36:00.022 W/ActivityManager(  678): Slow operation: 195ms so far, now at startProcess: done updating pids map
+12-29 00:36:00.645 I/Nearby  ( 1448): Beginning attempt #1 out of 3 for RestoreDeviceName... [CONTEXT service_id=49 ]
+12-29 00:36:01.145 W/ActivityManager(  678): Slow operation: 76ms so far, now at startProcess: returned from zygote!
+12-29 00:36:01.145 W/ActivityManager(  678): Slow operation: 76ms so far, now at startProcess: done updating battery stats
+12-29 00:36:01.145 W/ActivityManager(  678): Slow operation: 77ms so far, now at startProcess: building log message
+12-29 00:36:01.145 W/ActivityManager(  678): Slow operation: 77ms so far, now at startProcess: starting to update pids map
+12-29 00:36:01.186 W/ActivityManager(  678): Slow operation: 117ms so far, now at startProcess: done updating pids map
+12-29 00:36:01.255 I/Nearby  ( 1448): Beginning attempt #1 out of 3 for RestoreDeviceName... [CONTEXT service_id=49 ]
+12-29 00:36:01.499 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: returned from zygote!
+12-29 00:36:01.499 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: done updating battery stats
+12-29 00:36:01.499 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: building log message
+12-29 00:36:01.500 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-29 00:36:01.500 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-29 00:36:01.500 W/ActivityManager(  678): Slow operation: 59ms so far, now at startProcess: asking zygote to start proc
+12-29 00:36:01.887 W/ActivityManager(  678): Slow operation: 363ms so far, now at startProcess: returned from zygote!
+12-29 00:36:01.909 W/ActivityManager(  678): Slow operation: 411ms so far, now at startProcess: done updating battery stats
+12-29 00:36:01.909 W/ActivityManager(  678): Slow operation: 469ms so far, now at startProcess: building log message
+12-29 00:36:01.909 W/ActivityManager(  678): Slow operation: 469ms so far, now at startProcess: starting to update pids map
+12-29 00:36:01.954 W/ActivityManager(  678): Slow operation: 513ms so far, now at startProcess: done updating pids map
+12-29 00:36:01.955 W/ActivityManager(  678): Slow operation: 103ms so far, now at attachApplicationLocked: before bindApplication
+12-29 00:36:01.973 W/ActivityManager(  678): Slow operation: 122ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-29 00:36:01.974 W/ActivityManager(  678): Slow operation: 122ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-29 00:36:01.983 W/ActivityManager(  678): Slow operation: 131ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-29 00:36:01.984 W/ActivityManager(  678): Slow operation: 133ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-29 00:36:02.190 W/ActivityManager(  678): Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-29 00:36:02.191 W/ActivityManager(  678): Slow operation: 52ms so far, now at startProcess: building log message
+12-29 00:36:02.191 W/ActivityManager(  678): Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-29 00:36:02.192 W/ActivityManager(  678): Slow operation: 54ms so far, now at startProcess: done updating pids map
+12-29 00:36:07.461 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: returned from zygote!
+12-29 00:36:07.461 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: done updating battery stats
+12-29 00:36:07.461 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: building log message
+12-29 00:36:07.461 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-29 00:36:07.461 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-29 00:36:09.791 W/ActivityManager(  678): Slow operation: 68ms so far, now at startProcess: returned from zygote!
+12-29 00:36:09.792 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: done updating battery stats
+12-29 00:36:09.792 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: building log message
+12-29 00:36:09.792 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-29 00:36:09.793 W/ActivityManager(  678): Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-29 00:36:10.704 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:11.863 W/ActivityManager(  678): Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-29 00:36:11.863 W/ActivityManager(  678): Slow operation: 80ms so far, now at startProcess: done updating battery stats
+12-29 00:36:11.863 W/ActivityManager(  678): Slow operation: 80ms so far, now at startProcess: building log message
+12-29 00:36:11.863 W/ActivityManager(  678): Slow operation: 80ms so far, now at startProcess: starting to update pids map
+12-29 00:36:11.863 W/ActivityManager(  678): Slow operation: 80ms so far, now at startProcess: done updating pids map
+12-29 00:36:13.546 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:15.540 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: returned from zygote!
+12-29 00:36:15.541 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: done updating battery stats
+12-29 00:36:15.541 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: building log message
+12-29 00:36:15.541 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: starting to update pids map
+12-29 00:36:15.541 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: done updating pids map
+12-29 00:36:15.646 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:19.206 I/Nearby  ( 1448): Beginning attempt #1 out of 3 for RestoreDeviceName... [CONTEXT service_id=49 ]
+12-29 00:36:19.246 W/ActivityManager(  678): Slow operation: 131ms so far, now at startProcess: starting to update pids map
+12-29 00:36:19.246 W/ActivityManager(  678): Slow operation: 131ms so far, now at startProcess: done updating pids map
+12-29 00:36:19.340 W/ActivityManager(  678): Slow operation: 73ms so far, now at attachApplicationLocked: before bindApplication
+12-29 00:36:19.340 W/ActivityManager(  678): Slow operation: 73ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-29 00:36:19.341 W/ActivityManager(  678): Slow operation: 73ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-29 00:36:19.341 W/ActivityManager(  678): Slow operation: 73ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-29 00:36:19.365 W/ActivityManager(  678): Slow operation: 97ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-29 00:36:20.495 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:20.973 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:21.052 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:21.100 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:21.206 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:21.208 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:21.695 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:22.361 I/Nearby  ( 1448): Beginning attempt #1 out of 3 for RestoreDeviceName... [CONTEXT service_id=49 ]
+12-29 00:36:22.680 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:25.353 W/ActivityManager(  678): Slow operation: 64ms so far, now at startProcess: returned from zygote!
+12-29 00:36:25.353 W/ActivityManager(  678): Slow operation: 237ms so far, now at startProcess: done updating battery stats
+12-29 00:36:25.353 W/ActivityManager(  678): Slow operation: 237ms so far, now at startProcess: building log message
+12-29 00:36:25.353 W/ActivityManager(  678): Slow operation: 237ms so far, now at startProcess: starting to update pids map
+12-29 00:36:25.358 W/ActivityManager(  678): Slow operation: 242ms so far, now at startProcess: done updating pids map
+12-29 00:36:25.881 W/ActivityManager(  678): Slow operation: 87ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-29 00:36:25.881 W/ActivityManager(  678): Slow operation: 87ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-29 00:36:25.882 W/ActivityManager(  678): Slow operation: 89ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-29 00:36:28.970 I/Nearby  ( 1448): Beginning attempt #1 out of 3 for RestoreDeviceName... [CONTEXT service_id=49 ]
+12-29 00:36:30.233 W/ActivityManager(  678): Slow operation: 70ms so far, now at startProcess: done updating battery stats
+12-29 00:36:30.233 W/ActivityManager(  678): Slow operation: 70ms so far, now at startProcess: building log message
+12-29 00:36:30.233 W/ActivityManager(  678): Slow operation: 70ms so far, now at startProcess: starting to update pids map
+12-29 00:36:30.238 W/ActivityManager(  678): Slow operation: 74ms so far, now at startProcess: done updating pids map
+12-29 00:36:31.042 W/ActivityManager(  678): Slow operation: 103ms so far, now at startProcess: done creating new process record
+12-29 00:36:31.042 W/ActivityManager(  678): Slow operation: 103ms so far, now at startProcess: stepping in to startProcess
+12-29 00:36:31.068 W/ActivityManager(  678): Slow operation: 129ms so far, now at startProcess: done starting proc!
+12-29 00:36:31.094 W/ActivityManager(  678): Slow operation: 52ms so far, now at startProcess: returned from zygote!
+12-29 00:36:31.250 W/ActivityManager(  678): Slow operation: 207ms so far, now at startProcess: done updating battery stats
+12-29 00:36:31.250 W/ActivityManager(  678): Slow operation: 207ms so far, now at startProcess: building log message
+12-29 00:36:31.250 W/ActivityManager(  678): Slow operation: 208ms so far, now at startProcess: starting to update pids map
+12-29 00:36:31.250 W/ActivityManager(  678): Slow operation: 208ms so far, now at startProcess: done updating pids map
+12-29 00:36:32.094 I/Nearby  ( 1448): Successfully shutdown executor ClientBridge.alarmExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.112 I/Nearby  ( 1448): Successfully shutdown executor AnalyticsRecorder.analyticsExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.804 I/Nearby  ( 1448): Successfully shutdown executor AnalyticsRecorder.analyticsExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.922 I/Nearby  ( 1448): Successfully shutdown executor AnalyticsRecorder.analyticsExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.923 I/Nearby  ( 1448): Successfully shutdown executor EndpointIdManager.roatateEndpointIdAlarmExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.923 I/Nearby  ( 1448): Successfully shutdown executor PayloadManager.streamPayloadExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.923 I/Nearby  ( 1448): Successfully shutdown executor PayloadManager.filePayloadExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.923 I/Nearby  ( 1448): Successfully shutdown executor PayloadManager.bytesPayloadExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.923 I/Nearby  ( 1448): Successfully shutdown executor ClientProxy.endpointRotationAlarmExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.923 I/Nearby  ( 1448): Successfully shutdown executor ClientProxy.endpointIdRotationExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:32.946 I/Nearby  ( 1448): Successfully shutdown executor AnalyticsRecorder.analyticsExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:33.469 W/ActivityManager(  678): Scheduling restart of crashed service com.android.devicelockcontroller/.DeviceLockControllerService in 1000ms for connection
+12-29 00:36:33.469 W/ActivityManager(  678): Scheduling restart of crashed service com.android.devicelockcontroller/androidx.work.impl.background.systemjob.SystemJobService in 11000ms for connection
+12-29 00:36:34.060 W/ActivityManager(  678): Scheduling restart of crashed service com.google.android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl in 1000ms for connection
+12-29 00:36:34.098 W/ActivityManager(  678): finishReceiver: no app for android.os.BinderProxy@1863c4a
+12-29 00:36:34.333 W/ActivityManager(  678): Slow operation: 94ms so far, now at startProcess: returned from zygote!
+12-29 00:36:34.470 W/ActivityManager(  678): Slow operation: 232ms so far, now at startProcess: done updating battery stats
+12-29 00:36:34.470 W/ActivityManager(  678): Slow operation: 232ms so far, now at startProcess: building log message
+12-29 00:36:34.473 W/ActivityManager(  678): Slow operation: 234ms so far, now at startProcess: starting to update pids map
+12-29 00:36:34.474 W/ActivityManager(  678): Slow operation: 235ms so far, now at startProcess: done updating pids map
+12-29 00:36:35.558 W/ActivityManager(  678): Slow operation: 53ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-29 00:36:35.558 W/ActivityManager(  678): Slow operation: 53ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-29 00:36:36.077 W/ActivityManager(  678): finishReceiver: no app for android.os.BinderProxy@7703cf7
+12-29 00:36:36.223 W/ActivityManager(  678): Slow operation: 111ms so far, now at startProcess: returned from zygote!
+12-29 00:36:36.289 W/ActivityManager(  678): Slow operation: 178ms so far, now at startProcess: done updating battery stats
+12-29 00:36:36.289 W/ActivityManager(  678): Slow operation: 178ms so far, now at startProcess: building log message
+12-29 00:36:36.290 W/ActivityManager(  678): Slow operation: 178ms so far, now at startProcess: starting to update pids map
+12-29 00:36:36.295 W/ActivityManager(  678): Slow operation: 183ms so far, now at startProcess: done updating pids map
+12-29 00:36:36.560 W/ActivityManager(  678): Slow operation: 63ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-29 00:36:38.625 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: returned from zygote!
+12-29 00:36:38.625 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: done updating battery stats
+12-29 00:36:38.625 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: building log message
+12-29 00:36:38.625 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: starting to update pids map
+12-29 00:36:38.625 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: done updating pids map
+12-29 00:36:38.631 E/ActivityManager(  678): Unable to freeze binder for 3654: -11
+12-29 00:36:38.908 W/ActivityManager(  678): finishReceiver: no app for android.os.BinderProxy@1cbd271
+12-29 00:36:39.346 W/ActivityManager(  678): Slow operation: 57ms so far, now at startProcess: returned from zygote!
+12-29 00:36:39.346 W/ActivityManager(  678): Slow operation: 57ms so far, now at startProcess: done updating battery stats
+12-29 00:36:39.346 W/ActivityManager(  678): Slow operation: 58ms so far, now at startProcess: building log message
+12-29 00:36:39.346 W/ActivityManager(  678): Slow operation: 58ms so far, now at startProcess: starting to update pids map
+12-29 00:36:39.346 W/ActivityManager(  678): Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-29 00:36:39.441 W/ActivityManager(  678): finishReceiver: no app for android.os.BinderProxy@9094d59
+12-29 00:36:41.870 W/ActivityManager(  678): Slow operation: 164ms so far, now at startProcess: returned from zygote!
+12-29 00:36:41.870 W/ActivityManager(  678): Slow operation: 164ms so far, now at startProcess: done updating battery stats
+12-29 00:36:41.870 W/ActivityManager(  678): Slow operation: 164ms so far, now at startProcess: building log message
+12-29 00:36:41.870 W/ActivityManager(  678): Slow operation: 165ms so far, now at startProcess: starting to update pids map
+12-29 00:36:41.870 W/ActivityManager(  678): Slow operation: 165ms so far, now at startProcess: done updating pids map
+12-29 00:36:42.187 W/ActivityManager(  678): Slow operation: 109ms so far, now at startProcess: returned from zygote!
+12-29 00:36:42.211 W/ActivityManager(  678): Slow operation: 155ms so far, now at startProcess: done updating battery stats
+12-29 00:36:42.211 W/ActivityManager(  678): Slow operation: 155ms so far, now at startProcess: building log message
+12-29 00:36:42.211 W/ActivityManager(  678): Slow operation: 155ms so far, now at startProcess: starting to update pids map
+12-29 00:36:42.211 W/ActivityManager(  678): Slow operation: 155ms so far, now at startProcess: done updating pids map
+12-29 00:36:44.166 E/ActivityManager(  678): Unable to freeze binder for 3749: -11
+12-29 00:36:44.253 W/ActivityManager(  678): ProcessRecord{8bc6643 0:com.google.android.settings.intelligence/u0a135} is attached to a previous process 3749
+12-29 00:36:44.284 W/ActivityManager(  678): finishReceiver: no app for android.os.BinderProxy@1f7a900
+12-29 00:36:44.285 W/ActivityManager(  678): ProcessRecord{8bc6643 0:com.google.android.settings.intelligence/u0a135} is attached to a previous process 3749
+12-29 00:36:44.630 W/ActivityManager(  678): Slow operation: 344ms so far, now at startProcess: asking zygote to start proc
+12-29 00:36:44.655 W/ActivityManager(  678): Slow operation: 370ms so far, now at startProcess: returned from zygote!
+12-29 00:36:44.663 W/ActivityManager(  678): Slow operation: 371ms so far, now at startProcess: done updating battery stats
+12-29 00:36:44.663 W/ActivityManager(  678): Slow operation: 377ms so far, now at startProcess: building log message
+12-29 00:36:44.663 W/ActivityManager(  678): Slow operation: 378ms so far, now at startProcess: starting to update pids map
+12-29 00:36:44.671 W/ActivityManager(  678): Slow operation: 385ms so far, now at startProcess: done updating pids map
+12-29 00:36:44.900 I/Nearby  ( 1749): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:45.061 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:45.247 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:49.544 W/ActivityManager(  678): Slow operation: 94ms so far, now at startProcess: asking zygote to start proc
+12-29 00:36:49.583 W/ActivityManager(  678): Slow operation: 133ms so far, now at startProcess: returned from zygote!
+12-29 00:36:49.583 W/ActivityManager(  678): Slow operation: 133ms so far, now at startProcess: done updating battery stats
+12-29 00:36:49.583 W/ActivityManager(  678): Slow operation: 133ms so far, now at startProcess: building log message
+12-29 00:36:49.583 W/ActivityManager(  678): Slow operation: 133ms so far, now at startProcess: starting to update pids map
+12-29 00:36:49.584 W/ActivityManager(  678): Slow operation: 134ms so far, now at startProcess: done updating pids map
+12-29 00:36:49.584 W/ActivityManager(  678): Slow operation: 128ms so far, now at startProcess: asking zygote to start proc
+12-29 00:36:49.631 W/ActivityManager(  678): Slow operation: 176ms so far, now at startProcess: returned from zygote!
+12-29 00:36:49.631 W/ActivityManager(  678): Slow operation: 176ms so far, now at startProcess: done updating battery stats
+12-29 00:36:49.631 W/ActivityManager(  678): Slow operation: 176ms so far, now at startProcess: building log message
+12-29 00:36:49.631 W/ActivityManager(  678): Slow operation: 176ms so far, now at startProcess: starting to update pids map
+12-29 00:36:49.631 W/ActivityManager(  678): Slow operation: 176ms so far, now at startProcess: done updating pids map
+12-29 00:36:49.631 W/ActivityManager(  678): Slow operation: 167ms so far, now at startProcess: asking zygote to start proc
+12-29 00:36:49.668 W/ActivityManager(  678): Slow operation: 204ms so far, now at startProcess: returned from zygote!
+12-29 00:36:49.668 W/ActivityManager(  678): Slow operation: 204ms so far, now at startProcess: done updating battery stats
+12-29 00:36:49.669 W/ActivityManager(  678): Slow operation: 204ms so far, now at startProcess: building log message
+12-29 00:36:49.669 W/ActivityManager(  678): Slow operation: 204ms so far, now at startProcess: starting to update pids map
+12-29 00:36:49.669 W/ActivityManager(  678): Slow operation: 204ms so far, now at startProcess: done updating pids map
+12-29 00:36:49.669 W/ActivityManager(  678): Slow operation: 158ms so far, now at startProcess: asking zygote to start proc
+12-29 00:36:49.687 W/ActivityManager(  678): Slow operation: 176ms so far, now at startProcess: returned from zygote!
+12-29 00:36:49.687 W/ActivityManager(  678): Slow operation: 177ms so far, now at startProcess: done updating battery stats
+12-29 00:36:49.687 W/ActivityManager(  678): Slow operation: 177ms so far, now at startProcess: building log message
+12-29 00:36:49.688 W/ActivityManager(  678): Slow operation: 177ms so far, now at startProcess: starting to update pids map
+12-29 00:36:49.688 W/ActivityManager(  678): Slow operation: 178ms so far, now at startProcess: done updating pids map
+12-29 00:36:49.689 W/ActivityManager(  678): Slow operation: 124ms so far, now at startProcess: asking zygote to start proc
+12-29 00:36:49.722 W/ActivityManager(  678): Slow operation: 158ms so far, now at startProcess: returned from zygote!
+12-29 00:36:49.730 W/ActivityManager(  678): Slow operation: 166ms so far, now at startProcess: done updating battery stats
+12-29 00:36:49.730 W/ActivityManager(  678): Slow operation: 166ms so far, now at startProcess: building log message
+12-29 00:36:49.731 W/ActivityManager(  678): Slow operation: 166ms so far, now at startProcess: starting to update pids map
+12-29 00:36:49.731 W/ActivityManager(  678): Slow operation: 166ms so far, now at startProcess: done updating pids map
+12-29 00:36:50.046 I/Nearby  ( 3085): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:51.180 W/ActivityManager(  678): Slow operation: 98ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-29 00:36:52.001 I/Nearby  ( 3085): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:36:53.209 W/ActivityManager(  678): Background start not allowed: service Intent { xflg=0x4 cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3904 uid=10146 pkg=com.google.android.apps.messaging startFg?=false
+12-29 00:36:53.275 W/ActivityManager(  678): Background start not allowed: service Intent { xflg=0x4 cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3904 uid=10146 pkg=com.google.android.apps.messaging startFg?=false
+12-29 00:36:53.365 W/ActivityManager(  678): Slow operation: 171ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-29 00:36:53.365 W/ActivityManager(  678): Slow operation: 171ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-29 00:36:53.365 W/ActivityManager(  678): Slow operation: 171ms so far, now at finishAttachApplicationInner: after updateOomAdjLocked
+12-29 00:36:56.350 I/Nearby  ( 1448): Successfully shutdown executor ServiceControllerRouter.offBinderSerializer. [CONTEXT service_id=49 ]
+12-29 00:36:56.405 I/Nearby  ( 1448): Successfully shutdown executor NearbyUwbServiceExecutor. [CONTEXT service_id=49 ]
+12-29 00:36:56.615 W/ActivityManager(  678): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-29 00:37:04.204 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:04.204 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@82222db
+12-29 00:37:04.370 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: returned from zygote!
+12-29 00:37:04.370 W/ActivityManager(  678): Slow operation: 92ms so far, now at startProcess: done updating battery stats
+12-29 00:37:04.370 W/ActivityManager(  678): Slow operation: 93ms so far, now at startProcess: building log message
+12-29 00:37:04.370 W/ActivityManager(  678): Slow operation: 93ms so far, now at startProcess: starting to update pids map
+12-29 00:37:04.370 W/ActivityManager(  678): Slow operation: 93ms so far, now at startProcess: done updating pids map
+12-29 00:37:05.123 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:05.124 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@51c61c9
+12-29 00:37:05.766 W/ActivityManager(  678): Receiver with filter android.content.IntentFilter@8bd136 already registered for pid 4189, callerPackage is com.google.android.apps.messaging
+12-29 00:37:06.071 W/ActivityManager(  678): Receiver with filter android.content.IntentFilter@2cbb879 already registered for pid 4189, callerPackage is com.google.android.apps.messaging
+12-29 00:37:06.652 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:06.663 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@ac8976
+12-29 00:37:09.391 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:09.396 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@30405a0
+12-29 00:37:10.525 I/Demo    ( 2802): record: album=Funk & Jazz Mood 63449 cover=https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/42/7d/b6/427db67c-4af7-32a7-a36d-0ac6d0eab381/8429965530063.jpg/600x600bb.jpg
+12-29 00:37:10.903 I/Demo    ( 2802): says: Off | 
+12-29 00:37:10.903 I/Demo    ( 2802): at 123610: null playing=false pos=0 truth=null off=null
+12-29 00:37:13.525 I/Demo    ( 2802): measure Vibe Ace: length=null peaks=null in 3819 ms
+12-29 00:37:13.588 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:13.596 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@d9de239
+12-29 00:37:13.944 W/ActivityManager(  678): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-29 00:37:14.219 I/Demo    ( 2802): says: Listening for music nearby | Finding out what's playing
+12-29 00:37:15.661 W/ActivityManager(  678): Slow operation: 65ms so far, now at startProcess: done updating battery stats
+12-29 00:37:15.661 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: building log message
+12-29 00:37:15.662 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-29 00:37:15.662 W/ActivityManager(  678): Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-29 00:37:16.218 I/Demo    ( 2802): ear opens
+12-29 00:37:16.728 I/Demo    ( 2802): at 129435: null playing=false pos=0 truth=null off=null
+12-29 00:37:17.227 W/ActivityManager(  678): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-29 00:37:18.862 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:18.863 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@e41596f
+12-29 00:37:21.301 I/Demo    ( 2802): ear closes
+12-29 00:37:21.375 I/Demo    ( 2802): says: Listening for music nearby | It's quiet right now.
+12-29 00:37:21.394 I/Demo    ( 2802): at 134101: null playing=false pos=0 truth=null off=null
+12-29 00:37:24.207 W/ActivityManager(  678): pid 1749 com.google.android.gms sent binder code 1 with flags 2 to frozen apps and got error -2147483646
+12-29 00:37:25.184 I/Demo    ( 2802): at 137891: null playing=false pos=0 truth=12000 off=-12000
+12-29 00:37:25.572 I/Nearby  ( 1749): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:37:25.626 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:37:25.880 I/Nearby  ( 1448): is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 00:37:28.466 I/Demo    ( 2802): at 141173: null playing=false pos=0 truth=15282 off=-15282
+12-29 00:37:28.663 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:28.663 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@74ac51f
+12-29 00:37:31.071 I/Demo    ( 2802): ear opens
+12-29 00:37:31.071 I/Demo    ( 2802): says: Dance of the Sugar Plum Fairy by Kevin MacLeod | Lining the lyrics up with the music
+12-29 00:37:31.071 I/Demo    ( 2802): at 143779: Dance of the Sugar Plum Fairy playing=false pos=0 truth=17888 off=-17888
+12-29 00:37:37.805 I/Demo    ( 2802): ear closes
+12-29 00:37:38.486 I/Demo    ( 2802): says: Dance of the Sugar Plum Fairy by Kevin MacLeod | Couldn't find the place in the song. Tap the line you hear.
+12-29 00:37:38.486 I/Demo    ( 2802): at 151194: Dance of the Sugar Plum Fairy playing=false pos=0 truth=25303 off=-25303
+12-29 00:37:43.957 W/ActivityManager(  678): Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-29 00:37:43.957 W/ActivityManager(  678): Unbind failed: could not find connection for android.os.BinderProxy@edd35e7
+12-29 00:37:45.352 I/Demo    ( 2802): ear opens
+12-29 00:37:45.960 I/Demo    ( 2802): at 158667: Dance of the Sugar Plum Fairy playing=false pos=0 truth=32776 off=-32776
+12-29 00:37:55.031 I/Demo    ( 2802): ear closes
+12-29 00:37:57.059 I/Demo    ( 2802): at 169767: Dance of the Sugar Plum Fairy playing=false pos=0 truth=43876 off=-43876

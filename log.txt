@@ -1,0 +1,14 @@
+[00:37:12] start in silence
+[00:37:25] Sugar Plum starts at 12 s; Now Playing names it after 5 s; its audio comes from YouTube if it lets us
+[00:38:02] same again, with its audio already known
+[00:39:16] following for 45 s
+[00:40:03] skips ahead: 90 s
+[00:40:29] another song: Vibe Ace from 5 s
+[00:41:12] music stops
+[00:41:44] music comes back
+[00:42:00] a small tap correction: 0.6 s back
+[00:42:05] the phone plays its own
+[00:42:28] made-up song, no audio anywhere
+[00:43:08] pause and resume
+[00:43:16] screen off and on
+[00:43:42] stop

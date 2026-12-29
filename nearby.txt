@@ -1,0 +1,108 @@
+Success
+Night mode: yes
+Success
+TotalTime: 10506
+WaitTime: 10530
+music/noise.raw: 1 file pushed, 0 skipped. 58.6 MB/s (3840000 bytes in 0.062s)
+music/plum-room.raw: 1 file pushed, 0 skipped. 185.5 MB/s (3842110 bytes in 0.020s)
+music/plum.ogg: 1 file pushed, 0 skipped. 173.8 MB/s (1553340 bytes in 0.009s)
+music/vibe-room.raw: 1 file pushed, 0 skipped. 194.3 MB/s (1972764 bytes in 0.010s)
+music/vibe.ogg: 1 file pushed, 0 skipped. 192.4 MB/s (1452719 bytes in 0.007s)
+[00:37:12] start in silence
+    infoAllowStartForeground=[callingPackage: com.behnoud.spicylyrics.debug; callingUid: 10216; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.nearby.NearbyService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7361 types=0x00000080 foregroundNoti=Notification(channel=nearby shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|SILENT color=0x00000000 actions=2 vis=PRIVATE)
+[00:37:25] Sugar Plum starts at 12 s; Now Playing names it after 5 s; its audio comes from YouTube if it lets us
+[00:38:02] same again, with its audio already known
+[00:39:16] following for 45 s
+[00:40:03] skips ahead: 90 s
+[00:40:29] another song: Vibe Ace from 5 s
+[00:41:12] music stops
+[00:41:44] music comes back
+[00:42:00] a small tap correction: 0.6 s back
+12-29 00:41:59.078  2802  2802 I Demo    : at 411785: Vibe Ace playing=true pos=35455 truth=35467 off=-11
+[00:42:05] the phone plays its own
+[00:42:28] made-up song, no audio anywhere
+[00:43:08] pause and resume
+[00:43:16] screen off and on
+    NotificationRecord(0x05ac6f27: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=7361 tag=null importance=2 key=0|com.behnoud.spicylyrics.debug|7361|null|10216: Notification(channel=nearby shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|SILENT color=0x00000000 actions=3 vis=PRIVATE))
+            actions={
+                [0] "Lyrics earlier" -> PendingIntent{721237d: PendingIntentRecord{7fddc2 com.behnoud.spicylyrics.debug startService (allowlist: 668999c:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Lyrics later" -> PendingIntent{19a6272: PendingIntentRecord{20eb7d3 com.behnoud.spicylyrics.debug startService (allowlist: 668999c:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [2] "Stop" -> PendingIntent{ee6d6c3: PendingIntentRecord{157e0c3 com.behnoud.spicylyrics.debug startService (allowlist: 668999c:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                android.title=String (Paper Lanterns by Velvet Harbour)
+                android.text=String (Running from the line you tapped. The microphone opens now and then to check it.)
+[00:43:42] stop
+12-29 00:35:48.161 W/ActivityManager(  678): Slow operation: 2222ms so far, now at startProcess: done creating new process record
+12-29 00:35:49.076 W/ActivityManager(  678): Slow operation: 76ms so far, now at startProcess: done creating new process record
+12-29 00:36:31.042 W/ActivityManager(  678): Slow operation: 103ms so far, now at startProcess: done creating new process record
+12-29 00:37:10.525 I/Demo    ( 2802): record: album=Funk & Jazz Mood 63449 cover=https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/42/7d/b6/427db67c-4af7-32a7-a36d-0ac6d0eab381/8429965530063.jpg/600x600bb.jpg
+12-29 00:37:10.903 I/Demo    ( 2802): says: Off | 
+12-29 00:37:13.525 I/Demo    ( 2802): measure Vibe Ace: length=null peaks=null in 3819 ms
+12-29 00:37:14.219 I/Demo    ( 2802): says: Listening for music nearby | Finding out what's playing
+12-29 00:37:16.218 I/Demo    ( 2802): ear opens
+12-29 00:37:21.301 I/Demo    ( 2802): ear closes
+12-29 00:37:21.375 I/Demo    ( 2802): says: Listening for music nearby | It's quiet right now.
+12-29 00:37:31.071 I/Demo    ( 2802): ear opens
+12-29 00:37:31.071 I/Demo    ( 2802): says: Dance of the Sugar Plum Fairy by Kevin MacLeod | Lining the lyrics up with the music
+12-29 00:37:37.805 I/Demo    ( 2802): ear closes
+12-29 00:37:38.486 I/Demo    ( 2802): says: Dance of the Sugar Plum Fairy by Kevin MacLeod | Couldn't find the place in the song. Tap the line you hear.
+12-29 00:37:45.352 I/Demo    ( 2802): ear opens
+12-29 00:37:55.031 I/Demo    ( 2802): ear closes
+12-29 00:38:05.503 I/Demo    ( 2802): says: Off | 
+12-29 00:38:50.479 I/Demo    ( 2802): seed Vibe Ace: pcm=1355168@22050 in 41698 ms, peaks=1849 in 231 ms
+12-29 00:38:56.224 I/Demo    ( 2802): seed Dance of the Sugar Plum Fairy: pcm=2643264@22050 in 48883 ms, peaks=3721 in 332 ms
+12-29 00:39:00.564 I/Demo    ( 2802): says: Listening for music nearby | Finding out what's playing
+12-29 00:39:02.283 I/Demo    ( 2802): ear opens
+12-29 00:39:11.329 I/Demo    ( 2802): ear closes
+12-29 00:39:12.158 I/Demo    ( 2802): says: Dance of the Sugar Plum Fairy by Kevin MacLeod | In time with the music. The microphone opens now and then to keep it there.
+12-29 00:39:18.510 I/Demo    ( 2802): ear opens
+12-29 00:39:23.292 I/Demo    ( 2802): ear closes
+12-29 00:39:44.205 I/Demo    ( 2802): ear opens
+12-29 00:39:48.972 I/Demo    ( 2802): ear closes
+12-29 00:40:09.906 I/Demo    ( 2802): ear opens
+12-29 00:40:14.680 I/Demo    ( 2802): ear closes
+12-29 00:40:34.449 I/Demo    ( 2802): ear opens
+12-29 00:40:35.318 I/Demo    ( 2802): says: Listening for music nearby | Finding out what's playing
+12-29 00:40:44.241 I/Demo    ( 2802): ear closes
+12-29 00:40:44.871 I/Demo    ( 2802): says: Vibe Ace by Kevin MacLeod | In time with the music. The microphone opens now and then to keep it there.
+12-29 00:40:51.457 I/Demo    ( 2802): ear opens
+12-29 00:40:56.050 I/Demo    ( 2802): ear closes
+12-29 00:41:17.095 I/Demo    ( 2802): ear opens
+12-29 00:41:21.782 I/Demo    ( 2802): ear closes
+12-29 00:41:23.897 I/Demo    ( 2802): ear opens
+12-29 00:41:28.744 I/Demo    ( 2802): ear closes
+12-29 00:41:29.218 I/Demo    ( 2802): ear opens
+12-29 00:41:29.249 I/Demo    ( 2802): says: Listening for music nearby | Finding out what's playing
+12-29 00:41:34.236 I/Demo    ( 2802): ear closes
+12-29 00:41:35.469 I/Demo    ( 2802): says: Listening for music nearby | It's quiet right now.
+12-29 00:41:46.536 I/Demo    ( 2802): ear opens
+12-29 00:41:47.485 I/Demo    ( 2802): says: Listening for music nearby | Finding out what's playing
+12-29 00:41:55.048 I/Demo    ( 2802): ear closes
+12-29 00:41:55.408 I/Demo    ( 2802): says: Vibe Ace by Kevin MacLeod | In time with the music. The microphone opens now and then to keep it there.
+12-29 00:42:01.753 I/Demo    ( 2802): ear opens
+12-29 00:42:03.020 I/Demo    ( 2802): says: Vibe Ace by Kevin MacLeod | Running from the line you tapped. The microphone opens now and then to check it.
+12-29 00:42:05.192 I/Demo    ( 2802): ear closes
+12-29 00:42:05.856 I/Demo    ( 2802): says: Resting | The phone is playing something itself, so the lyrics follow that.
+12-29 00:42:15.616 I/Demo    ( 2802): ear opens
+12-29 00:42:16.915 I/Demo    ( 2802): says: Listening for music nearby | Finding out what's playing
+12-29 00:42:24.251 I/Demo    ( 2802): ear closes
+12-29 00:42:25.109 I/Demo    ( 2802): says: Listening for music nearby | Waiting for Now Playing to recognize it.
+12-29 00:42:27.742 I/Demo    ( 2802): ear opens
+12-29 00:42:28.754 I/Demo    ( 2802): says: Paper Lanterns by Velvet Harbour | Lining the lyrics up with the music
+12-29 00:42:32.573 I/Demo    ( 2802): ear closes
+12-29 00:42:33.706 I/Demo    ( 2802): says: Paper Lanterns by Velvet Harbour | Couldn't find the place in the song. Tap the line you hear.
+12-29 00:42:39.497 I/Demo    ( 2802): ear opens
+12-29 00:42:48.326 I/Demo    ( 2802): ear closes
+12-29 00:43:01.194 I/Demo    ( 2802): says: Paper Lanterns by Velvet Harbour | Running from the line you tapped. The microphone opens now and then to check it.
+12-29 00:43:08.622 I/Demo    ( 2802): ear opens
+12-29 00:43:08.622 I/Demo    ( 2802): ear closes
+12-29 00:43:08.842 I/Demo    ( 2802): says: Paper Lanterns by Velvet Harbour | Paused. The microphone is off until you press play.
+12-29 00:43:13.379 I/Demo    ( 2802): says: Paper Lanterns by Velvet Harbour | Running from the line you tapped. The microphone opens now and then to check it.
+12-29 00:43:20.285 I/Demo    ( 2802): ear opens
+12-29 00:43:23.649 I/Demo    ( 2802): ear closes
+12-29 00:43:24.148 I/Demo    ( 2802): says: Paper Lanterns by Velvet Harbour | The microphone is off while the screen is off.
+12-29 00:43:25.845 I/Demo    ( 2802): says: Paper Lanterns by Velvet Harbour | Running from the line you tapped. The microphone opens now and then to check it.
+12-29 00:43:31.564 I/Demo    ( 2802): ear opens
+12-29 00:43:36.621 I/Demo    ( 2802): ear closes
+12-29 00:43:43.700 I/Demo    ( 2802): says: Off | 
+crashes: 0

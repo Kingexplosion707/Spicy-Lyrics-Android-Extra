@@ -1,0 +1,200 @@
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at zcp.apply(PG:13)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at aaka.d(PG:3)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at aakb.run(PG:38)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at umz.run(PG:7)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at aadu.run(PG:44)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at tdt.run(PG:78)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at cp.run(PG:143)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:40:44.402 E/DialerRestVvmCarrierService( 2869): 	at uoe.run(PG:61)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVvmCarrierService.getMsisdn:420 Retrieved phone number in an unexpected format: +15551234567 [CONTEXT disable_client_error_logging=true ]
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): zxo: MEDIUM
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at a.cN(PG:15)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at pxq.apply(PG:489)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at zcp.apply(PG:13)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at aaka.d(PG:3)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at aakb.run(PG:38)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at umz.run(PG:7)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at aadu.run(PG:44)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at tdt.run(PG:78)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at cp.run(PG:143)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:40:44.489 E/DialerRestVvmCarrierService( 2869): 	at uoe.run(PG:61)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): com.android.dialer.voicemail.service.impl.scheduler.VvmExecutorImpl.executeWorkOnCarrierService:406 Exception during vvm work for ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} [CONTEXT enable_persistent_logger=true disable_client_error_logging=true ]
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): pul: VVM failure reason: 2
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at qca.onAuthenticationFailure(PG:93)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at android.telephony.TelephonyManager$18.lambda$onAuthenticationFailure$1(TelephonyManager.java:18343)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at android.telephony.TelephonyManager$18$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at umz.run(PG:7)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at aadu.run(PG:44)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at tdt.run(PG:78)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at cp.run(PG:143)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:40:44.734 E/DialerVvmExecutorImpl( 2869): 	at uoe.run(PG:61)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): Cannot acquire BluetoothActivityEnergyInfo
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): java.util.concurrent.ExecutionException: java.lang.RuntimeException: error: 11
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:372)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2072)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at com.android.server.power.stats.BluetoothPowerStatsCollector.collectBluetoothActivityInfo(BluetoothPowerStatsCollector.java:192)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at com.android.server.power.stats.BluetoothPowerStatsCollector.collectStats(BluetoothPowerStatsCollector.java:155)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at com.android.server.power.stats.PowerStatsCollector.collectAndDeliverStats(PowerStatsCollector.java:176)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at com.android.server.power.stats.PowerStatsCollector$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.os.Handler.handleCallback(Handler.java:995)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.os.Handler.dispatchMessage(Handler.java:103)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.os.Looper.loopOnce(Looper.java:248)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.os.Looper.loop(Looper.java:338)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): Caused by: java.lang.RuntimeException: error: 11
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at com.android.server.power.stats.BluetoothPowerStatsCollector$1.onBluetoothActivityEnergyInfoError(BluetoothPowerStatsCollector.java:181)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.bluetooth.BluetoothAdapter$OnBluetoothActivityEnergyInfoProxy.lambda$onBluetoothActivityEnergyInfoAvailable$0(BluetoothAdapter.java:1037)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.bluetooth.BluetoothAdapter$OnBluetoothActivityEnergyInfoProxy$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.bluetooth.BluetoothUtils.lambda$executeFromBinder$0(BluetoothUtils.java:343)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.bluetooth.BluetoothUtils$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at com.android.server.SystemServerInitThreadPool$$ExternalSyntheticLambda0.execute(R8$$SyntheticClass:0)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.bluetooth.BluetoothUtils.executeFromBinder(BluetoothUtils.java:343)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.bluetooth.BluetoothAdapter$OnBluetoothActivityEnergyInfoProxy.onBluetoothActivityEnergyInfoAvailable(BluetoothAdapter.java:1035)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.bluetooth.IBluetoothActivityEnergyInfoListener$Stub.onTransact(IBluetoothActivityEnergyInfoListener.java:98)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.os.Binder.execTransactInternal(Binder.java:1426)
+12-29 00:40:47.229 E/BluetoothPowerStatsCollector(  678): 	at android.os.Binder.execTransact(Binder.java:1365)
+12-29 00:40:56.631 E/GnssPsdsDownloader(  678): No Long-Term PSDS servers were specified in the GnssConfiguration
+12-29 00:41:09.596 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:41:09.596 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:41:36.922 E/rdv     ( 5184): onError
+12-29 00:41:36.922 E/rdv     ( 5184): afvv: errorCode: 65561, engine: 2
+12-29 00:41:36.922 E/rdv     ( 5184): 	at auki.a(PG:23)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at abhl.hv(PG:13)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at fyqd.e(PG:9)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at ahbi.d(PG:154)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at ahbi.iW(PG:26)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at abhm.c(PG:102)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at abhn.run(PG:1)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at aggv.run(PG:20)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at aght.run(PG:3)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at aght.run(PG:3)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at aggj.run(PG:42)
+12-29 00:41:36.922 E/rdv     ( 5184): Caused by: afvx: errorCode: 65586, engine: 2
+12-29 00:41:36.922 E/rdv     ( 5184): 	at abhl.hv(PG:6)
+12-29 00:41:36.922 E/rdv     ( 5184): 	... 14 more
+12-29 00:41:36.922 E/rdv     ( 5184): Caused by: afvt: errorCode: 401, engine: 2
+12-29 00:41:36.922 E/rdv     ( 5184): 	at rds.b(PG:30)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at abii.hJ(PG:11)
+12-29 00:41:36.922 E/rdv     ( 5184): 	at ahbi.d(PG:129)
+12-29 00:41:36.922 E/rdv     ( 5184): 	... 12 more
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVvmCarrierService.getMsisdn:420 Retrieved phone number in an unexpected format: +15551234567 [CONTEXT disable_client_error_logging=true ]
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): zxo: MEDIUM
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at a.cN(PG:15)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at pxq.apply(PG:489)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at zcp.apply(PG:13)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at aaka.d(PG:3)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at aakb.run(PG:38)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at umz.run(PG:7)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at aadu.run(PG:44)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at tdt.run(PG:78)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at cp.run(PG:143)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:41:37.521 E/DialerRestVvmCarrierService( 2869): 	at uoe.run(PG:61)
+12-29 00:41:37.550 E/IPCThreadState( 2869): Binder transaction failure. id: 389551, BR_*: 29202, error: 0 (Success)
+12-29 00:41:37.570 E/JavaBinder( 2869): !!! FAILED BINDER TRANSACTION !!!  (parcel size = 84)
+12-29 00:41:37.579 E/IPCThreadState(  678): Binder transaction failure. id: 389589, BR_*: 29202, error: 0 (Success)
+12-29 00:41:37.595 E/aakf    ( 2869): Got more than one input Future failure. Logging failures after the first
+12-29 00:41:37.595 E/aakf    ( 2869): yke: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-29 00:41:37.595 E/aakf    ( 2869): 	at wts.ai(PG:70)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at wts.u(PG:20)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at ylx.a(PG:19)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at xkr.d(PG:6)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at xkt.run(PG:74)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at zcr.run(PG:21)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at umz.run(PG:7)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at tdt.run(PG:78)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at ubo.run(PG:476)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at uoe.run(PG:61)
+12-29 00:41:37.595 E/aakf    ( 2869): Caused by: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-29 00:41:37.595 E/aakf    ( 2869): 	at android.os.BinderProxy.transactNative(Native Method)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at android.content.ContentProviderProxy.createCancellationSignal(ContentProviderNative.java:832)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at android.content.ContentProviderClient.query(ContentProviderClient.java:193)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at android.content.ContentProviderClient.query(ContentProviderClient.java:178)
+12-29 00:41:37.595 E/aakf    ( 2869): 	at wts.ai(PG:23)
+12-29 00:41:37.595 E/aakf    ( 2869): 	... 12 more
+12-29 00:41:41.737 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:41:41.737 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:41:57.893 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:41:57.893 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:42:11.211 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:42:11.211 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:42:28.255 E/MediaCodec(  616): Media Quality Service not found.
+12-29 00:42:28.256 E/mediaserver(  616): Failed to query component interface for required system resources: 6
+12-29 00:42:28.257 E/Codec2-ComponentInterface(  624): We have a failed config
+12-29 00:42:28.429 E/SELinux (    0): avc:  denied  { find } for pid=616 uid=1013 name=media_quality scontext=u:r:mediaserver:s0 tcontext=u:object_r:media_quality_service:s0 tclass=service_manager permissive=0
+12-29 00:42:28.434 E/AppOps  (  678): attributionTag  not declared in manifest of com.android.systemui
+12-29 00:42:28.435 E/AppOps  (  678): attributionTag  not declared in manifest of com.android.systemui
+12-29 00:42:29.963 E/AppOps  (  678): attributionTag  not declared in manifest of com.android.systemui
+12-29 00:42:29.963 E/AppOps  (  678): attributionTag  not declared in manifest of com.android.systemui
+12-29 00:42:57.603 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:42:57.603 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:43:06.092 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:43:06.092 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:43:15.904 E/FeatureFlagsImplExport( 5991): android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-29 00:43:17.259 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:43:17.259 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:43:19.183 E/EGL_emulation(  678): eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-29 00:43:19.183 E/EGL_emulation(  678): tid 734: eglQueryContext(2159): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-29 00:43:22.590 E/Surface (  678): freeAllBuffers: 1 buffers were freed while being dequeued!
+12-29 00:43:22.590 E/Surface (  678): getSlotFromBufferLocked: unknown buffer: 0x0
+12-29 00:43:22.721 E/libEGL  (  678): call to OpenGL ES API with no current context (logged once per thread)
+12-29 00:43:22.798 E/ServiceManager( 1095): error in isDeclared
+12-29 00:43:22.798 E/ServiceManager( 1095): java.lang.SecurityException: SELinux denied for service.
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3340)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.Parcel.createException(Parcel.java:3324)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.Parcel.readException(Parcel.java:3307)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.Parcel.readException(Parcel.java:3249)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.IServiceManager$Stub$Proxy.isDeclared(IServiceManager.java:656)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.ServiceManagerProxy.isDeclared(ServiceManagerNative.java:104)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.ServiceManager.isDeclared(ServiceManager.java:297)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at android.os.ServiceManager.waitForDeclaredService(ServiceManager.java:353)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at com.google.android.systemui.googlebattery.GoogleBatteryManager.initHalInterface(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:16)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at com.google.android.systemui.power.batteryevent.repository.SystemEventDataSource$processIntent$2.invokeSuspend(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:139)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:8)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at kotlinx.coroutines.DispatchedTask.run(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:112)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:348)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-29 00:43:22.798 E/ServiceManager( 1095): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:43:22.937 E/android.system.suspend-service(  255): error writing zygote_kwl to /sys/power/wake_unlock: Invalid argument
+12-29 00:43:24.925 E/ServiceManager( 1095): error in isDeclared
+12-29 00:43:24.925 E/ServiceManager( 1095): java.lang.SecurityException: SELinux denied for service.
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3340)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.Parcel.createException(Parcel.java:3324)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.Parcel.readException(Parcel.java:3307)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.Parcel.readException(Parcel.java:3249)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.IServiceManager$Stub$Proxy.isDeclared(IServiceManager.java:656)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.ServiceManagerProxy.isDeclared(ServiceManagerNative.java:104)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.ServiceManager.isDeclared(ServiceManager.java:297)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at android.os.ServiceManager.waitForDeclaredService(ServiceManager.java:353)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at com.google.android.systemui.googlebattery.GoogleBatteryManager.initHalInterface(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:16)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at com.google.android.systemui.power.batteryevent.repository.SystemEventDataSource$processIntent$2.invokeSuspend(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:139)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:8)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at kotlinx.coroutines.DispatchedTask.run(go/retraceme 5ef7505f3172d45c77e95a8eba788f1ba3487bafbb4dd5bf3a1ad9be0371fc04:112)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:348)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-29 00:43:24.925 E/ServiceManager( 1095): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:43:33.390 E/FeatureFlagsImplExport( 6054): android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-29 00:43:35.455 E/SurfaceSyncGroup( 1095): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[NotificationShade]#23) as ready
+12-29 00:43:35.455 E/SurfaceSyncGroup( 1095): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[NotificationShade]#24) as ready
+12-29 00:43:38.280 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:43:38.281 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:43:45.414 E/HwcComposer(  542): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:43:45.414 E/HWComposer(  542): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
