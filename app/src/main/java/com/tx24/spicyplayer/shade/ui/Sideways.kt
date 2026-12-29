@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -41,11 +42,8 @@ private fun Modifier.along(across: Boolean, onStart: () -> Unit, onMove: (Float)
         }
         val first = (if (across) awaitHorizontalTouchSlopOrCancellation(down.id, slop) else awaitVerticalTouchSlopOrCancellation(down.id, slop))
         if (first == null) {
-            // Down and up again with nothing heard in between, yet far apart: a swipe all the same.
-            val up = currentEvent.changes.firstOrNull { it.id == down.id }?.takeIf { it.changedToUpIgnoreConsumed() } ?: return@awaitEachGesture
-            val gone = up.position - down.position
-            val far = if (across) gone.x else gone.y
-            if (abs(far) < FAR * viewConfiguration.touchSlop || abs(far) < abs(if (across) gone.y else gone.x)) return@awaitEachGesture
+            val up = unheard(down, across) ?: return@awaitEachGesture
+            val far = (up.position - down.position).let { if (across) it.x else it.y }
             onStart()
             onMove(far)
             return@awaitEachGesture onEnd(far * 1000f / (up.uptimeMillis - down.uptimeMillis).coerceAtLeast(16))
@@ -70,6 +68,26 @@ private fun Modifier.along(across: Boolean, onStart: () -> Unit, onMove: (Float)
         onEnd(if (abs(seen) > abs(told)) seen else told)
     }
 }
+
+/**
+ * Down and up again with nothing heard in between, yet far apart that way: a swipe all the same, and its
+ * lift. It's taken here, or whatever lies under it would call it a tap.
+ */
+internal fun AwaitPointerEventScope.unheard(down: PointerInputChange, across: Boolean): PointerInputChange? {
+    val up = currentEvent.changes.firstOrNull { it.id == down.id }?.takeIf { it.changedToUpIgnoreConsumed() } ?: return null
+    val gone = up.position - down.position
+    val far = abs(if (across) gone.x else gone.y)
+    if (far < FAR * viewConfiguration.touchSlop || far < abs(if (across) gone.y else gone.x)) return null
+    // A tap further in has used the lift already and thrown it away as too far; another swipe further in keeps it.
+    val lift = up.id.value to up.uptimeMillis
+    if (lastUnheard == lift) return null
+    lastUnheard = lift
+    up.consume()
+    return up
+}
+
+/** The finger and the moment of the last such lift: each layer is handed its own copy of it. */
+private var lastUnheard: Pair<Long, Long>? = null
 
 /** A lift this many times the usual slop from where the finger came down was no tap. */
 internal const val FAR = 3f

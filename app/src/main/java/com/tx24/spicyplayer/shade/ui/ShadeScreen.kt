@@ -98,9 +98,11 @@ fun ShadeScreen(
                     }
                 }
                 .pointerInput(Unit) {
+                    var landed = Offset.Zero
                     detectTapGestures(
+                        onPress = { landed = it },
                         onLongPress = { if (model.duo && model.page == ShadePage.Controls && model.sheet == null && !model.editing) { actions.haptic(ShadeHaptic.Long); model.editing = true } },
-                    ) { if (model.sheet != null) model.sheet = null else if (model.duo && model.editing) model.editing = false else if (model.tune.closeOnTap) actions.close() }
+                    ) { if ((it - landed).getDistance() >= FAR * viewConfiguration.touchSlop) Unit else if (model.sheet != null) model.sheet = null else if (model.duo && model.editing) model.editing = false else if (model.tune.closeOnTap) actions.close() }
                 },
         ) {
             if (model.duo) Duo(model, actions, slots, pull, insets) else One(model, actions, slots, pull, insets)
