@@ -1,0 +1,70 @@
+Success
+Night mode: yes
+Success
+TotalTime: 5735
+WaitTime: 5761
+12-29 00:53:08.527  2919  2919 I Demo    : on=true allowed=true running=true crashes=
+[00:53:09] == Shizuku not running
+  tapped '282|467|491x189|Hotspot'
+Hotspot=off  open=true
+[00:53:23] == running, not allowed
+  tapped '282|467|491x189|Hotspot'
+460|2200|733x86|Hotspot needs Shizuku, which hasn't allowed Spicy Lyrics yet.
+932|2200|159x89|Allow
+932|2201|85x40|Allow
+  tapped '932|2200|159x89|Allow'
+[00:53:40] hotspot now 6, panel ours_closed
+[00:53:43] face [Hotspot=ON  open=true]
+  tapped '282|467|491x189|Hotspot'
+[00:53:48] hotspot off again 5
+[00:53:48] == sound
+[00:53:55] sound 1 zen 0 Sound=off Vibrate open=true
+[00:54:01] sound 1 zen 1 Sound=off Silent open=true
+[00:54:07] sound 2 zen 0 Sound=ON Ring open=true
+[00:54:13] sound 1 zen 0 Sound=off Vibrate open=true
+[00:54:18] timeout 15000 ScreenTimeout=off 15 s open=true
+[00:54:18] == switched somewhere else while it's open
+[00:54:31] Internet [Internet=ON Connected open=true] -> [Internet=off Off open=true] -> [Internet=ON AndroidWifi open=true]
+[00:54:39] DoNotDisturb [DoNotDisturb=off  open=true] -> [DoNotDisturb=ON  open=true] -> [DoNotDisturb=off  open=true]
+[00:54:48] NightLight [NightLight=off  open=true] -> [NightLight=ON  open=true] -> [NightLight=off  open=true]
+[00:54:58] Location [Location=ON  open=true] -> [Location=off  open=true] -> [Location=ON  open=true]
+[00:55:07] DataSaver [DataSaver=off  open=true] -> [DataSaver=ON  open=true] -> [DataSaver=off  open=true]
+[00:55:15] BatterySaver [BatterySaver=off  open=true] -> [BatterySaver=ON  open=true] -> [BatterySaver=off  open=true]
+[00:55:24] Airplane [Airplane=off  open=true] -> [Airplane=ON  open=true] -> [Airplane=off  open=true]
+[00:55:35] LiveCaption [LiveCaption=off  open=true] -> [LiveCaption=ON  open=true] -> [LiveCaption=off  open=true]
+[00:55:44] ExtraDim [ExtraDim=off  open=true] -> [ExtraDim=ON  open=true] -> [ExtraDim=off  open=true]
+[00:55:52] OneHanded [OneHanded=off  open=true] -> [OneHanded=ON  open=true] -> [OneHanded=off  open=true]
+ok
+ok
+[00:56:04] Hotspot [Hotspot=off  open=true] -> [Hotspot=ON  open=true] -> [Hotspot=off  open=true]
+[00:56:05] == another app's tile
+com.google.android.apps.wellbeing/.focusmode.quicksettings.FocusModeTileService
+com.google.android.as/com.google.android.apps.miphone.aiai.captions.quicksetting.CaptionsTileService
+com.google.android.gms/.motionsicknessassist.settings.MotionSicknessAssistTileService
+[00:56:05] == without the helper
+[00:56:40] Hotspot: 8 [Hotspot=off  open=true] -> 14 [Hotspot=ON  open=true] -> 13 [Hotspot=off  open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:56:55] Airplane: 0 [Airplane=off  open=true] -> 1 [Airplane=ON  open=true] -> 0 [Airplane=off  open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:57:13] Internet: 1 [Internet=ON AndroidWifi open=true] -> 0 [Internet=off Off open=true] -> 1 [Internet=ON AndroidWifi open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:57:13] == battery saver while charging
+  tapped '282|467|491x189|Battery Saver'
+BluetoothShellCommand: Exec disable
+disable: Success
+BluetoothShellCommand: Exec enable
+enable: Success
+[00:57:30] Bluetooth [Bluetooth=ON  open=true] -> [Bluetooth=off  open=true] -> [Bluetooth=ON  open=true]
+taken away by Android: 0
+crashes: 0
+12-29 00:53:08.527 I/Demo    ( 2919): on=true allowed=true running=true crashes=
+     49 process settings get secure reduce_bright_colors_activated
+     49 process settings get secure one_handed_mode_enabled
+      4 process cmd wifi status
+      2 sent: Bundle[EMPTY_PARCEL]
+      2 process sh -c CLASSPATH='/data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk' exec app_process /system/bin --nice-name=
+      1 process svc wifi enable
+      1 process svc wifi disable
+      1 process cmd power set-mode 1
+      1 process cmd connectivity airplane-mode enable
+      1 process cmd connectivity airplane-mode disable
+      1 helper wanted true
+      1 helper wanted false
+      1 asked

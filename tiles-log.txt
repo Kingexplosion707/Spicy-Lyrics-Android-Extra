@@ -1,0 +1,78 @@
+12-29 00:52:19.913 E/dex2oat64( 2925): hiddenapi: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo$AccessibilityAction;->ACTION_SET_EXTENDED_SELECTION:Landroid/view/accessibility/AccessibilityNodeInfo$AccessibilityAction; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.914 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;-><init>(Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.914 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;->getEnd()Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.914 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;->getStart()Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.918 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/View;I)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.918 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/View;II)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.918 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/accessibility/AccessibilityNodeInfo;I)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.918 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;->getNode()Landroid/view/accessibility/AccessibilityNodeInfo; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.918 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;->getOffset()I (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.920 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSelection()Landroid/view/accessibility/AccessibilityNodeInfo$Selection; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.921 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:52:19.921 E/dex2oat64( 2925): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:53:03.576 I/ShadeLog( 2919): look shade=false bar=true open=false 
+12-29 00:53:03.978 I/ShadeLog( 2919): strip flags touchable=false
+12-29 00:53:03.984 I/ShadeLog( 2919): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 00:53:04.034 I/ShadeLog( 2919): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 00:53:04.452 I/ShadeLog( 2919): strip flags touchable=true
+12-29 00:53:04.452 I/ShadeLog( 2919): look shade=false bar=true open=false 
+12-29 00:53:05.492 I/ShadeLog( 2919): strip flags touchable=false
+12-29 00:53:05.493 I/ShadeLog( 2919): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 00:53:08.527 I/Demo    ( 2919): on=true allowed=true running=true crashes=
+12-29 00:53:09.229 I/ShadeLog( 2919): strip flags touchable=true
+12-29 00:53:09.229 I/ShadeLog( 2919): look shade=false bar=true open=false 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:10.002 I/ShadeLog( 2919): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:10.736 I/ShadeLog( 2919): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:12.957 I/ShadeLog( 2919): look shade=true bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x2400@0
+12-29 00:53:13.027 I/ShadeLog( 2919): appear
+12-29 00:53:13.031 I/ShadeLog( 2919): settleOpen
+12-29 00:53:15.439 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:16.293 E/icylyrics.debug( 2919): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSelection()Landroid/view/accessibility/AccessibilityNodeInfo$Selection; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:53:16.295 E/icylyrics.debug( 2919): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:53:16.295 E/icylyrics.debug( 2919): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~b4BZHyvO4OeUimnwXyYxkQ==/com.behnoud.spicylyrics.debug-y9yEAOneiukCxvhlLQHYDw==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 00:53:17.744 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:17.975 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:22.184 I/ShadeLog( 2919): settleClosed
+12-29 00:53:22.662 I/ShadeLog( 2919): look shade=false bar=true open=false 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:24.439 I/ShadeLog( 2919): gone
+12-29 00:53:24.712 I/ShadeLog( 2919): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:26.850 I/ShadeLog( 2919): touch 0 800,30 Waiting
+12-29 00:53:27.178 I/ShadeLog( 2919): touch 2 800,114 Waiting
+12-29 00:53:27.179 I/ShadeLog( 2919): appear
+12-29 00:53:27.810 I/ShadeLog( 2919): touch 1 800,1500 Pull
+12-29 00:53:27.810 I/ShadeLog( 2919): settleOpen
+12-29 00:53:28.007 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:28.531 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:28.612 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:35.167 I/ShadeLog( 2919): settleClosed
+12-29 00:53:36.283 I/ShadeLog( 2919): gone
+12-29 00:53:36.783 I/ShadeLog( 2919): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:40.260 I/ShadeLog( 2919): touch 0 800,30 Pull
+12-29 00:53:40.278 I/ShadeLog( 2919): touch 2 800,80 Waiting
+12-29 00:53:40.278 I/ShadeLog( 2919): appear
+12-29 00:53:40.973 I/ShadeLog( 2919): touch 2 800,177 Pull
+12-29 00:53:41.015 I/ShadeLog( 2919): touch 1 800,1500 Pull
+12-29 00:53:41.018 I/ShadeLog( 2919): settleOpen
+12-29 00:53:41.609 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:53:41.950 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:54:52.150 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:54:52.676 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 00:54:52.868 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x951@751
+12-29 00:54:53.231 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:55:28.159 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:55:30.387 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 3:Live Caption:1024x1701@386
+12-29 00:55:33.815 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:56:05.396 I/ShadeLog( 2919): settleClosed
+12-29 00:56:06.364 I/ShadeLog( 2919): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:56:06.371 I/ShadeLog( 2919): gone
+12-29 00:56:06.946 I/ShadeLog( 2919): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:56:09.941 I/ShadeLog( 2919): touch 0 800,30 Pull
+12-29 00:56:09.958 I/ShadeLog( 2919): touch 2 800,93 Waiting
+12-29 00:56:09.959 I/ShadeLog( 2919): appear
+12-29 00:56:10.820 I/ShadeLog( 2919): touch 2 800,193 Pull
+12-29 00:56:11.247 I/ShadeLog( 2919): touch 1 800,1500 Pull
+12-29 00:56:11.248 I/ShadeLog( 2919): settleOpen
+12-29 00:56:11.578 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:56:12.409 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:56:12.978 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
+12-29 00:57:13.301 I/ShadeLog( 2919): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:No location access:1024x971@751
