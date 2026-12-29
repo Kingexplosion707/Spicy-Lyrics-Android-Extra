@@ -98,7 +98,7 @@ internal fun NearbyContent(settings: AppSettings) {
     SettingsSection("Privacy") {
         SettingRow(
             label = "What leaves the phone",
-            description = "The app never sends or saves what the microphone hears. It asks YouTube Music for the song by name (about 1 to 3 MB, " +
+            description = "The app itself never sends or saves what the microphone hears; only asking the phone, above, does. It asks YouTube Music for the song by name (about 1 to 3 MB, " +
                 "measured on the phone and deleted), and the lyrics sources and Apple's store for its lyrics and cover. The microphone is on only while " +
                 "this is on, rests while the screen is off, and stops by itself after half an hour without music.",
             icon = Icons.Rounded.Security,
