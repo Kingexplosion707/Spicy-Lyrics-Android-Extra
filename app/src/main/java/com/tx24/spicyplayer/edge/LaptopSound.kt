@@ -13,12 +13,12 @@ import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -183,16 +183,17 @@ internal object LaptopSound {
     fun forget(laptop: PairedLaptop) = synchronized(lock) {
         talk?.forget(laptop.id)
         save()
-        sync()
         publish(runner)
     }
 
+    /** Keeps the paired laptops when they've changed, and follows a new one straight away. */
     private fun save() {
         val now = talk?.laptops ?: return
         if (now === laptopsFlow.value) return
         laptopsFlow.value = now
         app.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit()
             .putString(KEY_LAPTOPS, now.joinToString("\n") { "${pack(it.id)} ${pack(it.key)} ${it.name}" }).apply()
+        sync()
     }
 
     private fun pack(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
@@ -388,9 +389,10 @@ internal object LaptopSound {
 @Composable
 internal fun rememberLaptopSounding(context: Context, on: Boolean = true): Boolean {
     val holder = remember { Any() }
-    DisposableEffect(on) {
+    // Not merely composed: left behind another app, or with the screen off, it shows nothing.
+    LifecycleStartEffect(on) {
         LaptopSound.hold(context, holder, on)
-        onDispose { LaptopSound.hold(context, holder, false) }
+        onStopOrDispose { LaptopSound.hold(context, holder, false) }
     }
     val sounding by LaptopSound.sounding.collectAsState()
     return on && sounding
