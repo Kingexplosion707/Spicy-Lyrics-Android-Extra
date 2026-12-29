@@ -69,7 +69,7 @@ internal class EdgeWindows(context: Context, private val paint: DrawScope.(part:
         }
         val added = ArrayList<Strip>()
         val done = runCatching {
-            for (part in edgeStrips(width, height, look.depth * dp, corner, ring)) {
+            for (part in edgeStrips(width, height, look.depth * dp, corner, ring, look.sides)) {
                 val strip = Strip(windowContext, part, width.toFloat(), height.toFloat())
                 manager.addView(strip, params(part))
                 added += strip

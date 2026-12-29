@@ -64,6 +64,7 @@ class EdgeOverlayService : Service() {
     private lateinit var windows: EdgeWindows
     private lateinit var sound: EdgeSound
     private var look = EdgeLook()
+    private var frames = EdgeFrames.Usual
     private lateinit var show: EdgeShow
     private val stage = EdgeStage()
     private var session: BackgroundSession? = null
@@ -228,7 +229,9 @@ class EdgeOverlayService : Service() {
     }
 
     private fun readLook() {
-        look = AppSettings(prefs).edgeLook()
+        val settings = AppSettings(prefs)
+        look = settings.edgeLook()
+        frames = settings.edgeFrames
         // The cover's colour only needs following the player when it's used.
         if (look.color == EdgeColor.Cover && session == null) {
             session = BackgroundSession(this).apply {
@@ -259,7 +262,9 @@ class EdgeOverlayService : Service() {
 
     private fun refused(): Boolean = !look.sound || sound.refused
 
+    /** Asked of Android only where it matters: while the sound itself can't be heard. */
     private fun aloud(now: Long): Boolean {
+        if (show.everHeard && !refused()) return false
         if (now - aloudAt > ALOUD_CHECK_MS) {
             aloudAt = now
             aloud = audio.isMusicActive && audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
@@ -316,7 +321,7 @@ class EdgeOverlayService : Service() {
 
     private fun onFrame(now: Long) {
         if (!drawing) return
-        if (lastFrame != 0L && now - lastFrame < FRAME_STEP_NS) {
+        if (lastFrame != 0L && now - lastFrame < frames.stepNs) {
             Choreographer.getInstance().postFrameCallback(frame)
             return
         }
@@ -331,7 +336,7 @@ class EdgeOverlayService : Service() {
             show.deaf(at, refused(), aloud(at)) -> stage.motion.follow(at % PULSE_ROUND_MS, PULSE, dt)
             else -> stage.motion.rest(dt)
         }
-        stage.step(dt)
+        stage.step(dt, look)
         val more = !AlwaysOnActivity.showing && show.step(dt, show.wanted(at, refused(), aloud(at)))
         if (!more) {
             show.cut()
@@ -383,8 +388,6 @@ class EdgeOverlayService : Service() {
         const val CHANNEL_ID = "edge_everywhere"
         const val NOTIFICATION_ID = 4219
         const val ACTION_STOP = "com.tx24.spicyplayer.edge.STOP"
-        /** About 60 frames a second, on a faster screen too. */
-        const val FRAME_STEP_NS = 15_000_000L
         /** A block older than this is over: the light settles instead of holding it. */
         const val FRESH_MS = 160L
         /** The pulse it keeps where the sound can't be heard: twice a second. */

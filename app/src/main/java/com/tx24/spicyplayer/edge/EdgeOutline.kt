@@ -1,7 +1,9 @@
 package com.tx24.spicyplayer.edge
 
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 
 /** A rectangle in pixels, for [EdgeOutline]. */
@@ -121,9 +123,12 @@ class EdgeOutline(
  * The parts of a [width] by [height] screen the light draws in, as strips along the top, bottom,
  * left and right that don't overlap: [depth] deep, deeper where a corner of [corner] radius curves
  * away from the edge, and down over [ring] (the camera with its ring) on the side it's nearest.
- * Never over a third of the way in, so the middle stays free.
+ * Never over a third of the way in, so the middle stays free. Only the [sides] that are lit have
+ * one, and the ring its own where it's on none of them.
  */
-fun edgeStrips(width: Int, height: Int, depth: Float, corner: Float, ring: EdgeRect? = null): List<EdgeRect> {
+fun edgeStrips(
+    width: Int, height: Int, depth: Float, corner: Float, ring: EdgeRect? = null, sides: EdgeSides = EdgeSides.All,
+): List<EdgeRect> {
     val w = width.toFloat()
     val h = height.toFloat()
     val most = minOf(w, h) / 3f
@@ -142,8 +147,22 @@ fun edgeStrips(width: Int, height: Int, depth: Float, corner: Float, ring: EdgeR
             else -> right = maxOf(right, w - ring.left)
         }
     }
-    fun whole(v: Float) = kotlin.math.ceil(v.coerceIn(1f, most))
-    val t = whole(top)
-    val b = h - whole(bottom)
-    return listOf(EdgeRect(0f, 0f, w, t), EdgeRect(0f, b, w, h), EdgeRect(0f, t, whole(left), b), EdgeRect(w - whole(right), t, w, b))
+    fun whole(v: Float) = ceil(v.coerceIn(1f, most))
+    val t = if (sides.top) whole(top) else 0f
+    val b = if (sides.bottom) h - whole(bottom) else h
+    val l = if (sides.flanks) whole(left) else 0f
+    val r = if (sides.flanks) w - whole(right) else w
+    val strips = ArrayList<EdgeRect>(5)
+    if (sides.top) strips += EdgeRect(0f, 0f, w, t)
+    if (sides.bottom) strips += EdgeRect(0f, b, w, h)
+    if (sides.flanks) {
+        strips += EdgeRect(0f, t, l, b)
+        strips += EdgeRect(r, t, w, b)
+    }
+    if (ring != null && sides != EdgeSides.All) {
+        // What of the ring none of them holds, on a side that isn't lit.
+        val rest = EdgeRect(maxOf(l, floor(ring.left)), maxOf(t, floor(ring.top)), minOf(r, ceil(ring.right)), minOf(b, ceil(ring.bottom)))
+        if (rest.right > rest.left && rest.bottom > rest.top) strips += rest
+    }
+    return strips
 }

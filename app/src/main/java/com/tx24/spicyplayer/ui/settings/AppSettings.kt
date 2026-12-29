@@ -399,6 +399,13 @@ class AppSettings(private val prefs: SharedPreferences) {
     var edgeAutoCorners by boolean("edgeAutoCorners", true)
     var edgeCorner by int("edgeCorner", 36, EDGE_CORNER)
     var edgeCameraRing by boolean("edgeCameraRing", false)
+    var edgeSides by enum("edgeSides", com.tx24.spicyplayer.edge.EdgeSides.All)
+    /** How slowly its swells settle and how fast its colours drift, in percent of the usual. */
+    var edgeSoftness by int("edgeSoftness", 100, EDGE_SOFTNESS)
+    var edgeDrift by int("edgeDrift", 100, EDGE_DRIFT)
+    /** The colour of [com.tx24.spicyplayer.edge.EdgeColor.Own], as `#RRGGBB`. */
+    var edgeOwnColor by string("edgeOwnColor", "#FF4FA3")
+    var edgeFrames by enum(com.tx24.spicyplayer.edge.EdgeFrames.PREF, com.tx24.spicyplayer.edge.EdgeFrames.Usual)
     /** It moves to the sound playing where Android shares it; else to the lyrics' timing. */
     var edgeSound by boolean("edgeSound", true)
 
@@ -419,6 +426,10 @@ class AppSettings(private val prefs: SharedPreferences) {
         corner = if (edgeAutoCorners) null else edgeCorner.toFloat(),
         cameraRing = edgeCameraRing,
         sound = edgeSound,
+        sides = edgeSides,
+        softness = edgeSoftness / 100f,
+        drift = edgeDrift / 100f,
+        own = parseHexColor(edgeOwnColor) ?: 0xFFFFFFFF.toInt(),
     )
 
     /** The song's Canvas behind the always-on display, blurred and darkened. */
@@ -999,6 +1010,8 @@ internal val EDGE_CORNER = 0..100
 internal val EDGE_GLOW = 0..200
 internal val EDGE_BRIGHTNESS = 10..100
 internal val EDGE_STRENGTH = 30..200
+internal val EDGE_SOFTNESS = 30..300
+internal val EDGE_DRIFT = 0..400
 internal val EDGE_LAPTOP_DELAY = 0..600
 
 /** The always-on display's layout. */

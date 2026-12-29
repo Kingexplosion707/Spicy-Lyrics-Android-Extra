@@ -26,12 +26,17 @@ class EdgeMotion {
     var beats = 0
         private set
 
+    /** How slowly a part settles once it has swelled: 1 as normal, more is softer, less is snappier. */
+    var softness = 1f
+
     private val peak = FloatArray(BANDS) { FLOOR }
     private val now = FloatArray(BANDS)
     private var bassAverage = 0f
     private var sinceBeat = 1f
     private var re = FloatArray(0)
     private var im = FloatArray(0)
+    /** A block's fade in and out ([hear]), worked out once for its length. */
+    private var window = FloatArray(0)
     private var lastWord = -1
     private var lastBlock: FloatArray? = null
     private var sinceBlock = 0f
@@ -54,11 +59,12 @@ class EdgeMotion {
         if (re.size != n) {
             re = FloatArray(n)
             im = FloatArray(n)
+            window = FloatArray(n) { 0.5f - 0.5f * cos(2 * PI * it / n).toFloat() }
         }
         var energy = 0f
         for (i in 0 until n) {
             energy += samples[i] * samples[i]
-            re[i] = samples[i] * (0.5f - 0.5f * cos(2 * PI * i / n).toFloat())
+            re[i] = samples[i] * window[i]
             im[i] = 0f
         }
         if (energy / n < SILENT) return false
@@ -68,8 +74,8 @@ class EdgeMotion {
         fft(re, im)
         val binHz = sampleRate.toFloat() / n
         for (b in 0 until BANDS) {
-            val from = (bandHz(b) / binHz).toInt().coerceIn(1, n / 2 - 1)
-            val to = (bandHz(b + 1) / binHz).toInt().coerceIn(from + 1, n / 2)
+            val from = (BAND_HZ[b] / binHz).toInt().coerceIn(1, n / 2 - 1)
+            val to = (BAND_HZ[b + 1] / binHz).toInt().coerceIn(from + 1, n / 2)
             var sum = 0f
             for (k in from until to) sum += re[k] * re[k] + im[k] * im[k]
             val loud = kotlin.math.sqrt(sum / (to - from))
@@ -123,8 +129,9 @@ class EdgeMotion {
     }
 
     private fun settle(dt: Float, struck: Boolean) {
-        val up = 1f - exp(-dt / RISE_S)
-        val down = 1f - exp(-dt / FALL_S)
+        // Softened, it falls that much slower, and rises a little slower with it.
+        val up = 1f - exp(-dt / (RISE_S * maxOf(softness, 1f)))
+        val down = 1f - exp(-dt / (FALL_S * softness))
         var sum = 0f
         for (b in 0 until BANDS) {
             bands[b] += (now[b] - bands[b]) * if (now[b] > bands[b]) up else down
@@ -133,7 +140,7 @@ class EdgeMotion {
         }
         level = (sum / (BANDS + BANDS / 3)).coerceIn(0f, 1f)
         sinceBeat += dt
-        beat *= exp(-dt / BEAT_FALL_S)
+        beat *= exp(-dt / (BEAT_FALL_S * softness))
         if (struck) {
             sinceBeat = 0f
             beat = 1f
@@ -168,8 +175,8 @@ class EdgeMotion {
         private const val WORD_FALL_S = 0.26f
         private const val WORD_BEAT_GAP_S = 0.4f
 
-        /** Where band [b] starts, in Hz: evenly spaced by pitch. */
-        private fun bandHz(b: Int): Float = LOW_HZ * exp(ln(HIGH_HZ / LOW_HZ) * b / BANDS)
+        /** Where each band starts and the last one ends, in Hz: evenly spaced by pitch. */
+        private val BAND_HZ = FloatArray(BANDS + 1) { LOW_HZ * exp(ln(HIGH_HZ / LOW_HZ) * it / BANDS) }
 
         /** A steady made-up 0..1 for a word and a band. */
         private fun scatter(word: Int, band: Int): Float {

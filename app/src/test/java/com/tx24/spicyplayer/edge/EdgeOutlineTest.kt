@@ -106,6 +106,49 @@ class EdgeOutlineTest {
         }
     }
 
+    @Test fun `only the lit sides have a strip, and it holds all of their light`() {
+        val dp = 2.6f
+        val camera = EdgeRect(495f, 40f, 585f, 130f)
+        for (sides in EdgeSides.entries) for (style in EdgeStyle.entries) for (corner in listOf(0f, 120f)) {
+            val look = EdgeLook(style = style, sides = sides)
+            val out = look.ringDepth * dp
+            val ring = EdgeRect(camera.left - out, camera.top - out, camera.right + out, camera.bottom + out)
+            val strips = edgeStrips(1080, 2424, look.depth * dp, corner, ring, sides)
+            fun held(x: Float, y: Float) = strips.any { it.near(x, y, 0.01f) }
+            val o = EdgeOutline(1080f, 2424f, look.inset * dp + look.thickness * dp / 2, FloatArray(4) { corner }, 288, camera)
+            val far = look.depth * dp - (look.inset + look.thickness / 2) * dp
+            for (i in 0 until o.count) {
+                val share = sides.share(o.inX[i], o.inY[i])
+                // What's nearly out is too faint to miss.
+                if (share > 0.05f) for (part in 0..4) {
+                    val d = far * part / 4f * 0.99f
+                    assertTrue("$sides $style $corner point $i at $d", held(o.x[i] + o.inX[i] * d, o.y[i] + o.inY[i] * d))
+                }
+            }
+            // The ring too, as far as it's on the screen.
+            assertTrue(held(ring.left + 1f, maxOf(ring.top, 0f)) && held(ring.right - 1f, ring.bottom - 1f))
+            assertFalse(held(540f, 1212f))
+            assertEquals(sides.bottom, held(540f, 2423f))
+            assertEquals(sides.flanks, held(1f, 1212f) && held(1079f, 1212f))
+            for ((i, a) in strips.withIndex()) for (b in strips.drop(i + 1)) {
+                assertTrue(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
+            }
+        }
+    }
+
+    @Test fun `a side is whole along its length and gone halfway round the corner`() {
+        assertEquals(1f, EdgeSides.Sides.share(1f, 0f), 0f)
+        assertEquals(1f, EdgeSides.Sides.share(-1f, 0f), 0f)
+        assertEquals(0f, EdgeSides.Sides.share(0.7071f, 0.7071f), 1e-4f)
+        assertEquals(0f, EdgeSides.Sides.share(0f, 1f), 0f)
+        assertEquals(1f, EdgeSides.Top.share(0f, 1f), 0f)
+        assertEquals(0f, EdgeSides.Top.share(0f, -1f), 0f)
+        assertEquals(1f, EdgeSides.Bottom.share(0f, -1f), 0f)
+        assertTrue(EdgeSides.Ends.share(0f, 1f) == 1f && EdgeSides.Ends.share(0f, -1f) == 1f)
+        for (sides in EdgeSides.entries) assertTrue(sides.share(0.9f, 0.436f) in 0f..1f)
+        assertEquals(1f, EdgeSides.All.share(0.7071f, 0.7071f), 0f)
+    }
+
     @Test fun `the strips never reach the middle, however big the light`() {
         for (s in edgeStrips(1080, 2424, 5_000f, 300f)) assertTrue(minOf(s.right - s.left, s.bottom - s.top) <= 361f)
     }

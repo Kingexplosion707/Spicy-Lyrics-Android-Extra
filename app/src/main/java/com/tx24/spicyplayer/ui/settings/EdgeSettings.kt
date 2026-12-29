@@ -14,8 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material.icons.rounded.BorderOuter
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.CameraFront
+import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LineWeight
@@ -24,9 +27,11 @@ import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,6 +43,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tx24.spicyplayer.edge.EdgeColor
 import com.tx24.spicyplayer.edge.EdgeEverywhere
+import com.tx24.spicyplayer.edge.EdgeFrames
+import com.tx24.spicyplayer.edge.EdgeSides
 import com.tx24.spicyplayer.edge.EdgeStyle
 import com.tx24.spicyplayer.edge.EdgeVisualizer
 import com.tx24.spicyplayer.edge.PhoneScreen
@@ -75,6 +82,18 @@ internal fun EdgeContent(settings: AppSettings) {
                 "Rests on the lock screen and with the battery saver. Android keeps calls from it, and hides it over its own Settings.",
             icon = Icons.Rounded.Layers,
         )
+        if (settings.edgeEverywhere && allowed) SettingRow(
+            label = "Frames a second",
+            description = "Over every app. 30 is easier on the battery; more than 60 shows on a faster screen only, and uses the most.",
+            icon = Icons.Rounded.Speed,
+        ) {
+            SpicySelect(
+                value = settings.edgeFrames.name,
+                options = EdgeFrames.entries.map { it.name },
+                labels = EdgeFrames.entries.map { it.label },
+                onChange = { settings.edgeFrames = EdgeFrames.valueOf(it) },
+            )
+        }
     }
     ToggleRow(
         label = "On the live wallpaper",
@@ -100,6 +119,18 @@ internal fun EdgeContent(settings: AppSettings) {
         )
     }
     SettingRow(
+        label = "Sides",
+        description = "Which sides of the screen light up, as you hold the phone.",
+        icon = Icons.Rounded.BorderOuter,
+    ) {
+        SpicySelect(
+            value = settings.edgeSides.name,
+            options = EdgeSides.entries.map { it.name },
+            labels = EdgeSides.entries.map { it.label },
+            onChange = { settings.edgeSides = EdgeSides.valueOf(it) },
+        )
+    }
+    SettingRow(
         label = "Colour",
         description = "From the cover follows each song's art.",
         icon = Icons.Rounded.Palette,
@@ -111,6 +142,12 @@ internal fun EdgeContent(settings: AppSettings) {
             onChange = { settings.edgeColor = EdgeColor.valueOf(it) },
         )
     }
+    if (settings.edgeColor == EdgeColor.Own) SettingRow(
+        label = "Your colour",
+        description = "Just this one, all round. Pick it, or type a hex colour like #FF4FA3.",
+        icon = Icons.Rounded.ColorLens,
+        stacked = true,
+    ) { CustomColorPicker(settings.edgeOwnColor, OWN_COLORS) { settings.edgeOwnColor = it } }
     SoundRow(settings, askSound)
     EdgeSourceRows(settings)
     SettingsSection("Size") {
@@ -143,6 +180,11 @@ internal fun EdgeContent(settings: AppSettings) {
     SettingsSection("Strength") {
         EdgeSlider("Brightness", null, Icons.Rounded.BrightnessMedium, settings.edgeBrightness, EDGE_BRIGHTNESS, 5, 100, "%") { settings.edgeBrightness = it }
         EdgeSlider("Movement", "How strongly it answers the music.", Icons.Rounded.Vibration, settings.edgeStrength, EDGE_STRENGTH, 10, 100, "%") { settings.edgeStrength = it }
+        EdgeSlider("Softness", "Higher lets each swell fade away slowly, lower is snappier.", Icons.Rounded.Waves, settings.edgeSoftness, EDGE_SOFTNESS, 10, 100, "%") { settings.edgeSoftness = it }
+        EdgeSlider(
+            "Colour drift", "How fast the colours move round. 0 holds them still.", Icons.Rounded.Autorenew, settings.edgeDrift, EDGE_DRIFT, 20, 100, "%",
+            enabled = settings.edgeColor != EdgeColor.Own && settings.edgeColor != EdgeColor.White,
+        ) { settings.edgeDrift = it }
     }
 }
 
@@ -204,6 +246,9 @@ private fun EdgeSlider(
         SpicyBipolarSlider(value = value, range = range, step = step, onValueChange = onChange, default = default, unit = unit, enabled = enabled)
     }
 }
+
+/** Colours to start from for one's own. */
+private val OWN_COLORS = listOf("#FF4FA3", "#FF5A36", "#FFC400", "#3DDC84", "#00D1FF", "#5B6CFF", "#B06CFF")
 
 /** The preview's beat: a word every half second. */
 private const val PREVIEW_MS = 8_000L

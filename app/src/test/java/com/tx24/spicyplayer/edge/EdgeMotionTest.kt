@@ -97,6 +97,17 @@ class EdgeMotionTest {
     }
 
     @Test
+    fun `softer settles slower and snappier sooner`() {
+        fun left(softness: Float) = EdgeMotion().apply {
+            this.softness = softness
+            repeat(30) { hear(tone(80f, 0.5f), rate, dt) }
+            repeat(6) { rest(dt) }
+        }.level
+        assertTrue(left(0.3f) < left(1f) * 0.6f)
+        assertTrue(left(3f) > left(1f) * 1.4f)
+    }
+
+    @Test
     fun `the laptop's levels move it like its own`() {
         val motion = EdgeMotion()
         val loud = FloatArray(EdgeMotion.BANDS) { if (it < 3) 1f else 0.2f }
