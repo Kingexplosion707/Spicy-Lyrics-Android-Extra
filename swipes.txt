@@ -1,0 +1,27 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3259
+WaitTime: 3322
+12-29 00:35:03.423  3447  3447 I Demo    : on=true allowed=true running=true crashes=
+[00:35:03] == swipes
+[00:35:18] swipe 200 to 900 in 60 ms at 1516: still shown 2, on the phone 6 -> 5
+[00:35:30] swipe 200 to 900 in 120 ms at 1516: still shown 2, on the phone 6 -> 5
+[00:35:42] swipe 900 to 200 in 60 ms at 1283: still shown 2, on the phone 6 -> 5
+[00:35:54] swipe 900 to 200 in 200 ms at 1283: still shown 2, on the phone 6 -> 5
+[00:36:06] swipe 200 to 900 in 700 ms at 1283: still shown 2, on the phone 6 -> 5
+[00:36:19] swipe 900 to 200 in 900 ms at 1283: still shown 2, on the phone 6 -> 5
+[00:36:26] one that can't go: 
+[00:36:29]   NOT THERE: Undo
+[00:36:30] undone: 
+[00:36:30] no Chat 1
+[00:36:31] no Chat 2
+[00:36:32] no Chat 3
+[00:36:33] no Chat 4
+0
+[00:36:41] all four gone: shown 0, on the phone 5
+taken away by Android: 0
+crashes: 0
+12-29 00:34:06.611 I/agvb    ( 1863): (REDACTED) #FCF: Demo mode check status : %s
+12-29 00:35:03.423 I/Demo    ( 3447): on=true allowed=true running=true crashes=
+cat: out/fake.txt: No such file or directory
