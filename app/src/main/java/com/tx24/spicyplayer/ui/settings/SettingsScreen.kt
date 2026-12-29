@@ -186,6 +186,7 @@ internal enum class SettingsPage(
     Fonts("Fonts", parent = Lyrics),
     MotionLyrics("Motion lyrics", parent = Lyrics),
     Words("Words", parent = Lyrics),
+    Looks("Your looks", parent = Lyrics),
     Translation("Romanization & Translation"),
     ScrollSync("Scroll & Sync"),
     Background("Background"),
@@ -594,6 +595,7 @@ private fun PageContent(
         SettingsPage.Fonts -> FontGalleryContent(settings)
         SettingsPage.MotionLyrics -> MotionLyricsContent(settings)
         SettingsPage.Words -> LyricsWordingContent(settings)
+        SettingsPage.Looks -> OwnLooksContent(settings)
         SettingsPage.Wallpaper -> WallpaperSection(settings, titled = false)
         SettingsPage.BatterySaver -> BatterySaverContent(settings)
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
@@ -609,7 +611,7 @@ private fun PageContent(
         SettingsPage.ShadeNotes -> ShadeNotesContent(settings)
         SettingsPage.ShadeGestures -> ShadeGesturesContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
-        SettingsPage.SavedLines -> SavedLinesContent()
+        SettingsPage.SavedLines -> SavedLinesContent(settings)
         SettingsPage.Advanced -> AdvancedContent(state, viewModel, updater, settings)
         SettingsPage.Changelog -> ChangelogContent(updater)
     }
@@ -705,6 +707,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
         SettingsPage.Words -> SettingsSkeleton(rows = 4)
+        SettingsPage.Looks -> SettingsSkeleton(rows = 6)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)

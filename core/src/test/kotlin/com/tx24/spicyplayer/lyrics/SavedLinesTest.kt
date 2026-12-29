@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.lyrics
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,6 +34,33 @@ class SavedLinesTest {
         assertEquals(0, saved.size)
         assertEquals(0, SavedLines.fromJson("not json").size)
         assertEquals(0, SavedLines.fromJson(null).size)
+    }
+
+    @Test fun aCopyBroughtBackAddsWhatIsMissing() {
+        val saved = SavedLines()
+        saved.add(listOf("a"), "Song", "Artist", 10L)
+        saved.add(listOf("c"), "Song", "Artist", 30L)
+        val copy = SavedLines()
+        copy.add(listOf("a"), "Song", "Artist", 5L)
+        copy.add(listOf("b"), "Song", "Artist", 20L)
+        copy.add(listOf("a"), "Song", "Someone else", 40L)
+        saved.merge(SavedLines.fromJson(copy.toJson()))
+        assertEquals(listOf("a" to 40L, "c" to 30L, "b" to 20L, "a" to 10L), saved.all.map { it.lines.first() to it.savedAtMs })
+        // Each can still be removed on its own.
+        assertEquals(4, saved.all.map { it.id }.toSet().size)
+        saved.merge(copy)
+        assertEquals(4, saved.size)
+    }
+
+    @Test fun findsLinesByTheirWordsSongOrArtist() {
+        val quote = SavedLines.Quote(1, listOf("Don't let the rain", "Wash it away"), "Café del Mar", "Beyoncé", 0)
+        assertTrue(quote.matches("dont rain"))
+        assertTrue(quote.matches("cafe beyonce"))
+        assertTrue(quote.matches("wash CAFE"))
+        assertTrue(quote.matches(" , "))
+        assertFalse(quote.matches("rain snow"))
+        // Not across the end of a line.
+        assertFalse(quote.matches("rainwash"))
     }
 
     @Test fun keepsNoMoreThanItsLimit() {

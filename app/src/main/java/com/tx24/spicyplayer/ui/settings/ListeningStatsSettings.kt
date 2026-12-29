@@ -2,8 +2,6 @@ package com.tx24.spicyplayer.ui.settings
 
 import android.text.format.DateFormat
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,10 +12,8 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material.icons.rounded.Publish
-import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +33,7 @@ import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SettingsSection
 import com.tx24.spicyplayer.ui.components.SpicyButton
 import com.tx24.spicyplayer.ui.components.SpicySelect
+import com.tx24.spicyplayer.ui.components.SpicySureButton
 import com.tx24.spicyplayer.ui.components.SpicyTextField
 import com.tx24.spicyplayer.ui.components.ToggleRow
 import com.tx24.spicyplayer.ui.share.CardLine
@@ -48,7 +45,6 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -226,67 +222,26 @@ private fun StatsNumbers(settings: AppSettings, version: Int, onChanged: () -> U
 private fun HistoryRows(hasHistory: Boolean, onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    fun say(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val done = withContext(Dispatchers.IO) {
-                runCatching {
-                    val text = ListeningTracker.log(context).toJson()
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
-                }.getOrDefault(false)
-            }
-            say(if (done) "Copy saved" else "Couldn't save the copy")
-        }
-    }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val done = withContext(Dispatchers.IO) {
-                runCatching {
-                    val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }.orEmpty()
-                    ListeningTracker.restore(context, text)
-                }.getOrDefault(false)
-            }
-            say(if (done) "Brought back" else "That file isn't a listening history")
-            if (done) onChanged()
-        }
-    }
-    // Cleared with a second tap only, soon after the first.
-    var sure by remember { mutableStateOf(false) }
-    LaunchedEffect(sure) {
-        if (sure) {
-            delay(4_000)
-            sure = false
-        }
-    }
     SettingsSection("History") {
-        SettingRow(
-            label = "Keep a copy",
-            description = "Saves the history as a file, for a new phone. Settings exports don't have it. Bringing a copy back adds what's missing here.",
-            icon = Icons.Rounded.SaveAlt,
-            stacked = true,
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2)) {
-                SpicyButton("Save a copy", enabled = hasHistory, onClick = { runCatching { export.launch("spicy-lyrics-listening.json") } })
-                SpicyButton("Bring one back", onClick = { runCatching { import.launch(arrayOf("application/json", "text/*", "application/octet-stream")) } })
-            }
-        }
+        KeepACopyRow(
+            description = "Saves the history as a file, for a new phone. Settings backups don't have it. Bringing a copy back adds what's missing here.",
+            fileName = "spicy-lyrics-listening.json",
+            hasContent = hasHistory,
+            read = { ListeningTracker.log(context).toJson() },
+            restore = { ListeningTracker.restore(context, it) },
+            refused = "That file isn't a listening history",
+            onRestored = onChanged,
+        )
         if (hasHistory) {
             SettingRow(
                 label = "Clear listening history",
                 description = "Forgets everything counted so far.",
                 icon = Icons.Rounded.DeleteSweep,
             ) {
-                SpicyButton(if (sure) "Tap again to clear" else "Clear", onClick = {
-                    if (!sure) {
-                        sure = true
-                    } else {
-                        sure = false
-                        scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { ListeningTracker.clear(context) } }
-                            onChanged()
-                        }
+                SpicySureButton("Clear", ask = "Tap again to clear", onSure = {
+                    scope.launch {
+                        withContext(Dispatchers.IO) { runCatching { ListeningTracker.clear(context) } }
+                        onChanged()
                     }
                 })
             }

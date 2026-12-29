@@ -86,6 +86,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
@@ -732,6 +733,21 @@ fun SpicyButton(
         }
     }
 }
+
+/** A button for what can't be taken back: the first tap asks, and a second soon after does it. */
+@Composable
+fun SpicySureButton(text: String, onSure: () -> Unit, modifier: Modifier = Modifier, ask: String = "Sure?") {
+    var asking by remember { mutableStateOf(false) }
+    LaunchedEffect(asking) {
+        if (!asking) return@LaunchedEffect
+        delay(SURE_MS)
+        asking = false
+    }
+    SpicyButton(if (asking) ask else text, onClick = { if (asking) onSure(); asking = !asking }, modifier)
+}
+
+/** How long a [SpicySureButton] asks before it forgets the first tap. */
+private const val SURE_MS = 4_000L
 
 /**
  * A value in a row of [SpicyButton]s that resets it when tapped. At its default it's plain text;

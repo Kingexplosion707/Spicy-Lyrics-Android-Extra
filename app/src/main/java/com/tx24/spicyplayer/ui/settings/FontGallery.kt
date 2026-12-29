@@ -1,6 +1,9 @@
 package com.tx24.spicyplayer.ui.settings
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -68,6 +71,9 @@ object FontGallery {
     private fun file(context: Context, id: String) = File(dir(context), "$id.ttf")
 
     fun isDownloaded(context: Context, id: String): Boolean = file(context, id).isFile
+
+    /** Rises when a font already in use has been downloaded, so what draws with it reads it. */
+    var arrivals by mutableIntStateOf(0)
 
     /** The downloaded font as a family, or null when it isn't there. */
     fun family(context: Context, id: String): FontFamily? =

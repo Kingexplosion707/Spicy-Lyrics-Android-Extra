@@ -15,6 +15,7 @@ The settings screen lives in `ui/settings/`; its controls in `ui/components/Sett
 2. **Store it where it's used.**
    - How the lyrics screen looks and behaves (word motion, refresh rate, update channel): a property in `ui/settings/AppSettings.kt` (the `ui` SharedPreferences), which reads as Compose state.
    - Lookup, sources or playback: a field in `PlayerUiState` plus a view-model function that saves it.
+   - Part of how the lyrics screen *looks*, rather than of what it does: add its key to `OwnLooks.KEYS` too, so the looks people keep (Settings → Lyrics → Your looks) carry it. One that names a file on the phone, or that fetches a video, also goes in that file's `FILES` or `VIDEOS`, which stay out of a look sent to someone.
    - Keep the logic free of Android code where possible, for the Kotlin Multiplatform move after v1.
 3. **Build it from the shared controls**, never Material ones:
    - `ToggleRow` for on/off;

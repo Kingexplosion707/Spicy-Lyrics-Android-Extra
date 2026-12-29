@@ -552,7 +552,7 @@ private fun LyricsFontRows(settings: AppSettings) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val imported = LyricsFontFile.import(context, uri)
+            val imported = LyricsFontFile.import(context, uri, keep = OwnLooks.files(settings.savedLooks))
             failed = imported == null
             if (imported != null) {
                 settings.customFontFile = imported.fileName
@@ -1202,7 +1202,7 @@ internal fun ControlsContent(settings: AppSettings) {
                 label = "Sleep timer button",
                 checked = settings.sleepTimerButton,
                 onCheckedChange = { settings.sleepTimerButton = it },
-                description = "Pause the music after a while or at the end of the song, fading it out first.",
+                description = "Pause the music after a while, after a few songs or at the end of this one, fading it out first.",
                 icon = Icons.Rounded.Bedtime,
             )
             ToggleRow(

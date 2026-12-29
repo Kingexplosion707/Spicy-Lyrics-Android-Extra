@@ -68,6 +68,7 @@ import com.tx24.spicyplayer.ui.components.ToggleRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.rounded.Bookmarks
 
 /** A look: several lyric settings set together, as a place to start from. */
 internal enum class LyricsLook(val label: String) {
@@ -120,6 +121,7 @@ internal enum class LyricsLook(val label: String) {
 /** Lyrics: a look to start from, above the settings it sets. */
 @Composable
 internal fun LyricsLookRow(settings: AppSettings) {
+    val own = remember(settings.savedLooks) { settings.ownLooks }
     SettingRow(
         label = "Look",
         description = "Sets the style, weight, spacing, alignment, glow and colour together. Change any of them afterwards.",
@@ -127,12 +129,19 @@ internal fun LyricsLookRow(settings: AppSettings) {
     ) {
         SpicySelect(
             value = LyricsLook.Choose.name,
-            options = LyricsLook.entries.map { it.name },
-            labels = LyricsLook.entries.map { it.label },
-            onChange = { LyricsLook.valueOf(it).apply(settings) },
+            options = LyricsLook.entries.map { it.name } + own.map { OWN_LOOK + it.name },
+            labels = LyricsLook.entries.map { it.label } + own.map { it.name },
+            onChange = { choice ->
+                val mine = own.firstOrNull { OWN_LOOK + it.name == choice }
+                if (mine != null) settings.applyLook(mine.choices) else LyricsLook.valueOf(choice).apply(settings)
+            },
         )
     }
+    SubPageCard { SubPageRow(SettingsPage.Looks, Icons.Rounded.Bookmarks, ownLooksSummary(settings)) }
 }
+
+/** Tells a look of the user's own from a ready-made one in the menu. */
+private const val OWN_LOOK = "own:"
 
 /** Lyrics → Text: how heavy the lines are, how far apart, and where they sit. */
 @Composable
@@ -337,7 +346,7 @@ internal fun BackgroundPhotoRow(settings: AppSettings) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val saved = withContext(Dispatchers.IO) { BackgroundPhoto.save(context, uri) }
+            val saved = withContext(Dispatchers.IO) { BackgroundPhoto.save(context, uri, keep = OwnLooks.files(settings.savedLooks)) }
             failed = saved == null
             if (saved != null) settings.backgroundPhoto = saved
         }

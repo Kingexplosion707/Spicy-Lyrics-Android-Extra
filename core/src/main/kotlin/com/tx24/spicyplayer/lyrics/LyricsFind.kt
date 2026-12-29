@@ -22,6 +22,15 @@ object LyricsFind {
         return found
     }
 
+    /** Whether every word of [query] is somewhere in [texts]; true for a query without any. */
+    fun matches(texts: List<String>, query: String): Boolean {
+        val words = fold(query).text.split(' ').filter { it.isNotEmpty() }
+        if (words.isEmpty()) return true
+        // Lines apart, so a word isn't found across two of them.
+        val folded = texts.map { fold(it).text }
+        return words.all { word -> folded.any { word in it } }
+    }
+
     /** The text as it's compared, with where each of its characters was in the original. */
     private class Folded(val text: String, val places: IntArray)
 

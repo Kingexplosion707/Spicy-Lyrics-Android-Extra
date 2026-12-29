@@ -661,7 +661,7 @@ internal fun LyricsFontSetup(settings: AppSettings) {
     val customFontFile = settings.customFontFile
     val galleryFont = settings.galleryFont
     // Ours again when the picked file has gone.
-    val fontFamily = remember(lyricsFont, customFontFile, galleryFont) {
+    val fontFamily = remember(lyricsFont, customFontFile, galleryFont, com.tx24.spicyplayer.ui.settings.FontGallery.arrivals) {
         when (lyricsFont) {
             LyricsFont.Default -> null
             LyricsFont.System -> FontFamily.Default

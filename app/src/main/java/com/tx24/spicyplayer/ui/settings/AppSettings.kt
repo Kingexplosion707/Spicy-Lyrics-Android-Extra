@@ -706,11 +706,32 @@ class AppSettings(private val prefs: SharedPreferences) {
     fun shadeChoices(): Map<String, Any> = prefs.all.filterKeys(com.tx24.spicyplayer.shade.ShadeLooks::belongs).mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
 
     /** Puts [choices] in place of the ones stored under the keys [replacing] says yes to; one of the wrong type is left out. */
-    fun applyShade(choices: Map<String, Any>, replacing: (String) -> Boolean = com.tx24.spicyplayer.shade.ShadeLooks::belongs) {
+    fun applyShade(choices: Map<String, Any>, replacing: (String) -> Boolean = com.tx24.spicyplayer.shade.ShadeLooks::belongs) =
+        putInPlace(choices, com.tx24.spicyplayer.shade.ShadeLooks::belongs) { com.tx24.spicyplayer.shade.ShadeLooks.belongs(it) && replacing(it) }
+
+    /** The user's own looks for the lyrics screen, as [OwnLooks.write] has them; [ownLooks] reads them. */
+    var savedLooks by string("savedLooks", "")
+    /** Each new song gets the next of them. */
+    var lookPerSong by boolean("lookPerSong", false)
+
+    internal val ownLooks: List<OwnLook> get() = OwnLooks.read(savedLooks).map { it.copy(choices = changes(it.choices)) }
+
+    /** What the lyrics screen's look changes from how it comes, by key, as [OwnLooks] keeps it. */
+    fun lookChoices(): Map<String, Any> = changes(prefs.all)
+
+    /** The [values] that are part of a look, fit their setting and aren't what it starts as anyway. */
+    private fun changes(values: Map<String, *>): Map<String, Any> = all.filter { it.key in OwnLooks.KEYS }.mapNotNull { one ->
+        values[one.key]?.takeIf { it != one.unset && it::class == types[one.key] }?.let { one.key to it }
+    }.toMap()
+
+    /** Puts a look on: everything it doesn't mention goes back to how it comes. */
+    fun applyLook(choices: Map<String, Any>) = putInPlace(choices, OwnLooks.KEYS::contains, OwnLooks::replaces)
+
+    private fun putInPlace(choices: Map<String, Any>, belongs: (String) -> Boolean, replacing: (String) -> Boolean) {
         val edit = prefs.edit()
-        prefs.all.keys.filter { com.tx24.spicyplayer.shade.ShadeLooks.belongs(it) && replacing(it) }.forEach(edit::remove)
+        prefs.all.keys.filter(replacing).forEach(edit::remove)
         choices.forEach { (key, value) ->
-            if (com.tx24.spicyplayer.shade.ShadeLooks.belongs(key) && types[key] == value::class) when (value) {
+            if (belongs(key) && types[key] == value::class) when (value) {
                 is Boolean -> edit.putBoolean(key, value)
                 is Int -> edit.putInt(key, value)
                 is String -> edit.putString(key, value)
@@ -787,28 +808,29 @@ class AppSettings(private val prefs: SharedPreferences) {
     val wordMotionBoost get() = if (originalWordMotion) 1f else WORD_MOTION_BOOST
 
     private fun boolean(key: String, default: Boolean) =
-        setting(key, Boolean::class, { read { prefs.getBoolean(key, default) } ?: default }) { prefs.edit().putBoolean(key, it).apply() }
+        setting(key, Boolean::class, { read { prefs.getBoolean(key, default) } ?: default }, default) { prefs.edit().putBoolean(key, it).apply() }
 
     private fun string(key: String, default: String) =
-        setting(key, String::class, { read { prefs.getString(key, default) } ?: default }) { prefs.edit().putString(key, it).apply() }
+        setting(key, String::class, { read { prefs.getString(key, default) } ?: default }, default) { prefs.edit().putString(key, it).apply() }
 
     private fun int(key: String, default: Int, range: IntRange) =
-        setting(key, Int::class, { (read { prefs.getInt(key, default) } ?: default).coerceIn(range) }) {
+        setting(key, Int::class, { (read { prefs.getInt(key, default) } ?: default).coerceIn(range) }, default) {
             prefs.edit().putInt(key, it).apply()
         }
 
     private inline fun <reified E : Enum<E>> enum(key: String, default: E) =
-        setting(key, String::class, { runCatching { enumValueOf<E>(prefs.getString(key, null)!!) }.getOrDefault(default) }) {
+        setting(key, String::class, { runCatching { enumValueOf<E>(prefs.getString(key, null)!!) }.getOrDefault(default) }, default.name) {
             prefs.edit().putString(key, it.name).apply()
         }
 
     /** A value stored as another type (an old or hand-edited backup) reads as unset, not a crash. */
     private inline fun <T> read(get: () -> T): T? = try { get() } catch (_: ClassCastException) { null }
 
-    private fun <T> setting(key: String, type: KClass<*>, load: () -> T, save: (T) -> Unit) =
-        Setting(load, save).also { all += it; types[key] = type }
+    /** [unset]: the default as it would be stored, where there is one. */
+    private fun <T> setting(key: String, type: KClass<*>, load: () -> T, unset: Any? = null, save: (T) -> Unit) =
+        Setting(key, unset, load, save).also { all += it; types[key] = type }
 
-    private class Setting<T>(private val load: () -> T, private val save: (T) -> Unit) : ReadWriteProperty<Any?, T> {
+    private class Setting<T>(val key: String, val unset: Any?, private val load: () -> T, private val save: (T) -> Unit) : ReadWriteProperty<Any?, T> {
         private var value by mutableStateOf(load())
         fun reload() { value = load() }
         override fun getValue(thisRef: Any?, property: KProperty<*>): T = value

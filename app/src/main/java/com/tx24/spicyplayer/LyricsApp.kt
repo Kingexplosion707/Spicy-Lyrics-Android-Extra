@@ -232,6 +232,8 @@ import com.tx24.spicyplayer.ui.nowplaying.PortraitCanvasDock
 import com.tx24.spicyplayer.ui.background.CanvasBackdrop
 import com.tx24.spicyplayer.ui.nowplaying.TrackDirection
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.settings.LookPerSong
+import com.tx24.spicyplayer.ui.settings.MissingFont
 import com.tx24.spicyplayer.ui.settings.RendererStyle
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -356,6 +358,7 @@ internal fun LyricsApp(
     }
     // The lyrics font: ours, the phone's, or the file picked in settings (ours again if it's gone).
     // With its weight, line spacing and alignment, as the wallpaper and the overlay set them.
+    MissingFont(settings)
     com.tx24.spicyplayer.wallpaper.LyricsFontSetup(settings)
     // Shared with the lyrics: the scroll-to-active button and the pinned credits.
     val lyricsViewState = remember { LyricsViewState() }
@@ -476,6 +479,7 @@ internal fun LyricsApp(
     // Motion lyrics take their colours from the cover.
     LaunchedEffect(state.artwork) { com.tx24.spicyplayer.ivlyrics.MotionAccent.update(state.artwork) }
     // Auto's theme follows the song's genre, looked up only while motion lyrics are on.
+    LookPerSong(settings, "${state.title}\u0000${state.artist}".takeIf { state.sourcePackage != null })
     LaunchedEffect(state.title, state.artist, settings.motionLyrics) {
         com.tx24.spicyplayer.ivlyrics.MotionGenre.update(state.title, state.artist, settings.motionLyrics)
     }
@@ -705,7 +709,7 @@ internal fun LyricsApp(
                 val song = viewModel.state.value
                 toolScope.launch {
                     val kept = withContext(Dispatchers.IO) { SavedLinesStore.add(context, listOf(line.text), song.title, song.artist) }
-                    android.widget.Toast.makeText(context, if (kept != null) "Saved to Saved lines" else "Couldn't save the line", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, if (kept != null) "Kept in Saved lines" else "Couldn't keep the line", android.widget.Toast.LENGTH_SHORT).show()
                 }
             },
             onShare = { line ->

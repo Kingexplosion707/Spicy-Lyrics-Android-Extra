@@ -34,6 +34,15 @@ internal object SavedLinesStore {
         write(context)
     }
 
+    /** Adds what a copy of the lines ([SavedLines.toJson]) has that isn't here; false when [text] isn't one. */
+    fun restore(context: Context, text: String): Boolean {
+        val copy = SavedLines.fromJson(text)
+        if (copy.size == 0) return false
+        get(context).merge(copy)
+        write(context)
+        return true
+    }
+
     private fun write(context: Context) = synchronized(this) {
         val saved = loaded ?: return@synchronized
         runCatching {

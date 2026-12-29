@@ -52,7 +52,7 @@ class ShareLyricsTextTest {
     @Test
     fun `a picture's name leaves out what file systems won't take`() {
         assertEquals("AC DC - T.N.T. lyrics", pictureName("T.N.T.", "AC/DC"))
-        assertEquals("Lyrics", "Lyrics".takeIf { pictureName("", "").isNotEmpty() })
+        assertEquals("lyrics", pictureName("", ""))
         assertEquals("What Is Love - lyrics", pictureName("", "What? Is: Love"))
         assertTrue(pictureName("x".repeat(300), "y").length <= 80)
     }

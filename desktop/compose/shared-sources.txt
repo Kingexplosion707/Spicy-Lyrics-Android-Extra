@@ -6,6 +6,7 @@ com/tx24/spicyplayer/aod/AodArrivals.kt
 com/tx24/spicyplayer/aod/AodClock.kt
 com/tx24/spicyplayer/backup/SettingsBackup.kt
 com/tx24/spicyplayer/backup/SettingsBackupStore.kt
+com/tx24/spicyplayer/backup/SettingsLine.kt
 com/tx24/spicyplayer/edge/EdgeLook.kt
 com/tx24/spicyplayer/edge/EdgeMotion.kt
 com/tx24/spicyplayer/edge/EdgeOutline.kt
@@ -149,9 +150,12 @@ com/tx24/spicyplayer/ui/settings/CustomSources.kt
 com/tx24/spicyplayer/ui/settings/DebugReport.kt
 com/tx24/spicyplayer/ui/settings/DelayCalibration.kt
 com/tx24/spicyplayer/ui/settings/FontGallery.kt
+com/tx24/spicyplayer/ui/settings/KeepACopy.kt
 com/tx24/spicyplayer/ui/settings/ListeningStatsSettings.kt
 com/tx24/spicyplayer/ui/settings/LookSettings.kt
 com/tx24/spicyplayer/ui/settings/LyricsFontFile.kt
+com/tx24/spicyplayer/ui/settings/OwnLooks.kt
+com/tx24/spicyplayer/ui/settings/OwnLooksSettings.kt
 com/tx24/spicyplayer/ui/settings/Queue.kt
 com/tx24/spicyplayer/ui/settings/QuickSettings.kt
 com/tx24/spicyplayer/ui/settings/RendererStyle.kt
