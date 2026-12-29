@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [tap]
+        script: [mic, micalsa]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -41,7 +41,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Music (Kevin MacLeod, CC BY), as heard across a room
         run: |
-          sudo apt-get update -q > /dev/null; sudo apt-get install -y -q ffmpeg pulseaudio pulseaudio-utils > /dev/null
+          sudo apt-get update -q > /dev/null; sudo apt-get install -y -q ffmpeg pulseaudio pulseaudio-utils libpulse-dev libasound2-plugins libasound2-dev > /dev/null
           mkdir -p music; B=https://raw.githubusercontent.com/librosa/data/main/audio
           curl -fsS "$B/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of_the_Sugar_Plum_Fairy.hq.ogg" -o music/plum.ogg
           curl -fsS "$B/Kevin_MacLeod_-_Vibe_Ace.hq.ogg" -o music/vibe.ogg
@@ -52,17 +52,18 @@ jobs:
           ffmpeg -v error -f s16le -ar 16000 -ac 1 -i music/plum-room.raw -af volume=2 -ar 48000 -ac 2 /tmp/plum-room.wav
           ls -la music
       - name: Sound server
-        if: matrix.script == 'mic'
+        if: startsWith(matrix.script, 'mic')
         run: |
           pulseaudio --start --exit-idle-time=-1; sleep 1
           pactl load-module module-null-sink sink_name=room rate=48000; pactl set-default-sink room; pactl set-default-source room.monitor; pactl info | tail -5
           echo "PULSE_SERVER=$(pactl info | sed -n 's/^Server String: //p')" >> $GITHUB_ENV
-          echo "AUDIO=-allow-host-audio" >> $GITHUB_ENV; echo "QEMU_AUDIO_DRV=pa" >> $GITHUB_ENV
+          echo "AUDIO=-allow-host-audio" >> $GITHUB_ENV; echo "QEMU_AUDIO_DRV=${{ matrix.script == 'mic' && 'pa' || 'alsa' }}" >> $GITHUB_ENV
+          printf 'pcm.!default { type pulse }\nctl.!default { type pulse }\n' > ~/.asoundrc
       - name: Emulator
         run: bash tools/emulator/start.sh "system-images;android-36;google_apis;x86_64"
       - name: Try it
         run: |
-          [ "${{ matrix.script }}" = mic ] && { $ANDROID_HOME/platform-tools/adb emu avd hostmicon || true; }; sed -i 's#music/plum-room.wav#/tmp/plum-room.wav#' tools/emulator/mic.sh
+          [[ "${{ matrix.script }}" = mic* ]] && { $ANDROID_HOME/platform-tools/adb emu avd hostmicon || true; }; sed -i 's#music/plum-room.wav#/tmp/plum-room.wav#' tools/emulator/mic.sh tools/emulator/micalsa.sh
           timeout 900 bash tools/emulator/${{ matrix.script }}.sh
       - name: Keep the results on a branch of their own
         if: always()
