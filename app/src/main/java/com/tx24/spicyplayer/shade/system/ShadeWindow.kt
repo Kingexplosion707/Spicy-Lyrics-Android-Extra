@@ -74,12 +74,19 @@ internal class ShadeWindow(
             root = frame
             owner = windowOwner
             params = p
-            // Awake just long enough to compose and lay out once.
-            windowOwner.setActive(true)
             windows.addView(frame, p)
-            frame.postDelayed(sleep, COMPOSE_MS)
+            compose()
             true
         }.getOrElse { destroy(); false }
+    }
+
+    /** Awake just long enough to put together what changed while nobody was looking, with nothing drawn. */
+    fun compose() {
+        val frame = root ?: return
+        if (shown || waiting) return
+        owner?.setActive(true)
+        frame.removeCallbacks(sleep)
+        frame.postDelayed(sleep, COMPOSE_MS)
     }
 
     /**
@@ -91,6 +98,7 @@ internal class ShadeWindow(
         val frame = root ?: return
         if (shown || waiting) return
         waiting = true
+        frame.removeCallbacks(sleep)
         owner?.setActive(true)
         frame.visibility = View.VISIBLE
         // Should nobody say that the finger has gone.

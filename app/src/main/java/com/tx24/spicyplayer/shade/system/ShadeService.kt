@@ -1,7 +1,6 @@
 package com.tx24.spicyplayer.shade.system
 
 import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
@@ -20,9 +19,11 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.overlay.StatusBarClock
-import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ShadeGuard
+import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import timber.log.Timber
 
 /**
@@ -102,6 +103,11 @@ class ShadeService : AccessibilityService() {
     }
 
     private val check = Runnable { checkWindows() }
+    /** Where the windows are looked at: Android is asked about every one of them, too slow for a frame. */
+    private val looker = Dispatchers.IO.limitedParallelism(1).asExecutor()
+
+    /** What one look at the phone's windows finds. */
+    private class Seen(val locked: Boolean, val pinned: Boolean = false, val statusBar: Boolean = true, val phoneShade: Boolean = false)
 
     /** Windows change in bursts; one look after each is enough. */
     private fun checkSoon() {
@@ -111,14 +117,27 @@ class ShadeService : AccessibilityService() {
 
     private fun checkWindows() {
         val panel = controller ?: return
-        if (locked()) {
+        looker.execute {
+            val seen = look(panel)
+            main.post { if (controller === panel) answer(panel, seen) }
+        }
+    }
+
+    private fun look(panel: ShadeController): Seen {
+        if (locked()) return Seen(locked = true)
+        val all = runCatching { windows }.getOrDefault(emptyList())
+        return Seen(locked = false, pinned = pinned(), statusBar = statusBarShown(panel, all), phoneShade = phoneShade(all))
+    }
+
+    private fun answer(panel: ShadeController, seen: Seen) {
+        if (seen.locked) {
             if (panel.isOpen) panel.closeNow()
-            refreshStrip()
+            strip?.hide()
             return
         }
-        refreshStrip()
-        strip?.barShown(statusBarShown())
-        val shade = phoneShade()
+        if (keepout.covered || seen.pinned) strip?.hide() else strip?.show()
+        strip?.barShown(seen.statusBar)
+        val shade = seen.phoneShade
         val now = SystemClock.uptimeMillis()
         if (letThroughSince > 0) {
             if (shade) letThroughSeen = true
@@ -127,7 +146,7 @@ class ShadeService : AccessibilityService() {
             if (letThroughSince > 0 && !letThroughSeen) checkLater()
             return
         }
-        if (!shade || !panel.replaces || keepout.covered || pinned()) return
+        if (!shade || !panel.replaces || keepout.covered || seen.pinned) return
         // Told a moment ago: it's likely on its way out, but looked at again in case it isn't.
         if (now - dismissedAt < DISMISS_MS) { main.postDelayed(check, DISMISS_MS); return }
         dismissedAt = now
@@ -138,11 +157,11 @@ class ShadeService : AccessibilityService() {
     private fun checkLater() { main.postDelayed(check, LET_THROUGH_MS) }
 
     /** Whether the phone's own shade is down: its full-height window with the focus, holding the notifications or the tiles. */
-    private fun phoneShade(): Boolean {
+    private fun phoneShade(all: List<AccessibilityWindowInfo>): Boolean {
         val height = resources.displayMetrics.heightPixels
         val bounds = Rect()
         return runCatching {
-            windows.any { window ->
+            all.any { window ->
                 if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM || !window.isFocused) return@any false
                 window.getBoundsInScreen(bounds)
                 if (bounds.height() < height * 0.6f) return@any false
@@ -156,12 +175,11 @@ class ShadeService : AccessibilityService() {
      * Whether the status bar is on screen: its window, as wide as the screen and no taller than
      * the bar. True where the windows can't be read, so a pull always works.
      */
-    private fun statusBarShown(): Boolean {
-        val tallest = (controller?.barHeight() ?: return true) * 3 / 2
-        val width = controller?.screenWidth ?: return true
+    private fun statusBarShown(panel: ShadeController, all: List<AccessibilityWindowInfo>): Boolean {
         val bounds = Rect()
         return runCatching {
-            val all = windows
+            val tallest = panel.barHeight() * 3 / 2
+            val width = panel.screenWidth
             all.isEmpty() || all.any { window ->
                 window.getBoundsInScreen(bounds)
                 window.type == AccessibilityWindowInfo.TYPE_SYSTEM && bounds.top <= 0 && bounds.width() >= width * 0.9f && (bounds.height() <= tallest || window.isFocused)

@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.shade.system
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AlarmManager
 import android.content.ClipData
 import android.content.ClipDescription
@@ -9,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
-import android.content.res.Configuration
 import android.database.ContentObserver
 import android.media.AudioManager
 import android.media.MediaRouter2
@@ -30,6 +30,7 @@ import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.getValue
@@ -76,7 +77,6 @@ import com.tx24.spicyplayer.shade.ui.ShadeInsets
 import com.tx24.spicyplayer.shade.ui.ShadeModel
 import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ui.ShadePull
-import com.tx24.spicyplayer.shade.ui.ShadeSheet
 import com.tx24.spicyplayer.shade.ui.VolumeFace
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import java.util.Date
@@ -86,6 +86,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -121,6 +122,11 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     /** Where the phone is asked things: each is a call to another process, too slow for a frame. */
     private val reader = Dispatchers.IO.limitedParallelism(1)
+    /** The same, in order and to the end, even once the service has stopped. */
+    private val asker = reader.asExecutor()
+    /** Where what a finger sets is handed over, ahead of all that's being read. */
+    private val setting = Dispatchers.IO.limitedParallelism(1)
+    private val setter = setting.asExecutor()
 
     private var motion: Job? = null
     private var ticker: Job? = null
@@ -150,7 +156,9 @@ internal class ShadeController(private val service: ShadeService, private val se
         if (key == null || !key.startsWith("shade")) return@OnSharedPreferenceChangeListener
         settings.reload()
         applySettings()
+        if (!window.shown) { main.removeCallbacks(rewarm); main.postDelayed(rewarm, REWARM_MS) }
     }
+    private val rewarm = Runnable { window.compose() }
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(settingsChanged)
@@ -235,9 +243,13 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     // ---- Pulling, opening, closing ---------------------------------------------------------------
 
-    /** Composes the panel out of sight, so the first pull is as quick as the rest. */
+    /** Puts the panel together out of sight, with all it has to show, so the first pull is as quick as the rest. */
     fun warmUp() {
         if (window.exists) return
+        board.warmUp()
+        readPhone()
+        readNotes()
+        askWhoListens()
         window.prepare()
     }
 
@@ -270,6 +282,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         board.refresh()
         ShadeNoteFeed.onChanged = { main.post(notesSoon) }
         readNotes()
+        askWhoListens()
+        restyle()
     }
 
     /** The player takes the main thread a moment, so it waits its turn behind the first frame. */
@@ -281,7 +295,27 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun turnTo(page: ShadePage) {
         if (model.page == page) return
         model.page = page
+        ready = false
         restyle()
+    }
+
+    /**
+     * Whether an accessibility service besides this one is on: a screen reader, or anything else
+     * that may want to know what the panel says. This one counts as such for Android, so Compose
+     * would keep describing the whole panel, at every step of a scroll, to a service that never asks.
+     */
+    var heard by androidx.compose.runtime.mutableStateOf(true)
+        private set
+
+    private fun askWhoListens() {
+        scope.launch {
+            heard = withContext(reader) {
+                runCatching {
+                    service.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                        .any { it.resolveInfo?.serviceInfo?.packageName != service.packageName }
+                }.getOrDefault(true)
+            }
+        }
     }
 
     fun fingerLeft() {
@@ -329,7 +363,6 @@ internal class ShadeController(private val service: ShadeService, private val se
         window.show()
         // The rest waits its turn behind the first frame, so the panel is under the finger at once.
         afterFrame(arrive)
-        restyle()
     }
 
     private val arrive = Runnable { if (window.shown) arrived() }
@@ -500,10 +533,8 @@ internal class ShadeController(private val service: ShadeService, private val se
             }
             BarSwipe.Volume -> {
                 val a = audio ?: return
-                val most = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                if (start) swipeFrom = a.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / most
-                val next = ((swipeFrom + by * 1.2f * settings.shadeBarSwipeSpeed / 100f).coerceIn(0f, 1f) * most).roundToInt()
-                if (next != a.getStreamVolume(AudioManager.STREAM_MUSIC)) runCatching { a.setStreamVolume(AudioManager.STREAM_MUSIC, next, AudioManager.FLAG_SHOW_UI) }
+                if (start) swipeFrom = a.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                setVolume(AudioManager.STREAM_MUSIC, (swipeFrom + by * 1.2f * settings.shadeBarSwipeSpeed / 100f).coerceIn(0f, 1f), AudioManager.FLAG_SHOW_UI)
             }
             BarSwipe.Song -> if (done && kotlin.math.abs(by) > 0.16f) {
                 haptic(ShadeHaptic.Tap)
@@ -525,11 +556,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             BarTap.ControlCentre -> open(ShadePage.Controls)
             BarTap.PhonePanel -> service.openPhoneShade()
             BarTap.PowerMenu -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
-            BarTap.Flashlight -> {
-                board.opened()
-                // The torch says whether it's on a moment after it's asked.
-                main.postDelayed({ board.tap(TilePlace("Flashlight", com.tx24.spicyplayer.shade.tiles.TileSize.Small)); if (!window.shown) main.postDelayed({ if (!window.shown) board.closed() }, 500) }, 120)
-            }
+            BarTap.Flashlight -> board.toggleFlashlight()
             BarTap.Screenshot -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
         }
     }
@@ -586,8 +613,9 @@ internal class ShadeController(private val service: ShadeService, private val se
                 hasLyrics = live.lyrics != null,
                 like = like?.let { PlayerButton(it.action, it.name.toString(), icon(it.icon)) },
                 mode = mode?.let { PlayerButton(it.action, it.name.toString(), icon(it.icon)) },
-                output = outputName(), players = players.coerceAtLeast(1), player = at.coerceAtLeast(0),
+                output = output, players = players.coerceAtLeast(1), player = at.coerceAtLeast(0),
             )
+            readOutput()
             model.queue = live.queue.take(QUEUE).map { QueueSong(it.queueId, it.description.title?.toString().orEmpty(), it.description.subtitle?.toString().orEmpty()) }.filter { it.title.isNotBlank() }
         }
         if (track?.cover !== coverOf) {
@@ -681,6 +709,18 @@ internal class ShadeController(private val service: ShadeService, private val se
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) board.open(Intent(Settings.Panel.ACTION_VOLUME), Intent(Settings.ACTION_SOUND_SETTINGS))
     }
 
+    /** Where the sound goes, as last read: Android lists every way out it has for that, which takes a while. */
+    private var output: String? = null
+
+    private fun readOutput() {
+        scope.launch {
+            val now = withContext(reader) { outputName() }
+            if (now == output) return@launch
+            output = now
+            model.player = model.player?.copy(output = now)
+        }
+    }
+
     private fun outputName(): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
         val devices = audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS).orEmpty()
@@ -698,10 +738,13 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun readPhone() {
         scope.launch {
             model.header = withContext(reader) { headerNow() }
-            val sound = withContext(reader) { soundNow() }
+            val turn = volumeTurn
+            // Read behind whatever a finger has just set, so it's in there.
+            val sound = withContext(setting) { soundNow() }
             if (SystemClock.uptimeMillis() > brightnessHeldUntil) model.brightness = sound.brightness
             model.autoBrightness = sound.auto
-            if (sound.volumes.isNotEmpty()) { model.volumes = sound.volumes; model.volume = sound.volumes.first().level }
+            // Set again meanwhile: what was read is already old.
+            if (sound.volumes.isNotEmpty() && turn == volumeTurn) { model.volumes = sound.volumes; model.volume = sound.volumes.first().level }
         }
     }
 
@@ -770,16 +813,21 @@ internal class ShadeController(private val service: ShadeService, private val se
         model.brightness = level
         val stored = BrightnessCurve.level(level)
         if (stored == lastLevel && !done) return
-        if (board.canWriteSystem()) {
-            lastLevel = stored
-            runCatching { Settings.System.putInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS, stored) }
-        } else if (ShadeShell.ready) {
+        lastLevel = stored
+        brightnessTo.send {
+            if (board.canWriteSystem()) runCatching { Settings.System.putInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS, stored) }
             // A command for each step would trail the finger; the last one is what counts.
-            if (done) scope.launch { ShadeShell.run("settings", "put", "system", Settings.System.SCREEN_BRIGHTNESS, "$stored") }
-        } else if (done) {
-            board.askWriteSystem()
+            else if (done) {
+                if (ShadeShell.ready) scope.launch { ShadeShell.run("settings", "put", "system", Settings.System.SCREEN_BRIGHTNESS, "$stored") }
+                else main.post { board.askWriteSystem() }
+            }
         }
     }
+
+    private val brightnessTo = Newest(setter)
+    private val volumeTo = HashMap<Int, Newest>()
+    /** Goes up with every volume a finger sets. */
+    private var volumeTurn = 0
 
     override fun toggleAutoBrightness() {
         val on = !model.autoBrightness
@@ -798,24 +846,29 @@ internal class ShadeController(private val service: ShadeService, private val se
         setVolume(id, level)
     }
 
-    private fun setVolume(stream: Int, level: Float) {
+    private fun setVolume(stream: Int, level: Float, flags: Int = 0) {
         val a = audio ?: return
-        val next = (level * a.getStreamMaxVolume(stream)).roundToInt()
-        if (next != a.getStreamVolume(stream)) runCatching { a.setStreamVolume(stream, next, 0) }
+        volumeTurn++
+        volumeTo.getOrPut(stream) { Newest(setter) }.send {
+            val next = (level * a.getStreamMaxVolume(stream)).roundToInt()
+            if (next != a.getStreamVolume(stream)) runCatching { a.setStreamVolume(stream, next, flags) }
+        }
     }
 
     private val phoneChanged = object : ContentObserver(main) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             main.removeCallbacks(rereadPhone)
             main.postDelayed(rereadPhone, 60)
+            if (uri?.pathSegments?.firstOrNull() != "secure") return
             // A switch kept among Android's secure settings: some of those only the shell may read.
-            if (uri?.pathSegments?.firstOrNull() == "secure") board.changed()
+            board.changed()
+            if (uri.lastPathSegment == Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) askWhoListens()
         }
     }
     private val rereadPhone = Runnable { if (window.shown) { if (SystemClock.uptimeMillis() > brightnessHeldUntil) readPhone(); board.refresh() } }
 
     /** Settings changing while it's open (the volume keys, another app) show at once. */
-    private fun watchPhone(on: Boolean) {
+    private fun watchPhone(on: Boolean) = asker.execute {
         val resolver = service.contentResolver
         if (on) {
             resolver.registerContentObserver(Settings.System.CONTENT_URI, true, phoneChanged)
@@ -1053,6 +1106,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         const val TICK_MS = 1_500L
         /** What was read this lately needs no reading again. */
         const val FRESH_MS = 600L
+        /** Its settings have been left alone this long before the closed panel follows them. */
+        const val REWARM_MS = 800L
         const val PLAYER_REST_MS = 120_000L
         const val TAP_REST_MS = 10_000L
         const val UNDO_MS = 4_000L

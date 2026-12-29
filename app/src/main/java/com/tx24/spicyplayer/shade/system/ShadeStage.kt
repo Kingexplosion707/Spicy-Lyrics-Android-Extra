@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.tx24.spicyplayer.lyrics.LyricsInk
 import com.tx24.spicyplayer.shade.PlayerBack
 import com.tx24.spicyplayer.shade.ShadeBackdrop
@@ -75,7 +76,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
                 Modifier.onSizeChanged {
                     glass.width = it.width.toFloat().coerceAtLeast(1f)
                     glass.height = it.height.toFloat().coerceAtLeast(1f)
-                },
+                }.then(if (shade.heard) Modifier else Modifier.clearAndSetSemantics { }),
             )
         }
     }
