@@ -1,0 +1,31 @@
+name: Laptop look
+on:
+  push:
+    branches: [claude/laptop-look]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew assembleDebug :core:testClasses
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: bash tools/emulator/start.sh "system-images;android-36;google_apis;x86_64"
+      - run: timeout 600 bash tools/emulator/laptop.sh 170
+      - run: tail -50 out/log.txt; cat out/laptop.txt
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: laptop-look
+          path: out
