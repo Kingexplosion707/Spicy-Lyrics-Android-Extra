@@ -20,6 +20,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.overlay.StatusBarClock
+import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ShadeGuard
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import timber.log.Timber
@@ -276,8 +277,8 @@ class ShadeService : AccessibilityService() {
             }.getOrDefault(false)
         }
 
-        /** Opens the panel from the app's settings; false while Android hasn't started the service yet. */
-        fun show(): Boolean = running?.controller?.let { it.open(); true } ?: false
+        /** Opens the panel (with two of them, the [controls] or the notifications) from the app's settings; false while Android hasn't started the service yet. */
+        fun show(controls: Boolean = false): Boolean = running?.controller?.let { it.open(if (controls) ShadePage.Controls else ShadePage.Notes); true } ?: false
 
         /** Switches the feature off and gives its access back; the phone's own shade answers again at once. */
         fun turnOff(context: Context) {

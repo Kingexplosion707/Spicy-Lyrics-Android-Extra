@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 internal fun ShadeLooksContent(settings: AppSettings) {}
 
 @Composable
+internal fun ShadeDuoContent(settings: AppSettings) {}
+
+@Composable
 internal fun ShadeLookContent(settings: AppSettings) {}
 
 @Composable

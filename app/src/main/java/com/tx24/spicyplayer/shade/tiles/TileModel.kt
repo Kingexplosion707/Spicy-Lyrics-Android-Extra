@@ -1,8 +1,8 @@
 package com.tx24.spicyplayer.shade.tiles
 
-/** How much of the grid a tile takes: one square, two wide, or two by two. */
+/** How much of the grid a tile takes: one square, two wide, two by two; and for the pieces of the two-panel layout, two tall or all the way across. */
 enum class TileSize(val code: Char, val width: Int, val height: Int) {
-    Small('S', 1, 1), Wide('W', 2, 1), Large('L', 2, 2);
+    Small('S', 1, 1), Wide('W', 2, 1), Large('L', 2, 2), Tall('T', 1, 2), Band('B', 4, 2);
 
     companion object {
         fun of(code: Char?): TileSize = entries.firstOrNull { it.code == code } ?: Small
@@ -107,14 +107,14 @@ object TileLayout {
         TilePlace("Screenshot", TileSize.Small), TilePlace("Timer", TileSize.Small),
     )
 
-    fun parse(stored: String): List<TilePlace> {
-        if (stored.isBlank()) return Default
+    fun parse(stored: String, usual: List<TilePlace> = Default): List<TilePlace> {
+        if (stored.isBlank()) return usual
         val read = stored.split(',').mapNotNull { raw ->
             val at = raw.lastIndexOf(':')
             if (at <= 0) return@mapNotNull null
             val place = TilePlace(raw.substring(0, at).trim(), TileSize.of(raw.getOrNull(at + 1)))
             // One this version doesn't have is dropped.
-            place.takeIf { it.own != null || !it.foreign.isNullOrBlank() }
+            place.takeIf { it.own != null || !it.foreign.isNullOrBlank() || DuoPiece.of(it.id)?.sizes?.contains(it.size) == true }
         }.distinctBy { it.id }
         return read
     }
@@ -122,7 +122,12 @@ object TileLayout {
     fun store(tiles: List<TilePlace>): String = tiles.joinToString(",") { "${it.id}:${it.size.code}" }
 
     /** The next size a tap on the size handle gives. */
-    fun nextSize(size: TileSize): TileSize = TileSize.entries[(size.ordinal + 1) % TileSize.entries.size]
+    fun nextSize(place: TilePlace): TileSize {
+        val sizes = DuoPiece.of(place.id)?.sizes ?: Sizes
+        return sizes[(sizes.indexOf(place.size) + 1) % sizes.size]
+    }
+
+    private val Sizes = listOf(TileSize.Small, TileSize.Wide, TileSize.Large)
 }
 
 /** Where a tile sits on a grid. */

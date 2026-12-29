@@ -63,6 +63,7 @@ import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSorter
 import com.tx24.spicyplayer.shade.notes.ShadeNote
+import com.tx24.spicyplayer.shade.tiles.DuoLayout
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.ui.HeaderFace
@@ -109,7 +110,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     private var liveOn = false
     private val board = TileBoard(service, settings, model, scope, this)
     private val slots = ShadeStage(this, settings)
-    private val window = ShadeWindow(service, onBack = ::back) { slots.Panel(this) }
+    private val window = ShadeWindow(service, onBack = ::back, onLeave = ::close) { slots.Panel(this) }
 
     override var progress by mutableFloatStateOf(0f)
         private set
@@ -133,7 +134,12 @@ internal class ShadeController(private val service: ShadeService, private val se
     val screenWidth: Int get() = bounds().first
     private val density: Float get() = service.resources.displayMetrics.density
     /** How far a finger goes to pull it all the way, px. */
-    val travelPx: Float get() = (bounds().second * 0.40f).coerceAtMost(360f * density) * settings.shadePull / 100f
+    val travelPx: Float
+        get() {
+            val tall = bounds().second
+            // The notification sheet's lower edge stays by the finger, so it goes nearly the screen's height.
+            return (if (model.duo && model.page == ShadePage.Notes) tall * 0.86f else (tall * 0.40f).coerceAtMost(360f * density)) * settings.shadePull / 100f
+        }
 
     private val settingsChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || !key.startsWith("shade")) return@OnSharedPreferenceChangeListener
@@ -170,6 +176,9 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private fun applySettings() {
         model.layout = settings.shadeLayout
+        model.duo = settings.shadeDuo
+        val pieces = DuoLayout.parse(settings.shadeDuoTiles)
+        if (model.duoTiles != pieces) model.duoTiles = pieces
         model.motion = settings.shadeMotion
         model.parts = ShadeParts.parse(settings.shadeParts)
         model.columns = settings.shadeColumns
@@ -198,10 +207,16 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private var coverAccent: Color? = null
 
-    private fun restyle() { model.look = ShadeColors.look(service, settings, coverAccent) }
+    private fun restyle() {
+        val music = model.duo && backdropKind() == ShadeBackdrop.Canvas
+        if (model.musicBehind != music) model.musicBehind = music
+        val look = ShadeColors.look(service, settings, coverAccent, overMusic = music)
+        if (model.look != look) model.look = look
+    }
 
     private val pickedBackdrop: ShadeBackdrop
-        get() = settings.shadeBackdrop.takeIf { it != ShadeBackdrop.Auto } ?: when (settings.shadeStyle) {
+        get() = if (model.duo) (if (if (model.page == ShadePage.Notes) model.tune.duo.notesMusic else model.tune.duo.controlsMusic) ShadeBackdrop.Canvas else ShadeBackdrop.Blur)
+        else settings.shadeBackdrop.takeIf { it != ShadeBackdrop.Auto } ?: when (settings.shadeStyle) {
             ShadeStyle.Spicy -> ShadeBackdrop.Song
             ShadeStyle.Midnight -> ShadeBackdrop.Plain
             else -> ShadeBackdrop.Blur
@@ -221,14 +236,27 @@ internal class ShadeController(private val service: ShadeService, private val se
         window.prepare()
     }
 
-    /** A finger landed on the strip: whatever it turns out to be, the picture behind is started now. */
-    fun fingerDown() {
+    /** A finger landed on the strip, [across] of the way: whatever it turns out to be, the picture behind is started now. */
+    fun fingerDown(across: Float) {
         touching = true
+        if (model.duo) {
+            val page = if ((across < settings.shadeDuoSplit / 100f) != settings.shadeSwapped) ShadePage.Notes else ShadePage.Controls
+            // The other one is still on its way out: this one doesn't wait for it.
+            if (page != model.page && closing) closeNow()
+            if (!window.shown) turnTo(page)
+        }
         if (window.shown) return
         if (wantsSong) { main.removeCallbacks(restPlayer); startPlayer() }
         if (backdropKind() == ShadeBackdrop.Blur) backdrop.takeScreen()
         readPhone()
         board.refresh()
+    }
+
+    /** Which of the two panels comes: each has its own look and picture behind it. */
+    private fun turnTo(page: ShadePage) {
+        if (model.page == page) return
+        model.page = page
+        restyle()
     }
 
     fun fingerLeft() {
@@ -240,7 +268,7 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     fun pullStart(across: Float) {
         from = across
-        if (model.layout == ShadeLayout.Split) model.page = if ((across < 0.5f) != settings.shadeSwapped) ShadePage.Notes else ShadePage.Controls
+        if (!model.duo && model.layout == ShadeLayout.Split) model.page = if ((across < 0.5f) != settings.shadeSwapped) ShadePage.Notes else ShadePage.Controls
         motion?.cancel()
         appear()
     }
@@ -254,9 +282,10 @@ internal class ShadeController(private val service: ShadeService, private val se
         if (opens) { haptic(ShadeHaptic.Edge); settleOpen(speed / travelPx) } else settleClosed(speed / travelPx)
     }
 
-    /** Opens it without a finger: in place of the phone's own shade, or from the app's settings. */
-    fun open() {
+    /** Opens it without a finger: in place of the phone's own shade, or from the app's settings. With two panels, [page] says which. */
+    fun open(page: ShadePage = ShadePage.Notes) {
         if (isOpen) return
+        if (model.duo && !window.shown) turnTo(page)
         if (!window.shown && backdropKind() == ShadeBackdrop.Blur && !touching) backdrop.takeScreen()
         appear()
         settleOpen(0f)
@@ -468,7 +497,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             BarTap.PlayPause -> withPlayer { live.playPause() }
             BarTap.NextSong -> withPlayer { live.skipNext() }
             BarTap.Mute -> runCatching { audio?.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI) }
-            BarTap.ControlCentre -> open()
+            BarTap.ControlCentre -> open(ShadePage.Controls)
             BarTap.PhonePanel -> service.openPhoneShade()
             BarTap.PowerMenu -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
             BarTap.Flashlight -> {
@@ -573,7 +602,7 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private fun findCanvas() {
         val track = live.track
-        if (track == null || (!settings.shadeCanvas && settings.shadeBackdrop != ShadeBackdrop.Canvas) || !movingPictures) {
+        if (track == null || (!settings.shadeCanvas && settings.shadeBackdrop != ShadeBackdrop.Canvas && !model.musicBehind) || !movingPictures) {
             canvasJob?.cancel()
             canvasUrl = null
             canvasKey = null
@@ -923,6 +952,11 @@ internal class ShadeController(private val service: ShadeService, private val se
     override fun saveTiles(tiles: List<TilePlace>) {
         model.tiles = tiles
         settings.shadeTiles = TileLayout.store(tiles)
+        board.refresh()
+    }
+    override fun saveDuo(tiles: List<TilePlace>) {
+        model.duoTiles = tiles
+        settings.shadeDuoTiles = TileLayout.store(tiles)
         board.refresh()
     }
     override fun loadStore() { scope.launch { board.loadForeign() } }

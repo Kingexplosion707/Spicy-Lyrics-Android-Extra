@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Dashboard
@@ -35,12 +37,15 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -48,6 +53,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,39 +97,140 @@ fun ShadeScreen(
                         }
                     }
                 }
-                .pointerInput(Unit) { detectTapGestures { if (model.sheet != null) model.sheet = null else if (model.tune.closeOnTap) actions.close() } },
+                .pointerInput(Unit) {
+                    var landed = Offset.Zero
+                    detectTapGestures(
+                        onPress = { landed = it },
+                        onLongPress = { if (model.duo && model.page == ShadePage.Controls && model.sheet == null && !model.editing) { actions.haptic(ShadeHaptic.Long); model.editing = true } },
+                    ) { if ((it - landed).getDistance() >= FAR * viewConfiguration.touchSlop) Unit else if (model.sheet != null) model.sheet = null else if (model.duo && model.editing) model.editing = false else if (model.tune.closeOnTap) actions.close() }
+                },
         ) {
-            Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) {
-                slots.backdrop(Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(look.scrim))
+            if (model.duo) Duo(model, actions, slots, pull, insets) else One(model, actions, slots, pull, insets)
+            Over(model, actions, insets)
+        }
+    }
+}
+
+/** Everything on one panel (or its two pages), over the blurred screen. */
+@Composable
+private fun One(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
+    val look = LocalShadeLook.current
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) {
+        slots.backdrop(Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(look.scrim))
+    }
+    Box(
+        Modifier.fillMaxSize().graphicsLayer {
+            val p = pull.progress
+            val near = p.coerceAtMost(1f)
+            when (model.motion) {
+                ShadeMotion.Cascade -> Unit
+                ShadeMotion.Slide -> translationY = -(1f - near) * size.height + (p - near) * size.height * 0.2f
+                ShadeMotion.Bloom -> {
+                    transformOrigin = TransformOrigin(pull.from, 0f)
+                    val s = 0.72f + 0.28f * near + (p - near) * 0.1f
+                    scaleX = s; scaleY = s
+                    alpha = (near * 1.6f - 0.2f).coerceIn(0f, 1f)
+                }
+                ShadeMotion.Zoom -> {
+                    val s = 0.86f + 0.14f * near + (p - near) * 0.1f
+                    scaleX = s; scaleY = s
+                    alpha = (near * 1.5f - 0.2f).coerceIn(0f, 1f)
+                }
+                ShadeMotion.Rise -> { translationY = (1f - near) * size.height * 0.22f + (p - near) * size.height * 0.1f; alpha = (near * 1.4f).coerceAtMost(1f) }
+                ShadeMotion.Fade -> alpha = near
             }
+        },
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Panel(model, actions, slots, pull, insets)
+    }
+}
+
+/**
+ * The two panels: the notifications come down as one sheet with the wallpaper on it, its lower edge
+ * under the finger; the controls grow out of their corner over the blurred screen.
+ */
+@Composable
+private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
+    val look = LocalShadeLook.current
+    val closing = closing(model, pull)
+    val sheet = remember { GlassSheet() }
+    // Both stay put together, so whichever is pulled is there at once.
+    Kept(model.page == ShadePage.Notes) {
+        CompositionLocalProvider(LocalGlassSheet provides sheet) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer {
-                    val p = pull.progress
-                    val near = p.coerceAtMost(1f)
-                    when (model.motion) {
-                        ShadeMotion.Cascade -> Unit
-                        ShadeMotion.Slide -> translationY = -(1f - near) * size.height + (p - near) * size.height * 0.2f
-                        ShadeMotion.Bloom -> {
-                            transformOrigin = TransformOrigin(pull.from, 0f)
-                            val s = 0.72f + 0.28f * near + (p - near) * 0.1f
-                            scaleX = s; scaleY = s
-                            alpha = (near * 1.6f - 0.2f).coerceIn(0f, 1f)
-                        }
-                        ShadeMotion.Zoom -> {
-                            val s = 0.86f + 0.14f * near + (p - near) * 0.1f
-                            scaleX = s; scaleY = s
-                            alpha = (near * 1.5f - 0.2f).coerceIn(0f, 1f)
-                        }
-                        ShadeMotion.Rise -> { translationY = (1f - near) * size.height * 0.22f + (p - near) * size.height * 0.1f; alpha = (near * 1.4f).coerceAtMost(1f) }
-                        ShadeMotion.Fade -> alpha = near
-                    }
-                },
-                contentAlignment = Alignment.TopCenter,
+                    val p = pull.progress.coerceIn(0f, 1f)
+                    translationY = -(1f - p) * size.height
+                    clip = p < 1f
+                    shape = SHEET
+                }.onGloballyPositioned { sheet.at = it },
             ) {
-                Panel(model, actions, slots, pull, insets)
+                Backdrop(model, slots, look)
+                DuoNotes(model, actions, slots, pull, insets, closing)
             }
-            Over(model, actions, insets)
+        }
+    }
+    Kept(model.page == ShadePage.Controls) {
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) { Backdrop(model, slots, look) }
+        Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                val p = pull.progress
+                val near = p.coerceAtMost(1f)
+                transformOrigin = TransformOrigin(if (model.tune.swapped) 0.12f else 0.88f, 0f)
+                val s = 0.80f + 0.20f * near + (p - near) * 0.12f
+                scaleX = s; scaleY = s
+                translationY = -(1f - near) * 70.dp.toPx() + (p - near) * 160.dp.toPx()
+                alpha = (near * 1.5f - 0.15f).coerceIn(0f, 1f)
+            },
+        ) { DuoControls(model, actions, slots, pull, insets) }
+    }
+}
+
+/** Whether what's drawn here is the panel that shows: the videos and the lyrics of the other one rest. */
+val LocalShowing = compositionLocalOf { true }
+
+/** Puts [content] together and measures it, and places it only while it's the one that [shows]. */
+@Composable
+private fun Kept(shows: Boolean, content: @Composable BoxScope.() -> Unit) {
+    CompositionLocalProvider(LocalShowing provides shows) {
+        Box(
+            Modifier.fillMaxSize().layout { measurable, constraints ->
+                val placed = measurable.measure(constraints)
+                layout(placed.width, placed.height) { if (shows) placed.place(0, 0) }
+            },
+            content = content,
+        )
+    }
+}
+
+private val SHEET = RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp)
+
+@Composable
+private fun Backdrop(model: ShadeModel, slots: ShadeSlots, look: ShadeLook) {
+    slots.backdrop(Modifier.fillMaxSize())
+    Box(Modifier.fillMaxSize().background(look.scrim))
+    // White words sit right on the song's picture here, whatever its colours.
+    if (model.musicBehind) Box(Modifier.fillMaxSize().background(MUSIC_VEIL))
+}
+
+private val MUSIC_VEIL = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.30f), 0.45f to Color.Black.copy(alpha = 0.16f), 1f to Color.Black.copy(alpha = 0.26f))
+
+/** Pushing up past the end of what scrolls closes the panel, and pulling back down takes that back. */
+@Composable
+private fun closing(model: ShadeModel, pull: ShadePull): NestedScrollConnection {
+    val now by rememberUpdatedState(pull)
+    return remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+                if (available.y > 0 && now.progress < 1f && now.drag(-available.y)) Offset(0f, available.y) else Offset.Zero
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+                if (available.y < 0 && !model.editing && source == Dragged && now.drag(-available.y)) Offset(0f, available.y) else Offset.Zero
+
+            override suspend fun onPreFling(available: Velocity): Velocity =
+                if (now.progress < 1f && now.release(available.y)) available else Velocity.Zero
         }
     }
 }
@@ -135,20 +243,7 @@ private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, p
     // Each opening starts from the top.
     LaunchedEffect(model.open) { if (model.open) { list.scrollToItem(0); controls.scrollToItem(0) } }
     LaunchedEffect(model.editing, model.page) { if (model.editing) { list.animateScrollToItem(0); controls.animateScrollToItem(0) } }
-    val closing by rememberUpdatedState(pull)
-    // Pushing up past the end of the list closes the panel, and pulling back down takes that back.
-    val nested = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
-                if (available.y > 0 && closing.progress < 1f && closing.drag(-available.y)) Offset(0f, available.y) else Offset.Zero
-
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-                if (available.y < 0 && !model.editing && source == Dragged && closing.drag(-available.y)) Offset(0f, available.y) else Offset.Zero
-
-            override suspend fun onPreFling(available: Velocity): Velocity =
-                if (closing.progress < 1f && closing.release(available.y)) available else Velocity.Zero
-        }
-    }
+    val nested = closing(model, pull)
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // Sideways there's room for the controls and the notifications beside each other.
         val tune = model.tune
@@ -211,9 +306,9 @@ private fun Pane(
 }
 
 /** Fingers, not flings: a fling that reaches the end shouldn't close the panel. Named for both spellings of it. */
-private val Dragged = NestedScrollSource.Drag
+internal val Dragged = NestedScrollSource.Drag
 
-private fun LazyListScope.notes(from: Int, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull): Int {
+internal fun LazyListScope.notes(from: Int, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull): Int {
     var at = from
     val tune = model.tune
     val sections = if (tune.quiet == QuietNotes.Hidden) model.sections.filter { it.kind != NoteKind.Quiet } else model.sections
@@ -240,11 +335,11 @@ private fun LazyListScope.notes(from: Int, model: ShadeModel, actions: ShadeActi
 }
 
 /** One item of the list; in Cascade each comes in a little after the one above it. */
-private fun LazyListScope.piece(id: String, index: Int, model: ShadeModel, pull: ShadePull, content: @Composable LazyItemScope.() -> Unit) {
+internal fun LazyListScope.piece(id: String, index: Int, model: ShadeModel, pull: ShadePull, content: @Composable LazyItemScope.() -> Unit) {
     item(key = id, contentType = id.substringBefore(':')) {
         Box(
             glide().fillMaxWidth().graphicsLayer {
-                if (model.motion != ShadeMotion.Cascade) return@graphicsLayer
+                if (model.motion != ShadeMotion.Cascade || model.duo) return@graphicsLayer
                 val p = pull.progress
                 val late = index.coerceAtMost(9) * 0.055f
                 val own = ((p - late) / (1f - 9 * 0.055f)).coerceIn(0f, 1f)
@@ -271,14 +366,14 @@ private fun Pages(model: ShadeModel, actions: ShadeActions) {
 }
 
 @Composable
-private fun Foot(model: ShadeModel, actions: ShadeActions) {
+internal fun Foot(model: ShadeModel, actions: ShadeActions, clear: Boolean = true) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         RoundButton(Icons.Rounded.Dashboard, "Open the Pixel's own panel", size = 40.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); actions.openSystemPanel() }
         RoundButton(Icons.Rounded.Tune, "Control centre settings", size = 40.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); actions.openOwnSettings() }
         RoundButton(Icons.Rounded.History, "Cleared lately", size = 40.dp, glyph = 19.dp, on = model.showHistory) { actions.haptic(ShadeHaptic.Tap); model.showHistory = !model.showHistory }
         Box(Modifier.weight(1f))
         val any = model.sections.any { s -> s.stacks.any { t -> t.notes.any { it.clearable } } }
-        if (any && model.shown(ShadePart.Notes) && model.tune.shows(NoteBit.ClearAll)) Pill("Clear all", icon = Icons.Rounded.ClearAll) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
+        if (clear && any && model.shown(ShadePart.Notes) && model.tune.shows(NoteBit.ClearAll)) Pill("Clear all", icon = Icons.Rounded.ClearAll) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
     }
 }
 
