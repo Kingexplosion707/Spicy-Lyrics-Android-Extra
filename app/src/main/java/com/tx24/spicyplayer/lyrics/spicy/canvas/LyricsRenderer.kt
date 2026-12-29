@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
@@ -142,10 +143,12 @@ internal class WipeFill {
  * with emoji draw their glyphs into a layer and keep only the brush where they cover (SrcIn).
  */
 private fun DrawScope.drawGradientText(layoutResult: TextLayoutResult, brush: Brush, topLeft: Offset) {
-    if (!layoutResult.layoutInput.text.text.hasEmoji()) {
-        drawText(layoutResult, brush = brush, shadow = Shadow.None, topLeft = topLeft)
-        return
-    }
+    if (layoutResult.layoutInput.text.text.hasEmoji()) drawSilhouette(layoutResult, brush, topLeft)
+    else drawText(layoutResult, brush = brush, shadow = Shadow.None, topLeft = topLeft)
+}
+
+/** Only the shape of the text, emoji included, filled with [brush] (in text-local coordinates). */
+private fun DrawScope.drawSilhouette(layoutResult: TextLayoutResult, brush: Brush, topLeft: Offset) {
     val w = layoutResult.size.width.toFloat()
     val h = layoutResult.size.height.toFloat()
     // Glyphs can reach past the layout box; the layer and fill cover that overhang.
@@ -277,15 +280,11 @@ internal fun DrawScope.drawVerticalWipeText(
 }
 
 /**
- * Shadow used for an inactive line's distance blur, or null if not blurred. The reference
- * paints inactive text as its own text-shadow (NotSung at the dim alpha, Sung at the bright
- * alpha) whose blur radius is the distance-based --BlurAmount.
+ * An inactive line's text. With distance blur on it, it's its own text-shadow, whose blur radius
+ * is the distance-based --BlurAmount (NotSung at the dim alpha, Sung at the bright alpha).
+ * Without any, it's the text itself: a shadow with no blur isn't drawn at all by Skia on a
+ * computer, and on a phone it costs a blur for nothing.
  */
-private fun inactiveShadow(plan: LyricPaintPlan.InactiveShadow, suppressBlur: Boolean, cssPx: Float): Shadow = Shadow(
-    color = Color.White.copy(alpha = plan.alpha),
-    blurRadius = if (suppressBlur) 0f else plan.blurRadius * cssPx,
-)
-
 private fun DrawScope.drawInactiveText(
     layoutResult: TextLayoutResult,
     xPos: Float,
@@ -294,12 +293,14 @@ private fun DrawScope.drawInactiveText(
     suppressBlur: Boolean,
     cssPx: Float,
 ) {
-    drawText(
-        textLayoutResult = layoutResult,
-        color = Color.Transparent,
-        shadow = inactiveShadow(plan, suppressBlur, cssPx),
-        topLeft = Offset(xPos, yPos),
-    )
+    val color = Color.White.copy(alpha = plan.alpha)
+    val blur = if (suppressBlur) 0f else plan.blurRadius * cssPx
+    val topLeft = Offset(xPos, yPos)
+    when {
+        blur > 0f -> drawText(layoutResult, color = Color.Transparent, shadow = Shadow(color, blurRadius = blur), topLeft = topLeft)
+        layoutResult.layoutInput.text.text.hasEmoji() -> drawSilhouette(layoutResult, SolidColor(color), topLeft)
+        else -> drawText(layoutResult, color = color, shadow = Shadow.None, topLeft = topLeft)
+    }
 }
 
 internal fun DrawScope.drawInterludeGroup(
