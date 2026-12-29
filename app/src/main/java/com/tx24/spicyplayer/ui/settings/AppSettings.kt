@@ -25,7 +25,9 @@ import com.tx24.spicyplayer.lyrics.PREF_TIDY_ENDS
 import com.tx24.spicyplayer.lyrics.StrongWords
 import com.tx24.spicyplayer.lyrics.spicy.SyllableMerge
 import com.tx24.spicyplayer.lyrics.spicy.canvas.PinnedFooterMode
+import com.tx24.spicyplayer.nearby.NearbyCheck
 import com.tx24.spicyplayer.nearby.NearbyService
+import com.tx24.spicyplayer.nearby.NearbyStop
 import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.stats.ListeningLog
 import com.tx24.spicyplayer.ui.components.ChromeTheme
@@ -383,6 +385,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     var nearbyNudge by int(NearbyService.PREF_NUDGE, 0, NEARBY_NUDGE)
     /** Ask the phone's own recognizer for the song nearby, where Shizuku allows it. */
     var nearbyAsk by boolean(NearbyService.PREF_ASK, true)
+    /** Lists the songs heard nearby ([com.tx24.spicyplayer.nearby.HeardSongs]). */
+    var nearbyKeep by boolean(NearbyService.PREF_KEEP, true)
+    /** How long the listening goes on without music, and how often it checks that the lyrics are in time. */
+    internal var nearbyStop by enum(NearbyStop.PREF, NearbyStop.HalfHour)
+    internal var nearbyCheck by enum(NearbyCheck.PREF, NearbyCheck.Usual)
     var edgeInset by int("edgeInset", 0, EDGE_INSET)
     /** The glow round it, its brightness and how strongly it moves, in percent. */
     var edgeGlow by int("edgeGlow", 100, EDGE_GLOW)

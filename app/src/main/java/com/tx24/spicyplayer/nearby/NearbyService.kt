@@ -31,6 +31,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
@@ -60,9 +62,10 @@ internal data class NearbyStatus(val on: Boolean = false, val title: String = "O
  *   does it.
  *
  * Once in time it opens the microphone for a few seconds at a time, to keep the lyrics there and
- * to notice another song. It rests with the screen off and while the phone plays something
- * itself, and stops by itself after half an hour without music. Everything but the listening and
- * measuring happens on the main thread.
+ * to notice another song ([NearbyCheck]). It rests with the screen off and while the phone plays
+ * something itself, and stops by itself after a while without music ([NearbyStop]). The songs heard
+ * are listed on the phone ([HeardSongs]). Everything but the listening and measuring happens on the
+ * main thread.
  */
 class NearbyService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -86,6 +89,8 @@ class NearbyService : Service() {
         var startsAt: Double? = null
         /** Its audio has been sought and the music listened to for its place, whatever came of it. */
         var tried = false
+        /** It's on the list of songs heard. */
+        var noted = false
         /** Placed by a tap, not heard to be there yet: [slackMs] is how far off a tap may be. */
         var byTap = false
         val slackMs: Double get() = if (byTap) TAP_SLACK_MS else NEAR_MS
@@ -122,7 +127,13 @@ class NearbyService : Service() {
         override fun onMoved(positionMs: Double) = moved(positionMs)
         override fun onPaused() { paused.value = true }
         override fun onResumed() { paused.value = false }
-        override fun onNotThis() = startOver(isnt = following?.name)
+        override fun onNotThis() {
+            // Matched to its own audio it was that song, and is only over.
+            following?.takeIf { it.noted && (it.startsAt == null || it.byTap) }?.let { current ->
+                scope.launch(Dispatchers.IO) { HeardSongsStore.change(this@NearbyService) { takeBack(current.name) } }
+            }
+            startOver(isnt = following?.name)
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -225,7 +236,8 @@ class NearbyService : Service() {
 
     /** Finds out what's playing. */
     private suspend fun search() {
-        if (SystemClock.elapsedRealtime() - lastMusicAt > IDLE_STOP_MS) {
+        val idle = SystemClock.elapsedRealtime() - lastMusicAt
+        if (idle > NearbyStop.from(prefs).ms) {
             stopSelf()
             delay(Long.MAX_VALUE)
         }
@@ -264,15 +276,14 @@ class NearbyService : Service() {
         val now = SystemClock.elapsedRealtime()
         if (sound.level < QUIET) {
             say(LISTENING, "It's quiet right now.")
-            waitForName(QUIET_WAIT_MS)?.let { adopt(it) }
+            // Hours of quiet needn't cost the battery as much as the first minutes.
+            waitForName(if (idle > LONG_QUIET_MS) LONG_QUIET_WAIT_MS else QUIET_WAIT_MS)?.let { adopt(it) }
             return
         }
         lastMusicAt = now
         if (asks && now >= askAgainAt) {
             say(LISTENING, "Asking the phone's recognizer")
-            // Not a child of this: the phone takes its time, and what's going on here may not wait for it.
-            val name = scope.async(Dispatchers.IO) { AskPhone.song(this@NearbyService) }.await()
-            if (name != null && name.key != notThis?.key) return adopt(name)
+            askPhone()?.let { return adopt(it) }
             askAgainAt = SystemClock.elapsedRealtime() + askWait
             askWait = (askWait * 2).coerceAtMost(ASK_MOST_MS)
         }
@@ -283,11 +294,24 @@ class NearbyService : Service() {
         waitForName(NAME_WAIT_MS)?.let { adopt(it) }
     }
 
-    /** Waits up to [ms] for Now Playing to name a song. */
-    private suspend fun waitForName(ms: Long): SongName? {
-        val from = SystemClock.elapsedRealtime()
-        return withTimeoutOrNull(ms) { NowPlayingFeed.said.first { it != null && it.atMs >= from && it.song.key != notThis?.key }?.song }
+    /** Asks the phone's recognizer for the song, unless Now Playing names it first. */
+    private suspend fun askPhone(): SongName? = coroutineScope {
+        // Not a child of this: the phone takes its time, and what's going on here may not wait for it.
+        val asked = scope.async(Dispatchers.IO) { AskPhone.song(this@NearbyService) }
+        val told = async { nextName() }
+        val name = select { asked.onAwait { it }; told.onAwait { it } }
+        told.cancel()
+        name?.takeIf { it.key != notThis?.key }
     }
+
+    /** The next song Now Playing names from now on. */
+    private suspend fun nextName(): SongName {
+        val from = SystemClock.elapsedRealtime()
+        return NowPlayingFeed.said.first { it != null && it.atMs >= from && it.song.key != notThis?.key }!!.song
+    }
+
+    /** Waits up to [ms] for Now Playing to name a song. */
+    private suspend fun waitForName(ms: Long): SongName? = withTimeoutOrNull(ms) { nextName() }
 
     /** Puts [name] up, with what's known of it. */
     private fun begin(name: SongName, song: KnownSong?) {
@@ -312,6 +336,13 @@ class NearbyService : Service() {
             val cover = record.coverUrl?.let { url -> withContext(Dispatchers.IO) { audio.cover(url) } } ?: return@launch
             if (following === new) NearbySong.learn(cover = cover)
         }
+    }
+
+    /** Puts the song on the list of those heard, once however long it's followed. */
+    private fun note(current: Following) {
+        if (current.noted || !prefs.getBoolean(PREF_KEEP, true)) return
+        current.noted = true
+        scope.launch(Dispatchers.IO) { HeardSongsStore.change(this@NearbyService) { add(current.name, System.currentTimeMillis()) } }
     }
 
     /** [name] is playing: shows it, gets its audio, and finds the place in it. A [doubtful] one that isn't heard is dropped. */
@@ -379,6 +410,7 @@ class NearbyService : Service() {
 
     /** The place couldn't be found: the listener's tap on a line gives it. */
     private fun byHand(current: Following) {
+        note(current)
         say(current.name.line()!!, TAP)
         messages.tryEmit("${current.name.title}: tap the line you hear and the lyrics carry on from there.")
     }
@@ -397,7 +429,7 @@ class NearbyService : Service() {
             current.quiet >= 2 -> QUIET_CHECK_MS
             current.misses > 0 || current.quiet > 0 -> AGAIN_MS
             current.checks == 0 -> FIRST_CHECK_MS
-            else -> CHECK_MS
+            else -> NearbyCheck.from(prefs).ms
         }
         val since = maxOf(current.goodAt, current.sinceMs)
         val other = withTimeoutOrNull(minOf(wait, left)) {
@@ -500,6 +532,7 @@ class NearbyService : Service() {
     private fun place() {
         val current = following ?: return
         val startsAt = current.startsAt ?: return
+        note(current)
         NearbySong.play(startsAt + current.shiftMs + prefs.getInt(PREF_NUDGE, 0))
         say(
             current.name.line()!!,
@@ -598,6 +631,8 @@ class NearbyService : Service() {
         const val PREF_NUDGE = "nearbyNudge"
         /** Whether the phone's recognizer is asked outright ([AskPhone]). */
         const val PREF_ASK = "nearbyAsk"
+        /** Whether the songs heard are listed ([HeardSongs]). */
+        const val PREF_KEEP = "nearbyKeep"
         const val NUDGE_MOST_MS = 2_000
         private const val NUDGE_STEP_MS = 150
         private const val CHANNEL_ID = "nearby"
@@ -620,6 +655,8 @@ class NearbyService : Service() {
         private const val FRESH_MS = 90_000L
         private const val SETTLE_MS = 1_500L
         private const val QUIET_WAIT_MS = 12_000L
+        private const val LONG_QUIET_MS = 30 * 60_000L
+        private const val LONG_QUIET_WAIT_MS = 45_000L
         private const val BLOCKED_WAIT_MS = 10_000L
         private const val NAME_WAIT_MS = 15_000L
         private const val ASK_FIRST_MS = 30_000L
@@ -628,7 +665,6 @@ class NearbyService : Service() {
         private const val WAITING_MOST = 4
 
         private const val FIRST_CHECK_MS = 6_000L
-        private const val CHECK_MS = 20_000L
         private const val AGAIN_MS = 1_500L
         private const val QUIET_CHECK_MS = 6_000L
         private const val MISSES = 3
@@ -642,7 +678,6 @@ class NearbyService : Service() {
         private const val OUTRO_MS = 1_500L
         private const val GONE_MS = 90_000L
         private const val UNKNOWN_LENGTH_MS = 10 * 60_000L
-        private const val IDLE_STOP_MS = 30 * 60_000L
 
         internal val status = MutableStateFlow(NearbyStatus())
         /** Short notes for the lyrics screen. */

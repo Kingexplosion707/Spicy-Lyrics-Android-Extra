@@ -16,10 +16,23 @@ internal data class NearbyStatus(val on: Boolean = false, val title: String = "O
 internal object NearbyService {
     const val PREF_NUDGE = "nearbyNudge"
     const val PREF_ASK = "nearbyAsk"
+    const val PREF_KEEP = "nearbyKeep"
     const val NUDGE_MOST_MS = 2_000
     const val available = false
     val status: StateFlow<NearbyStatus> = MutableStateFlow(NearbyStatus())
     val messages: Flow<String> = emptyFlow()
+}
+
+internal enum class NearbyStop {
+    HalfHour;
+
+    companion object { const val PREF = "nearbyStop" }
+}
+
+internal enum class NearbyCheck {
+    Usual;
+
+    companion object { const val PREF = "nearbyCheck" }
 }
 
 internal object NearbyStartActivity {

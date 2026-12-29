@@ -29,6 +29,8 @@ Plus takes those lyrics out of the app and onto the rest of your phone.
 | **Live wallpaper** | Your home screen becomes the now-playing screen: the song's Spotify Canvas (or Apple Music animated cover) blurred behind it, the cover, and the lyrics drawn by the app's own renderer in your chosen lyrics style, translated and romanized like in the app. Smooth full-frame-rate video with a GPU blur. Covers trade places with an automix-style transition when the song changes, a song with no lyrics gets a big centred cover, and you can pick your own picture for when nothing plays. |
 | **Lyrics overlay** | The lyrics float over your other apps, word by word. Drag it anywhere, lock it, let taps pass through, and set its size, width, colour (presets or taken from the cover), glow, and the opacity of the text and its backdrop. It hides when paused, in landscape, and on the home screen (where the wallpaper already shows them). |
 | **Status bar lyrics** | One line in the status bar whose words rise, glow and fill as on the lyrics screen. With [Shizuku](https://shizuku.rikka.app), set up once, the system clock steps aside while the lyrics play and comes back when they stop. |
+| **Music nearby** | Live lyrics for music playing in the room, on someone else's speaker or the radio. The app finds out which song it is and where in it the music is, follows a skip, and keeps a list of the songs it heard. |
+| **Edge light** | Light round the edge of the screen that moves with the music, on the live wallpaper, on the always-on display or over every app. Eight styles, coloured from the cover, as a rainbow or in a colour of your own, all round or only on the sides you pick. |
 | **Always-on display** | When the screen turns off, the lyrics come back as a black always-on screen over the lock screen: time, date, the song and dim lyrics, shifting a little each minute against burn-in. Two looks: a big clock, or the lyrics screen's player with the cover blurred behind and a progress bar. Weather, the next alarm, notification icons, battery and Do Not Disturb like Android's own, optional Spotify Canvas, play/pause/skip, double-tap to leave, automatic brightness. Pick when it comes up: only while music plays, for a set time, or not at night. |
 | **Haptics** | Feel the music: pulses locked to the drum hits and sung words, timed to the millisecond. On Android 16 phones with envelope support (Pixel 9 and later), each pulse is shaped in strength *and* sharpness over time, with sharpness taken from the song's timbre — crisp snares, deep kicks — the way Apple Music's haptics feel. Runs in the background too, and power saving can stop it with the phone's battery saver. |
 | **Lyrics notification** | The line being sung, live, in a silent notification — for dynamic-island apps such as Essentials, and Android 16's Live Updates chip. |
@@ -69,11 +71,12 @@ Every extra is off until you turn it on, and each asks only for what it needs:
 | Permission | Used for |
 | --- | --- |
 | Notification access | Finding the music app that's playing and its position (the core of the app) |
-| Display over other apps | The lyrics overlay, and bringing the always-on display back when the screen turns off |
+| Display over other apps | The lyrics overlay, the edge light over every app, and bringing the always-on display back when the screen turns off |
 | Notifications | The lyrics notification and the background services' status notifications |
 | Full-screen notifications (optional) | The always-on display's fallback if "Display over other apps" isn't given |
 | Write secure settings (via Shizuku, optional) | Hiding the status bar clock behind the status bar lyrics; granted once through Shizuku, never asked otherwise |
-| Record audio (optional) | "Listen to stay in sync" only: hearing what the phone itself plays to place the lyrics. The microphone is never opened, and nothing is recorded or sent |
+| Record audio (optional) | Hearing what the phone itself plays, for "Listen to stay in sync", the edge light and haptics to the phone's sound. The microphone itself opens only for Music nearby and for haptics to music nearby, while you have them on. The app records nothing and sends nothing it hears |
+| Accessibility service (optional) | The control centre only: noticing that a window opened, and the picture of the screen it blurs behind itself. It doesn't read what you type or tap |
 | Location, rough (optional) | The always-on display's weather only: the phone's last known rough position, rounded to about a kilometre, sent to Open-Meteo. Never GPS |
 | Run at startup | Bringing back the overlay, always-on display and lyrics notification you turned on after the phone restarts |
 
@@ -84,6 +87,7 @@ Every extra is off until you turn it on, and each asks only for what it needs:
 - **Translation** stays off until you turn it on and agree to the service. The wallpaper, overlay and always-on display only use translators you've already allowed in the app, and reuse translations the app has already made.
 - **Listening stats** stay on your phone. **Scrobbling** (off until you switch it on with your own token) sends each song's title, artist, album, length and when you heard it to ListenBrainz, and nothing else.
 - **Listening to stay in sync** (off until you switch it on) keeps only how loud each moment of the phone's playback was, in memory, for the seconds it listens. Nothing is saved or sent.
+- **Music nearby** (off until you start it) listens for a few seconds at a time and compares what it hears with the song's official audio, on your phone. It fetches that audio from YouTube Music by the song's name and deletes it once it's measured. With Shizuku it can also ask the phone's own recognizer for the name, which sends a few seconds to Google, as the phone's own search button does; you can switch that off. The list of songs heard stays on your phone.
 - **The edge lights following a laptop** (off until you pair one) talk only to that laptop, over your home network or hotspot: it sends how loud each part of its sound is, never the sound, and the phone sends back only that it's still looking.
 - **The wallpaper, overlay and always-on display** use the same lookups as the app, from your phone, with nothing extra sent anywhere.
 

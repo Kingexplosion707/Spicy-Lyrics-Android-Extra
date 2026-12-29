@@ -184,6 +184,7 @@ internal enum class SettingsPage(
 ) {
     ThisSong("This song"),
     Nearby("Music nearby"),
+    NearbySongs("Songs heard", parent = Nearby),
     Lyrics("Lyrics"),
     Fonts("Fonts", parent = Lyrics),
     MotionLyrics("Motion lyrics", parent = Lyrics),
@@ -227,6 +228,9 @@ internal enum class SettingsPage(
 
 /** Opens a page over the one showing; what [SubPageRow]s call. */
 internal val LocalOpenSettingsPage = staticCompositionLocalOf<(SettingsPage) -> Unit> { {} }
+
+/** Closes the settings, back to the lyrics. */
+internal val LocalCloseSettings = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
  * The settings, over the song's own background, blurred and dimmed, opening like the pop-ups
@@ -409,6 +413,7 @@ internal fun SettingsScreen(
             LocalSpicyPalette provides palette,
             LocalSettingsBackdrop provides backdrop,
             LocalOpenSettingsPage provides ::show,
+            LocalCloseSettings provides ::close,
             LocalSettingsPeek provides peek,
         ) {
         BoxWithConstraints(
@@ -584,6 +589,7 @@ private fun PageContent(
     when (page) {
         SettingsPage.ThisSong -> ThisSongContent(state, viewModel, settings, onOpenLyricsManager, onOpenSpotifySearch)
         SettingsPage.Nearby -> NearbyContent(settings)
+        SettingsPage.NearbySongs -> NearbySongsContent(settings)
         SettingsPage.Lyrics -> LyricsContent(state, viewModel, settings)
         SettingsPage.Translation -> RomanizationTranslationContent(state, viewModel, settings)
         SettingsPage.ScrollSync -> ScrollSyncContent(state, viewModel, settings)
@@ -696,7 +702,8 @@ private fun PageSkeleton(page: SettingsPage) {
             SettingsSkeleton(rows = 1, cards = true)
             SettingsSkeleton(rows = 5)
         }
-        SettingsPage.Nearby -> SettingsSkeleton(rows = 5)
+        SettingsPage.Nearby -> SettingsSkeleton(rows = 7)
+        SettingsPage.NearbySongs -> SettingsSkeleton(rows = 5)
         SettingsPage.Lyrics -> SettingsSkeleton(rows = 9)
         SettingsPage.Translation -> SettingsSkeleton(rows = 6)
         SettingsPage.ScrollSync -> SettingsSkeleton(rows = 9)

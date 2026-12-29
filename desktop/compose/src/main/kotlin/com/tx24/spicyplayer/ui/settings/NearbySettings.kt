@@ -6,3 +6,6 @@ import androidx.compose.runtime.Composable
 
 @Composable
 internal fun NearbyContent(settings: AppSettings) {}
+
+@Composable
+internal fun NearbySongsContent(settings: AppSettings) {}

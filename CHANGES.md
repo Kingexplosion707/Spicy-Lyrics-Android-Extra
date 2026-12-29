@@ -71,6 +71,9 @@ Modified by Behnoud.
 - The song's name comes from the Pixel's Now Playing (its notifications), from the phone's own recognizer asked straight away where Shizuku allows it, or from the songs heard before. None of them say where in the song the music is, so the app finds that itself: it matches what the microphone hears with the song's official audio, on the phone (`native/src/nearby.rs`), and checks again every 20 seconds or so.
 - It follows a skip or another song, holds when the music stops, and rests while the phone plays something itself or its screen is off. Where the place can't be found, a tap on the line being sung sets it. **Lyrics earlier** and **Lyrics later** nudge the timing.
 - What the microphone hears isn't saved or sent by the app; asking the phone's recognizer sends a few seconds to Google, as the Pixel's own search button does, and can be switched off.
+- **Songs heard**: a list of the last 300 songs heard in the room, with when and how often. Tap one for its lyrics, to play it or to copy its name. It stays on the phone, and can be cleared or switched off.
+- How often the microphone checks the music (every 10 to 90 seconds) and how long it goes on without any (10 minutes to for ever) can be chosen. After half an hour of quiet it listens less often.
+- Quicker to find a song and its place: it takes whichever answers first, Now Playing or the phone's recognizer, and matching a song takes less than half the work.
 
 ### Control centre (`shade/`) (December 2026)
 - A panel in place of the phone's notification shade and quick settings, off until it's switched on (Settings → Control centre). It follows the finger down from the status bar, and also opens when the phone's own shade is opened another way.
