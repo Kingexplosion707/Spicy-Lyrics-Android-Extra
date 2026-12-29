@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,7 +118,12 @@ private fun BigClock(model: ShadeModel, actions: ShadeActions, scale: Float) {
             if (tune.shows(HeaderBit.Date)) Words(face.date, Modifier.pressable("Open the calendar", shrink = 0.97f, onTap = actions::openCalendar), size = 18.sp, weight = FontWeight.SemiBold, color = look.ink.copy(alpha = 0.9f))
             if (tune.shows(HeaderBit.Weather)) face.weather?.let { Words(it, size = 18.sp, weight = FontWeight.SemiBold, color = look.ink.copy(alpha = 0.9f)) }
         }
-        Words(face.time, Modifier.pressable("Open the clock", shrink = 0.98f, onTap = actions::openClock), size = 88.sp * big, weight = weight, lineHeight = 98.sp * big, color = look.ink.copy(alpha = 0.95f))
+        BoxWithConstraints(contentAlignment = Alignment.Center) {
+            // As large as was asked for, and no wider than the panel: with seconds it's twice as long.
+            val fits = maxWidth.value / (face.time.length.coerceAtLeast(4) * 0.64f) / (look.textScale * LocalDensity.current.fontScale)
+            val size = (88f * big).coerceAtMost(fits)
+            Words(face.time, Modifier.pressable("Open the clock", shrink = 0.98f, onTap = actions::openClock), size = size.sp, weight = weight, lineHeight = (size * 1.12f).sp, color = look.ink.copy(alpha = 0.95f))
+        }
         if (tune.shows(HeaderBit.Alarm)) face.alarm?.let {
             Row(Modifier.pressable("Next alarm $it", onTap = actions::openClock), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Alarm, null, tint = look.inkSoft, modifier = Modifier.size(15.dp))
