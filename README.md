@@ -82,6 +82,7 @@ Every extra is off until you turn it on, and each asks only for what it needs:
 - **Translation** stays off until you turn it on and agree to the service. The wallpaper, overlay and always-on display only use translators you've already allowed in the app, and reuse translations the app has already made.
 - **Listening stats** stay on your phone. **Scrobbling** (off until you switch it on with your own token) sends each song's title, artist, album, length and when you heard it to ListenBrainz, and nothing else.
 - **Listening to stay in sync** (off until you switch it on) keeps only how loud each moment of the phone's playback was, in memory, for the seconds it listens. Nothing is saved or sent.
+- **The edge lights following a laptop** (off until you pair one) talk only to that laptop, over your home network or hotspot: it sends how loud each part of its sound is, never the sound, and the phone sends back only that it's still looking.
 - **The wallpaper, overlay and always-on display** use the same lookups as the app, from your phone, with nothing extra sent anywhere.
 
 The original README's full source-by-source breakdown applies to Plus too: see [Spicy Lyrics Mobile's privacy section](https://github.com/spicylyrics/mobile#privacy).
