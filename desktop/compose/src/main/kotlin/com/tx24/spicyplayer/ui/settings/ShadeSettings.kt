@@ -8,12 +8,3 @@ internal const val SHADE_AVAILABLE = false
 
 @Composable
 internal fun ShadeContent(settings: AppSettings) {}
-
-@Composable
-internal fun ShadeLookContent(settings: AppSettings) {}
-
-@Composable
-internal fun ShadeLayoutContent(settings: AppSettings) {}
-
-@Composable
-internal fun ShadeNotesContent(settings: AppSettings) {}

@@ -134,9 +134,10 @@ enum class Surface { Card, Tile, TileOn, Track }
 
 /** Fills this box as [look] draws a [surface] with [radius] corners and [color]: glass, or a plain fill with its edge. */
 internal fun Modifier.shadeSurface(look: ShadeLook, surface: Surface, radius: Dp, color: Color, glow: Color? = null): Modifier =
-    if (look.glass) this.glassSurface(look, surface, radius, color) else drawBehind {
+    if (look.glass) this.then(if (glow == null || !look.glow) Modifier else Modifier.drawBehind { softGlow(glow, look.glowing, radius.toPx().coerceAtMost(size.minDimension / 2f)) }).glassSurface(look, surface, radius, color)
+    else drawBehind {
         val r = radius.toPx().coerceAtMost(size.minDimension / 2f)
-        if (glow != null && look.glow) softGlow(glow, r)
+        if (glow != null && look.glow) softGlow(glow, look.glowing, r)
         drawRoundRect(color, cornerRadius = CornerRadius(r))
         if (look.edge.alpha > 0f && surface != Surface.TileOn) {
             val px = 1.dp.toPx()
@@ -145,13 +146,13 @@ internal fun Modifier.shadeSurface(look: ShadeLook, surface: Surface, radius: Dp
     }
 
 /** Light spilling out from under a rounded box, as a few widening layers: no blur to run. */
-private fun DrawScope.softGlow(color: Color, radius: Float) {
+private fun DrawScope.softGlow(color: Color, strength: Float, radius: Float) {
     val reach = 14.dp.toPx()
     val layers = 7
     for (i in layers downTo 1) {
         val out = reach * i / layers
         drawRoundRect(
-            color.copy(alpha = color.alpha * 0.055f),
+            color.copy(alpha = (color.alpha * strength * 0.055f).coerceIn(0f, 1f)),
             Offset(-out, -out + 3.dp.toPx()), Size(size.width + 2 * out, size.height + 2 * out), CornerRadius(radius + out),
         )
     }
@@ -172,7 +173,7 @@ private fun Modifier.glassSurface(look: ShadeLook, surface: Surface, radius: Dp,
             painter.brush(
                 picture,
                 GlassPiece(
-                    at = at, size = size, radius = r, bezel = bezel, bend = bezel * 1.5f,
+                    at = at, size = size, radius = r, bezel = bezel, bend = bezel * 1.5f * look.bend,
                     tint = color, rim = look.edge, lift = if (look.dark) 1.08f else 1.04f,
                     calm = if (look.dark) 0.44f else -0.62f,
                 ),

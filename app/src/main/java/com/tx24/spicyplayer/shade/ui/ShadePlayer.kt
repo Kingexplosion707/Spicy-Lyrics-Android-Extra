@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -64,7 +65,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.CoverShape
+import com.tx24.spicyplayer.shade.PlayerBack
+import com.tx24.spicyplayer.shade.PlayerBit
 import com.tx24.spicyplayer.shade.PlayerSize
+import com.tx24.spicyplayer.shade.SeekStyle
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -78,7 +83,10 @@ internal fun PlayerCard(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
     val face = model.player ?: return
     val look = LocalShadeLook.current
     val canvas = model.playerCanvas && model.canvasShowing
-    val ink = if (canvas) PlayerInk(Color.White, Color.White.copy(alpha = 0.76f), Color.White, Color(0xFF15161A), Color.White.copy(alpha = 0.28f))
+    val tune = model.tune
+    // Without a Canvas, the card can be washed in the cover's colour instead, as dark as one.
+    val wash = model.songColour?.takeIf { tune.playerBack == PlayerBack.Song && !canvas }
+    val ink = if (canvas || wash != null) PlayerInk(Color.White, Color.White.copy(alpha = 0.76f), Color.White, Color(0xFF15161A), Color.White.copy(alpha = 0.28f))
     else PlayerInk(look.ink, look.inkSoft, look.accent, look.onAccent, look.ink.copy(alpha = 0.18f))
     val size = if (model.playerSize == PlayerSize.Stage && !canvas && !face.hasLyrics) PlayerSize.Lyrics else model.playerSize
     Box(
@@ -86,6 +94,10 @@ internal fun PlayerCard(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
             .shadeSurface(look, Surface.Card, look.cardRadius, look.card, glow = look.accent)
             .animateContentSize(spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)),
     ) {
+        if (wash != null) {
+            val brush = remember(wash) { Brush.linearGradient(listOf(tone(wash, 0.44f, 1.1f), tone(wash, 0.27f, 0.9f))) }
+            Box(Modifier.matchParentSize().padding(if (look.glass) 1.5.dp else 0.dp).background(brush, RoundedCornerShape(look.cardRadius)))
+        }
         if (model.playerCanvas) {
             // The glass's own lit edge stays visible around the video.
             val inset = if (look.glass) 1.5.dp else 0.dp
@@ -93,12 +105,11 @@ internal fun PlayerCard(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
                 // Dark under the video, so white words read on it while its next loop is still loading.
                 if (canvas) Box(Modifier.fillMaxSize().background(Color(0xFF16161B)))
                 slots.canvas(Modifier.fillMaxSize())
+                fun veil(alpha: Float) = Color.Black.copy(alpha = (alpha * tune.canvasDim / 100f).coerceAtMost(0.94f))
                 if (canvas) Box(
                     Modifier.fillMaxSize().background(
-                        if (size == PlayerSize.Stage) Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.42f), 0.24f to Color.Black.copy(alpha = 0.08f),
-                            0.55f to Color.Black.copy(alpha = 0.18f), 1f to Color.Black.copy(alpha = 0.72f),
-                        ) else Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.44f), 1f to Color.Black.copy(alpha = 0.62f)),
+                        if (size == PlayerSize.Stage) Brush.verticalGradient(0f to veil(0.42f), 0.24f to veil(0.08f), 0.55f to veil(0.18f), 1f to veil(0.72f))
+                        else Brush.verticalGradient(0f to veil(0.44f), 1f to veil(0.62f)),
                     ),
                 )
             }
@@ -115,15 +126,14 @@ internal fun PlayerCard(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
 private fun CompactPlayer(face: PlayerFace, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, ink: PlayerInk) {
     Column(Modifier.padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Cover(face, actions, slots, 52.dp)
-            Gap(12.dp)
-            SongName(face, actions, ink, Modifier.weight(1f))
+            Cover(face, model, actions, slots, 52.dp, 12.dp)
+            SongName(face, model, actions, ink, Modifier.weight(1f))
             PlainButton(Icons.Rounded.SkipPrevious, "Previous song", ink.ink) { actions.haptic(ShadeHaptic.Tap); actions.previous() }
             PlayButton(face, ink, 46.dp, actions)
             PlainButton(Icons.Rounded.SkipNext, "Next song", ink.ink) { actions.haptic(ShadeHaptic.Tap); actions.next() }
         }
         Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            SeekBar(face, model, actions, slots, ink, Modifier.weight(1f).padding(start = 2.dp))
+            if (model.tune.shows(PlayerBit.Seek)) SeekBar(face, model, actions, slots, ink, Modifier.weight(1f).padding(start = 2.dp)) else Spacer(Modifier.weight(1f))
             SizeButton(model, actions, ink)
         }
     }
@@ -133,53 +143,76 @@ private fun CompactPlayer(face: PlayerFace, model: ShadeModel, actions: ShadeAct
 private fun LyricsPlayer(face: PlayerFace, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, ink: PlayerInk) {
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Cover(face, actions, slots, 64.dp)
-            Gap(14.dp)
-            SongName(face, actions, ink, Modifier.weight(1f))
+            Cover(face, model, actions, slots, 64.dp, 14.dp)
+            SongName(face, model, actions, ink, Modifier.weight(1f))
             QueueButton(model, actions, ink)
-            OutputChip(face, actions, ink)
+            if (model.tune.shows(PlayerBit.Output)) OutputChip(face, actions, ink)
         }
         if (face.hasLyrics) {
-            Box(Modifier.fillMaxWidth().padding(top = 10.dp).height(96.dp).pressable("Open the lyrics", shrink = 0.985f, onTap = actions::openLyrics)) {
-                slots.lyrics(Modifier.fillMaxSize(), 0.62f)
+            val big = model.tune.lyrics / 100f
+            Box(Modifier.fillMaxWidth().padding(top = 10.dp).height(96.dp * big).pressable("Open the lyrics", shrink = 0.985f, onTap = actions::openLyrics)) {
+                slots.lyrics(Modifier.fillMaxSize(), 0.62f * big)
             }
         }
-        SeekRow(face, model, actions, slots, ink, Modifier.padding(top = 6.dp))
+        if (model.tune.shows(PlayerBit.Seek)) SeekRow(face, model, actions, slots, ink, Modifier.padding(top = 6.dp)) else Spacer(Modifier.height(8.dp))
         Controls(face, model, actions, ink)
     }
 }
 
 @Composable
 private fun StagePlayer(face: PlayerFace, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, ink: PlayerInk) {
-    Column(Modifier.height(412.dp).padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 14.dp)) {
+    Column(Modifier.height(model.tune.stageHeight.dp).padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Cover(face, actions, slots, 48.dp)
-            Gap(12.dp)
-            SongName(face, actions, ink, Modifier.weight(1f))
+            Cover(face, model, actions, slots, 48.dp, 12.dp)
+            SongName(face, model, actions, ink, Modifier.weight(1f))
             QueueButton(model, actions, ink)
-            OutputChip(face, actions, ink)
+            if (model.tune.shows(PlayerBit.Output)) OutputChip(face, actions, ink)
         }
         Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = 10.dp).pressable("Open the lyrics", shrink = 0.985f, onTap = actions::openLyrics)) {
-            if (face.hasLyrics) slots.lyrics(Modifier.fillMaxSize(), 0.82f)
+            if (face.hasLyrics) slots.lyrics(Modifier.fillMaxSize(), 0.82f * model.tune.lyrics / 100f)
         }
-        SeekRow(face, model, actions, slots, ink)
+        if (model.tune.shows(PlayerBit.Seek)) SeekRow(face, model, actions, slots, ink)
         Controls(face, model, actions, ink)
     }
 }
 
+/** The cover and the [gap] after it, or nothing where it's left out. */
 @Composable
-private fun Cover(face: PlayerFace, actions: ShadeActions, slots: ShadeSlots, size: Dp) {
-    Box(Modifier.pressable("Open ${face.app}", onTap = actions::openPlayer).size(size).clip(RoundedCornerShape(size * 0.22f))) {
-        slots.cover(Modifier.fillMaxSize())
+private fun Cover(face: PlayerFace, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, usual: Dp, gap: Dp) {
+    val tune = model.tune
+    if (!tune.shows(PlayerBit.Cover)) return
+    val size = usual * (tune.coverSize / 100f)
+    val record = tune.cover == CoverShape.Record
+    var turned by remember { mutableStateOf(0f) }
+    // One turn in twelve seconds, and only while it plays: it's the layer that turns, nothing is drawn again.
+    if (record) LaunchedEffect(face.playing) {
+        var last = 0L
+        model.ticking(33) {
+            val now = System.nanoTime() / 1_000_000
+            if (last != 0L && now - last < 500) turned = (turned + (now - last) * 0.03f) % 360f
+            last = now
+            face.playing
+        }
     }
+    val shape = when (tune.cover) { CoverShape.Rounded -> RoundedCornerShape(size * 0.22f); CoverShape.Square -> RoundedCornerShape(3.dp); CoverShape.Record -> CircleShape }
+    Box(
+        Modifier.pressable(if (tune.coverOpensLyrics) "Open the lyrics" else "Open ${face.app}", onTap = if (tune.coverOpensLyrics) actions::openLyrics else actions::openPlayer)
+            .size(size).then(if (record) Modifier.graphicsLayer { rotationZ = turned } else Modifier).clip(shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        slots.cover(Modifier.fillMaxSize())
+        if (record) Box(Modifier.size(size * 0.2f).background(Color(0xFF15161A), CircleShape), contentAlignment = Alignment.Center) { Box(Modifier.size(size * 0.06f).background(Color.White.copy(alpha = 0.7f), CircleShape)) }
+    }
+    Gap(gap)
 }
 
 /** The song and who sings it; a sideways swipe changes over to another player, where there are several. */
 @Composable
-private fun SongName(face: PlayerFace, actions: ShadeActions, ink: PlayerInk, modifier: Modifier) {
+private fun SongName(face: PlayerFace, model: ShadeModel, actions: ShadeActions, ink: PlayerInk, modifier: Modifier) {
     val go by rememberUpdatedState(actions::switchPlayer)
     Column(
-        modifier.then(
+        // With no cover to tap, the name opens the player.
+        modifier.then(if (model.tune.shows(PlayerBit.Cover)) Modifier else Modifier.pressable("Open ${face.app}", shrink = 0.98f, onTap = actions::openPlayer)).then(
             if (face.players < 2) Modifier else Modifier.pointerInput(face.players) {
                 var by = 0f
                 detectHorizontalDragGestures(onDragStart = { by = 0f }, onDragEnd = { if (abs(by) > 48.dp.toPx()) go(if (by < 0) 1 else -1) }) { change, d ->
@@ -205,7 +238,7 @@ private fun SongName(face: PlayerFace, actions: ShadeActions, ink: PlayerInk, mo
 /** What's next, where the player says. */
 @Composable
 private fun QueueButton(model: ShadeModel, actions: ShadeActions, ink: PlayerInk) {
-    if (model.queue.isNotEmpty()) PlainButton(Icons.Rounded.QueueMusic, "Up next", ink.soft, 38.dp, 20.dp) { actions.haptic(ShadeHaptic.Tap); model.sheet = ShadeSheet.Queue }
+    if (model.queue.isNotEmpty() && model.tune.shows(PlayerBit.Queue)) PlainButton(Icons.Rounded.QueueMusic, "Up next", ink.soft, 38.dp, 20.dp) { actions.haptic(ShadeHaptic.Tap); model.sheet = ShadeSheet.Queue }
 }
 
 @Composable
@@ -225,16 +258,17 @@ private fun OutputChip(face: PlayerFace, actions: ShadeActions, ink: PlayerInk) 
 
 @Composable
 private fun Controls(face: PlayerFace, model: ShadeModel, actions: ShadeActions, ink: PlayerInk) {
+    val extras = model.tune.shows(PlayerBit.Extras)
+    val mode = face.mode.takeIf { extras }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        val like = face.like
+        val like = face.like.takeIf { extras }
         if (like != null) ExtraButton(like, Icons.Rounded.FavoriteBorder, ink, actions) else Spacer(Modifier.size(44.dp))
         PlainButton(Icons.Rounded.SkipPrevious, "Previous song", ink.ink, 52.dp, 34.dp) { actions.haptic(ShadeHaptic.Tap); actions.previous() }
         PlayButton(face, ink, 60.dp, actions)
         PlainButton(Icons.Rounded.SkipNext, "Next song", ink.ink, 52.dp, 34.dp) { actions.haptic(ShadeHaptic.Tap); actions.next() }
-        val mode = face.mode
         if (mode != null) ExtraButton(mode, Icons.Rounded.Shuffle, ink, actions) else SizeButton(model, actions, ink)
     }
-    if (face.mode != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+    if (mode != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         // The card's own handle: opens it out, or folds it up from its largest.
         Box(
             Modifier.pressable(sizeLabel(model), onTap = { cycleSize(model, actions) }).size(72.dp, 18.dp),
@@ -297,6 +331,7 @@ private fun SeekRow(face: PlayerFace, model: ShadeModel, actions: ShadeActions, 
     LaunchedEffect(face.playing, face.title) {
         model.ticking(250) { shown = slots.positionMs(); face.playing }
     }
+    if (!model.tune.shows(PlayerBit.Times)) return SeekBar(face, model, actions, slots, ink, modifier.fillMaxWidth())
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Words(clock(shown), size = 11.5.sp, color = ink.soft)
         SeekBar(face, model, actions, slots, ink, Modifier.weight(1f).padding(horizontal = 10.dp)) { shown = it }
@@ -318,10 +353,12 @@ private fun SeekBar(face: PlayerFace, model: ShadeModel, actions: ShadeActions, 
     var held by remember { mutableStateOf<Float?>(null) }
     var frame by remember { mutableStateOf(0L) }
     val duration = face.durationMs
-    LaunchedEffect(face.playing, face.title, duration) {
-        model.ticking(33) { frame = System.nanoTime() / 1_000_000; face.playing }
+    val style = model.tune.seek
+    LaunchedEffect(face.playing, face.title, duration, style) {
+        // Only the wave moves between one second and the next.
+        model.ticking(if (style == SeekStyle.Wave) 33 else 200) { frame = System.nanoTime() / 1_000_000; face.playing }
     }
-    val height by animateFloatAsState(if (face.playing && held == null) 1f else 0f, spring(stiffness = Spring.StiffnessLow), label = "wave")
+    val height by animateFloatAsState(if (face.playing && held == null && style == SeekStyle.Wave) 1f else 0f, spring(stiffness = Spring.StiffnessLow), label = "wave")
     val seek by rememberUpdatedState(actions::seek)
     val tell by rememberUpdatedState(onDrag)
     val length by rememberUpdatedState(duration)
@@ -349,6 +386,12 @@ private fun SeekBar(face: PlayerFace, model: ShadeModel, actions: ShadeActions, 
                 val y = size.height / 2
                 val w = 3.6.dp.toPx()
                 val x = size.width * part
+                if (style == SeekStyle.Bar) {
+                    val thick = (if (held != null) 13.dp else 9.dp).toPx()
+                    drawLine(ink.rail, Offset(thick / 2, y), Offset(size.width - thick / 2, y), thick, StrokeCap.Round)
+                    drawLine(ink.button, Offset(thick / 2, y), Offset(x.coerceIn(thick / 2, size.width - thick / 2), y), thick, StrokeCap.Round)
+                    return@drawBehind
+                }
                 val gap = 7.dp.toPx()
                 if (x + gap < size.width) drawLine(ink.rail, Offset(x + gap, y), Offset(size.width, y), w, StrokeCap.Round)
                 val tall = 3.4.dp.toPx() * height

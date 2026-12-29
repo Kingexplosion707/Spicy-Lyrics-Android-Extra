@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.tx24.spicyplayer.lyrics.spicy.canvas.StackBlur
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /**
  * What shows behind the cards: the screen as it was when the finger landed, or the song's cover.
@@ -28,6 +29,8 @@ internal class ShadeBackdropPicture(private val service: AccessibilityService) {
     private var asked = 0
     private var tookAt = 0L
 
+    /** How strong the blur is, in percent. */
+    @Volatile var strength = 100
     /** Softly blurred for the whole panel, and barely blurred for the glass to bend. */
     var far by mutableStateOf<ImageBitmap?>(null)
         private set
@@ -85,9 +88,12 @@ internal class ShadeBackdropPicture(private val service: AccessibilityService) {
         Canvas(small).drawBitmap(half, null, Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
         val pixels = IntArray(w * h)
         small.getPixels(pixels, 0, w, 0, 0, w, h)
-        StackBlur.blurInPlace(pixels, w, h, NEAR_RADIUS, PASSES)
+        val part = strength / 100f
+        val by = (NEAR_RADIUS * part).roundToInt()
+        if (by > 0) StackBlur.blurInPlace(pixels, w, h, by, PASSES)
         val close = picture(pixels, w, h)
-        StackBlur.blurInPlace(pixels, w, h, FAR_RADIUS, PASSES)
+        val more = (FAR_RADIUS * part).roundToInt()
+        if (more > 0) StackBlur.blurInPlace(pixels, w, h, more, PASSES)
         val soft = picture(pixels, w, h)
         main.post {
             if (turn != asked) return@post

@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,11 +64,14 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.SliderKind
+import kotlin.math.roundToInt
 
 /** The panel's text: one line unless asked for more, in the look's ink. */
 @Composable
@@ -77,10 +83,14 @@ internal fun Words(
     color: Color = LocalShadeLook.current.ink,
     lines: Int = 1,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    centre: Boolean = false,
 ) {
+    val look = LocalShadeLook.current
     Text(
-        text, modifier, color = color, fontSize = size, fontWeight = weight, maxLines = lines,
-        overflow = TextOverflow.Ellipsis, style = TextStyle(lineHeight = lineHeight, letterSpacing = 0.sp),
+        text, modifier, color = color, textAlign = if (centre) TextAlign.Center else null, fontSize = size * look.textScale, maxLines = lines,
+        fontWeight = if (look.heavier == 0) weight else FontWeight((weight.weight + look.heavier).coerceIn(100, 900)),
+        overflow = TextOverflow.Ellipsis,
+        style = TextStyle(lineHeight = if (lineHeight == TextUnit.Unspecified) lineHeight else lineHeight * look.textScale, letterSpacing = 0.sp, fontFamily = look.font),
     )
 }
 
@@ -178,6 +188,7 @@ internal fun FatSlider(
     modifier: Modifier = Modifier,
     height: Dp = 56.dp,
     haptic: (ShadeHaptic) -> Unit = {},
+    percent: Boolean = false,
     end: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val look = LocalShadeLook.current
@@ -187,11 +198,13 @@ internal fun FatSlider(
     val shown by animateFloatAsState(target, if (held != null) spring(stiffness = 3000f) else spring(stiffness = 300f), label = "slider")
     val change by rememberUpdatedState(onChange)
     val current by rememberUpdatedState(value)
+    var wide by remember { mutableStateOf(0) }
     val grown by animateDpAsState(if (held != null) height + 4.dp else height, spring(dampingRatio = 0.6f), label = "sliderHeight")
     Box(
         modifier
             .fillMaxWidth()
             .height(height)
+            .onSizeChanged { wide = it.width }
             .semantics {
                 contentDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
@@ -221,9 +234,8 @@ internal fun FatSlider(
                         held = start
                         haptic(ShadeHaptic.Tick)
                         var atEnd = start <= 0f || start >= 1f
-                        horizontalDrag(dragged.id) { move ->
-                            move.consume()
-                            val next = (start + (move.position.x - from) / size.width).coerceIn(0f, 1f)
+                        fun to(x: Float) {
+                            val next = (start + (x - from) / size.width).coerceIn(0f, 1f)
                             if ((next == 0f || next == 1f) && !atEnd) haptic(ShadeHaptic.Edge)
                             atEnd = next == 0f || next == 1f
                             if (next != last) {
@@ -232,6 +244,9 @@ internal fun FatSlider(
                                 change(next, false)
                             }
                         }
+                        val lifted = horizontalDrag(dragged.id) { move -> move.consume(); to(move.position.x) }
+                        // Where it left counts too: on a busy phone that can be well past the last move heard of.
+                        if (lifted) currentEvent.changes.firstOrNull { it.id == dragged.id }?.let { to(it.position.x) }
                         change(last, true)
                         held = null
                     }
@@ -241,58 +256,66 @@ internal fun FatSlider(
             // The glyph takes the fill's ink once the fill is under it.
             val under by animateColorAsState(if (shown > 0.10f) look.fillInk else look.tileOffInk, label = "glyph")
             Icon(glyph(shown), null, tint = under, modifier = Modifier.size(22.dp))
+            if (percent) {
+                Gap(10.dp)
+                val middle = with(LocalDensity.current) { 64.dp.toPx() }
+                Words("${(target * 100).roundToInt()}%", size = 13.sp, weight = FontWeight.SemiBold, color = if (shown * wide > middle) look.fillInk else look.tileOffInk)
+            }
             Spacer(Modifier.weight(1f))
             end?.invoke(this)
         }
     }
 }
 
+/** One of the sliders in the panel, by what it's for. */
 @Composable
-internal fun BrightnessSlider(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
+private fun OneSlider(kind: SliderKind, model: ShadeModel, actions: ShadeActions, first: Boolean, modifier: Modifier = Modifier) {
     val look = LocalShadeLook.current
-    FatSlider(
-        model.brightness, "Brightness",
-        glyph = { if (it < 0.33f) Icons.Rounded.BrightnessLow else if (it < 0.7f) Icons.Rounded.BrightnessMedium else Icons.Rounded.BrightnessHigh },
-        onChange = actions::brightness, modifier = modifier, haptic = actions::haptic,
-    ) {
-        val covered = model.brightness > 0.9f
-        RoundButton(
-            Icons.Rounded.BrightnessAuto, if (model.autoBrightness) "Adaptive brightness on" else "Adaptive brightness off", size = 40.dp, bare = true,
-            tint = (if (covered) look.fillInk else look.tileOffInk).copy(alpha = if (model.autoBrightness) 1f else 0.38f),
-            onClick = actions::toggleAutoBrightness,
-        )
-    }
-}
-
-@Composable
-internal fun VolumeSlider(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
-    val look = LocalShadeLook.current
-    FatSlider(
-        model.volume, "Media volume",
-        glyph = { if (it <= 0.004f) Icons.Rounded.VolumeMute else if (it < 0.5f) Icons.Rounded.VolumeDown else Icons.Rounded.VolumeUp },
-        onChange = actions::volume, modifier = modifier, haptic = actions::haptic,
-    ) {
-        val covered = model.volume > 0.9f
-        RoundButton(
-            Icons.Rounded.ExpandMore, "All volumes", size = 40.dp, bare = true,
-            tint = (if (covered) look.fillInk else look.tileOffInk).copy(alpha = 0.8f),
-            onClick = { model.sheet = if (model.sheet == ShadeSheet.Volume) null else ShadeSheet.Volume },
-        )
+    val height = model.tune.sliderHeight.dp
+    val button = (model.tune.sliderHeight - 16).coerceIn(28, 44).dp
+    when (kind) {
+        SliderKind.Brightness -> FatSlider(
+            model.brightness, "Brightness",
+            glyph = { if (it < 0.33f) Icons.Rounded.BrightnessLow else if (it < 0.7f) Icons.Rounded.BrightnessMedium else Icons.Rounded.BrightnessHigh },
+            onChange = actions::brightness, modifier = modifier, height = height, haptic = actions::haptic, percent = model.tune.sliderPercent,
+        ) {
+            val covered = model.brightness > 0.9f
+            RoundButton(
+                Icons.Rounded.BrightnessAuto, if (model.autoBrightness) "Adaptive brightness on" else "Adaptive brightness off", size = button, bare = true,
+                tint = (if (covered) look.fillInk else look.tileOffInk).copy(alpha = if (model.autoBrightness) 1f else 0.38f),
+                onClick = actions::toggleAutoBrightness,
+            )
+        }
+        else -> {
+            val media = kind == SliderKind.Media
+            val level = if (media) model.volume else model.volumes.firstOrNull { it.id == kind.stream }?.level ?: 0f
+            FatSlider(
+                level, kind.label,
+                glyph = { if (media) (if (it <= 0.004f) Icons.Rounded.VolumeMute else if (it < 0.5f) Icons.Rounded.VolumeDown else Icons.Rounded.VolumeUp) else volumeIcon(kind.stream) },
+                onChange = { to, done -> if (media) actions.volume(to, done) else actions.volumeOf(kind.stream, to) },
+                modifier = modifier, height = height, haptic = actions::haptic, percent = model.tune.sliderPercent,
+            ) {
+                // All of them, from the first of the sounds.
+                if (first) RoundButton(
+                    Icons.Rounded.ExpandMore, "All volumes", size = button, bare = true,
+                    tint = (if (level > 0.9f) look.fillInk else look.tileOffInk).copy(alpha = 0.8f),
+                    onClick = { model.sheet = if (model.sheet == ShadeSheet.Volume) null else ShadeSheet.Volume },
+                )
+            }
+        }
     }
 }
 
 @Composable
 internal fun Sliders(model: ShadeModel, actions: ShadeActions) {
     val look = LocalShadeLook.current
-    if (model.slidersSideBySide) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(look.gap)) {
-            BrightnessSlider(model, actions, Modifier.weight(1f))
-            VolumeSlider(model, actions, Modifier.weight(1f))
-        }
-    } else {
-        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(look.gap)) {
-            BrightnessSlider(model, actions)
-            VolumeSlider(model, actions)
+    val kinds = model.tune.sliders
+    val sound = kinds.firstOrNull { it != SliderKind.Brightness }
+    Column(verticalArrangement = Arrangement.spacedBy(look.gap)) {
+        kinds.chunked(if (model.slidersSideBySide) 2 else 1).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(look.gap)) {
+                row.forEach { OneSlider(it, model, actions, first = it == sound, Modifier.weight(1f)) }
+            }
         }
     }
 }

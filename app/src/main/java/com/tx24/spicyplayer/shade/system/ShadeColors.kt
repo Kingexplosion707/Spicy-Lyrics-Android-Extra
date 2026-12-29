@@ -6,12 +6,23 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsLayoutCalculator
+import com.tx24.spicyplayer.shade.HeaderBit
+import com.tx24.spicyplayer.shade.PlayerBit
+import com.tx24.spicyplayer.shade.NoteBit
+import com.tx24.spicyplayer.shade.HiddenBits
+import com.tx24.spicyplayer.shade.LookTune
 import com.tx24.spicyplayer.shade.ShadeAccent
+import com.tx24.spicyplayer.shade.ShadeFont
 import com.tx24.spicyplayer.shade.ShadeStyle
 import com.tx24.spicyplayer.shade.ShadeTheme
+import com.tx24.spicyplayer.shade.ShadeTune
+import com.tx24.spicyplayer.shade.SliderKind
 import com.tx24.spicyplayer.shade.ui.ShadeLook
 import com.tx24.spicyplayer.shade.ui.WallpaperColors
 import com.tx24.spicyplayer.shade.ui.shadeLook
+import com.tx24.spicyplayer.shade.ui.tuned
 import com.tx24.spicyplayer.ui.background.CoverColors
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import com.tx24.spicyplayer.ui.settings.parseHexColor
@@ -35,8 +46,34 @@ internal object ShadeColors {
             else -> phone
         }
         val wallpaper = if (style == ShadeStyle.MaterialYou && source == ShadeAccent.Wallpaper && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) wallpaper(context, dark) else null
-        return shadeLook(style, dark, accent, wallpaper, round = settings.shadeRound / 100f, clear = settings.shadeClear / 100f)
+        return shadeLook(style, dark, accent, wallpaper, round = settings.shadeRound / 100f, clear = settings.shadeClear / 100f).tuned(tune(settings), accent, font(settings.shadeFont))
     }
+
+    private fun tune(s: AppSettings) = LookTune(
+        dim = s.shadeDim, tint = s.shadeTint, edge = s.shadeEdge, bend = s.shadeBend, glow = s.shadeGlow, gap = s.shadeGap,
+        round = s.shadeRound, shape = s.shadeTileShape, on = s.shadeTileColour, text = s.shadeText, weight = s.shadeWeight,
+    )
+
+    private fun font(font: ShadeFont): FontFamily? = when (font) {
+        ShadeFont.Phone -> null
+        ShadeFont.App -> LyricsLayoutCalculator.spicyFontFamily
+        ShadeFont.Serif -> FontFamily.Serif
+        ShadeFont.Mono -> FontFamily.Monospace
+    }
+
+    /** The finer choices about what shows and where. */
+    fun layout(s: AppSettings) = ShadeTune(
+        clockSize = s.shadeClockSize, clockWeight = s.shadeClockWeight, clockCentre = s.shadeClockCentre, line = s.shadeLine.trim(),
+        headerHidden = HiddenBits.parse(s.shadeHeaderHidden, HeaderBit.entries),
+        tileHeight = s.shadeTileHeight, tileIcon = s.shadeTileIcon, tileRows = s.shadeTileRows, tileDetail = s.shadeTileDetail,
+        sliders = SliderKind.parse(s.shadeSliders), sliderHeight = s.shadeSliderHeight, sliderPercent = s.shadeSliderPercent,
+        side = s.shadeSide, drop = s.shadeDrop, wide = s.shadeWide, swapped = s.shadeSwapped, foot = s.shadeFoot, closeOnTap = s.shadeCloseTap,
+        canvasDim = s.shadeCanvasDim, cover = s.shadeCover, coverSize = s.shadeCoverSize, coverOpensLyrics = s.shadeCoverLyrics, seek = s.shadeSeek,
+        playerHidden = HiddenBits.parse(s.shadePlayerHidden, PlayerBit.entries), playerBack = s.shadePlayerBack, lyrics = s.shadeLyrics, stageHeight = s.shadeStageHeight,
+        density = s.shadeNoteDensity, noteLines = s.shadeNoteLines, noteIcon = s.shadeNoteIcon, noteTint = s.shadeNoteTint,
+        noteHidden = HiddenBits.parse(s.shadeNoteHidden, NoteBit.entries), quiet = s.shadeQuietNotes, swipeLeft = s.shadeSwipeLeft, swipeRight = s.shadeSwipeRight,
+        private = s.shadePrivate, openOut = s.shadeOpenOut,
+    )
 
     /** The tones Android's own shade uses. */
     @RequiresApi(Build.VERSION_CODES.S)

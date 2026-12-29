@@ -201,9 +201,14 @@ internal enum class SettingsPage(
     StatusBarLyrics("Status bar lyrics", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
+    ShadeLooks("Ready-made looks", parent = Shade),
     ShadeLook("Look", parent = Shade),
     ShadeLayout("Layout", parent = Shade),
-    ShadeNotes("Notifications and gestures", parent = Shade),
+    ShadeTop("Top row", parent = Shade),
+    ShadeTiles("Tiles and sliders", parent = Shade),
+    ShadePlayer("Music player", parent = Shade),
+    ShadeNotes("Notifications", parent = Shade),
+    ShadeGestures("Opening and gestures", parent = Shade),
     Stats("Listening stats"),
     SavedLines("Saved lines"),
     Advanced("Advanced"),
@@ -593,9 +598,14 @@ private fun PageContent(
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
         SettingsPage.Shade -> ShadeContent(settings)
+        SettingsPage.ShadeLooks -> ShadeLooksContent(settings)
         SettingsPage.ShadeLook -> ShadeLookContent(settings)
         SettingsPage.ShadeLayout -> ShadeLayoutContent(settings)
+        SettingsPage.ShadeTop -> ShadeTopContent(settings)
+        SettingsPage.ShadeTiles -> ShadeTilesContent(settings)
+        SettingsPage.ShadePlayer -> ShadePlayerContent(settings)
         SettingsPage.ShadeNotes -> ShadeNotesContent(settings)
+        SettingsPage.ShadeGestures -> ShadeGesturesContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
         SettingsPage.SavedLines -> SavedLinesContent()
         SettingsPage.Advanced -> AdvancedContent(state, viewModel, updater, settings)
@@ -697,10 +707,15 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
         SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 15)
-        SettingsPage.Shade -> SettingsSkeleton(rows = 9)
-        SettingsPage.ShadeLook -> SettingsSkeleton(rows = 7)
-        SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 11)
-        SettingsPage.ShadeNotes -> SettingsSkeleton(rows = 8)
+        SettingsPage.Shade -> SettingsSkeleton(rows = 15)
+        SettingsPage.ShadeLooks -> SettingsSkeleton(rows = 13)
+        SettingsPage.ShadeLook -> SettingsSkeleton(rows = 15)
+        SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 12)
+        SettingsPage.ShadeTop -> SettingsSkeleton(rows = 9)
+        SettingsPage.ShadeTiles -> SettingsSkeleton(rows = 14)
+        SettingsPage.ShadePlayer -> SettingsSkeleton(rows = 13)
+        SettingsPage.ShadeNotes -> SettingsSkeleton(rows = 15)
+        SettingsPage.ShadeGestures -> SettingsSkeleton(rows = 12)
         SettingsPage.Stats -> SettingsSkeleton(rows = 8)
         SettingsPage.SavedLines -> SettingsSkeleton(rows = 5)
         SettingsPage.Advanced -> SettingsSkeleton(rows = 10)

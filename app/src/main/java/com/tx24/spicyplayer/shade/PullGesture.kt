@@ -10,8 +10,8 @@ import kotlin.math.abs
 class PullGesture(
     /** How far a finger moves before it means something, px. */
     private val slop: Float,
-    /** How far down opens it all the way, px. */
-    private val travel: Float,
+    /** How far down opens it all the way, px; asked again for every touch. */
+    private val travelNow: () -> Float,
     /** Faster than this (px a second) a flick decides whatever the distance. */
     private val flick: Float,
 ) {
@@ -21,12 +21,14 @@ class PullGesture(
         private set
     private var startX = 0f
     private var startY = 0f
+    private var travel = 1f
     private val heading = Heading(slop)
 
     fun down(x: Float, y: Float) {
         kind = Kind.Waiting
         startX = x
         startY = y
+        travel = travelNow().coerceAtLeast(1f)
         heading.start(y)
     }
 

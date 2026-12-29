@@ -563,6 +563,95 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shadeBarDouble by enum("shadeBarDouble", com.tx24.spicyplayer.shade.BarTap.Off)
     var shadeBarHold by enum("shadeBarHold", com.tx24.spicyplayer.shade.BarTap.Off)
     var shadeHaptics by boolean("shadeHaptics", true)
+
+    // The control centre's finer choices, each as designed by default ([com.tx24.spicyplayer.shade.ShadeTune]).
+    var shadeBlur by int("shadeBlur", 100, 0..250)
+    var shadeDim by int("shadeDim", 100, 0..200)
+    var shadeTint by int("shadeTint", 0, 0..100)
+    var shadeEdge by int("shadeEdge", 100, 0..200)
+    var shadeBend by int("shadeBend", 100, 0..200)
+    var shadeGlow by enum("shadeGlow", com.tx24.spicyplayer.shade.ShadeGlow.Auto)
+    var shadeGap by int("shadeGap", 100, 40..200)
+    var shadeFont by enum("shadeFont", com.tx24.spicyplayer.shade.ShadeFont.Phone)
+    var shadeText by int("shadeText", 100, 85..130)
+    var shadeWeight by enum("shadeWeight", com.tx24.spicyplayer.shade.ShadeWeight.Normal)
+    var shadeClockSize by int("shadeClockSize", 100, 50..160)
+    var shadeClockWeight by enum("shadeClockWeight", com.tx24.spicyplayer.shade.ClockWeight.Auto)
+    var shadeClockHours by enum("shadeClockHours", com.tx24.spicyplayer.shade.ClockHours.Phone)
+    var shadeClockCentre by boolean("shadeClockCentre", false)
+    var shadeSeconds by boolean("shadeSeconds", false)
+    var shadeLine by string("shadeLine", "")
+    /** What's left out of the top row, the player and the notifications ([com.tx24.spicyplayer.shade.HiddenBits]). */
+    var shadeHeaderHidden by string("shadeHeaderHidden", "")
+    var shadePlayerHidden by string("shadePlayerHidden", "")
+    var shadeNoteHidden by string("shadeNoteHidden", "")
+    var shadeTileHeight by int("shadeTileHeight", 72, 52..104)
+    var shadeTileIcon by int("shadeTileIcon", 100, 70..140)
+    /** Rows of tiles shown at first; 0 is all of them. */
+    var shadeTileRows by int("shadeTileRows", 0, 0..6)
+    var shadeTileDetail by boolean("shadeTileDetail", true)
+    var shadeTileShape by enum("shadeTileShape", com.tx24.spicyplayer.shade.TileShape.Auto)
+    var shadeTileColour by enum("shadeTileColour", com.tx24.spicyplayer.shade.TileColour.Auto)
+    /** The sliders shown ([com.tx24.spicyplayer.shade.SliderKind.parse]). */
+    var shadeSliders by string("shadeSliders", "")
+    var shadeSliderHeight by int("shadeSliderHeight", 56, 36..80)
+    var shadeSliderPercent by boolean("shadeSliderPercent", false)
+    var shadeSide by int("shadeSide", 14, 0..60)
+    var shadeDrop by int("shadeDrop", 0, 0..260)
+    var shadeWide by boolean("shadeWide", true)
+    var shadeSwapped by boolean("shadeSwapped", false)
+    var shadeFoot by boolean("shadeFoot", true)
+    var shadeCanvasDim by int("shadeCanvasDim", 100, 0..150)
+    var shadeCover by enum("shadeCover", com.tx24.spicyplayer.shade.CoverShape.Rounded)
+    var shadeCoverSize by int("shadeCoverSize", 100, 70..150)
+    var shadeCoverMoves by boolean("shadeCoverMoves", true)
+    var shadeCoverLyrics by boolean("shadeCoverLyrics", false)
+    var shadeSeek by enum("shadeSeek", com.tx24.spicyplayer.shade.SeekStyle.Wave)
+    var shadePlayerBack by enum("shadePlayerBack", com.tx24.spicyplayer.shade.PlayerBack.Card)
+    var shadeLyrics by int("shadeLyrics", 100, 70..150)
+    var shadeStageHeight by int("shadeStageHeight", 412, 320..600)
+    var shadePaused by boolean("shadePaused", true)
+    var shadeNoteDensity by enum("shadeNoteDensity", com.tx24.spicyplayer.shade.NoteDensity.Normal)
+    var shadeNoteLines by int("shadeNoteLines", 2, 1..6)
+    var shadeNoteIcon by int("shadeNoteIcon", 100, 60..140)
+    var shadeNoteTint by boolean("shadeNoteTint", false)
+    var shadeQuietNotes by enum("shadeQuietNotes", com.tx24.spicyplayer.shade.QuietNotes.Shown)
+    var shadeSwipeLeft by enum("shadeSwipeLeft", com.tx24.spicyplayer.shade.NoteSwipe.Clear)
+    var shadeSwipeRight by enum("shadeSwipeRight", com.tx24.spicyplayer.shade.NoteSwipe.Clear)
+    var shadePrivate by boolean("shadePrivate", false)
+    var shadeOpenOut by boolean("shadeOpenOut", false)
+    var shadeSpeed by int("shadeSpeed", 100, 50..200)
+    var shadeBounce by int("shadeBounce", 100, 0..200)
+    /** How far a finger pulls to open it all the way, against the usual. */
+    var shadePull by int("shadePull", 100, 60..160)
+    var shadeHapticStrength by enum("shadeHapticStrength", com.tx24.spicyplayer.shade.HapticStrength.Normal)
+    var shadeCloseTap by boolean("shadeCloseTap", true)
+    var shadeCloseTile by boolean("shadeCloseTile", false)
+    /** Seconds without a touch before it closes by itself; 0 never. */
+    var shadeAutoClose by int("shadeAutoClose", 0, 0..60)
+    var shadeBarSwipeSpeed by int("shadeBarSwipeSpeed", 100, 40..200)
+    /** Whole looks kept by the user ([com.tx24.spicyplayer.shade.ShadeLooks.encode]). */
+    var shadeSaved1 by string("shadeSaved1", "")
+    var shadeSaved2 by string("shadeSaved2", "")
+    var shadeSaved3 by string("shadeSaved3", "")
+
+    /** Every choice about the control centre that has been made, by key, as [com.tx24.spicyplayer.shade.ShadeLooks] keeps them. */
+    fun shadeChoices(): Map<String, Any> = prefs.all.filterKeys(com.tx24.spicyplayer.shade.ShadeLooks::belongs).mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
+
+    /** Puts [choices] in place of the ones stored under the keys [replacing] says yes to; one of the wrong type is left out. */
+    fun applyShade(choices: Map<String, Any>, replacing: (String) -> Boolean = com.tx24.spicyplayer.shade.ShadeLooks::belongs) {
+        val edit = prefs.edit()
+        prefs.all.keys.filter { com.tx24.spicyplayer.shade.ShadeLooks.belongs(it) && replacing(it) }.forEach(edit::remove)
+        choices.forEach { (key, value) ->
+            if (com.tx24.spicyplayer.shade.ShadeLooks.belongs(key) && types[key] == value::class) when (value) {
+                is Boolean -> edit.putBoolean(key, value)
+                is Int -> edit.putInt(key, value)
+                is String -> edit.putString(key, value)
+            }
+        }
+        edit.apply()
+        reload()
+    }
     internal var overlayColor by enum("overlayColor", com.tx24.spicyplayer.overlay.OverlayColor.White)
     var overlayGlow by boolean("overlayGlow", true)
     var overlayGlowStrength by int("overlayGlowStrength", 100, 50..300)
