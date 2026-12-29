@@ -36,6 +36,8 @@ import androidx.core.graphics.drawable.toBitmap
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.aod.AlwaysOnService
 import com.tx24.spicyplayer.edge.EdgeEverywhere
+import com.tx24.spicyplayer.nearby.NearbyService
+import com.tx24.spicyplayer.nearby.NearbyStartActivity
 import com.tx24.spicyplayer.haptics.BackgroundHapticsService
 import com.tx24.spicyplayer.overlay.LyricsOverlayService
 import com.tx24.spicyplayer.overlay.StatusBarClock
@@ -260,6 +262,7 @@ internal class TileBoard(
         TileId.MusicHaptics -> TileFace(prefs.getBoolean("musicHaptics", false))
         TileId.Romanize -> TileFace(prefs.getBoolean("romanize", false))
         TileId.EdgeLight -> TileFace(prefs.getBoolean(EdgeEverywhere.PREF, false))
+        TileId.Nearby -> TileFace(NearbyService.status.value.on, missing = !NearbyService.available)
         TileId.SleepTimer -> SleepTimerService.state.value.let { TileFace(it != null, detail = it?.let { t -> if (t.endOfSong) "End of song" else "${t.minutesLeft()} min left" }) }
         TileId.Flashlight -> TileFace(torchOn, missing = torchCamera == null)
         TileId.BatterySaver -> TileFace(service.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true)
@@ -339,6 +342,8 @@ internal class TileBoard(
             TileId.MusicHaptics -> feature(id, "musicHaptics", on) { BackgroundHapticsService.sync(service) }
             TileId.Romanize -> feature(id, "romanize", on) { true }
             TileId.EdgeLight -> feature(id, EdgeEverywhere.PREF, on, overlays = true) { EdgeEverywhere.sync(service); true }
+            // Android lets an app listen only from in front, so it opens the lyrics as it starts.
+            TileId.Nearby -> if (on) open(NearbyStartActivity.intent(service, showLyrics = true)) else { NearbyService.stop(service); expect(id, false) }
             TileId.OpenLyrics -> open(Intent(service, LyricsActivity::class.java))
 
             TileId.Cast -> open(Intent(Settings.ACTION_CAST_SETTINGS), Intent("android.settings.WIFI_DISPLAY_SETTINGS"))
@@ -386,7 +391,7 @@ internal class TileBoard(
             TileId.KeepAwake -> model.sheet = ShadeSheet.KeepAwake
             TileId.SleepTimer -> model.sheet = ShadeSheet.SleepTimer
             TileId.Flashlight -> if (flashlightLevels() > 1) { if (!torchOn) flashlight(true); model.sheet = ShadeSheet.Flashlight } else flashlight(!torchOn)
-            TileId.LyricsOverlay, TileId.LyricsAod, TileId.MotionLyrics, TileId.MusicHaptics, TileId.Romanize, TileId.EdgeLight -> open(Intent(service, LyricsActivity::class.java))
+            TileId.LyricsOverlay, TileId.LyricsAod, TileId.MotionLyrics, TileId.MusicHaptics, TileId.Romanize, TileId.EdgeLight, TileId.Nearby -> open(Intent(service, LyricsActivity::class.java))
             else -> tap(place)
         }
     }

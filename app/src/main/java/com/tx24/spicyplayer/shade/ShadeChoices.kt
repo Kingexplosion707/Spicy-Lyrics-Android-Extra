@@ -30,7 +30,14 @@ enum class ShadeLayout(val label: String, val description: String) {
 }
 
 /** How the panel arrives as it's pulled. */
-enum class ShadeMotion(val label: String) { Cascade("Cascade"), Slide("Slide"), Bloom("Bloom"), Fade("Fade") }
+enum class ShadeMotion(val label: String, val description: String) {
+    Cascade("Cascade", "Each card drops in just after the one above it."),
+    Slide("Slide", "The whole panel slides down with your finger."),
+    Bloom("Bloom", "It grows from where your finger started."),
+    Zoom("Zoom", "It comes forward out of the screen."),
+    Rise("Rise", "It floats up into place."),
+    Fade("Fade", "It fades in where it is."),
+}
 
 /** How much of the player shows before it's opened out. */
 enum class PlayerSize(val label: String, val description: String) {
@@ -54,7 +61,87 @@ enum class BarSwipe(val label: String) { Off("Nothing"), Brightness("Brightness"
 
 /** What a double tap or a hold on the status bar does. */
 enum class BarTap(val label: String) {
-    Off("Nothing"), Lock("Lock the phone"), Lyrics("Open the lyrics"), PlayPause("Play or pause"), Flashlight("Flashlight"), Screenshot("Screenshot")
+    Off("Nothing"), Lock("Lock the phone"), Lyrics("Open the lyrics"), PlayPause("Play or pause"), NextSong("Next song"), Flashlight("Flashlight"),
+    Screenshot("Screenshot"), Mute("Mute the music"), ControlCentre("Open the control centre"), PhonePanel("Open the phone's own panel"), PowerMenu("Power menu")
+}
+
+/** A soft light under what's switched on. */
+enum class ShadeGlow(val label: String, val strength: Float) { Auto("By style", 1f), Off("Off", 0f), Soft("Soft", 0.7f), Strong("Strong", 1.8f) }
+
+/** The panel's letters. */
+enum class ShadeFont(val label: String) { Phone("The phone's"), App("Spicy Lyrics'"), Serif("Serif"), Mono("Typewriter") }
+
+enum class ShadeWeight(val label: String, val shift: Int) { Light("Lighter", -100), Normal("Normal", 0), Bold("Bolder", 150) }
+
+/** A tile's corners, and the sliders' with them. */
+enum class TileShape(val label: String) { Auto("By style"), Round("Round"), Soft("Soft"), Square("Square") }
+
+/** What a tile that's switched on is coloured with. */
+enum class TileColour(val label: String, val description: String) {
+    Auto("By style", "As the style has it."),
+    Accent("Accent", "The accent colour, on the sliders too."),
+    Kinds("A colour for each kind", "Connections blue, sound pink, screen amber, music violet and so on."),
+    Plain("Black and white", "White in the dark, black in the light."),
+}
+
+enum class ClockWeight(val label: String) { Auto("By size"), Thin("Thin"), Regular("Regular"), Bold("Bold") }
+enum class ClockHours(val label: String) { Phone("Like the phone"), H12("12 hours"), H24("24 hours") }
+
+/** What the top row can show. */
+enum class HeaderBit(val label: String) {
+    Weather("Weather"), Date("Date"), Alarm("Next alarm"), Battery("Battery"), TimeLeft("Battery time left"), Edit("Edit button"), Settings("Phone settings button"), Power("Power button")
+}
+
+/** The sliders to choose from; [stream] is the sound's `AudioManager.STREAM_*`. */
+enum class SliderKind(val label: String, val stream: Int = -1) {
+    Brightness("Brightness"), Media("Media volume", 3), Ring("Ring volume", 2), Notifications("Notification volume", 5), Alarm("Alarm volume", 4), Call("Call volume", 0);
+
+    companion object {
+        val Default = listOf(Brightness, Media)
+        const val NONE = "-"
+
+        /** Names joined by commas; nothing stored is [Default], [NONE] is none at all. */
+        fun parse(stored: String): List<SliderKind> =
+            if (stored.isBlank()) Default else stored.split(',').mapNotNull { name -> entries.firstOrNull { it.name == name } }.distinct().sorted()
+
+        fun store(kinds: Collection<SliderKind>): String = if (kinds.isEmpty()) NONE else kinds.sorted().joinToString(",") { it.name }
+    }
+}
+
+enum class CoverShape(val label: String) { Rounded("Rounded"), Square("Square"), Record("Round, turning like a record") }
+enum class SeekStyle(val label: String) { Wave("Wave"), Line("Line"), Bar("Thick bar") }
+enum class PlayerBack(val label: String, val description: String) {
+    Card("Like the other cards", "The style's own card."),
+    Song("The song's colours", "A wash of the cover's colour."),
+}
+
+/** What the music player can show. */
+enum class PlayerBit(val label: String) {
+    Cover("Cover"), Queue("Up next button"), Output("Where the sound plays"), Extras("Like and shuffle"), Seek("Seek bar"), Times("Times beside it")
+}
+
+enum class NoteDensity(val label: String, val pad: Int) { Compact("Compact", 6), Normal("Normal", 11), Roomy("Roomy", 16) }
+
+/** What notifications can show. */
+enum class NoteBit(val label: String) {
+    Chips("Buttons for each kind"), Titles("Headings"), App("App and time"), Pictures("Pictures"), Replies("Reply button"), Codes("Copy code button"), ClearAll("Clear all")
+}
+
+enum class QuietNotes(val label: String, val description: String) {
+    Shown("Shown", "At the end of the list."),
+    Folded("Folded", "One line at the end; tap it to see them."),
+    Hidden("Hidden", "Left out here. They stay in the phone's own panel."),
+}
+
+/** What swiping a notification away does. */
+enum class NoteSwipe(val label: String) { Clear("Clear it"), Snooze("Snooze it for an hour"), Nothing("Nothing") }
+
+enum class HapticStrength(val label: String) { Light("Light"), Normal("Normal"), Strong("Strong") }
+
+/** Things that can be left out, stored by name: what isn't stored shows, so a new one does too. */
+object HiddenBits {
+    fun <E : Enum<E>> parse(stored: String, all: List<E>): Set<E> = stored.split(',').mapNotNull { name -> all.firstOrNull { it.name == name.trim() } }.toSet()
+    fun <E : Enum<E>> store(hidden: Collection<E>): String = hidden.sorted().joinToString(",") { it.name }
 }
 
 /** Stores the parts' order and which are hidden: names joined by commas, a hidden one after a `-`. */

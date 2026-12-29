@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,48 +28,77 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.ClockWeight
+import com.tx24.spicyplayer.shade.HeaderBit
 
 /** Clock, date, weather, the next alarm and the battery, with the panel's own buttons. */
 @Composable
 internal fun ShadeHeader(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
-    val face = model.header
-    val look = LocalShadeLook.current
-    Row(modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.Bottom) {
-        Column(Modifier.weight(1f)) {
-            Words(
-                face.time, Modifier.pressable("Open the clock", shrink = 0.97f, onTap = actions::openClock),
-                size = if (model.bigClock) 46.sp else 26.sp, weight = if (model.bigClock) FontWeight.Light else FontWeight.Medium,
-                lineHeight = if (model.bigClock) 50.sp else 30.sp,
-            )
-            face.weather?.let { Words(it, size = 13.5.sp, color = look.inkSoft) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Words(face.date, Modifier.pressable("Open the calendar", shrink = 0.97f, onTap = actions::openCalendar), size = 14.sp, color = look.inkSoft)
-                face.alarm?.let {
-                    Row(Modifier.pressable("Next alarm $it", onTap = actions::openClock), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Alarm, null, tint = look.inkSoft, modifier = Modifier.size(14.dp))
-                        Gap(3.dp)
-                        Words(it, size = 13.sp, color = look.inkSoft)
-                    }
-                }
-            }
+    val tune = model.tune
+    if (tune.clockCentre) Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Clock(model, actions, Alignment.CenterHorizontally)
+        Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!model.editing && tune.shows(HeaderBit.Battery)) BatteryPill(model.header, tune.shows(HeaderBit.TimeLeft), actions)
+            Spacer(Modifier.weight(1f))
+            HeaderButtons(model, actions)
         }
+    } else Row(modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.Bottom) {
+        Clock(model, actions, Alignment.Start, Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (!model.editing) BatteryPill(face, actions)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (model.editing) {
-                    Pill("Done", on = true, icon = Icons.Rounded.Check) { actions.haptic(ShadeHaptic.Tap); model.editing = false }
-                } else {
-                    RoundButton(Icons.Rounded.Edit, "Edit the tiles", size = 38.dp, glyph = 18.dp) { actions.haptic(ShadeHaptic.Tap); model.page = ShadePage.Controls; model.editing = true }
-                    RoundButton(Icons.Rounded.Settings, "Phone settings", size = 38.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); actions.openSettings() }
-                    RoundButton(Icons.Rounded.PowerSettingsNew, "Power", size = 38.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); model.sheet = ShadeSheet.Power }
-                }
-            }
+            if (!model.editing && tune.shows(HeaderBit.Battery)) BatteryPill(model.header, tune.shows(HeaderBit.TimeLeft), actions)
+            HeaderButtons(model, actions)
         }
     }
 }
 
 @Composable
-private fun BatteryPill(face: HeaderFace, actions: ShadeActions) {
+private fun Clock(model: ShadeModel, actions: ShadeActions, side: Alignment.Horizontal, modifier: Modifier = Modifier) {
+    val face = model.header
+    val look = LocalShadeLook.current
+    val tune = model.tune
+    val big = tune.clockSize / 100f
+    val weight = when (tune.clockWeight) {
+        ClockWeight.Auto -> if (model.bigClock) FontWeight.Light else FontWeight.Medium
+        ClockWeight.Thin -> FontWeight.Thin
+        ClockWeight.Regular -> FontWeight.Normal
+        ClockWeight.Bold -> FontWeight.Bold
+    }
+    Column(modifier, horizontalAlignment = side) {
+        Words(
+            face.time, Modifier.pressable("Open the clock", shrink = 0.97f, onTap = actions::openClock),
+            size = (if (model.bigClock) 46.sp else 26.sp) * big, weight = weight, lineHeight = (if (model.bigClock) 50.sp else 30.sp) * big,
+        )
+        if (tune.shows(HeaderBit.Weather)) face.weather?.let { Words(it, size = 13.5.sp, color = look.inkSoft) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (tune.shows(HeaderBit.Date)) Words(face.date, Modifier.pressable("Open the calendar", shrink = 0.97f, onTap = actions::openCalendar), size = 14.sp, color = look.inkSoft)
+            if (tune.shows(HeaderBit.Alarm)) face.alarm?.let {
+                Row(Modifier.pressable("Next alarm $it", onTap = actions::openClock), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Alarm, null, tint = look.inkSoft, modifier = Modifier.size(14.dp))
+                    Gap(3.dp)
+                    Words(it, size = 13.sp, color = look.inkSoft)
+                }
+            }
+        }
+        if (tune.line.isNotBlank()) Words(tune.line, size = 13.5.sp, color = look.inkSoft, lines = 2, centre = tune.clockCentre)
+    }
+}
+
+@Composable
+private fun HeaderButtons(model: ShadeModel, actions: ShadeActions) {
+    val tune = model.tune
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (model.editing) {
+            Pill("Done", on = true, icon = Icons.Rounded.Check) { actions.haptic(ShadeHaptic.Tap); model.editing = false }
+        } else {
+            if (tune.shows(HeaderBit.Edit)) RoundButton(Icons.Rounded.Edit, "Edit the tiles", size = 38.dp, glyph = 18.dp) { actions.haptic(ShadeHaptic.Tap); model.page = ShadePage.Controls; model.editing = true }
+            if (tune.shows(HeaderBit.Settings)) RoundButton(Icons.Rounded.Settings, "Phone settings", size = 38.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); actions.openSettings() }
+            if (tune.shows(HeaderBit.Power)) RoundButton(Icons.Rounded.PowerSettingsNew, "Power", size = 38.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); model.sheet = ShadeSheet.Power }
+        }
+    }
+}
+
+@Composable
+private fun BatteryPill(face: HeaderFace, note: Boolean, actions: ShadeActions) {
     val look = LocalShadeLook.current
     val fill = when {
         face.charging -> Color(0xFF3DDC84)
@@ -79,7 +109,7 @@ private fun BatteryPill(face: HeaderFace, actions: ShadeActions) {
         Modifier.pressable("Battery ${face.battery} percent", onTap = actions::openBattery).height(20.dp).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        face.batteryNote?.let { Words(it, size = 12.sp, color = look.inkSoft); Gap(8.dp) }
+        face.batteryNote?.takeIf { note }?.let { Words(it, size = 12.sp, color = look.inkSoft); Gap(8.dp) }
         Words("${face.battery}%", size = 13.sp, weight = FontWeight.SemiBold)
         Gap(6.dp)
         Box(
