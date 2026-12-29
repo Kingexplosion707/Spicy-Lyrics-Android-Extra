@@ -9,11 +9,11 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.tx24.spicyplayer.edge.EdgeSource
 import com.tx24.spicyplayer.edge.LaptopSound
 import com.tx24.spicyplayer.edge.LaptopTalk.Pairing
@@ -47,9 +47,9 @@ internal fun EdgeSourceRows(settings: AppSettings) {
     val context = LocalContext.current
     val here = remember { Any() }
     // Looks for the laptop while this page is open, so it can say how it's doing.
-    DisposableEffect(Unit) {
+    LifecycleStartEffect(Unit) {
         LaptopSound.hold(context, here, true)
-        onDispose {
+        onStopOrDispose {
             LaptopSound.stopPairing()
             LaptopSound.hold(context, here, false)
         }
@@ -118,7 +118,7 @@ private fun PairingRow(pairing: Pairing, first: Boolean) {
 private fun statusText(status: LaptopSound.Status, source: EdgeSource): String {
     val what = if (source == EdgeSource.Spotifast) "Spotifast" else "The laptop"
     return when (status) {
-        LaptopSound.Status.Off, LaptopSound.Status.Searching -> "Not found: it's off, on another network, or Orbit Hub isn't running."
+        LaptopSound.Status.Off, LaptopSound.Status.Searching -> "Looking for it. If that lasts, it's off, on another network, or Orbit Hub isn't running."
         LaptopSound.Status.NotPaired -> "Not paired yet."
         LaptopSound.Status.NoNetwork -> "This phone isn't on Wi-Fi."
         is LaptopSound.Status.Connected -> "Connected to ${status.laptop}. " + when (status.state) {
