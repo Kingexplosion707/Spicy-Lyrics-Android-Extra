@@ -1,0 +1,30 @@
+[00:34:50] == Shizuku not running
+[00:35:00] == running, not allowed
+[00:35:15] hotspot now 5, panel ours_closed
+[00:35:17] face [Hotspot=ON  open=true]
+[00:35:22] hotspot off again 4
+[00:35:22] == sound
+[00:35:28] sound 1 zen 0 Sound=off Vibrate open=true
+[00:35:34] sound 1 zen 1 Sound=off Silent open=true
+[00:35:40] sound 2 zen 0 Sound=ON Ring open=true
+[00:35:46] sound 1 zen 0 Sound=off Vibrate open=true
+[00:35:50] timeout 15000 ScreenTimeout=off 15 s open=true
+[00:35:50] == switched somewhere else while it's open
+[00:36:02] Internet [Internet=ON Connected open=true] -> [Internet=off Off open=true] -> [Internet=ON AndroidWifi open=true]
+[00:36:11] DoNotDisturb [DoNotDisturb=off  open=true] -> [DoNotDisturb=ON  open=true] -> [DoNotDisturb=off  open=true]
+[00:36:20] NightLight [NightLight=off  open=true] -> [NightLight=ON  open=true] -> [NightLight=off  open=true]
+[00:36:28] Location [Location=ON  open=true] -> [Location=off  open=true] -> [Location=ON  open=true]
+[00:36:37] DataSaver [DataSaver=off  open=true] -> [DataSaver=ON  open=true] -> [DataSaver=off  open=true]
+[00:36:46] BatterySaver [BatterySaver=off  open=true] -> [BatterySaver=ON  open=true] -> [BatterySaver=off  open=true]
+[00:36:55] Airplane [Airplane=off  open=true] -> [Airplane=ON  open=true] -> [Airplane=off  open=true]
+[00:37:04] LiveCaption [LiveCaption=off  open=true] -> [LiveCaption=ON  open=true] -> [LiveCaption=off  open=true]
+[00:37:12] ExtraDim [ExtraDim=off  open=true] -> [ExtraDim=ON  open=true] -> [ExtraDim=off  open=true]
+[00:37:21] OneHanded [OneHanded=off  open=true] -> [OneHanded=ON  open=true] -> [OneHanded=off  open=true]
+[00:37:33] Hotspot [Hotspot=off  open=true] -> [Hotspot=ON  open=true] -> [Hotspot=off  open=true]
+[00:37:33] == another app's tile
+[00:37:33] == without the helper
+[00:38:06] Hotspot: 8 [Hotspot=off  open=true] -> 12 [Hotspot=ON  open=true] -> 11 [Hotspot=off  open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:38:21] Airplane: 0 [Airplane=off  open=true] -> 1 [Airplane=ON  open=true] -> 0 [Airplane=off  open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:38:38] Internet: 1 [Internet=ON AndroidWifi open=true] -> 0 [Internet=off Off open=true] -> 1 [Internet=ON AndroidWifi open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:38:38] == battery saver while charging
+[00:38:54] Bluetooth [Bluetooth=ON  open=true] -> [Bluetooth=off  open=true] -> [Bluetooth=ON  open=true]

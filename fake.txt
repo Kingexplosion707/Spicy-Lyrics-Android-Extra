@@ -1,0 +1,121 @@
+sent: Bundle[EMPTY_PARCEL]
+asked
+helper wanted true
+sent: Bundle[EMPTY_PARCEL]
+helper wanted false
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process sh -c CLASSPATH='/data/app/~~TbRKRCBQDmOu4MjH9PzlSg==/com.behnoud.spicylyrics.debug-k5dSLc00Cg-dsYVftYokDw==/base.apk' exec app_process /system/bin --nice-name=
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process sh -c CLASSPATH='/data/app/~~TbRKRCBQDmOu4MjH9PzlSg==/com.behnoud.spicylyrics.debug-k5dSLc00Cg-dsYVftYokDw==/base.apk' exec app_process /system/bin --nice-name=
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process cmd connectivity airplane-mode enable
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process cmd connectivity airplane-mode disable
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process svc wifi disable
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process svc wifi enable
+process cmd wifi status
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process cmd wifi status
+process settings get secure reduce_bright_colors_activated
+process cmd wifi status
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process cmd wifi status
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process cmd wifi status
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process cmd power set-mode 1
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
+process settings get secure reduce_bright_colors_activated
+process settings get secure one_handed_mode_enabled
