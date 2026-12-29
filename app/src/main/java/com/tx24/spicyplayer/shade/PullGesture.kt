@@ -21,11 +21,13 @@ class PullGesture(
         private set
     private var startX = 0f
     private var startY = 0f
+    private val heading = Heading(slop)
 
     fun down(x: Float, y: Float) {
         kind = Kind.Waiting
         startX = x
         startY = y
+        heading.start(y)
     }
 
     /** The finger moved to [x], [y]; [sideways] whether a sideways swipe does anything here. */
@@ -46,12 +48,16 @@ class PullGesture(
 
     /** How open the panel is with the finger at [y]: past fully open it gives a little ([RUBBER]). */
     fun progress(y: Float): Float {
+        heading.to(y)
         val raw = (y - startY - slop).coerceAtLeast(0f) / travel
         return if (raw <= 1f) raw else 1f + (raw - 1f) * RUBBER
     }
 
     /** Where along the screen's [width] the finger is, for a sideways swipe: 0 to 1. */
     fun across(x: Float, width: Float): Float = if (width <= 0f) 0f else (x / width).coerceIn(0f, 1f)
+
+    /** The speed it was let go at (down is positive), where the one reported is the finger's own way. */
+    fun speed(reported: Float): Float = heading.speed(reported)
 
     /** Let go at [progress] going [velocity] px a second (down is positive): whether it opens. */
     fun opens(progress: Float, velocity: Float): Boolean = when {

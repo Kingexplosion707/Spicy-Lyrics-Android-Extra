@@ -38,7 +38,7 @@ Modified by Behnoud.
 - Notifications sorted by kind, by app or by time, stacked by app and conversation, with replies, a button for login codes, progress, undo, snooze, apps kept on top or made quiet, and what was cleared lately.
 - The status bar itself can take a sideways swipe (brightness, volume, song), a double tap and a hold.
 - It stays off the lock screen, pinned apps, Emergency screens and the Oneiro blocker's cover. A crash takes it off the screen, and after two close together it stays off until it's switched on again. While it's closed it listens for windows opening and nothing else.
-- Fixed: a switch that had worked could be taken for one that failed, which opened Android's settings (the hotspot most often). A notification swiped away quickly could stay stuck half off the screen. With only the camera blocked, the microphone showed as blocked too. A bundle's header came up by itself after the last of its notifications was cleared.
+- Fixed: a switch that had worked could be taken for one that failed, which opened Android's settings (the hotspot most often). A notification swiped away quickly could stay stuck half off the screen. One swiped fast and braked at the end could spring back, and a pull like that could close instead of open (`Heading`). With only the camera blocked, the microphone showed as blocked too. A bundle's header came up by itself after the last of its notifications was cleared.
 
 ### Lyrics overlay (`overlay/`)
 - **Word effects** for the status bar lyrics (December 2026, `BarVoice`): the words of the line and of the backing vocals rise, swell, glow and fill as on the lyrics screen, moved by its animator and drawn by its renderer, in the style picked there (Spring or Bloom), with held words going letter by letter. Adjustable from 0 (only the fill, as before) to 200%. They rise about as many pixels as on the lyrics screen, with room kept over the line for it, and the bar rests once they're still.
@@ -162,6 +162,7 @@ Modified by Behnoud.
 
 ### Music Assistant (`musicassistant/`, `musicassistant/SpicyMusicAssistant.kt`)
 - The Music Assistant app inside Spicy: its library, search, players and queue, opened from a button among the lyrics screen's controls or Settings → Sources → Music Assistant. It starts only when first opened.
+- Fixed (December 2026): Android starting its media service by itself, before Music Assistant had been opened, crashed the whole app.
 - Its Spotify songs play through the Spotify account signed in here (`spotify/SpotifyPlayRoute.kt`, on by default): on this phone, straight in the Spotify app (started if needed) instead of streaming through the server; on another player, on the Spotify Connect device Music Assistant made for it, so Music Assistant still shows them playing. Anything else plays through Music Assistant as usual.
 
 ### Lyrics sources

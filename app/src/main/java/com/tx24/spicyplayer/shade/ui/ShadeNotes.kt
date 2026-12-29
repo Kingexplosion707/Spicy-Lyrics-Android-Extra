@@ -84,6 +84,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.Heading
 import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteAge
 import com.tx24.spicyplayer.shade.notes.NoteKind
@@ -193,7 +194,8 @@ private fun Hairline() {
  * step with the touch: nothing it did can arrive late and hold a card that has been let go.
  */
 @Stable
-internal class Swipe(private val scope: CoroutineScope) {
+internal class Swipe(private val scope: CoroutineScope, slop: Float) {
+    private val heading = Heading(slop)
     var x by mutableFloatStateOf(0f)
         private set
     var width = 1f
@@ -201,15 +203,24 @@ internal class Swipe(private val scope: CoroutineScope) {
     /** Let go past the point: on its way out, and no touch or change to the list stops it. */
     private var leaving = false
 
-    fun grab() { if (!leaving) motion?.cancel() }
+    fun grab() {
+        if (leaving) return
+        motion?.cancel()
+        heading.start(x)
+    }
 
-    fun by(px: Float) { if (!leaving) x += px }
+    fun by(px: Float) {
+        if (leaving) return
+        x += px
+        heading.to(x)
+    }
 
     fun past(): Boolean = abs(x) > width * PAST
 
-    /** [flick] is the speed that's enough by itself, px/s. */
-    fun letGo(velocity: Float, may: Boolean, flick: Float, onGone: () -> Unit) {
+    /** Let go with the speed that was [reported]; [flick] is the speed that's enough by itself, px/s. */
+    fun letGo(reported: Float, may: Boolean, flick: Float, onGone: () -> Unit) {
         if (leaving) return
+        val velocity = heading.speed(reported)
         val back = velocity * x < 0f && abs(velocity) > flick
         if (may && !back && (past() || abs(velocity) > flick && velocity * x > 0f)) leave(velocity, onGone)
         else move(0f, velocity.takeIf { may } ?: 0f, spring(dampingRatio = 0.78f, stiffness = 500f, visibilityThreshold = 0.5f))
@@ -245,7 +256,8 @@ internal class Swipe(private val scope: CoroutineScope) {
 @Composable
 private fun SwipeAway(enabled: Boolean, label: String, actions: ShadeActions, onGone: () -> Unit, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
-    val swipe = remember { Swipe(scope) }
+    val slop = with(LocalDensity.current) { 6.dp.toPx() }
+    val swipe = remember { Swipe(scope, slop) }
     val may by rememberUpdatedState(enabled)
     val gone by rememberUpdatedState(onGone)
     val flick = with(LocalDensity.current) { 420.dp.toPx() }
