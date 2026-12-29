@@ -45,7 +45,7 @@ class DemoReceiver : BroadcastReceiver() {
             "page" -> { com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value = com.tx24.spicyplayer.ui.settings.SettingsPage.valueOf(intent.getStringExtra("page")!!); app.startActivity(Intent(app, LyricsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
             "faces" -> runCatching {
                 val c = ShadeService::class.java.declaredFields.first { it.type.simpleName == "ShadeController" }.apply { isAccessible = true }.get(ShadeService.running) as com.tx24.spicyplayer.shade.system.ShadeController
-                c.model.tiles.forEach { p -> val f = c.model.faces[p.key]; Log.i("Face", "${p.key}=${if (f?.on == true) "ON" else "off"} ${f?.detail ?: ""} open=${c.isOpen}") }
+                c.model.tiles.forEach { p -> val f = c.model.faces[p.id]; Log.i("Face", "${p.id}=${if (f?.on == true) "ON" else "off"} ${f?.detail ?: ""} open=${c.isOpen}") }
             }.onFailure { Log.i("Face", "$it") }
             "nodes" -> nodes()
             "many" -> many(app, intent.getIntExtra("n", 6))
