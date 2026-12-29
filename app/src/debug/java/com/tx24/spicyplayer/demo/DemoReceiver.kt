@@ -48,6 +48,7 @@ class DemoReceiver : BroadcastReceiver() {
                 c.model.faces.toMap().forEach { (id, f) -> Log.i("Face", "$id=${if (f.on) "ON" else "off"} ${f.detail ?: ""} open=${c.isOpen}") }
             }.onFailure { Log.i("Face", "$it") }
             "nodes" -> nodes()
+            "unset" -> prefs.edit().remove(intent.getStringExtra("key")).apply()
             "many" -> many(app, intent.getIntExtra("n", 6))
             "song" -> song(app)
             "notes" -> notes(app)
