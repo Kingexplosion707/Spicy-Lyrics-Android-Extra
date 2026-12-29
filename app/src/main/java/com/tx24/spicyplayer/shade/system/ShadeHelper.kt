@@ -30,7 +30,7 @@ class ShadeHelper private constructor(private val owner: Int) : Binder() {
         data.enforceInterface(TOKEN)
         when (code) {
             RUN -> {
-                val command = data.createStringArray().orEmpty()
+                val command = data.createStringArray().orEmpty().filterNotNull()
                 val (exit, output) = runCatching { run(command) }.getOrElse { -1 to it.toString() }
                 reply?.writeNoException()
                 reply?.writeInt(exit)
@@ -50,8 +50,8 @@ class ShadeHelper private constructor(private val owner: Int) : Binder() {
         return true
     }
 
-    private fun run(command: Array<String>): Pair<Int, String> {
-        val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+    private fun run(command: List<String>): Pair<Int, String> {
+        val process = ProcessBuilder(command).redirectErrorStream(true).start()
         // One that hangs is ended, which also ends the reading below.
         val guard = Thread { runCatching { Thread.sleep(LONGEST_MS); process.destroy() } }.apply { isDaemon = true; start() }
         val output = process.inputStream.bufferedReader().use { it.readText() }
