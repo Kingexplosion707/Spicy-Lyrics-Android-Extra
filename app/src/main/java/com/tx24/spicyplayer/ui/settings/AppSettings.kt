@@ -16,6 +16,7 @@ import com.tx24.spicyplayer.haptics.HapticBeatTiming
 import com.tx24.spicyplayer.haptics.MusicHapticsStyle
 import com.tx24.spicyplayer.lyrics.spicy.SyllableMerge
 import com.tx24.spicyplayer.lyrics.spicy.canvas.PinnedFooterMode
+import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.ui.components.ChromeTheme
 import com.tx24.spicyplayer.ui.nowplaying.HeaderSize
 import com.tx24.spicyplayer.ui.nowplaying.StageArt
@@ -193,6 +194,12 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shareButton by boolean("shareButton", true)
     /** The sleep timer's button among the floating buttons (or under More). */
     var sleepTimerButton by boolean("sleepTimerButton", true)
+    /** The sleep timer's own length, in minutes, as last picked. */
+    var sleepMinutes by int("sleepMinutes", 120, SLEEP_MINUTES)
+    /** How long the music fades out before the sleep timer pauses it, in seconds; 0 for no fade. */
+    var sleepFade by int(SleepTimerService.PREF_FADE, SleepTimerService.DEFAULT_FADE_S, 0..600)
+    /** The song playing as the sleep timer runs out may still end. */
+    var sleepFinishSong by boolean(SleepTimerService.PREF_FINISH_SONG, false)
     /** The Find in lyrics button among the floating buttons (or under More). */
     var findButton by boolean("findButton", true)
     /** The button that jumps to the next chorus, found in the lyrics ([com.tx24.spicyplayer.lyrics.ChorusFinder]). */
@@ -774,6 +781,9 @@ enum class HoldLine(val label: String) {
 
 /** The skips to choose from, in seconds. */
 val SKIP_SECONDS = listOf(5, 10, 15, 30, 60)
+
+/** The lengths the sleep timer's own slider goes through, in minutes. */
+val SLEEP_MINUTES = 5..480
 
 /** How long the controls stay after the last touch before they fade. */
 enum class ControlsHideDelay(val label: String, val millis: Long) {

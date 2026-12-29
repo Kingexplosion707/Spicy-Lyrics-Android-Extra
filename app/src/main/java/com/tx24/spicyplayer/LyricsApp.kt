@@ -1760,7 +1760,7 @@ internal fun LyricsApp(
             }
         }
 
-        SleepTimerModal(visible = showSleepTimer, backdrop = backdrop, onDismiss = { showSleepTimer = false })
+        SleepTimerModal(visible = showSleepTimer, settings = settings, backdrop = backdrop, onDismiss = { showSleepTimer = false })
 
         ShareLyricsModal(
             visible = showShareLyrics,

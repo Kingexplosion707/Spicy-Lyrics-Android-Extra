@@ -171,6 +171,7 @@ interface ShadeActions {
     fun flashlightStrength(level: Float) = Unit
     fun startTimer(minutes: Int) = Unit
     fun keepAwake(minutes: Int) = Unit
+    /** Stops the music in [minutes], or as this song ends with 0. */
     fun sleepTimer(minutes: Int) = Unit
 
     fun playPause() = Unit
