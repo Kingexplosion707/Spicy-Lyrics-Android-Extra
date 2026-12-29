@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.lyrics
 
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -45,6 +46,33 @@ class LyricsLoopTest {
         assertEquals(LyricsLoop.Step.Wait(500), loop.next(loop.entryMs))
         assertTrue(loop.covers(loop.entryMs))
         assertEquals(0L, LyricsLoop(100, 2_000).entryMs)
+    }
+
+    /** Runs a loop on a song that is at each of [places] in turn and stays at the last; returns where it was sent. */
+    private fun sentTo(vararg places: Long): List<Long> = runBlocking {
+        val sent = mutableListOf<Long>()
+        var look = 0
+        LyricsLoop(10_000, 14_000).run(
+            playing = {},
+            at = { places[minOf(look++, places.lastIndex)] },
+            goTo = { sent += it; check(sent.size < 10) { "Sent back over and over" } },
+        )
+        sent
+    }
+
+    @Test
+    fun `it sends the song back each time round, until it's moved`() {
+        assertEquals(listOf(9_700L, 9_700L), sentTo(13_990, 13_990, 14_005, 13_990, 14_005, 13_990, 40_000))
+        // From elsewhere, it begins by going there.
+        assertEquals(listOf(9_700L), sentTo(90_000, 13_990, 40_000))
+    }
+
+    @Test
+    fun `it ends when the song can't be sent back, instead of asking forever`() {
+        // The player has stopped seeking.
+        assertEquals(listOf(9_700L), sentTo(13_990, 13_990, 14_005))
+        // The part is over before the song begins, with the lyrics set to run ahead.
+        assertEquals(listOf(9_700L), sentTo(14_800))
     }
 
     @Test

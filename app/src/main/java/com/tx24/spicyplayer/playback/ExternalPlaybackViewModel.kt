@@ -1064,17 +1064,13 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         val wanted = loop?.takeIf { through }?.through(one) ?: one
         loopJob?.cancel()
         loop = wanted
-        if (!wanted.covers(currentLyricPositionMs())) seekLyricsTo(wanted.entryMs)
         loopJob = viewModelScope.launch {
-            while (true) {
+            wanted.run(
                 // Paused, the song goes nowhere: nothing to look at until it plays again.
-                if (!mutableState.value.isPlaying) state.first { it.isPlaying }
-                when (val step = wanted.next(currentLyricPositionMs())) {
-                    is LyricsLoop.Step.Wait -> delay(step.ms)
-                    LyricsLoop.Step.Repeat -> seekLyricsTo(wanted.entryMs)
-                    LyricsLoop.Step.Left -> break
-                }
-            }
+                playing = { if (!mutableState.value.isPlaying) state.first { it.isPlaying } },
+                at = ::currentLyricPositionMs,
+                goTo = ::seekLyricsTo,
+            )
             loop = null
         }
     }

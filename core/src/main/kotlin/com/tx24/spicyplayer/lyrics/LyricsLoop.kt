@@ -1,10 +1,11 @@
 package com.tx24.spicyplayer.lyrics
 
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
+import kotlinx.coroutines.delay
 
 /**
  * A stretch of the song that repeats, in the lyrics' own time: one line, or from one line to
- * another. The player only knows how to seek, so whoever plays it asks [next] what to do.
+ * another. The player only knows how to seek, so [run] watches where the song is and sends it back.
  */
 data class LyricsLoop(val startMs: Long, val endMs: Long) {
     /** Where each round begins: a moment before the first word, so a player's fade-in doesn't clip it. */
@@ -28,6 +29,32 @@ data class LyricsLoop(val startMs: Long, val endMs: Long) {
         atMs < entryMs - SLACK_MS || atMs > endMs + SLACK_MS -> Step.Left
         atMs >= endMs -> Step.Repeat
         else -> Step.Wait((endMs - atMs).coerceIn(MIN_WAIT_MS, MAX_WAIT_MS))
+    }
+
+    /**
+     * Repeats it until the song is moved somewhere else: [at] tells where the song is, [goTo] sends
+     * it to a place, and [playing] returns once it plays. It also ends when the song is past its end
+     * right after being sent back, as asking again would do nothing: the player has stopped seeking,
+     * or with the lyrics set to run ahead, the part is over before the song begins.
+     */
+    suspend fun run(playing: suspend () -> Unit, at: () -> Long, goTo: (Long) -> Unit) {
+        var sentBack = !covers(at())
+        if (sentBack) goTo(entryMs)
+        while (true) {
+            playing()
+            when (val step = next(at())) {
+                is Step.Wait -> {
+                    sentBack = false
+                    delay(step.ms)
+                }
+                Step.Repeat -> {
+                    if (sentBack) return
+                    sentBack = true
+                    goTo(entryMs)
+                }
+                Step.Left -> return
+            }
+        }
     }
 
     sealed interface Step {
