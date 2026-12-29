@@ -13,7 +13,8 @@ import kotlin.math.sin
  * sound itself ([hear]) or, where that can't be heard, with the lyrics' timing ([follow]).
  *
  * A band is measured against its own recent loudest, so quiet songs and quiet volumes move as
- * much as loud ones.
+ * much as loud ones. The laptop does the same sums for its own sound and sends what comes of them
+ * ([take]).
  */
 class EdgeMotion {
     val bands = FloatArray(BANDS)
@@ -34,6 +35,8 @@ class EdgeMotion {
     private var lastWord = -1
     private var lastBlock: FloatArray? = null
     private var sinceBlock = 0f
+    /** The laptop's beat count at its last levels; -1 before the first. */
+    private var lastBeats = -1
 
     /**
      * Takes in a block of sound (-1 to 1) heard [dt] seconds after the last. False if it was
@@ -83,6 +86,15 @@ class EdgeMotion {
         return true
     }
 
+    /** Takes what the laptop heard: how loud each part is ([loud]), and its count of beats so far. */
+    fun take(loud: FloatArray, count: Int, dt: Float) {
+        lastBlock = null
+        for (b in 0 until BANDS) now[b] = loud[b]
+        val struck = lastBeats >= 0 && count != lastBeats
+        lastBeats = count
+        settle(dt, struck)
+    }
+
     /**
      * Moves with the song at [positionMs] by when its words start ([times], sorted): each word is
      * a small swell in parts of the sound picked by the word, over a slow breath.
@@ -105,6 +117,7 @@ class EdgeMotion {
     /** Everything back to rest. */
     fun rest(dt: Float) {
         lastBlock = null
+        lastBeats = -1
         now.fill(0f)
         settle(dt, struck = false)
     }

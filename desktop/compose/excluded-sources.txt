@@ -23,6 +23,7 @@ ui/settings/HapticsSettings.kt
 ui/settings/WallpaperSettings.kt
 ui/settings/StatusBarLyricsSettings.kt
 ui/settings/EdgeSettings.kt
+ui/settings/LaptopEdgeSettings.kt
 lyrics/spicy/canvas/kawarp/KawarpSnapshot.kt
 translation/AiTranslators.kt
 translation/SystemLanguageDetector.kt
@@ -33,6 +34,7 @@ edge/EdgeOverlayService.kt
 edge/EdgeSound.kt
 edge/EdgeWindows.kt
 edge/EdgeVisualizer.kt
+edge/LaptopSound.kt
 wallpaper/WallpaperEdge.kt
 overlay/StatusBarClock.kt
 update/UpdateViewModel.kt

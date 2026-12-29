@@ -468,7 +468,7 @@ private class SessionCore(private val app: Context) {
             }
         }
         val now = SystemClock.elapsedRealtime()
-        val best = bestSession(sessions, controller?.sessionToken, stickiness, now, SearchedSong.token ?: pinned)
+        val best = bestSession(sessions, controller?.sessionToken, stickiness, now, ownSession ?: pinned)
         main.removeCallbacks(sessionRecheck)
         if (best?.sessionToken == controller?.sessionToken) {
             stickiness.remainingMs(now)?.takeIf { it > 0 }?.let { main.postDelayed(sessionRecheck, it + 50L) }

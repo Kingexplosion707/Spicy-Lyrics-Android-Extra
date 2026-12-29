@@ -2,8 +2,9 @@ package com.tx24.spicyplayer.shade.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -11,9 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,12 +48,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,8 +69,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -78,14 +82,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.Heading
+import com.tx24.spicyplayer.shade.NoteBit
+import com.tx24.spicyplayer.shade.NoteSwipe
+import com.tx24.spicyplayer.shade.ShadeTune
 import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteAge
 import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSection
 import com.tx24.spicyplayer.shade.notes.NoteStack
 import com.tx24.spicyplayer.shade.notes.ShadeNote
-import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Above the notifications once there are several kinds: a tap shows only that one. */
 @Composable
@@ -109,11 +120,14 @@ private val NoteKind.chip: String get() = when (this) {
 }
 
 @Composable
-internal fun SectionTitle(section: NoteSection, actions: ShadeActions, modifier: Modifier = Modifier) {
+internal fun SectionTitle(section: NoteSection, actions: ShadeActions, modifier: Modifier = Modifier, folded: Boolean? = null, onFold: () -> Unit = {}) {
     val look = LocalShadeLook.current
     Row(modifier.fillMaxWidth().padding(start = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Words(section.title, size = 13.5.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
         if (section.count > 1) { Gap(6.dp); Words("${section.count}", size = 13.sp, color = look.inkFaint) }
+        if (folded != null) Box(Modifier.pressable(if (folded) "Show ${section.title}" else "Fold ${section.title}", shrink = 0.85f, onTap = onFold).size(34.dp), contentAlignment = Alignment.Center) {
+            Icon(if (folded) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess, null, tint = look.inkSoft, modifier = Modifier.size(20.dp))
+        }
         Box(Modifier.weight(1f))
         val clear = section.stacks.flatMap { it.notes }.filter { it.clearable }
         if (clear.isNotEmpty()) {
@@ -130,14 +144,21 @@ internal fun StackCard(stack: NoteStack, model: ShadeModel, actions: ShadeAction
     val look = LocalShadeLook.current
     var open by remember(stack.id) { mutableStateOf(false) }
     val many = stack.notes.size > 1
+    val tune = model.tune
+    // The app's colour, thin enough for the words to read on it.
+    val card = if (!tune.noteTint) look.card else slots.appColour(stack.pkg)?.let { tone(it, if (look.dark) 0.52f else 0.78f, 1.1f).copy(alpha = 0.34f).compositeOver(look.card) } ?: look.card
+    fun gone(notes: List<ShadeNote>, right: Boolean) {
+        val clear = notes.filter { it.clearable }
+        if ((if (right) tune.swipeRight else tune.swipeLeft) == NoteSwipe.Snooze) clear.forEach { actions.snooze(it, 60) } else actions.dismiss(clear)
+    }
     Column(modifier.fillMaxWidth()) {
         SwipeAway(
-            enabled = stack.notes.any { it.clearable } && !(open && many), label = "Clear", actions = actions,
-            onGone = { actions.dismiss(stack.notes.filter { it.clearable }) },
+            enabled = stack.notes.any { it.clearable } && !(open && many), tune = tune, actions = actions,
+            onGone = { right -> gone(stack.notes, right) }, onClear = { actions.dismiss(stack.notes.filter { it.clearable }) },
         ) {
             Column(
                 Modifier.fillMaxWidth()
-                    .shadeSurface(look, Surface.Card, look.cardRadius, look.card)
+                    .shadeSurface(look, Surface.Card, look.cardRadius, card)
                     .animateContentSize(spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow))
                     .padding(vertical = 4.dp),
             ) {
@@ -146,7 +167,7 @@ internal fun StackCard(stack: NoteStack, model: ShadeModel, actions: ShadeAction
                     key(note.key) {
                         if (i > 0) Hairline()
                         // Opened out, each one can be swiped away by itself.
-                        if (open && many) SwipeAway(note.clearable, "Clear", actions, onGone = { actions.dismiss(listOf(note)) }) { NoteRow(note, model, actions, slots, first = i == 0, quiet = quiet) }
+                        if (open && many) SwipeAway(note.clearable, tune, actions, onGone = { right -> gone(listOf(note), right) }, onClear = { actions.dismiss(listOf(note)) }) { NoteRow(note, model, actions, slots, first = i == 0, quiet = quiet) }
                         else NoteRow(note, model, actions, slots, first = true, quiet = quiet, more = if (many) stack.notes.size else 0, onMore = { open = true })
                     }
                 }
@@ -179,40 +200,98 @@ private fun Hairline() {
     Box(Modifier.fillMaxWidth().padding(start = 64.dp, end = 16.dp).height(1.dp).background(look.ink.copy(alpha = 0.08f)))
 }
 
+/**
+ * Where a card is while a finger or a spring moves it sideways. The finger writes [x] itself, in
+ * step with the touch: nothing it did can arrive late and hold a card that has been let go.
+ */
+@Stable
+internal class Swipe(private val scope: CoroutineScope, slop: Float) {
+    private val heading = Heading(slop)
+    var x by mutableFloatStateOf(0f)
+        private set
+    var width = 1f
+    private var motion: Job? = null
+    /** Let go past the point: on its way out, and no touch or change to the list stops it. */
+    private var leaving = false
+
+    fun grab() {
+        if (leaving) return
+        motion?.cancel()
+        heading.start(x)
+    }
+
+    fun by(px: Float) {
+        if (leaving) return
+        x += px
+        heading.to(x)
+    }
+
+    fun past(): Boolean = abs(x) > width * PAST
+
+    /** Let go with the speed that was [reported]; [flick] is the speed that's enough by itself, px/s. */
+    fun letGo(reported: Float, may: Boolean, flick: Float, onGone: () -> Unit) {
+        if (leaving) return
+        val velocity = heading.speed(reported)
+        val back = velocity * x < 0f && abs(velocity) > flick
+        if (may && !back && (past() || abs(velocity) > flick && velocity * x > 0f)) leave(velocity, onGone)
+        else move(0f, velocity.takeIf { may } ?: 0f, spring(dampingRatio = 0.78f, stiffness = 500f, visibilityThreshold = 0.5f))
+    }
+
+    private fun leave(velocity: Float, onGone: () -> Unit) {
+        leaving = true
+        motion?.cancel()
+        val side = if (x > 0f) 1f else -1f
+        motion = scope.launch {
+            var told = false
+            fun tell() { if (!told) { told = true; onGone() } }
+            // Told once it's off the edge, and told all the same if the list takes the card away first.
+            try {
+                animate(x, side * width * 1.15f, velocity, spring(stiffness = 900f, visibilityThreshold = 1f)) { value, _ -> x = value; if (abs(value) >= width) tell() }
+            } finally { tell() }
+            // Still here a moment later, it wasn't cleared after all (or it was undone): back in its place.
+            delay(700)
+            leaving = false
+            move(0f, 0f, spring(stiffness = 500f, visibilityThreshold = 0.5f))
+        }
+    }
+
+    private fun move(to: Float, velocity: Float, how: AnimationSpec<Float>) {
+        motion?.cancel()
+        motion = scope.launch { animate(x, to, velocity, how) { value, _ -> x = value } }
+    }
+
+    private companion object { const val PAST = 0.33f }
+}
+
 /** Swipes off either side with a spring; the finger needs a third of the way, or a flick. */
 @Composable
-private fun SwipeAway(enabled: Boolean, label: String, actions: ShadeActions, onGone: () -> Unit, content: @Composable () -> Unit) {
-    val x = remember { Animatable(0f) }
+private fun SwipeAway(enabled: Boolean, tune: ShadeTune, actions: ShadeActions, onGone: (Boolean) -> Unit, onClear: () -> Unit, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
-    var width by remember { mutableStateOf(1f) }
+    val slop = with(LocalDensity.current) { 6.dp.toPx() }
+    val swipe = remember { Swipe(scope, slop) }
+    val on by rememberUpdatedState(enabled)
+    val set by rememberUpdatedState(tune)
+    val gone by rememberUpdatedState(onGone)
+    val flick = with(LocalDensity.current) { 420.dp.toPx() }
     var past by remember { mutableStateOf(false) }
+    fun may(x: Float) = on && (if (x > 0) set.swipeRight else set.swipeLeft) != NoteSwipe.Nothing
     Box(
         Modifier
+            .onSizeChanged { swipe.width = it.width.coerceAtLeast(1).toFloat() }
             .graphicsLayer {
-                width = size.width.coerceAtLeast(1f)
-                translationX = x.value
-                alpha = 1f - (abs(x.value) / width).coerceIn(0f, 1f) * 0.7f
+                translationX = swipe.x
+                alpha = 1f - (abs(swipe.x) / swipe.width).coerceIn(0f, 1f) * 0.7f
             }
-            .semantics { if (enabled) customActions = listOf(CustomAccessibilityAction(label) { onGone(); true }) }
-            .draggable(
-                rememberDraggableState { by ->
+            .semantics { if (enabled) customActions = listOf(CustomAccessibilityAction("Clear") { onClear(); true }) }
+            .sideways(
+                onStart = { swipe.grab() },
+                onMove = { by ->
                     // What can't be cleared gives a little and comes back.
-                    val next = if (enabled) x.value + by else x.value + by * 0.15f
-                    scope.launch { x.snapTo(next) }
-                    val over = enabled && abs(next) > width * 0.33f
+                    swipe.by(if (may(swipe.x + by)) by else by * 0.15f)
+                    val over = may(swipe.x) && swipe.past()
                     if (over != past) { past = over; actions.haptic(ShadeHaptic.Tick) }
                 },
-                Orientation.Horizontal,
-                onDragStopped = { velocity ->
-                    val away = enabled && (abs(x.value) > width * 0.33f || (abs(velocity) > 1400f && velocity * x.value > 0f))
-                    past = false
-                    if (away) {
-                        x.animateTo(if (x.value > 0) width * 1.1f else -width * 1.1f, spring(stiffness = 900f), velocity)
-                        onGone()
-                        // Undone, it comes back to this same place.
-                        x.snapTo(0f)
-                    } else x.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f), velocity)
-                },
+                onEnd = { velocity -> past = false; val right = swipe.x > 0f; swipe.letGo(velocity, may(swipe.x), flick) { gone(right) } },
             ),
     ) { content() }
 }
@@ -224,40 +303,46 @@ private fun NoteRow(
     note: ShadeNote, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, first: Boolean, quiet: Boolean, more: Int = 0, onMore: () -> Unit = {},
 ) {
     val look = LocalShadeLook.current
-    var wide by remember(note.key) { mutableStateOf(false) }
+    val tune = model.tune
+    val pad = if (quiet) (tune.density.pad - 3).coerceAtLeast(4).dp else tune.density.pad.dp
+    val icon = (if (quiet) 24 else 40) * tune.noteIcon / 100
+    var wide by remember(note.key, tune.openOut) { mutableStateOf(tune.openOut && !quiet) }
+    // Covered until the first tap, where the user wants that.
+    var bare by remember(note.key, tune.private, model.open) { mutableStateOf(!tune.private || note.ongoing) }
     var tools by remember(note.key) { mutableStateOf(false) }
     var replying by remember(note.key) { mutableStateOf<NoteAction?>(null) }
     val live = note.ongoing || note.progress != null
-    val expanded = wide || (live && !quiet)
+    val expanded = bare && (wide || (live && !quiet))
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth()
                 .pressable(
-                    "${note.app}. ${note.title}. ${note.text}", shrink = 0.985f,
+                    if (bare) "${note.app}. ${note.title}. ${note.text}" else "${note.app}. Tap to show it", shrink = 0.985f,
                     onHold = { actions.haptic(ShadeHaptic.Long); tools = !tools },
-                    onTap = { actions.haptic(ShadeHaptic.Tap); if (more > 0) onMore() else actions.openNote(note) },
+                    onTap = { actions.haptic(ShadeHaptic.Tap); if (!bare) bare = true else if (more > 0) onMore() else actions.openNote(note) },
                 )
-                .padding(start = 14.dp, end = 8.dp, top = if (quiet) 8.dp else 11.dp, bottom = if (quiet) 8.dp else 11.dp),
+                .padding(start = 14.dp, end = 8.dp, top = pad, bottom = pad),
             verticalAlignment = if (quiet && !expanded) Alignment.CenterVertically else Alignment.Top,
         ) {
-            NoteIcon(note, slots, if (quiet) 24 else 40)
+            NoteIcon(note, slots, icon, face = bare)
             Gap(12.dp)
             Column(Modifier.weight(1f)) {
-                if (!quiet) Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!quiet && tune.shows(NoteBit.App)) Row(verticalAlignment = Alignment.CenterVertically) {
                     Words(if (first) note.app else "", Modifier.weight(1f, fill = false), size = 12.sp, color = look.inkSoft)
                     if (first) Words(" · ", size = 12.sp, color = look.inkFaint)
                     Age(note, model, slots)
                 }
                 if (note.hidden) Words("Android keeps this one's text to itself. Open it in the Pixel's panel.", size = 14.sp, color = look.inkSoft, lines = 3)
+                else if (!bare) Words("Tap to show it", size = 14.sp, color = look.inkSoft)
                 else {
                     Words(note.title, size = 15.sp, weight = FontWeight.SemiBold, lines = if (expanded) 3 else 1)
                     val lines = note.messages.takeLast(if (expanded) 6 else 1)
                     if (lines.isNotEmpty()) lines.forEach { m ->
                         val who = m.sender?.takeIf { it != note.title && it.isNotBlank() } ?: if (m.mine) "You" else null
-                        Words(if (who != null) "$who: ${m.text}" else m.text, size = 14.sp, weight = FontWeight.Normal, color = if (m.mine) look.inkSoft else look.ink.copy(alpha = 0.86f), lines = if (expanded) 8 else 2, lineHeight = 19.sp)
+                        Words(if (who != null) "$who: ${m.text}" else m.text, size = 14.sp, weight = FontWeight.Normal, color = if (m.mine) look.inkSoft else look.ink.copy(alpha = 0.86f), lines = if (expanded) 8 else tune.noteLines, lineHeight = 19.sp)
                     } else {
                         val text = if (expanded && note.longText.isNotBlank()) note.longText else note.text
-                        if (text.isNotBlank()) Words(text, size = 14.sp, weight = FontWeight.Normal, color = look.ink.copy(alpha = 0.86f), lines = if (expanded) 14 else if (quiet) 1 else 2, lineHeight = 19.sp)
+                        if (text.isNotBlank()) Words(text, size = 14.sp, weight = FontWeight.Normal, color = look.ink.copy(alpha = 0.86f), lines = if (expanded) 14 else if (quiet) 1 else tune.noteLines, lineHeight = 19.sp)
                     }
                 }
                 note.progress?.let { Progress(it) }
@@ -270,23 +355,24 @@ private fun NoteRow(
                 Words("$more", size = 12.5.sp, weight = FontWeight.SemiBold)
                 Icon(Icons.Rounded.ExpandMore, null, tint = look.ink, modifier = Modifier.size(17.dp))
             } else {
-                val picture = slots.notePicture(note)
+                val picture = if (bare && tune.shows(NoteBit.Pictures)) slots.notePicture(note) else null
                 if (picture != null && !expanded) Image(picture, null, Modifier.padding(start = 8.dp).size(44.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
-                if (!live && !quiet && (note.actions.isNotEmpty() || note.longText.length > 80 || note.picture || note.messages.size > 1)) Box(
+                if (bare && !live && !quiet && (note.actions.isNotEmpty() || note.longText.length > 80 || note.picture || note.messages.size > 1)) Box(
                     Modifier.pressable(if (wide) "Show less" else "Show more", shrink = 0.85f) { actions.haptic(ShadeHaptic.Tick); wide = !wide }.size(34.dp),
                     contentAlignment = Alignment.Center,
                 ) { Icon(if (wide) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = look.inkSoft, modifier = Modifier.size(20.dp)) }
             }
         }
-        if (expanded && note.picture) slots.notePicture(note)?.let {
+        if (expanded && note.picture && tune.shows(NoteBit.Pictures)) slots.notePicture(note)?.let {
             Image(it, null, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp).fillMaxWidth().heightIn(max = 190.dp).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
         }
         // A code to copy and a reply are worth a tap without opening the notification out first.
-        val shown = if (expanded) note.actions else note.actions.filter { it.reply }.take(1)
-        if (more == 0 && !quiet && (note.code != null || shown.isNotEmpty())) FlowRow(
-            Modifier.padding(start = 66.dp, end = 12.dp, bottom = 11.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        val shown = if (expanded) note.actions else if (tune.shows(NoteBit.Replies)) note.actions.filter { it.reply }.take(1) else emptyList()
+        val code = note.code.takeIf { tune.shows(NoteBit.Codes) }
+        if (bare && more == 0 && !quiet && (code != null || shown.isNotEmpty())) FlowRow(
+            Modifier.padding(start = (26 + icon).dp, end = 12.dp, bottom = pad), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            note.code?.let { code -> SmallPill("Copy $code", Icons.Rounded.ContentCopy, strong = true) { actions.haptic(ShadeHaptic.On); actions.copy(code) } }
+            code?.let { SmallPill("Copy $code", Icons.Rounded.ContentCopy, strong = true) { actions.haptic(ShadeHaptic.On); actions.copy(code) } }
             shown.forEach { a ->
                 SmallPill(a.label, strong = false) {
                     actions.haptic(ShadeHaptic.Tap)
@@ -314,18 +400,18 @@ private fun NoteRow(
 }
 
 @Composable
-private fun NoteIcon(note: ShadeNote, slots: ShadeSlots, size: Int) {
+private fun NoteIcon(note: ShadeNote, slots: ShadeSlots, size: Int, face: Boolean = true) {
     val look = LocalShadeLook.current
-    val face = slots.noteIcon(note)
+    val person = if (face) slots.noteIcon(note) else null
     val app = slots.appIcon(note.pkg)
     Box(Modifier.size(size.dp)) {
-        val main = face ?: app
+        val main = person ?: app
         if (main != null) Image(main, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
         else Box(Modifier.fillMaxSize().background(look.ink.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Apps, null, tint = look.inkSoft, modifier = Modifier.size((size * 0.55f).dp))
         }
         // Whose app a person's picture came through.
-        if (face != null && app != null && size > 30) Image(app, null, Modifier.align(Alignment.BottomEnd).size(18.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+        if (person != null && app != null && size > 30) Image(app, null, Modifier.align(Alignment.BottomEnd).size((size * 0.45f).dp).clip(CircleShape), contentScale = ContentScale.Crop)
     }
 }
 

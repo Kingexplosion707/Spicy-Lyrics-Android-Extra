@@ -28,6 +28,18 @@ enum class EdgeColor(val label: String, val hue: Float? = null) {
     Pink("Pink", 330f),
 }
 
+/** Whose sound the visualizer follows. The laptop's comes through Orbit Hub there ([LaptopSound]); while it's off or quiet, this phone's own is followed. */
+enum class EdgeSource(val label: String) {
+    Phone("This phone"),
+    Spotifast("Spotifast on the laptop"),
+    Laptop("Everything on the laptop");
+
+    companion object {
+        const val PREF = "edgeSource"
+        const val PREF_DELAY = "edgeLaptopDelay"
+    }
+}
+
 /** The visualizer's look, as set. Sizes in dp; the rest are shares, 1 as normal. */
 data class EdgeLook(
     val style: EdgeStyle = EdgeStyle.Fade,

@@ -5,6 +5,7 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.tx24.spicyplayer.nearby.NearbySong
 import com.tx24.spicyplayer.playback.BackgroundSession
 import java.util.TimeZone
 import java.util.concurrent.Callable
@@ -44,7 +45,8 @@ internal object ListeningTracker {
         if (!on || reconnect) stop(app)
         if (!on || session != null) return
         val follower = BackgroundSession(app)
-        follower.onTrack = { track -> onTrack(app, follower, track) }
+        // Music heard in the room isn't the user's own listening.
+        follower.onTrack = { track -> onTrack(app, follower, track?.takeUnless { it.title == NearbySong.name?.title && it.artist == NearbySong.name?.artist }) }
         follower.onPlayingChanged = { playing -> onPlaying(app, playing) }
         session = follower
         follower.start()

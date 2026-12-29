@@ -95,6 +95,7 @@ import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.draw.drawWithContent
@@ -141,6 +142,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tx24.spicyplayer.BuildConfig
 import com.tx24.spicyplayer.haptics.withHaptic
+import com.tx24.spicyplayer.nearby.NearbyService
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.PlayerUiState
 import com.tx24.spicyplayer.ui.components.GlassButton
@@ -179,6 +181,7 @@ internal enum class SettingsPage(
     val searchable: Boolean = true,
 ) {
     ThisSong("This song"),
+    Nearby("Music nearby"),
     Lyrics("Lyrics"),
     Fonts("Fonts", parent = Lyrics),
     MotionLyrics("Motion lyrics", parent = Lyrics),
@@ -198,9 +201,14 @@ internal enum class SettingsPage(
     StatusBarLyrics("Status bar lyrics", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
+    ShadeLooks("Ready-made looks", parent = Shade),
     ShadeLook("Look", parent = Shade),
     ShadeLayout("Layout", parent = Shade),
-    ShadeNotes("Notifications and gestures", parent = Shade),
+    ShadeTop("Top row", parent = Shade),
+    ShadeTiles("Tiles and sliders", parent = Shade),
+    ShadePlayer("Music player", parent = Shade),
+    ShadeNotes("Notifications", parent = Shade),
+    ShadeGestures("Opening and gestures", parent = Shade),
     Stats("Listening stats"),
     SavedLines("Saved lines"),
     Advanced("Advanced"),
@@ -570,6 +578,7 @@ private fun PageContent(
 ) {
     when (page) {
         SettingsPage.ThisSong -> ThisSongContent(state, viewModel, settings, onOpenLyricsManager, onOpenSpotifySearch)
+        SettingsPage.Nearby -> NearbyContent(settings)
         SettingsPage.Lyrics -> LyricsContent(state, viewModel, settings)
         SettingsPage.Translation -> RomanizationTranslationContent(state, viewModel, settings)
         SettingsPage.ScrollSync -> ScrollSyncContent(state, viewModel, settings)
@@ -589,9 +598,14 @@ private fun PageContent(
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
         SettingsPage.Shade -> ShadeContent(settings)
+        SettingsPage.ShadeLooks -> ShadeLooksContent(settings)
         SettingsPage.ShadeLook -> ShadeLookContent(settings)
         SettingsPage.ShadeLayout -> ShadeLayoutContent(settings)
+        SettingsPage.ShadeTop -> ShadeTopContent(settings)
+        SettingsPage.ShadeTiles -> ShadeTilesContent(settings)
+        SettingsPage.ShadePlayer -> ShadePlayerContent(settings)
         SettingsPage.ShadeNotes -> ShadeNotesContent(settings)
+        SettingsPage.ShadeGestures -> ShadeGesturesContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
         SettingsPage.SavedLines -> SavedLinesContent()
         SettingsPage.Advanced -> AdvancedContent(state, viewModel, updater, settings)
@@ -674,6 +688,7 @@ private fun PageSkeleton(page: SettingsPage) {
             SettingsSkeleton(rows = 1, cards = true)
             SettingsSkeleton(rows = 5)
         }
+        SettingsPage.Nearby -> SettingsSkeleton(rows = 5)
         SettingsPage.Lyrics -> SettingsSkeleton(rows = 9)
         SettingsPage.Translation -> SettingsSkeleton(rows = 6)
         SettingsPage.ScrollSync -> SettingsSkeleton(rows = 9)
@@ -689,13 +704,18 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
-        SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 9)
+        SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
-        SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 14)
-        SettingsPage.Shade -> SettingsSkeleton(rows = 9)
-        SettingsPage.ShadeLook -> SettingsSkeleton(rows = 7)
-        SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 11)
-        SettingsPage.ShadeNotes -> SettingsSkeleton(rows = 8)
+        SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 15)
+        SettingsPage.Shade -> SettingsSkeleton(rows = 15)
+        SettingsPage.ShadeLooks -> SettingsSkeleton(rows = 13)
+        SettingsPage.ShadeLook -> SettingsSkeleton(rows = 15)
+        SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 12)
+        SettingsPage.ShadeTop -> SettingsSkeleton(rows = 9)
+        SettingsPage.ShadeTiles -> SettingsSkeleton(rows = 14)
+        SettingsPage.ShadePlayer -> SettingsSkeleton(rows = 13)
+        SettingsPage.ShadeNotes -> SettingsSkeleton(rows = 15)
+        SettingsPage.ShadeGestures -> SettingsSkeleton(rows = 12)
         SettingsPage.Stats -> SettingsSkeleton(rows = 8)
         SettingsPage.SavedLines -> SettingsSkeleton(rows = 5)
         SettingsPage.Advanced -> SettingsSkeleton(rows = 10)
@@ -709,6 +729,13 @@ private fun HomeGroups(state: PlayerUiState, settings: AppSettings, updater: Upd
     Column(Modifier.fillMaxWidth().outlinedCard()) {
         GroupRow(Icons.Rounded.MusicNote, SettingsPage.ThisSong.title, "${state.title} · ${songSummary(state)}") {
             onOpen(SettingsPage.ThisSong)
+        }
+        if (NearbyService.available) {
+            GroupDivider()
+            val nearby by NearbyService.status.collectAsState()
+            GroupRow(Icons.Rounded.Hearing, SettingsPage.Nearby.title, if (nearby.on) nearby.title else "Lyrics for songs playing around you") {
+                onOpen(SettingsPage.Nearby)
+            }
         }
     }
     Spacer(Modifier.height(SpicySpacing.S3))

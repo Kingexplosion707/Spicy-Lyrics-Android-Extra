@@ -2,7 +2,7 @@
 name = "spicy-native"
 version = "0.1.0"
 edition = "2021"
-description = "Spicy Lyrics Plus's native number crunching: the song-audio analysis behind the haptics, and the background blur."
+description = "Spicy Lyrics Plus's native number crunching: the song-audio analysis behind the haptics, the background blur, and finding the place in a song playing nearby."
 license = "AGPL-3.0-only"
 publish = false
 

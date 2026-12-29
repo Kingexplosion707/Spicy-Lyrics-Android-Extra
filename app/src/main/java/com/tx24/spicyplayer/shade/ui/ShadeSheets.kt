@@ -103,7 +103,7 @@ private val ShadeSheet.title: String get() = when (this) {
 }
 
 /** By `AudioManager.STREAM_*`. */
-private fun volumeIcon(stream: Int): ImageVector = when (stream) {
+internal fun volumeIcon(stream: Int): ImageVector = when (stream) {
     0 -> Icons.Rounded.Call
     2 -> Icons.Rounded.RingVolume
     4 -> Icons.Rounded.Alarm

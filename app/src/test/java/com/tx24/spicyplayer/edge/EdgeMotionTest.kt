@@ -95,4 +95,20 @@ class EdgeMotionTest {
         motion.hear(tone, rate, 1 / 60f)
         assertTrue(motion.level > rested)
     }
+
+    @Test
+    fun `the laptop's levels move it like its own`() {
+        val motion = EdgeMotion()
+        val loud = FloatArray(EdgeMotion.BANDS) { if (it < 3) 1f else 0.2f }
+        motion.take(loud, 250, 0.02f)
+        assertEquals("the first count is no beat", 0, motion.beats)
+        repeat(20) { motion.take(loud, 251, 0.02f) }
+        assertEquals(1, motion.beats)
+        assertTrue(motion.bands[0] > 0.9f && motion.bands[10] < 0.25f)
+        motion.take(loud, 3, 0.02f)
+        assertEquals("several missed are one flash", 2, motion.beats)
+        motion.rest(0.02f)
+        motion.take(loud, 90, 0.02f)
+        assertEquals("another go starts counting afresh", 2, motion.beats)
+    }
 }

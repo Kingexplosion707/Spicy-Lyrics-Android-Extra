@@ -21,9 +21,11 @@ import android.os.Looper
 import android.os.PersistableBundle
 import android.os.PowerManager
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.Settings
-import android.provider.AlarmClock
 import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants
 import android.view.WindowInsets
@@ -47,13 +49,18 @@ import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.shade.BarSwipe
 import com.tx24.spicyplayer.shade.BarTap
 import com.tx24.spicyplayer.shade.BrightnessCurve
+import com.tx24.spicyplayer.shade.ClockHours
+import com.tx24.spicyplayer.shade.HapticStrength
+import com.tx24.spicyplayer.shade.Heading
 import com.tx24.spicyplayer.shade.PlayerSize
+import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.ShadeBackdrop
 import com.tx24.spicyplayer.shade.ShadeLayout
 import com.tx24.spicyplayer.shade.ShadePart
 import com.tx24.spicyplayer.shade.ShadeParts
 import com.tx24.spicyplayer.shade.ShadeStyle
 import com.tx24.spicyplayer.shade.notes.NoteAction
+import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSorter
 import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.tiles.TileLayout
@@ -71,6 +78,9 @@ import com.tx24.spicyplayer.shade.ui.ShadePull
 import com.tx24.spicyplayer.shade.ui.ShadeSheet
 import com.tx24.spicyplayer.shade.ui.VolumeFace
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -79,9 +89,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Date
-import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * Opens and closes the control centre and keeps what it shows up to date while it's on screen.
@@ -126,7 +133,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     val screenWidth: Int get() = bounds().first
     private val density: Float get() = service.resources.displayMetrics.density
     /** How far a finger goes to pull it all the way, px. */
-    val travelPx: Float get() = (bounds().second * 0.40f).coerceAtMost(360f * density)
+    val travelPx: Float get() = (bounds().second * 0.40f).coerceAtMost(360f * density) * settings.shadePull / 100f
 
     private val settingsChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || !key.startsWith("shade")) return@OnSharedPreferenceChangeListener
@@ -171,13 +178,16 @@ internal class ShadeController(private val service: ShadeService, private val se
         model.slidersSideBySide = settings.shadeSlidersBeside
         model.playerSize = settings.shadePlayerSize
         model.playerCanvas = settings.shadeCanvas
+        val tune = ShadeColors.layout(settings)
+        if (model.tune != tune) model.tune = tune
+        backdrop.strength = settings.shadeBlur
         val tiles = TileLayout.parse(settings.shadeTiles)
         if (model.tiles != tiles) model.tiles = tiles
         ShadeNoteFeed.keepHistory = settings.shadeHistory
         if (!settings.shadeHistory) ShadeNoteFeed.forgetHistory()
         readInsets()
         restyle()
-        if (window.shown) { board.refresh(); readNotes() }
+        if (window.shown) { board.refresh(); readNotes(); songChanged(); readPhone(); stirred() }
     }
 
     fun configurationChanged() {
@@ -230,7 +240,7 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     fun pullStart(across: Float) {
         from = across
-        if (model.layout == ShadeLayout.Split) model.page = if (across < 0.5f) ShadePage.Notes else ShadePage.Controls
+        if (model.layout == ShadeLayout.Split) model.page = if ((across < 0.5f) != settings.shadeSwapped) ShadePage.Notes else ShadePage.Controls
         motion?.cancel()
         appear()
     }
@@ -283,20 +293,28 @@ internal class ShadeController(private val service: ShadeService, private val se
         ticker = scope.launch {
             if (AodWeather.enabled(service)) runCatching { AodWeather.refreshIfStale(service) }
             while (true) {
-                delay(TICK_MS)
+                // With seconds, the clock is read as each one begins, and the rest at their usual pace.
+                if (settings.shadeSeconds) repeat(2) {
+                    delay(1_000 - System.currentTimeMillis() % 1_000)
+                    model.header = model.header.copy(time = timeNow())
+                } else delay(TICK_MS)
                 model.header = withContext(reader) { headerNow() }
                 board.refresh()
             }
         }
     }
 
+    /** A spring's stiffness goes with the square of its speed. */
+    private val quickness: Float get() = (settings.shadeSpeed / 100f).let { it * it }
+
     private fun settleOpen(velocity: Float) {
         closing = false
+        stirred()
         motion?.cancel()
         motion = scope.launch {
             // Touches count as soon as it's let go, not once it has stopped moving.
             window.settle()
-            animate(progress, 1f, velocity, spring(dampingRatio = 0.82f, stiffness = 360f)) { value, _ -> progress = value }
+            animate(progress, 1f, velocity, spring(dampingRatio = (1f - 0.18f * settings.shadeBounce / 100f).coerceAtLeast(0.5f), stiffness = 360f * quickness)) { value, _ -> progress = value }
         }
     }
 
@@ -305,7 +323,7 @@ internal class ShadeController(private val service: ShadeService, private val se
         motion?.cancel()
         window.letGo()
         motion = scope.launch {
-            animate(progress, 0f, velocity.coerceAtMost(0f), spring(dampingRatio = 1f, stiffness = 520f, visibilityThreshold = 0.004f)) { value, _ -> progress = value.coerceAtLeast(0f) }
+            animate(progress, 0f, velocity.coerceAtMost(0f), spring(dampingRatio = 1f, stiffness = 520f * quickness, visibilityThreshold = 0.004f)) { value, _ -> progress = value.coerceAtLeast(0f) }
             gone()
             then()
         }
@@ -326,6 +344,9 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private fun gone() {
         progress = 0f
+        held = false
+        typing = false
+        main.removeCallbacks(alone)
         closing = false
         main.removeCallbacks(arrive)
         ticker?.cancel()
@@ -341,6 +362,17 @@ internal class ShadeController(private val service: ShadeService, private val se
         main.postDelayed(restPlayer, PLAYER_REST_MS)
     }
 
+    /** Left alone this long, it closes by itself, where that's set. */
+    private val alone = Runnable { if (window.shown && !model.editing && !typing) close() }
+    private var typing = false
+
+    private fun stirred() {
+        main.removeCallbacks(alone)
+        if (settings.shadeAutoClose > 0 && window.shown) main.postDelayed(alone, settings.shadeAutoClose * 1_000L)
+    }
+
+    override fun touched() { if (settings.shadeAutoClose > 0) stirred() }
+
     private fun back() {
         when {
             model.sheet != null -> model.sheet = null
@@ -349,15 +381,40 @@ internal class ShadeController(private val service: ShadeService, private val se
         }
     }
 
+    /** The finger on the panel has it part of the way up. */
+    private var held = false
+
     override fun drag(px: Float): Boolean {
         if (!window.shown || closing) return false
+        if (!held) { pushed = 0f; push.start(0f) }
+        held = true
         motion?.cancel()
+        pushed -= px
+        push.to(pushed)
         progress = (progress - px / (travelPx * 1.25f)).coerceIn(0f, 1f)
         return true
     }
 
+    // A touch Android takes away never says how fast it was going; the panel still goes one way or the other.
+    private val letGo = Runnable { if (held) release(0f) }
+
+    override fun fingersLeft() {
+        if (!held) return
+        main.removeCallbacks(letGo)
+        main.postDelayed(letGo, 80)
+    }
+
     override fun release(velocity: Float): Boolean {
+        held = false
         if (!window.shown || closing) return false
+        return released(push.speed(velocity))
+    }
+
+    /** How far the finger on the open panel has gone, down being positive, and which way it's going. */
+    private var pushed = 0f
+    private val push = Heading(6f * density)
+
+    private fun released(velocity: Float): Boolean {
         val speed = velocity / travelPx
         if (velocity < -500f * density || (progress < 0.80f && velocity < 300f * density)) settleClosed(speed) else settleOpen(speed)
         return true
@@ -385,13 +442,13 @@ internal class ShadeController(private val service: ShadeService, private val se
             BarSwipe.Off -> Unit
             BarSwipe.Brightness -> {
                 if (start) swipeFrom = readBrightness()
-                brightness((swipeFrom + by * 1.2f).coerceIn(0f, 1f), done)
+                brightness((swipeFrom + by * 1.2f * settings.shadeBarSwipeSpeed / 100f).coerceIn(0f, 1f), done)
             }
             BarSwipe.Volume -> {
                 val a = audio ?: return
                 val most = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                 if (start) swipeFrom = a.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / most
-                val next = ((swipeFrom + by * 1.2f).coerceIn(0f, 1f) * most).roundToInt()
+                val next = ((swipeFrom + by * 1.2f * settings.shadeBarSwipeSpeed / 100f).coerceIn(0f, 1f) * most).roundToInt()
                 if (next != a.getStreamVolume(AudioManager.STREAM_MUSIC)) runCatching { a.setStreamVolume(AudioManager.STREAM_MUSIC, next, AudioManager.FLAG_SHOW_UI) }
             }
             BarSwipe.Song -> if (done && kotlin.math.abs(by) > 0.16f) {
@@ -409,6 +466,11 @@ internal class ShadeController(private val service: ShadeService, private val se
             BarTap.Lock -> lock()
             BarTap.Lyrics -> openLyrics()
             BarTap.PlayPause -> withPlayer { live.playPause() }
+            BarTap.NextSong -> withPlayer { live.skipNext() }
+            BarTap.Mute -> runCatching { audio?.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI) }
+            BarTap.ControlCentre -> open()
+            BarTap.PhonePanel -> service.openPhoneShade()
+            BarTap.PowerMenu -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
             BarTap.Flashlight -> {
                 board.opened()
                 // The torch says whether it's on a moment after it's asked.
@@ -451,7 +513,8 @@ internal class ShadeController(private val service: ShadeService, private val se
     private var coverOf: android.graphics.Bitmap? = null
 
     private fun songChanged() {
-        val track = live.track
+        // One that's only paused can stay out of the way, but never goes from under a finger.
+        val track = live.track?.takeIf { live.playing || settings.shadePaused || (window.shown && model.player != null) }
         if (track == null) {
             model.player = null
             model.canvasShowing = false
@@ -473,6 +536,7 @@ internal class ShadeController(private val service: ShadeService, private val se
         if (track?.cover !== coverOf) {
             coverOf = track?.cover
             coverAccent = track?.cover?.let(ShadeColors::ofCover)
+            model.songColour = coverAccent
             restyle()
             if (window.shown && backdropKind().let { it == ShadeBackdrop.Song || it == ShadeBackdrop.Canvas }) backdrop.useCover(track?.cover)
         }
@@ -596,13 +660,18 @@ internal class ShadeController(private val service: ShadeService, private val se
             "${degrees.roundToInt()}°"
         } else null
         return HeaderFace(
-            // The clock without AM or PM: it's large, and the day says the rest.
-            time = DateFormat.format(if (DateFormat.is24HourFormat(service)) "HH:mm" else "h:mm", now).toString(),
+            time = timeNow(),
             date = DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), now).toString(),
             alarm = alarm?.let { DateFormat.getTimeFormat(service).format(Date(it)) },
             weather = weather,
             battery = level, charging = charging, batteryNote = batteryNote(charging, level),
         )
+    }
+
+    /** Without AM or PM: it's large, and the day says the rest. */
+    private fun timeNow(): String {
+        val whole = when (settings.shadeClockHours) { ClockHours.Phone -> DateFormat.is24HourFormat(service); ClockHours.H12 -> false; ClockHours.H24 -> true }
+        return DateFormat.format((if (whole) "HH:mm" else "h:mm") + if (settings.shadeSeconds) ":ss" else "", Date()).toString()
     }
 
     private fun batteryNote(charging: Boolean, level: Int): String? {
@@ -682,6 +751,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             main.removeCallbacks(rereadPhone)
             main.postDelayed(rereadPhone, 60)
+            // A switch kept among Android's secure settings: some of those only the shell may read.
+            if (uri?.pathSegments?.firstOrNull() == "secure") board.changed()
         }
     }
     private val rereadPhone = Runnable { if (window.shown) { if (SystemClock.uptimeMillis() > brightnessHeldUntil) readPhone(); board.refresh() } }
@@ -698,8 +769,10 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     // ---- Notifications ---------------------------------------------------------------------------
 
-    /** Swiped away here but still able to come back: kept from the list until [flushDismissed]. */
-    private val leaving = LinkedHashSet<String>()
+    /** Swiped away here but still able to come back, until [flushDismissed]; with when each was posted. */
+    private val leaving = LinkedHashMap<String, Long>()
+    /** Cleared for good a moment ago: kept out of the list while Android catches up. */
+    private val cleared = HashMap<String, Long>()
     private var notesJob: Job? = null
     private val notesSoon = Runnable { if (window.shown) readNotes() }
     var art: Map<String, ShadeNoteFeed.Art> = emptyMap()
@@ -710,14 +783,18 @@ internal class ShadeController(private val service: ShadeService, private val se
         notesJob = scope.launch {
             val withMedia = !model.shown(ShadePart.Player)
             val read = withContext(Dispatchers.IO) {
-                ShadeNoteFeed.read(service, withMedia)?.also { (notes, _) -> notes.forEach { ShadeNoteFeed.appIcon(service, it.pkg) } }
+                ShadeNoteFeed.read(service, withMedia)?.also { (notes, _) ->
+                    notes.forEach { ShadeNoteFeed.appIcon(service, it.pkg); if (settings.shadeNoteTint) ShadeNoteFeed.appColour(service, it.pkg) }
+                }
             }
             model.notesAllowed = read != null
             val (notes, pictures) = read ?: (emptyList<ShadeNote>() to emptyMap())
             art = pictures
-            // One gone from the phone by itself needs no undoing.
-            leaving.retainAll(notes.map { it.key }.toSet())
             allNotes = notes
+            // One gone from the phone by itself needs no undoing, and one its app has sent again since is news.
+            val posted = notes.associate { it.key to it.postedAtMs }
+            leaving.entries.removeAll { (key, at) -> (posted[key] ?: Long.MAX_VALUE) > at }
+            cleared.entries.removeAll { (key, at) -> (posted[key] ?: Long.MAX_VALUE) > at }
             sortNotes()
             model.history = ShadeNoteFeed.history()
         }
@@ -728,9 +805,11 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun rules() = NoteSorter.Rules(names(settings.shadePinned), names(settings.shadeQuiet))
     private fun names(stored: String) = stored.split(',').filter { it.isNotBlank() }.toSet()
 
-    private fun sortNotes() { model.sections = NoteSorter.sort(allNotes.filter { it.key !in leaving }, settings.shadeNoteOrder, rules()) }
+    private fun sortNotes() {
+        model.sections = NoteSorter.sort(NoteSorter.without(allNotes, leaving.keys + cleared.keys), settings.shadeNoteOrder, rules())
+    }
 
-    override fun openNote(note: ShadeNote) { if (ShadeNoteFeed.open(service, note.key)) close() else model.message = "This one doesn't open anything" }
+    override fun openNote(note: ShadeNote) { if (ShadeNoteFeed.open(service, note.key)) close() else say("This one doesn't open anything") }
 
     override fun noteAction(note: ShadeNote, action: NoteAction, reply: String?) {
         val opens = ShadeNoteFeed.act(service, note.key, action.index, reply)
@@ -741,16 +820,17 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
 
     override fun dismiss(notes: List<ShadeNote>) {
-        val keys = notes.filter { it.clearable }.map { it.key }
-        if (keys.isEmpty()) return
-        leaving += keys
+        val going = notes.filter { it.clearable }
+        if (going.isEmpty()) return
+        going.forEach { leaving[it.key] = it.postedAtMs }
         sortNotes()
         model.undo = if (leaving.size == 1) "Cleared" else "Cleared ${leaving.size}"
         main.removeCallbacks(flush)
         main.postDelayed(flush, UNDO_MS)
     }
 
-    override fun clearAll(quietOnly: Boolean) = dismiss(model.sections.flatMap { s -> s.stacks.flatMap { it.notes } })
+    // Those left out of the list aren't cleared unseen.
+    override fun clearAll(quietOnly: Boolean) = dismiss(model.sections.filter { it.kind != NoteKind.Quiet || settings.shadeQuietNotes != QuietNotes.Hidden }.flatMap { s -> s.stacks.flatMap { it.notes } })
 
     override fun undoDismiss() {
         main.removeCallbacks(flush)
@@ -766,11 +846,15 @@ internal class ShadeController(private val service: ShadeService, private val se
         main.removeCallbacks(flush)
         model.undo = null
         if (leaving.isEmpty()) return
-        val keys = leaving.toList()
-        ShadeNoteFeed.cancel(keys)
-        allNotes = allNotes.filter { it.key !in leaving }
+        cleared += leaving
+        ShadeNoteFeed.cancel(leaving.toMap())
         leaving.clear()
+        main.removeCallbacks(settled)
+        main.postDelayed(settled, CLEARED_MS)
     }
+
+    /** Whatever Android wouldn't clear comes back into the list, instead of being hidden while it's still there. */
+    private val settled = Runnable { cleared.clear(); if (window.shown) readNotes() }
 
     override fun snooze(note: ShadeNote, minutes: Int) {
         ShadeNoteFeed.snooze(note.key, minutes)
@@ -806,19 +890,35 @@ internal class ShadeController(private val service: ShadeService, private val se
         say("Code copied")
     }
 
-    private val hush = Runnable { model.message = null }
+    private var messagePress: (() -> Unit)? = null
+    private val hush = Runnable { model.message = null; model.messageButton = null; messagePress = null }
 
-    private fun say(line: String) {
+    override fun say(line: String, button: String?, press: (() -> Unit)?) {
         model.message = line
+        model.messageButton = button.takeIf { press != null }
+        messagePress = press
         main.removeCallbacks(hush)
-        main.postDelayed(hush, SAY_MS)
+        main.postDelayed(hush, if (button != null || line.length > 60) SAY_LONG_MS else SAY_MS)
     }
 
-    override fun typing(on: Boolean) = window.typing(on)
+    override fun pressMessage() {
+        val press = messagePress
+        main.removeCallbacks(hush)
+        hush.run()
+        press?.invoke()
+    }
+
+    override fun typing(on: Boolean) { typing = on; window.typing(on) }
 
     // ---- Everything else -------------------------------------------------------------------------
 
-    override fun tapTile(place: TilePlace) { model.message = null; board.tap(place); if (model.message != null) say(model.message!!) }
+    override fun tapTile(place: TilePlace) {
+        main.removeCallbacks(hush)
+        hush.run()
+        board.tap(place)
+        // Long enough to see it switch; not from under a sheet it opened, or a line it has to say.
+        if (settings.shadeCloseTile) main.postDelayed({ if (model.sheet == null && model.message == null) close() }, CLOSE_AFTER_TILE_MS)
+    }
     override fun holdTile(place: TilePlace) = board.hold(place)
     override fun saveTiles(tiles: List<TilePlace>) {
         model.tiles = tiles
@@ -827,7 +927,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
     override fun loadStore() { scope.launch { board.loadForeign() } }
     override fun flashlightStrength(level: Float) = board.flashlightStrength(level)
-    override fun startTimer(minutes: Int) { board.startTimer(minutes); model.message?.let(::say) }
+    override fun startTimer(minutes: Int) = board.startTimer(minutes)
     override fun sleepTimer(minutes: Int) { SleepTimerService.start(service, minutes); main.postDelayed({ board.refresh() }, 300); say(if (minutes == 0) "The music stops when this song ends" else "The music stops in $minutes min") }
 
     private var awakeUntil: Long? = null
@@ -873,7 +973,18 @@ internal class ShadeController(private val service: ShadeService, private val se
             ShadeHaptic.Long -> HapticFeedbackConstants.LONG_PRESS
             ShadeHaptic.Edge -> if (modern) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.CLOCK_TICK
         }
-        window.view?.performHapticFeedback(feel)
+        when (settings.shadeHapticStrength) {
+            HapticStrength.Normal -> window.view?.performHapticFeedback(feel)
+            HapticStrength.Light -> window.view?.performHapticFeedback(if (modern) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK)
+            HapticStrength.Strong -> strong(kind)
+        }
+    }
+
+    /** Stronger than a view's own feedback goes. */
+    private fun strong(kind: ShadeHaptic) {
+        val motor = service.getSystemService(Vibrator::class.java) ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        motor.vibrate(VibrationEffect.createPredefined(if (kind == ShadeHaptic.Tick) VibrationEffect.EFFECT_CLICK else VibrationEffect.EFFECT_HEAVY_CLICK))
     }
 
     private companion object {
@@ -881,6 +992,10 @@ internal class ShadeController(private val service: ShadeService, private val se
         const val PLAYER_REST_MS = 120_000L
         const val UNDO_MS = 4_000L
         const val SAY_MS = 3_200L
+        const val CLOSE_AFTER_TILE_MS = 700L
+        const val SAY_LONG_MS = 7_000L
+        /** Android has taken a cleared notification off its own list by then, or won't. */
+        const val CLEARED_MS = 2_500L
         /** The last frame of the panel is off the screen this long after it's hidden. */
         const val SCREEN_CLEAR_MS = 160L
         const val DAY_MS = 24 * 60 * 60_000L

@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -35,21 +36,32 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextMotion
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.sp
 import com.tx24.spicyplayer.lyrics.LyricsState
 import com.tx24.spicyplayer.lyrics.TimedLine
 import com.tx24.spicyplayer.lyrics.WordTiming
+import com.tx24.spicyplayer.lyrics.spicy.RenderConfig
+import com.tx24.spicyplayer.lyrics.spicy.animation.LineAnimState
+import com.tx24.spicyplayer.lyrics.spicy.canvas.LineLayout
 import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsLayoutCalculator
+import com.tx24.spicyplayer.lyrics.spicy.canvas.WordLayout
 import com.tx24.spicyplayer.lyrics.spicy.canvas.drawGlow
+import com.tx24.spicyplayer.lyrics.spicy.canvas.drawStandardLine
 import com.tx24.spicyplayer.lyrics.spicy.canvas.glowSpread
+import com.tx24.spicyplayer.lyrics.spicy.canvas.glowStrength
+import com.tx24.spicyplayer.lyrics.spicy.canvas.measureSweep
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
 import com.tx24.spicyplayer.lyrics.spicy.parser.CjkDetector
+import com.tx24.spicyplayer.lyrics.spicy.parser.RtlDetector
 import com.tx24.spicyplayer.playback.LiveLyrics
 import com.tx24.spicyplayer.translation.TranslationResult
 import com.tx24.spicyplayer.translation.plainTranslation
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
@@ -65,9 +77,13 @@ import kotlin.math.ceil
  * into the right one and never under the camera; too long for both, it turns the page as it's sung
  * ([barPages]). In one stretch a long line slides along so the word being sung stays in view.
  *
+ * With [words], the words rise, swell and light up as they do on the lyrics screen: its animator
+ * moves them ([BarVoice]) and its renderer draws them, with these settings.
+ *
  * One line, or page, gives way to the next with [motion], over [motionMs]. The bar is up for as long
- * as music plays, so it does as little as it can: each row's text and glow are drawn once and kept
- * ([BarPart]), a frame only moves the fill along, and between words it sleeps ([nextChange]).
+ * as music plays, so it does as little as it can: without [words] each row's text and glow are drawn
+ * once and kept ([BarPart]) and a frame only moves the fill along; with them it draws while a word
+ * is moving; and once all is still it sleeps until the next word ([nextChange]).
  */
 @Composable
 internal fun StatusBarLyrics(
@@ -86,6 +102,8 @@ internal fun StatusBarLyrics(
     /** How a line gives way to the next, and how long that takes. */
     motion: BarMotion = BarMotion.Cascade,
     motionMs: Int = 420,
+    /** How the words move and light up as they're sung; null only fills them. */
+    words: RenderConfig? = null,
     /** The stretches to draw in, or null for the whole width. */
     room: () -> List<BarSegment>? = { null },
 ) {
@@ -103,11 +121,12 @@ internal fun StatusBarLyrics(
     val lines = remember(lyrics, translation) { lyrics?.let { barLines(it, translation) }.orEmpty() }
     val measurer = rememberTextMeasurer()
     val graphics = LocalGraphicsContext.current
-    val stage = remember(measurer, graphics) { BarStage(measurer, graphics) }
+    val scope = rememberCoroutineScope()
+    val stage = remember(measurer, graphics, scope) { BarStage(measurer, graphics, scope) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val look = BarLook(
         size, room() ?: listOf(BarSegment(0, size.width)), LocalDensity.current, LyricsLayoutCalculator.fontOverride,
-        textScale, color, glow, glowStrength, backing, translated,
+        textScale, color, glow, glowStrength, backing, translated, words, LyricsLayoutCalculator.leadWeight,
     )
     // Rises with each change to what's drawn: only drawing reads it, so nothing recomposes.
     val drawn = remember { mutableLongStateOf(0L) }
@@ -125,6 +144,10 @@ internal fun StatusBarLyrics(
                 fresh = false
             }
             if (stage.changing) continue
+            if (stage.moving) {
+                delay(FRAME_REST_MS)
+                continue
+            }
             if (!running) break
             // Laid out while there's time, not on the frame it's needed.
             stage.prepareNext(clock())
@@ -198,10 +221,11 @@ private fun spreadText(text: String, startMs: Long, endMs: Long): LineText {
 private data class BarLook(
     val size: IntSize, val segments: List<BarSegment>, val density: Density, val font: FontFamily?, val textScale: Float,
     val color: Color, val glow: Boolean, val glowStrength: Float, val backing: Boolean, val translated: Boolean,
+    val words: RenderConfig?, val weight: FontWeight,
 )
 
 /** One row of the bar: its pages of parts, each laid out on its own. [ends] is when each page has been sung. */
-private class Row(val pages: List<List<BarPart>>) {
+private class Row(val pages: List<List<BarPart>>, val voice: BarVoice?) {
     val ends = LongArray(pages.size) { page -> pages[page].maxOfOrNull { it.endMs } ?: 0L }
 
     /** The next page takes over as this one's last word ends, so its first is there to read before it's sung. */
@@ -215,11 +239,26 @@ private class Sheet(val line: BarLine, val rows: List<Row>) {
     fun release(graphics: GraphicsContext) = rows.forEach { row -> row.pages.forEach { page -> page.forEach { it.release(graphics) } } }
 }
 
+/** The words of a row that moves ([BarVoice]), measured one by one (a held one letter by letter), each where the whole row's text has it. */
+private class VoiceLayout(val voice: BarVoice, val words: List<WordLayout>) {
+    /** Those from the row's word [first] to [last], as a stretch of their own starting at 0. */
+    fun part(first: Int, last: Int): List<WordLayout> {
+        val some = words.filter { it.sourceWordIndex in first..last }
+        val from = some.minOfOrNull { it.relativeOffset.x } ?: 0f
+        return some.map { it.copy(relativeOffset = Offset(it.relativeOffset.x - from, 0f)) }
+    }
+}
+
 /**
  * A stretch of a row in its place. Its text is drawn once as it is before it's sung ([dim]) and
  * once sung, with its glow ([lit]); a frame shows [lit] as far as the fill has got over [dim].
+ * A row that moves ([voice]) draws its [moved] words as the lyrics screen's renderer does: those
+ * at rest once, kept as a picture ([still]), and only the ones that move afresh each frame.
  */
-private class BarPart(val layout: TextLayoutResult, text: LineText, val left: Float, val width: Float, val top: Float, val atEnd: Boolean, val fills: Boolean) {
+private class BarPart(
+    val layout: TextLayoutResult, text: LineText, val left: Float, val width: Float, val top: Float, val atEnd: Boolean, val fills: Boolean,
+    val voice: BarVoice? = null, moved: List<WordLayout> = emptyList(), firstWord: Int = 0,
+) {
     private val words = text.words
     private val wordCount = words.size
     private val from = FloatArray(wordCount) { layout.getHorizontalPosition(words[it].start, true) }
@@ -231,6 +270,10 @@ private class BarPart(val layout: TextLayoutResult, text: LineText, val left: Fl
     private var dim: GraphicsLayer? = null
     private var lit: GraphicsLayer? = null
     private var pad = 0
+    private var still: GraphicsLayer? = null
+    /** The [BarVoice.restChanges] that [still] and [awake] are from. */
+    private var stillAt = -1
+    private var awake: LineLayout? = null
 
     /** How far along the line the fill has reached at [now], in px. */
     fun fillAt(now: Long): Float {
@@ -250,6 +293,58 @@ private class BarPart(val layout: TextLayoutResult, text: LineText, val left: Fl
         if ((1 until wordCount).any { from[it] < to[it - 1] - 0.5f }) listOf(0)
         else (0 until wordCount).filter { it == 0 || !words[it].attached || CjkDetector.isCjk(text.text[words[it].start]) }
     val moverCount: Int get() = movers.size.coerceAtLeast(1)
+
+    private val moving: LineLayout? = voice?.let { layoutOf(it, moved) }
+    /** The same words shared out over the movers. */
+    private val movingByMover: List<LineLayout> = voice?.let { v ->
+        (0 until moverCount).map { m ->
+            val from = firstWord + (movers.getOrNull(m) ?: 0)
+            val until = movers.getOrNull(m + 1)?.let { firstWord + it } ?: Int.MAX_VALUE
+            layoutOf(v, moved.filter { it.sourceWordIndex in from until until })
+        }
+    }.orEmpty()
+
+    private fun layoutOf(voice: BarVoice, words: List<WordLayout>) = LineLayout(
+        voice.line, words, yOffset = 0f, height = layout.size.height.toFloat(), totalWidth = layout.size.width.toFloat(),
+        maxRowWidth = layout.size.width.toFloat(), isInterlude = false, isBackground = false, oppositeAligned = false, isSongwriter = false,
+        isRtl = RtlDetector.isRtl(layout.layoutInput.text.text),
+    )
+
+    /** The words as they stand now, all of them or [mover]'s alone; false when this row doesn't move by the word. */
+    fun DrawScope.drawMoving(graphics: GraphicsContext, look: BarLook, alpha: Float, mover: Int = -1): Boolean {
+        val config = look.words ?: return false
+        val voice = voice ?: return false
+        val pose = voice.pose ?: return false
+        // Every view that draws lyrics sets its own before it does.
+        glowStrength = look.glowStrength * BAR_GLOW
+        val now = if (alpha == 1f) pose else pose.copy(opacity = alpha)
+        if (mover >= 0) {
+            drawStandardLine(movingByMover.getOrNull(mover) ?: return false, now, 0f, 0f, 0f, config)
+            return true
+        }
+        val all = moving ?: return false
+        if (stillAt != voice.restChanges) {
+            stillAt = voice.restChanges
+            val (rests, moves) = all.words.partition { voice.rests(it.sourceWordIndex) }
+            awake = all.copy(words = moves)
+            still = if (rests.isEmpty()) { still?.let(graphics::releaseGraphicsLayer); null } else recordStill(still ?: graphics.createGraphicsLayer(), all.copy(words = rests), pose, config)
+        }
+        still?.let {
+            it.alpha = alpha
+            drawLayer(it)
+        }
+        awake?.let { drawStandardLine(it, now, 0f, 0f, 0f, config) }
+        return true
+    }
+
+    private fun DrawScope.recordStill(layer: GraphicsLayer, words: LineLayout, pose: LineAnimState, config: RenderConfig): GraphicsLayer = layer.apply {
+        val room = layout.size.height
+        compositingStrategy = CompositingStrategy.Offscreen
+        topLeft = IntOffset(-room, -room)
+        record(this@recordStill, layoutDirection, IntSize(layout.size.width + 2 * room, layout.size.height + 2 * room)) {
+            translate(room.toFloat(), room.toFloat()) { drawStandardLine(words, pose, 0f, 0f, 0f, config) }
+        }
+    }
 
     /** Where mover [index]'s own room starts: halfway from the word before it. */
     fun moverEdge(index: Int): Float = when (index) {
@@ -293,13 +388,16 @@ private class BarPart(val layout: TextLayoutResult, text: LineText, val left: Fl
     fun release(graphics: GraphicsContext) {
         dim?.let(graphics::releaseGraphicsLayer)
         lit?.let(graphics::releaseGraphicsLayer)
+        still?.let(graphics::releaseGraphicsLayer)
         dim = null
         lit = null
+        still = null
+        stillAt = -1
     }
 }
 
 /** What the bar shows and how far a change of line has got. [step] moves it on, once a frame; [draw] draws it. Main thread. */
-private class BarStage(private val measurer: TextMeasurer, private val graphics: GraphicsContext) : RememberObserver {
+private class BarStage(private val measurer: TextMeasurer, private val graphics: GraphicsContext, private val scope: CoroutineScope) : RememberObserver {
     private var look: BarLook? = null
     private var lines: List<BarLine> = emptyList()
     private var motion = BarMotion.Off
@@ -324,6 +422,10 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
     /** A word is being sung. */
     var filling = false
         private set
+    /** A word is still rising or settling. */
+    var moving = false
+        private set
+    private var lastFrameMs = 0L
 
     private val leadMs: Long get() = if (motion == BarMotion.Off) 0L else motionMs / 2
 
@@ -343,6 +445,9 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
 
     /** Moves on to [now] in the song, at [frameMs]; true when there's something new to draw. */
     fun step(now: Long, frameMs: Long): Boolean {
+        // As on the lyrics screen, a long wait counts as two frames.
+        val dt = (frameMs - lastFrameMs).coerceIn(1L, LONGEST_STEP_MS) / 1000f
+        lastFrameMs = frameMs
         index = currentLine(lines, now, leadMs)
         val line = lines.getOrNull(index) ?: BETWEEN_LINES
         val sheet = sheetOf(line) ?: return false
@@ -374,6 +479,11 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
         if (!changing) {
             progress = 1f
             leaving = null
+        }
+        moving = false
+        for (row in sheet.rows) row.voice?.let { voice ->
+            if (voice.step(now, dt)) redraw = true
+            if (voice.moving) moving = true
         }
         filling = false
         forShown(sheet, pages) { part ->
@@ -407,7 +517,7 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
 
     private fun sheetOf(line: BarLine): Sheet? {
         val look = look ?: return null
-        return sheets.getOrPut(line) { Sheet(line, layOutRows(line, look, measurer)) }
+        return sheets.getOrPut(line) { Sheet(line, layOutRows(line, look, measurer, scope)) }
     }
 
     private inline fun forShown(sheet: Sheet, pages: IntArray, each: (BarPart) -> Unit) {
@@ -447,7 +557,8 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
                 }
             }) {
                 with(part) {
-                    if (cascade) drawCascade(part, look, pose.alpha, t) else draw(graphics, look, pose.alpha)
+                    if (cascade) drawCascade(part, look, pose.alpha, t)
+                    else if (!drawMoving(graphics, look, pose.alpha)) draw(graphics, look, pose.alpha)
                 }
             }
         }
@@ -459,11 +570,12 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
         } else body()
     }
 
-    /** The words one by one, each cut out of the row's own picture and still a way below its place. */
+    /** The words one by one, each still a way below its place: cut out of the row's own picture, or drawn alone where they move. */
     private fun DrawScope.drawCascade(part: BarPart, look: BarLook, alpha: Float, t: Float) {
         val tall = size.height
         for (i in 0 until part.moverCount) {
             translate(top = cascadeDrop(i, part.moverCount, t) * tall) {
+                if (with(part) { drawMoving(graphics, look, alpha, i) }) return@translate
                 clipRect(left = part.moverEdge(i), top = -tall, right = part.moverEdge(i + 1), bottom = tall * 2f) {
                     with(part) { draw(graphics, look, alpha) }
                 }
@@ -485,50 +597,104 @@ private class BarStage(private val measurer: TextMeasurer, private val graphics:
     override fun onAbandoned() = clear()
 }
 
-private fun layOutRows(line: BarLine, look: BarLook, measurer: TextMeasurer): List<Row> {
+private fun layOutRows(line: BarLine, look: BarLook, measurer: TextMeasurer, scope: CoroutineScope): List<Row> {
     val height = look.size.height.toFloat()
     val segments = look.segments
     if (height <= 0f || look.size.width <= 0 || segments.isEmpty()) return emptyList()
     val density = look.density
-    fun measure(text: String, fontPx: Float, weight: FontWeight) = measurer.measure(
-        text, TextStyle(fontSize = with(density) { fontPx.toSp() }, fontWeight = weight, fontFamily = look.font),
-        softWrap = false, maxLines = 1, density = density,
+    val moves = look.words
+    // Moving, the text is the lyrics screen's in its font and weight too.
+    fun style(text: String, fontPx: Float, weight: FontWeight) = TextStyle(
+        // The renderer fills text with a brush, and Android takes how solid that is from here: without
+        // a colour it kept the see-through one its glow is drawn with, and lit words vanished.
+        color = Color.White,
+        fontSize = with(density) { fontPx.toSp() }, fontWeight = weight,
+        fontFamily = if (moves != null) LyricsLayoutCalculator.fontFamilyFor(text) else look.font,
+        textMotion = if (moves != null) TextMotion.Animated else null,
     )
+    fun measure(text: String, style: TextStyle) = measurer.measure(text, style, softWrap = false, maxLines = 1, density = density)
     val mainFont = height * TEXT_HEIGHT_SHARE * look.textScale
-    val main = measure(line.main.text, mainFont, FontWeight.SemiBold)
+    val mainWeight = if (moves != null) look.weight else FontWeight.SemiBold
+    val mainStyle = style(line.main.text, mainFont, mainWeight)
+    val main = measure(line.main.text, mainStyle)
+    // Room over the line for its words to rise into.
+    val head = if (moves != null) mainFont * BarVoice.peakEm(moves.isBloom) * moves.wordMotionBoost * liftFor(mainFont, density) else 0f
     // The backing vocals first: with room for one row, they take it and the translation waits for a line without them.
     val under = listOfNotNull(
         line.backing?.takeIf { look.backing }?.let { it to true },
         line.translation?.takeIf { look.translated }?.let { it to false },
     )
-    val fonts = barRowFonts(height, main.size.height.toFloat(), mainFont, under.size, with(density) { LEAST_ROW_FONT_DP.toPx() })
-    val small = fonts.zip(under) { fontPx, (text, fills) -> Triple(measure(text.text, fontPx, FontWeight.Medium), text, fills to fontPx) }
-    var top = (height - main.size.height - small.sumOf { it.first.size.height }) / 2f
+    val fonts = barRowFonts(height - head, main.size.height.toFloat(), mainFont, under.size, with(density) { LEAST_ROW_FONT_DP.toPx() })
+    val small = fonts.zip(under) { fontPx, (text, fills) ->
+        val own = style(text.text, fontPx, if (moves != null && fills) FontWeight.SemiBold else FontWeight.Medium)
+        Triple(measure(text.text, own), text, fills to own)
+    }
+    val tall = main.size.height + small.sumOf { it.first.size.height }
+    var top = (height - tall) / 2f
+    if (top < head && tall + head <= height) top = head
     val rows = ArrayList<Row>()
-    fun add(whole: TextLayoutResult, text: LineText, fontPx: Float, weight: FontWeight, fills: Boolean) {
-        rows += Row(pagesOf(whole, text, segments, top, fills) { measure(it, fontPx, weight) })
+    fun add(whole: TextLayoutResult, text: LineText, style: TextStyle, fills: Boolean) {
+        val voice = if (moves == null || !fills || text.words.isEmpty()) null else {
+            val fontPx = with(density) { style.fontSize.toPx() }
+            voiceLayout(BarVoice(text, moves, scope, liftFor(fontPx, density)), whole, style, ::measure)
+        }
+        rows += Row(pagesOf(whole, voice?.voice?.text ?: text, segments, top, fills, voice) { measure(it, style) }, voice?.voice)
         top += whole.size.height
     }
-    add(main, line.main, mainFont, FontWeight.SemiBold, fills = true)
-    for ((layout, text, how) in small) add(layout, text, how.second, FontWeight.Medium, how.first)
+    add(main, line.main, mainStyle, fills = true)
+    for ((layout, text, how) in small) add(layout, text, how.second, how.first)
     return rows
 }
 
+/** How much further than by its own size text of [fontPx] rises: about as many pixels as on the lyrics screen. */
+private fun liftFor(fontPx: Float, density: Density): Float = (with(density) { LYRICS_FONT_DP.toPx() } / fontPx.coerceAtLeast(1f)).coerceIn(1f, MOST_LIFT)
+
+/** [voice]'s words measured for the lyrics screen's renderer, placed by [whole], the row in one piece. */
+private fun voiceLayout(voice: BarVoice, whole: TextLayoutResult, style: TextStyle, measure: (String, TextStyle) -> TextLayoutResult): VoiceLayout {
+    val placed = ArrayList<WordLayout>()
+    voice.line.words.forEachIndexed { i, word ->
+        val span = voice.text.words[i]
+        // Two alike would share one layout and with it how they're painted: each gets a spacing of its own, far too small to see.
+        val own = style.copy(letterSpacing = (i * 0.0000001f).sp)
+        val layout = measure(word.text, own)
+        val x = minOf(whole.getHorizontalPosition(span.start, true), whole.getHorizontalPosition(span.end, true))
+        val width = layout.size.width.toFloat()
+        if (!word.isLetterGroup) {
+            placed += WordLayout(word, layout, Offset(x, 0f), sourceWordIndex = i, fullWordWidth = width)
+            return@forEachIndexed
+        }
+        var at = 0
+        word.letters.forEachIndexed { j, letter ->
+            val from = layout.getHorizontalPosition(at.coerceAtMost(word.text.length), true)
+            at += letter.char.length
+            placed += WordLayout(
+                word, measure(letter.char, own.copy(letterSpacing = (i * 0.0000001f + (j + 1) * 0.00000001f).sp)), Offset(x + from, 0f),
+                sourceWordIndex = i, charIndex = j, fullWordWidth = width, startXOffset = from,
+            )
+        }
+    }
+    voice.geometry = measureSweep(voice.line.words.size, placed) { i -> voice.line.words[i].let { if (it.isLetterGroup) it.letters.size else 0 } }
+    return VoiceLayout(voice, placed)
+}
+
 private fun pagesOf(
-    whole: TextLayoutResult, text: LineText, segments: List<BarSegment>, top: Float, fills: Boolean, measure: (String) -> TextLayoutResult,
+    whole: TextLayoutResult, text: LineText, segments: List<BarSegment>, top: Float, fills: Boolean, voice: VoiceLayout?, measure: (String) -> TextLayoutResult,
 ): List<List<BarPart>> {
     val first = segments.first()
     if (segments.size == 1 || text.words.isEmpty()) {
         // Hugging the camera when there's a stretch on either side of it.
-        return listOf(listOf(BarPart(whole, text, first.left.toFloat(), first.width.toFloat(), top, atEnd = segments.size > 1, fills)))
+        val words = voice?.part(0, text.words.lastIndex).orEmpty()
+        return listOf(listOf(BarPart(whole, text, first.left.toFloat(), first.width.toFloat(), top, atEnd = segments.size > 1, fills, voice?.voice, words)))
     }
     val words = text.words
+    // Written from right to left, it starts right of the camera.
+    val inOrder = if (RtlDetector.isRtl(text.text)) segments.asReversed() else segments
     val pages = barPages(
         FloatArray(words.size) { whole.getHorizontalPosition(words[it].start, true) },
         FloatArray(words.size) { whole.getHorizontalPosition(words[it].end, true) },
         // A word isn't split between its syllables, but a line written without spaces can turn anywhere.
         BooleanArray(words.size) { !words[it].attached || CjkDetector.isCjk(text.text[words[it].start]) },
-        segments.map { it.width.toFloat() },
+        inOrder.map { it.width.toFloat() },
     )
     return pages.map { page ->
         page.map { piece ->
@@ -537,8 +703,11 @@ private fun pagesOf(
                 text.text.substring(from, words[piece.last].end),
                 words.subList(piece.first, piece.last + 1).map { Span(it.start - from, it.end - from, it.startMs, it.endMs, it.attached) },
             )
-            val segment = segments[piece.segment]
-            BarPart(measure(part.text), part, segment.left.toFloat(), segment.width.toFloat(), top, atEnd = piece.segment == 0, fills)
+            val segment = inOrder[piece.segment]
+            BarPart(
+                measure(part.text), part, segment.left.toFloat(), segment.width.toFloat(), top, atEnd = segment === first, fills,
+                voice?.voice, voice?.part(piece.first, piece.last).orEmpty(), piece.first,
+            )
         }
     }
 }
@@ -547,6 +716,13 @@ private fun pagesOf(
 private const val FRAME_REST_MS = 10L
 /** The longest it sleeps, so a seek shows soon. */
 private const val LONGEST_REST_MS = 250L
+/** The most time a frame moves the words on by. */
+private const val LONGEST_STEP_MS = 34L
+/** The lyrics screen's usual text size: what a rise in the bar is measured against. */
+private val LYRICS_FONT_DP = androidx.compose.ui.unit.Dp(32f)
+private const val MOST_LIFT = 3f
+/** Glows are drawn this much stronger than on the lyrics screen, to show on text this small. */
+private const val BAR_GLOW = 1.5f
 /** The fill moving less than this isn't worth a frame. */
 private const val SMALLEST_MOVE_PX = 0.4f
 private const val SHORTEST_CHANGE_MS = 160L
@@ -566,6 +742,6 @@ private val LEAST_ROW_FONT_DP = androidx.compose.ui.unit.Dp(8.5f)
 private const val TRANSLATION_ALPHA = 0.8f
 private val SPACES = Regex("\\s+")
 /** Words not yet sung. */
-private const val DIM_ALPHA = 0.42f
+internal const val DIM_ALPHA = 0.42f
 /** A long line slides so the word being sung stays this far across. */
 private const val FOLLOW_AT = 0.6f

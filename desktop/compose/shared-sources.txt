@@ -2,6 +2,7 @@ com/tx24/spicyplayer/LyricsApp.kt
 com/tx24/spicyplayer/analytics/UmamiEvent.kt
 com/tx24/spicyplayer/analytics/UsageReport.kt
 com/tx24/spicyplayer/analytics/UsageStats.kt
+com/tx24/spicyplayer/aod/AodArrivals.kt
 com/tx24/spicyplayer/aod/AodClock.kt
 com/tx24/spicyplayer/backup/SettingsBackup.kt
 com/tx24/spicyplayer/backup/SettingsBackupStore.kt
@@ -61,6 +62,7 @@ com/tx24/spicyplayer/lyrics/spicy/canvas/kawarp/KawarpEngine.kt
 com/tx24/spicyplayer/lyrics/spicy/parser/LetterSynthesizer.kt
 com/tx24/spicyplayer/nativecore/SpicyNative.kt
 com/tx24/spicyplayer/overlay/BarMotion.kt
+com/tx24/spicyplayer/overlay/BarVoice.kt
 com/tx24/spicyplayer/overlay/OverlayColor.kt
 com/tx24/spicyplayer/overlay/OverlayContent.kt
 com/tx24/spicyplayer/overlay/StatusBarLyrics.kt
@@ -87,6 +89,7 @@ com/tx24/spicyplayer/playback/TranslationSettingsStore.kt
 com/tx24/spicyplayer/power/BatterySaverRules.kt
 com/tx24/spicyplayer/quotes/SavedLinesStore.kt
 com/tx24/spicyplayer/shade/ShadeChoices.kt
+com/tx24/spicyplayer/shade/ShadeLooks.kt
 com/tx24/spicyplayer/spotify/SpotifyAccount.kt
 com/tx24/spicyplayer/spotify/SpotifyConnectSession.kt
 com/tx24/spicyplayer/stats/ListeningTracker.kt

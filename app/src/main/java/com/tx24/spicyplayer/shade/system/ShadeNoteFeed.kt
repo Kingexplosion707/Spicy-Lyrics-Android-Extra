@@ -16,7 +16,9 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.LruCache
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.toBitmap
@@ -24,6 +26,7 @@ import com.tx24.spicyplayer.shade.notes.LoginCode
 import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteMessage
 import com.tx24.spicyplayer.shade.notes.ShadeNote
+import timber.log.Timber
 
 /**
  * The phone's notifications for the control centre, read off the app's notification access. It
@@ -181,6 +184,16 @@ internal object ShadeNoteFeed {
         context.packageManager.getApplicationIcon(pkg).toBitmap(ICON_PX, ICON_PX).asImageBitmap().also { icons.put(pkg, it) }
     }.getOrNull()
 
+    private val colours = LruCache<String, Color>(120)
+
+    /** The main colour of an app's icon, for its card; worked out here, off the main thread. */
+    fun appColour(context: Context, pkg: String) {
+        if (colours.get(pkg) != null) return
+        appIcon(context, pkg)?.asAndroidBitmap()?.let(ShadeColors::ofCover)?.let { colours.put(pkg, it) }
+    }
+
+    fun cachedColour(pkg: String): Color? = colours.get(pkg)
+
     /** The icon if it's already here, so drawing never waits on it; [read] fills them in. */
     fun cachedIcon(pkg: String): ImageBitmap? = icons.get(pkg)
 
@@ -196,7 +209,7 @@ internal object ShadeNoteFeed {
         val sbn = find(key)
         val go = sbn?.notification?.contentIntent ?: synchronized(history) { opened[key] } ?: return false
         val sent = send(context, go)
-        if (sent && sbn != null && sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0) cancel(listOf(key))
+        if (sent && sbn != null && sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0) cancel(mapOf(key to sbn.postTime))
         return sent
     }
 
@@ -225,19 +238,23 @@ internal object ShadeNoteFeed {
         return options.toBundle()
     }
 
-    /** Clears [keys], and an app's bundle header with the last of its bundle. */
-    fun cancel(keys: List<String>) {
+    /**
+     * Clears each of [posted] (its key, with when it was posted: one sent again since stays), and an
+     * app's bundle header with the last of its bundle.
+     */
+    fun cancel(posted: Map<String, Long>) {
         val listener = service ?: return
         runCatching {
             val active = listener.activeNotifications.orEmpty()
-            val gone = keys.toSet()
+            val gone = active.filter { sbn -> posted[sbn.key]?.let { sbn.postTime <= it } == true }.map { it.key }.toSet()
+            if (gone.isEmpty()) return
             val groups = active.filter { it.key in gone }.map { it.groupKey }.toSet()
             val headers = active.filter { sbn ->
                 sbn.key !in gone && sbn.isClearable && sbn.groupKey in groups && sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0 &&
                     active.none { it.groupKey == sbn.groupKey && it.key != sbn.key && it.key !in gone }
             }.map { it.key }
-            listener.cancelNotifications((keys + headers).toTypedArray())
-        }
+            listener.cancelNotifications((gone + headers).toTypedArray())
+        }.onFailure { Timber.tag("Shade").w(it, "couldn't clear") }
     }
 
     fun snooze(key: String, minutes: Int) {

@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -17,6 +18,7 @@ import com.tx24.spicyplayer.shade.ShadeLayout
 import com.tx24.spicyplayer.shade.ShadeMotion
 import com.tx24.spicyplayer.shade.ShadePart
 import com.tx24.spicyplayer.shade.ShadeParts
+import com.tx24.spicyplayer.shade.ShadeTune
 import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSection
@@ -90,6 +92,10 @@ class ShadeModel {
     var slidersSideBySide by mutableStateOf(false)
     var playerSize by mutableStateOf(PlayerSize.Lyrics)
     var playerCanvas by mutableStateOf(true)
+    /** The finer choices about what shows and where. */
+    var tune by mutableStateOf(ShadeTune())
+    /** The cover's main colour, for a player washed in it. */
+    var songColour by mutableStateOf<Color?>(null)
 
     var header by mutableStateOf(HeaderFace())
     var tiles by mutableStateOf(TileLayout.Default)
@@ -117,12 +123,17 @@ class ShadeModel {
 
     /** A short line at the bottom: why something didn't work. */
     var message by mutableStateOf<String?>(null)
+    /** What can be done about it, on a button beside the line. */
+    var messageButton by mutableStateOf<String?>(null)
 
     // Where in the panel the user is; reset as it closes.
     var editing by mutableStateOf(false)
     var page by mutableStateOf(ShadePage.Controls)
     var sheet by mutableStateOf<ShadeSheet?>(null)
     var showHistory by mutableStateOf(false)
+    /** The rows of tiles past the first few, and the quiet notifications, asked for. */
+    var allTiles by mutableStateOf(false)
+    var quietOpen by mutableStateOf(false)
     /** Only this kind of notification, after a tap on its chip. */
     var only by mutableStateOf<NoteKind?>(null)
 
@@ -132,7 +143,10 @@ class ShadeModel {
         editing = false
         sheet = null
         showHistory = false
+        allTiles = false
+        quietOpen = false
         message = null
+        messageButton = null
         only = null
     }
 }
@@ -158,6 +172,8 @@ enum class ShadeSheet { Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue,
 /** What the control centre asks of the phone. Everything does nothing by default, for previews. */
 interface ShadeActions {
     fun close() = Unit
+    /** A finger is on the panel: it isn't being left alone. */
+    fun touched() = Unit
     fun tapTile(place: TilePlace) = Unit
     fun holdTile(place: TilePlace) = Unit
     fun saveTiles(tiles: List<TilePlace>) = Unit
@@ -208,6 +224,10 @@ interface ShadeActions {
     fun power() = Unit
     fun lock() = Unit
     fun haptic(kind: ShadeHaptic) = Unit
+    /** The button beside [ShadeModel.message]. */
+    fun pressMessage() = Unit
+    /** Every finger has left the panel. */
+    fun fingersLeft() = Unit
 }
 
 enum class ShadeHaptic { Tick, Tap, On, Off, Long, Edge }
@@ -227,6 +247,8 @@ class ShadeSlots(
     val appIcon: (String) -> ImageBitmap? = { null },
     val noteIcon: (ShadeNote) -> ImageBitmap? = { null },
     val notePicture: (ShadeNote) -> ImageBitmap? = { null },
+    /** The main colour of an app's icon. */
+    val appColour: (String) -> Color? = { null },
     val now: () -> Long = { 0L },
     val dayName: (Long) -> String = { "" },
 )

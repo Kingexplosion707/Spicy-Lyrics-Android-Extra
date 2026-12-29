@@ -13,6 +13,7 @@ import com.tx24.spicyplayer.widget.NowPlayingHolder
  */
 class SessionAccessService : NotificationListenerService() {
     override fun onListenerConnected() {
+        running = this
         NowPlayingHolder.start(this)
         // The wallpaper or overlay may have come up before this (after a restart, or an update, or
         // before access was granted), with no way to see the players.
@@ -31,6 +32,7 @@ class SessionAccessService : NotificationListenerService() {
     // gathered while neither shows them.
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         refreshAodIcons()
+        com.tx24.spicyplayer.nearby.NowPlayingFeed.posted(sbn)
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.changed()
     }
 
@@ -44,10 +46,17 @@ class SessionAccessService : NotificationListenerService() {
             com.tx24.spicyplayer.aod.AodNotifications.entries.value = emptyList()
             return
         }
-        com.tx24.spicyplayer.aod.AodNotifications.update(this, runCatching { activeNotifications }.getOrNull())
+        com.tx24.spicyplayer.aod.AodNotifications.update(this, runCatching { activeNotifications }.getOrNull(), ::isSilent)
     }
 
+    /** Whether Android shows [sbn] without a sound or a pop-up (its channel is set to Silent). */
+    private fun isSilent(sbn: StatusBarNotification): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && runCatching {
+        val ranking = Ranking()
+        currentRanking.getRanking(sbn.key, ranking) && ranking.importance < android.app.NotificationManager.IMPORTANCE_DEFAULT
+    }.getOrDefault(false)
+
     override fun onListenerDisconnected() {
+        running = null
         com.tx24.spicyplayer.aod.AodNotifications.refresher = null
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.disconnected()
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.accessConnected = false
@@ -55,5 +64,12 @@ class SessionAccessService : NotificationListenerService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             requestRebind(ComponentName(this, SessionAccessService::class.java))
         }
+    }
+
+    companion object {
+        /** The service while Android has it connected, for reading what's posted already. */
+        @android.annotation.SuppressLint("StaticFieldLeak")
+        @Volatile internal var running: SessionAccessService? = null
+            private set
     }
 }

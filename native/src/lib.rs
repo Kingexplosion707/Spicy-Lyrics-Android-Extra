@@ -1,11 +1,13 @@
 //! Spicy Lyrics Plus's native library: the number crunching that is worth doing outside the
 //! Java runtime, called from `com.tx24.spicyplayer.nativecore.SpicyNative`. Each function has a
-//! Kotlin twin that gives the same results, used wherever this library isn't loaded.
+//! Kotlin twin that gives the same results, used wherever this library isn't loaded; except
+//! [`nearby`], whose feature is only offered where the library is.
 
 pub mod audio;
 pub mod blur;
+pub mod nearby;
 
-use jni_sys::{jboolean, jclass, jfloat, jfloatArray, jint, jintArray, jsize, JNIEnv, JNI_FALSE, JNI_TRUE};
+use jni_sys::{jarray, jboolean, jclass, jfloat, jfloatArray, jint, jintArray, jsize, JNIEnv, JNI_FALSE, JNI_TRUE};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 
@@ -113,6 +115,74 @@ pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_b
     JNI_TRUE
 }
 
+/// The numbers in a Java `int[]`, or None when they couldn't be read.
+unsafe fn ints(env: *mut JNIEnv, array: jintArray) -> Option<Vec<i32>> {
+    if array.is_null() {
+        return None;
+    }
+    let t = table(env);
+    let len = (t.GetArrayLength.unwrap())(env, array as jarray);
+    let mut out = vec![0i32; usize::try_from(len).ok()?];
+    (t.GetIntArrayRegion.unwrap())(env, array, 0, len, out.as_mut_ptr());
+    ((t.ExceptionCheck.unwrap())(env) == JNI_FALSE).then_some(out)
+}
+
+/// `SpicyNative.peaksOf(pcm, sampleRate)`: a sound's spectral peaks ([`nearby::peaks`]), or
+/// null when they couldn't be made.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_peaksOf(
+    env: *mut JNIEnv,
+    _class: jclass,
+    pcm: jfloatArray,
+    sample_rate: jint,
+) -> jintArray {
+    if pcm.is_null() || sample_rate <= 0 {
+        return ptr::null_mut();
+    }
+    let t = table(env);
+    let Ok(len) = usize::try_from((t.GetArrayLength.unwrap())(env, pcm)) else {
+        return ptr::null_mut();
+    };
+    let mut samples = JavaFloats { env, array: pcm, len };
+    let found = catch_unwind(AssertUnwindSafe(|| nearby::peaks(&mut samples, sample_rate as u32)));
+    let Ok(Some(peaks)) = found else {
+        return ptr::null_mut();
+    };
+    let Ok(size) = jsize::try_from(peaks.len()) else {
+        return ptr::null_mut();
+    };
+    let out = (t.NewIntArray.unwrap())(env, size);
+    if !out.is_null() {
+        (t.SetIntArrayRegion.unwrap())(env, out, 0, size, peaks.as_ptr());
+    }
+    out
+}
+
+/// `SpicyNative.placeOf(recording, song)`: where in the song the recording began
+/// ([`nearby::Place`], its fields in order), or null when there's too little to say.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_placeOf(
+    env: *mut JNIEnv,
+    _class: jclass,
+    recording: jintArray,
+    song: jintArray,
+) -> jfloatArray {
+    let (Some(recording), Some(song)) = (ints(env, recording), ints(env, song)) else {
+        return ptr::null_mut();
+    };
+    let found = catch_unwind(AssertUnwindSafe(|| nearby::place(&recording, &song)));
+    let Ok(Some(place)) = found else {
+        return ptr::null_mut();
+    };
+    let packed = [place.offset_ms, place.score, place.second_ms, place.second_score, place.pairs];
+    let t = table(env);
+    let out = (t.NewFloatArray.unwrap())(env, packed.len() as jsize);
+    if !out.is_null() {
+        (t.SetFloatArrayRegion.unwrap())(env, out, 0, packed.len() as jsize, packed.as_ptr());
+    }
+    out
+}
+
 /// `SpicyNative.version()`: this library's version, to tell it loaded and which one.
 #[no_mangle]
 pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_version(_env: *mut JNIEnv, _class: jclass) -> jint {
@@ -121,4 +191,4 @@ pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_v
 
 /// Bumped whenever a function's results or arguments change, so the Kotlin side can refuse a
 /// stale library.
-pub const VERSION: jint = 1;
+pub const VERSION: jint = 2;

@@ -34,6 +34,12 @@
     <string name="tile_aod">Lyrics AOD</string>
     <string name="tile_motion">ivLyrics</string>
     <string name="tile_haptics">Music haptics</string>
+    <string name="tile_nearby">Nearby lyrics</string>
+    <string name="nearby_title">Lyrics for music nearby</string>
+    <string name="nearby_earlier">Lyrics earlier</string>
+    <string name="nearby_later">Lyrics later</string>
+    <string name="nearby_again">Listen again</string>
+    <string name="nearby_stop">Stop</string>
     <string name="tile_on">On</string>
     <string name="tile_off">Off</string>
     <string name="lyrics_overlay_title">Lyrics overlay</string>

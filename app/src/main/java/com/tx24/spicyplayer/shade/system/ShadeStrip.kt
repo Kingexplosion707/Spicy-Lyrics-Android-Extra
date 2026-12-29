@@ -156,7 +156,7 @@ internal class ShadeStrip(
     @SuppressLint("ViewConstructor")
     private inner class StripView : View(service) {
         private val density = resources.displayMetrics.density
-        private val gesture = PullGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), controller.travelPx, 700f * density)
+        private val gesture = PullGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), { controller.travelPx }, 700f * density)
         private val double = DoubleTap(ViewConfiguration.getDoubleTapTimeout().toLong(), 60f * density)
         private var velocity: VelocityTracker? = null
         private var allowed = false
@@ -196,7 +196,7 @@ internal class ShadeStrip(
                     moved(x, y)
                     velocity?.addMovement(event)
                     velocity?.computeCurrentVelocity(1000)
-                    val speed = velocity?.yVelocity ?: 0f
+                    val speed = gesture.speed(velocity?.yVelocity ?: 0f)
                     velocity?.recycle()
                     velocity = null
                     when (gesture.kind) {

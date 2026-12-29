@@ -6,6 +6,8 @@ import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSorter
 import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.system.Keepout
+import com.tx24.spicyplayer.shade.tiles.PhoneTiles
+import com.tx24.spicyplayer.shade.tiles.TileFace
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.tiles.TileSize
@@ -98,6 +100,55 @@ class ShadeTest {
         assertEquals(TileLayout.Default, TileLayout.parse(""))
     }
 
+    @Test fun `other apps' tiles are read from Android's own panel`() {
+        // As Android 17 prints them.
+        fun line(kind: String, spec: String, second: String, state: Int) =
+            "    CustomTile:    QSTile\$$kind[spec=$spec,icon=null,label=Some tile,secondaryLabel=$second,contentDescription=Some tile,stateDescription=null,disabledByPolicy=false,state=$state,sideViewCustomDrawable=null]"
+        val faces = PhoneTiles.read(
+            listOf(
+                line("BooleanState", "custom(com.example/com.example.tiles.One)", "On", 2),
+                line("State", "custom(com.other/.Two)", "null", 1),
+                line("State", "custom(com.gone/com.gone.Three)", "", 0),
+                line("State", "wifi", "Home", 2),
+            ).joinToString("\n"),
+        )
+        assertEquals(TileFace(on = true, detail = "On"), faces["com.example/.tiles.One"])
+        assertEquals(TileFace(), faces["com.other/.Two"])
+        assertTrue(faces.getValue("com.gone/.Three").missing)
+        assertEquals(3, faces.size)
+    }
+
+    @Test fun `a blocked camera doesn't make the microphone look blocked`() {
+        fun dump(mic: Int, camera: Int) = """
+            SENSOR PRIVACY MANAGER STATE (dumpsys sensor_privacy)
+            {
+              storage_implementation=com.android.server.sensorprivacy.SensorPrivacyStateControllerImpl
+              users={
+                user_id=0
+                sensors=[
+                  { sensor=1 toggles={ toggle_type=1 state_type=$mic last_change=102537 } }
+                  { sensor=2 toggles={ toggle_type=1 state_type=$camera last_change=102520 } }
+                ]
+              }
+            }
+        """
+        assertEquals(setOf(2), PhoneTiles.blockedSensors(dump(mic = 2, camera = 1)))
+        assertEquals(setOf(1), PhoneTiles.blockedSensors(dump(mic = 1, camera = 2)))
+        assertEquals(setOf(1, 2), PhoneTiles.blockedSensors(dump(mic = 1, camera = 1)))
+        assertEquals(emptySet<Int>(), PhoneTiles.blockedSensors("SENSOR PRIVACY MANAGER STATE (dumpsys sensor_privacy)\n{\n}"))
+    }
+
+    @Test fun `a bundle's header goes with the last of its bundle`() {
+        val header = note("h", "chat") { it.copy(group = "g", summary = true) }
+        val one = note("1", "chat") { it.copy(group = "g") }
+        val two = note("2", "chat") { it.copy(group = "g") }
+        val other = note("3", "mail")
+        val all = listOf(header, one, two, other)
+        assertEquals(listOf("h", "2", "3"), NoteSorter.without(all, setOf("1")).map { it.key })
+        assertEquals(listOf("3"), NoteSorter.without(all, setOf("1", "2")).map { it.key })
+        assertEquals(all, NoteSorter.without(all, emptySet()))
+    }
+
     @Test fun `parts keep their order, and one a stored setting misses comes back`() {
         val parts = listOf(ShadePart.Notes to true, ShadePart.Player to false)
         val read = ShadeParts.parse(ShadeParts.store(parts))
@@ -106,7 +157,7 @@ class ShadeTest {
     }
 
     @Test fun `a pull follows the finger, and distance or a flick decides`() {
-        val g = PullGesture(slop = 20f, travel = 1000f, flick = 900f)
+        val g = PullGesture(slop = 20f, travelNow = { 1000f }, flick = 900f)
         g.down(500f, 10f)
         assertEquals(PullGesture.Kind.Waiting, g.move(502f, 22f, sideways = true))
         assertEquals(PullGesture.Kind.Pull, g.move(505f, 60f, sideways = true))
@@ -119,7 +170,7 @@ class ShadeTest {
     }
 
     @Test fun `a sideways swipe only counts when it does something`() {
-        val g = PullGesture(slop = 20f, travel = 1000f, flick = 900f)
+        val g = PullGesture(slop = 20f, travelNow = { 1000f }, flick = 900f)
         g.down(100f, 10f)
         assertEquals(PullGesture.Kind.Sideways, g.move(180f, 14f, sideways = true))
         g.down(100f, 10f)
@@ -161,5 +212,91 @@ class ShadeTest {
         assertFalse(k.windowCame("app.oneiro", "app.oneiro.MainActivity"))
         assertTrue(k.windowCame("com.android.phone", "com.android.phone.EmergencyDialer"))
         assertTrue(k.covered)
+    }
+
+    @Test fun `a look copied as text comes back the same, without the apps or saved looks`() {
+        val look = mapOf<String, Any>("shadeStyle" to "Frost", "shadeBlur" to 40, "shadeWide" to false, "shadeLine" to "Hi & bye = 100%?")
+        val text = ShadeLooks.encode(look + mapOf("shadePinned" to "com.example.chat", "shadeSaved1" to "x", "shadeOn" to true, "other" to 1))
+        assertEquals(look, ShadeLooks.decode("  $text\n"))
+        assertNull(ShadeLooks.decode("a shopping list"))
+        // Something else's key, or a value that isn't what it says, is left out.
+        assertEquals(mapOf<String, Any>("shadeDim" to 50), ShadeLooks.decode("SpicyControlCentre1?shadeOn=btrue&aodStyle=sX&shadeBlur=iabc&shadeWide=bmaybe&shadeDim=i50&shadeTint="))
+        assertEquals(emptyMap<String, Any>(), ShadeLooks.decode(ShadeLooks.encode(emptyMap())))
+    }
+
+    @Test fun `ready-made looks name choices that exist, and only change the look`() {
+        for (look in ShadeLooks.Ready) for ((key, value) in look.choices) {
+            assertTrue("${look.label}: $key", ShadeLooks.isLook(key))
+            val options: List<Enum<*>>? = when (key) {
+                "shadeStyle" -> ShadeStyle.entries
+                "shadeTheme" -> ShadeTheme.entries
+                "shadeBackdrop" -> ShadeBackdrop.entries
+                "shadeMotion" -> ShadeMotion.entries
+                "shadeGlow" -> ShadeGlow.entries
+                "shadeWeight" -> ShadeWeight.entries
+                "shadeClockWeight" -> ClockWeight.entries
+                "shadeTileShape" -> TileShape.entries
+                "shadeTileColour" -> TileColour.entries
+                "shadeCover" -> CoverShape.entries
+                "shadeSeek" -> SeekStyle.entries
+                "shadePlayerBack" -> PlayerBack.entries
+                "shadeNoteDensity" -> NoteDensity.entries
+                else -> null
+            }
+            if (options != null) assertTrue("${look.label}: $key = $value", options.any { it.name == value })
+            else assertTrue("${look.label}: $key = $value", value is Int || value is Boolean)
+        }
+    }
+
+    @Test fun `what's left out is stored, so something new shows`() {
+        assertEquals(emptySet<NoteBit>(), HiddenBits.parse("", NoteBit.entries))
+        assertEquals(setOf(NoteBit.App, NoteBit.Codes), HiddenBits.parse("Codes, App,Gone", NoteBit.entries))
+        assertEquals("App,Codes", HiddenBits.store(setOf(NoteBit.Codes, NoteBit.App)))
+    }
+
+    @Test fun `no sliders picked stays none, and nothing stored is the usual two`() {
+        assertEquals(SliderKind.Default, SliderKind.parse(""))
+        assertEquals(emptyList<SliderKind>(), SliderKind.parse(SliderKind.store(emptyList())))
+        assertEquals(listOf(SliderKind.Brightness, SliderKind.Alarm), SliderKind.parse(SliderKind.store(listOf(SliderKind.Alarm, SliderKind.Brightness))))
+    }
+
+    @Test fun `the finer choices start as the panel was designed`() {
+        val tune = ShadeTune()
+        assertTrue(HeaderBit.entries.all(tune::shows) && PlayerBit.entries.all(tune::shows) && NoteBit.entries.all(tune::shows))
+        assertEquals(SliderKind.Default, tune.sliders)
+        assertEquals(NoteSwipe.Clear, tune.swipeLeft)
+        assertEquals(QuietNotes.Shown, tune.quiet)
+        assertFalse(tune.private)
+    }
+
+    @Test fun `a finger that brakes hard isn't taken for one going back`() {
+        val h = Heading(6f)
+        h.start(900f)
+        listOf(350f, 210f, 200f).forEach(h::to)
+        assertEquals(0f, h.speed(4_000f), 0f)
+        assertEquals(-3_000f, h.speed(-3_000f), 0f)
+        // A tremble isn't a turn, a real way back is, and so is setting off again.
+        h.to(203f)
+        assertEquals(0f, h.speed(4_000f), 0f)
+        h.to(260f)
+        assertEquals(4_000f, h.speed(4_000f), 0f)
+        assertEquals(0f, h.speed(-4_000f), 0f)
+        h.to(120f)
+        assertEquals(-4_000f, h.speed(-4_000f), 0f)
+        // Before it has gone anywhere, what's reported stands.
+        h.start(0f)
+        h.to(3f)
+        assertEquals(-900f, h.speed(-900f), 0f)
+    }
+
+    @Test fun `a quick pull that brakes still opens it`() {
+        val g = PullGesture(slop = 20f, travelNow = { 1000f }, flick = 900f)
+        g.down(500f, 10f)
+        g.move(500f, 600f, sideways = false)
+        listOf(600f, 900f, 910f).forEach(g::progress)
+        assertTrue(g.opens(g.progress(912f), g.speed(-2_000f)))
+        // Pulled back up again, it closes.
+        g.progress(500f)
+        assertFalse(g.opens(g.progress(420f), g.speed(-2_000f)))
     }
 }

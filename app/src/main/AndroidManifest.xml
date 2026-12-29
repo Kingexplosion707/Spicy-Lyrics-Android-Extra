@@ -8,16 +8,19 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- To tell "you're offline" apart from sources failing when a lookup comes back empty. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The edge visualizer following a paired laptop (off until chosen): hearing the laptop's hello on the home network. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Listening to stay in sync (Settings → Scroll & Sync → Song changes, off until switched on):
-         hearing what the phone itself plays needs both. The microphone is never opened. -->
+         hearing what the phone itself plays needs both, and doesn't open the microphone. Only
+         music nearby (Settings → Music nearby) and the microphone haptics do, while they're on. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- The background haptics run as a foreground service while the app is not in front. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <!-- Live haptics from the microphone (music from another device). -->
+    <!-- Live haptics and lyrics for music from another device, both off until switched on. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Live haptics from the phone's own sound, through Android's audio capture. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
@@ -68,6 +71,8 @@
     <queries>
         <!-- Essentials, whose island shows the lyrics: its signing key is pinned when it's allowed. -->
         <package android:name="com.sameerasw.essentials" />
+        <!-- The Pixel's Now Playing, opened from Settings → Music nearby. -->
+        <package android:name="com.google.android.apps.pixel.nowplaying" />
         <intent>
             <action android:name="android.media.browse.MediaBrowserService" />
         </intent>
@@ -370,6 +375,28 @@
                 android:value="true" />
         </service>
 
+        <!-- Lyrics for the music playing nearby: listens through the microphone while it's on. -->
+        <service
+            android:name="com.tx24.spicyplayer.nearby.NearbyService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <activity
+            android:name="com.tx24.spicyplayer.nearby.NearbyStartActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <service
+            android:name="com.tx24.spicyplayer.nearby.NearbyTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_nearby"
+            android:label="@string/tile_nearby"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            tools:targetApi="n">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <!-- Brings the overlay, always-on display and lyrics notification back after a restart or an update. -->
         <receiver
             android:name="com.tx24.spicyplayer.tiles.StartupReceiver"

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AlignHorizontalLeft
 import androidx.compose.material.icons.rounded.AlignHorizontalRight
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -41,6 +42,11 @@ internal fun StatusBarLyricsContent(settings: AppSettings) {
             onChange = { settings.overlayBarSide = BarSide.valueOf(it) },
         )
     }
+    BarSlider(
+        "Word effects",
+        "How far words rise, swell and light up as they're sung. They move as on the lyrics screen, in its style (${settings.rendererStyle.name}). 0 only fills them.",
+        Icons.Rounded.AutoAwesome, settings.overlayBarWords, BAR_WORDS, 100, "%",
+    ) { settings.overlayBarWords = it }
     SettingRow(
         label = "Line animation",
         description = settings.overlayBarMotion.description,

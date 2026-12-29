@@ -98,7 +98,7 @@ impl Fft {
 /// The spectrum of `FRAME` real samples from a complex FFT half the size: the samples packed
 /// two to a point (even ones real, odd ones imaginary), transformed, then unpacked into the
 /// first `FRAME / 2` bins. The same bins a full complex FFT gives, for half the work.
-struct RealFft {
+pub(crate) struct RealFft {
     half: Fft,
     wr: Vec<f32>,
     wi: Vec<f32>,
@@ -107,7 +107,7 @@ struct RealFft {
 }
 
 impl RealFft {
-    fn new(n: usize) -> RealFft {
+    pub(crate) fn new(n: usize) -> RealFft {
         let m = n / 2;
         let wr = (0..m).map(|k| (2.0 * std::f64::consts::PI * k as f64 / n as f64).cos() as f32).collect();
         let wi = (0..m).map(|k| (2.0 * std::f64::consts::PI * k as f64 / n as f64).sin() as f32).collect();
@@ -115,7 +115,7 @@ impl RealFft {
     }
 
     /// Bins `0..x.len() / 2` of `x`'s spectrum into `re` and `im`.
-    fn transform(&mut self, x: &[f32], re: &mut [f32], im: &mut [f32]) {
+    pub(crate) fn transform(&mut self, x: &[f32], re: &mut [f32], im: &mut [f32]) {
         let m = self.zr.len();
         for i in 0..m {
             self.zr[i] = x[2 * i];

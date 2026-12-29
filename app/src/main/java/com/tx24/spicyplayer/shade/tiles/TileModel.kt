@@ -14,11 +14,10 @@ enum class TileGroup(val label: String) {
 }
 
 /**
- * Every tile of our own. [shell] ones switch by themselves only with Shizuku running; without it,
- * a tap opens Android's page for them.
+ * Every tile of our own. [shell] ones switch only with Shizuku running; without it, a tap says so.
  */
 enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = false) {
-    Internet("Internet", TileGroup.Connect, shell = true),
+    Internet("Wi-Fi", TileGroup.Connect, shell = true),
     MobileData("Mobile data", TileGroup.Connect, shell = true),
     Bluetooth("Bluetooth", TileGroup.Connect, shell = true),
     Airplane("Airplane mode", TileGroup.Connect, shell = true),
@@ -49,6 +48,7 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     MusicHaptics("Music haptics", TileGroup.Music),
     Romanize("Romanize", TileGroup.Music),
     EdgeLight("Edge visualizer", TileGroup.Music),
+    Nearby("Music nearby", TileGroup.Music),
     SleepTimer("Sleep timer", TileGroup.Music),
     OpenLyrics("Lyrics screen", TileGroup.Music),
 

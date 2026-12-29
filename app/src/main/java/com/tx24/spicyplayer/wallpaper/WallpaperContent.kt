@@ -93,6 +93,8 @@ internal class WallpaperUi {
     var appleUrl by mutableStateOf<String?>(null)
     var cover by mutableStateOf<Bitmap?>(null)
     var playing by mutableStateOf(false)
+    /** The laptop plays what the edge visualizer follows there ([com.tx24.spicyplayer.edge.LaptopSound]). */
+    var laptopSounding by mutableStateOf(false)
     /** When (uptime) the music last stopped: a fade missed out of sight isn't played late. */
     var stoppedAtMs = 0L
     var visible by mutableStateOf(false)

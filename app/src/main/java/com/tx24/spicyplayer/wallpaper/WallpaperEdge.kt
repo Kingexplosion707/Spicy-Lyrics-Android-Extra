@@ -30,7 +30,7 @@ internal fun WallpaperEdge(ui: WallpaperUi, prefs: SharedPreferences, positionMs
     if (!settings.wallpaperEdge || saving.noEdge || saving.stopAll || EdgeEverywhere.covering.value) return
     EdgeVisualizer(
         look = settings.edgeLook(),
-        playing = ui.playing,
+        playing = ui.playing || ui.laptopSounding,
         cover = ui.cover,
         wordTimes = rememberWordTimes(ui.lyrics),
         positionMs = positionMs,

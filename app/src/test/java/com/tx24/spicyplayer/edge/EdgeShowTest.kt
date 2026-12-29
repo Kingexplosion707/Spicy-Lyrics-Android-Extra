@@ -66,4 +66,14 @@ class EdgeShowTest {
         assertTrue(show.waitMs(100) < show.waitMs(5_000))
         assertTrue(show.waitMs(5_000) < show.waitMs(60_000))
     }
+
+    @Test
+    fun `the laptop's sound shows it, and says nothing about this phone's`() {
+        val show = EdgeShow()
+        show.sounding(true, 0)
+        show.heard(100, elsewhere = true)
+        assertTrue(show.wanted(200, refused = false, aloud = false))
+        assertFalse(show.everHeard)
+        assertFalse(show.wanted(2_000, refused = false, aloud = false))
+    }
 }
