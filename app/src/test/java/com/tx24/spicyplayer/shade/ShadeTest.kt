@@ -213,4 +213,35 @@ class ShadeTest {
         assertTrue(k.windowCame("com.android.phone", "com.android.phone.EmergencyDialer"))
         assertTrue(k.covered)
     }
+
+    @Test fun `a finger that brakes hard isn't taken for one going back`() {
+        val h = Heading(6f)
+        h.start(900f)
+        listOf(350f, 210f, 200f).forEach(h::to)
+        assertEquals(0f, h.speed(4_000f), 0f)
+        assertEquals(-3_000f, h.speed(-3_000f), 0f)
+        // A tremble isn't a turn, a real way back is, and so is setting off again.
+        h.to(203f)
+        assertEquals(0f, h.speed(4_000f), 0f)
+        h.to(260f)
+        assertEquals(4_000f, h.speed(4_000f), 0f)
+        assertEquals(0f, h.speed(-4_000f), 0f)
+        h.to(120f)
+        assertEquals(-4_000f, h.speed(-4_000f), 0f)
+        // Before it has gone anywhere, what's reported stands.
+        h.start(0f)
+        h.to(3f)
+        assertEquals(-900f, h.speed(-900f), 0f)
+    }
+
+    @Test fun `a quick pull that brakes still opens it`() {
+        val g = PullGesture(slop = 20f, travel = 1000f, flick = 900f)
+        g.down(500f, 10f)
+        g.move(500f, 600f, sideways = false)
+        listOf(600f, 900f, 910f).forEach(g::progress)
+        assertTrue(g.opens(g.progress(912f), g.speed(-2_000f)))
+        // Pulled back up again, it closes.
+        g.progress(500f)
+        assertFalse(g.opens(g.progress(420f), g.speed(-2_000f)))
+    }
 }
