@@ -98,7 +98,7 @@ private fun HeaderButtons(model: ShadeModel, actions: ShadeActions) {
 }
 
 @Composable
-private fun BatteryPill(face: HeaderFace, note: Boolean, actions: ShadeActions) {
+internal fun BatteryPill(face: HeaderFace, note: Boolean, actions: ShadeActions) {
     val look = LocalShadeLook.current
     val fill = when {
         face.charging -> Color(0xFF3DDC84)

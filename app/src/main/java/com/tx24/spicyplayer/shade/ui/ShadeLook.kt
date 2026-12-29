@@ -256,6 +256,12 @@ fun ShadeLook.tuned(t: LookTune, accent: Color, font: FontFamily? = null): Shade
     )
 }
 
+/** The same glass, darker, for lying right on the song's own picture: it reads as part of it and white words stay clear. */
+fun ShadeLook.overMusic(): ShadeLook {
+    fun smoke(c: Color) = Color(0xFF14121C).copy(alpha = (c.alpha * 2.9f).coerceIn(0.14f, 0.62f))
+    return if (!dark) this else copy(card = smoke(card), tileOff = smoke(tileOff), track = smoke(track), edge = edge.copy(alpha = edge.alpha * 0.85f))
+}
+
 /** The colour of what's on for each kind of tile, and the ink on it. */
 internal fun kindColour(group: TileGroup, dark: Boolean): Pair<Color, Color> {
     val hue = when (group) {

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Splitscreen
 import androidx.compose.material.icons.rounded.SwipeDown
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.ViewAgenda
@@ -80,13 +81,19 @@ internal fun ShadeContent(settings: AppSettings) {
         searchDescription = "Replace the notification shade and quick settings with the app's own control centre, notification centre.",
         icon = Icons.Rounded.SwipeDown,
     )
-    if (settings.shadeOn && allowed) LookNow()
-    SettingRow(label = "Style", description = settings.shadeStyle.description, icon = Icons.Rounded.Palette) {
+    if (settings.shadeOn && allowed) LookNow(settings.shadeDuo)
+    DuoSwitch(settings)
+    // The two panels are always liquid glass.
+    if (!settings.shadeDuo) SettingRow(label = "Style", description = settings.shadeStyle.description, icon = Icons.Rounded.Palette) {
         Pick(settings.shadeStyle, ShadeStyle.entries, { it.label }) { settings.shadeStyle = it }
     }
     SubPageCard {
         SubPageRow(SettingsPage.ShadeLooks, Icons.Rounded.AutoAwesome, "Whole looks to start from, and your own to keep")
         GroupDivider()
+        if (settings.shadeDuo) {
+            SubPageRow(SettingsPage.ShadeDuo, Icons.Rounded.Splitscreen, "The dividing line, the music wallpaper, lyrics and player")
+            GroupDivider()
+        }
         SubPageRow(SettingsPage.ShadeLook, Icons.Rounded.FormatPaint, "Colours, glass, blur, corners and letters")
         GroupDivider()
         SubPageRow(SettingsPage.ShadeLayout, Icons.Rounded.ViewAgenda, "What shows, in which order, and the room it takes")

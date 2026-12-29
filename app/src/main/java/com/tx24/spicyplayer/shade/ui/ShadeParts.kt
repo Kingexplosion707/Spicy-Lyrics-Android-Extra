@@ -124,10 +124,12 @@ internal fun Modifier.pressable(
         }
         .then(
             if (!enabled) Modifier else Modifier.pointerInput(holds) {
+                var from = Offset.Zero
                 detectTapGestures(
-                    onPress = { down = true; tryAwaitRelease(); down = false },
+                    onPress = { from = it; down = true; tryAwaitRelease(); down = false },
                     onLongPress = if (holds) ({ hold?.invoke() }) else null,
-                    onTap = { tap() },
+                    // On a busy phone a whole swipe can come as a touch and a lift far from it: that's no tap.
+                    onTap = { if ((it - from).getDistance() < FAR * viewConfiguration.touchSlop) tap() },
                 )
             },
         )
@@ -229,7 +231,11 @@ internal fun FatSlider(
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val start = current
                         var last = start
-                        val dragged = awaitHorizontalTouchSlopOrCancellation(down.id) { drag, _ -> drag.consume() } ?: return@awaitEachGesture
+                        val dragged = awaitHorizontalTouchSlopOrCancellation(down.id) { drag, _ -> drag.consume() }
+                        if (dragged == null) {
+                            unheard(down, true)?.let { up -> change((start + (up.position.x - down.position.x) / size.width).coerceIn(0f, 1f), true) }
+                            return@awaitEachGesture
+                        }
                         val from = dragged.position.x
                         held = start
                         haptic(ShadeHaptic.Tick)

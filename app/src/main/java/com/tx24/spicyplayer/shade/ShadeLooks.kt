@@ -17,13 +17,14 @@ object ShadeLooks {
         "shadeStyle", "shadeTheme", "shadeAccent", "shadeAccentColor", "shadeBackdrop", "shadeRound", "shadeClear", "shadeBlur", "shadeDim", "shadeTint",
         "shadeEdge", "shadeBend", "shadeGlow", "shadeGap", "shadeFont", "shadeText", "shadeWeight", "shadeClockSize", "shadeClockWeight", "shadeClockCentre",
         "shadeTileHeight", "shadeTileIcon", "shadeTileShape", "shadeTileColour", "shadeTileLabels", "shadeColumns", "shadeSliderHeight", "shadeSide", "shadeMotion",
-        "shadeSpeed", "shadeBounce", "shadeCover", "shadeCoverSize", "shadeSeek", "shadePlayerBack", "shadeNoteDensity", "shadeNoteTint", "shadeNoteIcon", "shadeBigClock",
+        "shadeSpeed", "shadeBounce", "shadeCover", "shadeCoverSize", "shadeSeek", "shadePlayerBack", "shadeNoteDensity", "shadeNoteTint", "shadeNoteIcon", "shadeBigClock", "shadeDuo",
     )
 
     fun isLook(key: String): Boolean = key in LOOKS
 
     val Ready = listOf(
         ReadyLook("As designed", "Liquid glass, the way it came.", emptyMap()),
+        ReadyLook("Two panels", "Like an iPhone: controls from the right, notifications from the left.", mapOf("shadeDuo" to true)),
         ReadyLook(
             "Clear water", "Very clear glass with strong edges and more air.",
             mapOf("shadeClear" to 95, "shadeBlur" to 45, "shadeDim" to 80, "shadeEdge" to 150, "shadeBend" to 160, "shadeRound" to 120, "shadeGap" to 120, "shadeMotion" to "Bloom"),

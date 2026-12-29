@@ -42,6 +42,7 @@ import com.tx24.spicyplayer.haptics.BackgroundHapticsService
 import com.tx24.spicyplayer.overlay.LyricsOverlayService
 import com.tx24.spicyplayer.overlay.StatusBarClock
 import com.tx24.spicyplayer.playback.SleepTimerService
+import com.tx24.spicyplayer.shade.tiles.DuoLayout
 import com.tx24.spicyplayer.shade.tiles.PhoneTiles
 import com.tx24.spicyplayer.shade.tiles.TileFace
 import com.tx24.spicyplayer.shade.tiles.TileId
@@ -121,6 +122,8 @@ internal class TileBoard(
         watch(true)
         main.removeCallbacks(rest)
         refresh()
+        // Another app's tile that's placed needs its name and icon before the edit page has ever been opened.
+        if (places().any { it.foreign != null && it.id !in model.foreignTiles }) scope.launch { loadForeign() }
         scope.launch {
             if (!ShadeShell.ready) return@launch
             ShadeShell.open(service)
@@ -128,17 +131,20 @@ internal class TileBoard(
         }
     }
 
+    /** Every tile that shows somewhere in the layout that's chosen. */
+    private fun places(): List<TilePlace> = if (model.duo) DuoLayout.shown(model.duoTiles) else model.tiles
+
     /** Asks the shell what only it can say, for the tiles that are placed. */
     private suspend fun askShell() {
         if (!ShadeShell.ready) return
-        val placed = model.tiles.mapNotNull { it.own }.toSet()
+        val placed = places().mapNotNull { it.own }.toSet()
         if (TileId.Internet in placed) wifiName = if (wifi) {
             // `cmd wifi status` says: Wifi is connected to "Name"
             Regex("connected to \"(.+?)\"").find(ShadeShell.run("cmd", "wifi", "status").output)?.groupValues?.get(1)
         } else null
         if (TileId.CameraAccess in placed || TileId.MicAccess in placed) readSensors()
         kept.forEach { key -> asked[key] = ShadeShell.run("settings", "get", "secure", key).output.trim().toIntOrNull() ?: 0 }
-        if (model.tiles.any { it.foreign != null }) foreignFaces = PhoneTiles.read(ShadeShell.run("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "QSTileHost").output)
+        if (places().any { it.foreign != null }) foreignFaces = PhoneTiles.read(ShadeShell.run("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "QSTileHost").output)
         refresh()
     }
 
@@ -193,7 +199,7 @@ internal class TileBoard(
     /** Reads the placed tiles again, off the main thread: settings and managers only, never the shell. */
     fun refresh() {
         reading?.cancel()
-        val places = model.tiles
+        val places = places()
         reading = scope.launch {
             val read = withContext(reader) { places.mapNotNull { place -> place.own?.let { id -> Triple(place, id, runCatching { read(id) }.getOrDefault(TileFace())) } } }
             show(read)
