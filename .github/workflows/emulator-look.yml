@@ -1,7 +1,7 @@
 name: Emulator look
 on:
   push:
-    branches: [claude/control-centre-explore]
+    branches: [claude/control-centre-explore2]
 permissions:
   contents: write
 jobs:
@@ -54,4 +54,4 @@ jobs:
         run: |
           mkdir -p out && cp -f emulator.log out/ 2>/dev/null || true
           cd out && git init -q && git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Emulator results" --allow-empty
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/look-${{ strategy.job-index }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/look2-${{ strategy.job-index }}"
