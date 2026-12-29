@@ -60,7 +60,7 @@ Modified by Behnoud.
 - Lyrics saved as .lrc on a phone set to Arabic or Persian had times no other app could read.
 - A moment when Spotify was too busy to renew the account's sign-in signed it out, and one without network took the song playing on another device off the screen.
 - Skipping a song, or losing the connection, while its animated cover was being looked up left that album without one for a month. It's looked up again the next time it plays now, and every album without one is asked about once more.
-- NetEase's word-by-word lyrics left out every word that opens with a bracket, so most of their backing vocals were missing.
+- NetEase's word-by-word lyrics left out every word that opens with a bracket, so a backing vocal lost its first word or all of it.
 - A moment when Genius was too busy counted as the song having no romanization for a day, and a song's name in its own script that couldn't be looked up for the Chinese catalogues wasn't asked for again until the app was restarted.
 - Changing the live haptics' sensitivity or strength did nothing until they were switched off and on.
 - With the controls hidden and a pop-up open, the first press of a remote's or gamepad's button was lost. Connecting a keyboard or gamepad closed whatever was open.
