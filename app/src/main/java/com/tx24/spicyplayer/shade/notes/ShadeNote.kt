@@ -123,6 +123,17 @@ object NoteSorter {
         }
     }
 
+    /**
+     * [notes] without the ones cleared here ([gone], by key), nor an app's bundle header once all
+     * of its bundle is: it would come up as if it were something new.
+     */
+    fun without(notes: List<ShadeNote>, gone: Set<String>): List<ShadeNote> {
+        if (gone.isEmpty()) return notes
+        val members = notes.filter { !it.summary && it.group != null }.groupBy { it.pkg to it.group }
+        val emptied = members.filterValues { all -> all.all { it.key in gone } }.keys
+        return notes.filter { it.key !in gone && !(it.summary && it.clearable && (it.pkg to it.group) in emptied) }
+    }
+
     private fun sections(loud: List<ShadeNote>, quiet: List<ShadeNote>, stack: (List<ShadeNote>) -> List<NoteStack>) = listOfNotNull(
         loud.takeIf { it.isNotEmpty() }?.let { NoteSection(null, "Notifications", stack(it)) },
         quiet.takeIf { it.isNotEmpty() }?.let { NoteSection(NoteKind.Quiet, NoteKind.Quiet.label, stack(it)) },

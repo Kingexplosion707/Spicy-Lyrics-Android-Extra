@@ -196,7 +196,7 @@ internal class ShadeStrip(
                     moved(x, y)
                     velocity?.addMovement(event)
                     velocity?.computeCurrentVelocity(1000)
-                    val speed = velocity?.yVelocity ?: 0f
+                    val speed = gesture.speed(velocity?.yVelocity ?: 0f)
                     velocity?.recycle()
                     velocity = null
                     when (gesture.kind) {

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.FormatPaint
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
@@ -77,6 +78,8 @@ internal fun ShadeContent(settings: AppSettings) {
     val changesSystem = remember(look) { Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.System.canWrite(context) }
     val shizuku = remember(look) { ShadeShell.ready }
     var note by remember { mutableStateOf<String?>(null) }
+    var check by remember { mutableStateOf<String?>(null) }
+    var checking by remember { mutableStateOf(false) }
 
     ToggleRow(
         label = "Control centre",
@@ -127,14 +130,25 @@ internal fun ShadeContent(settings: AppSettings) {
         ) { open(context, Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${context.packageName}"))) }
         Permission(
             "Shizuku",
-            if (shizuku) "Wi-Fi, mobile data, Bluetooth, hotspot and the rest switch with one tap."
-            else "Optional. With it running, Wi-Fi, mobile data, Bluetooth, hotspot and the rest switch with one tap. Without it they open Android's page.",
+            when {
+                shizuku -> "Connected through ${remember { ShadeShell.managerName(context) }}. Wi-Fi, mobile data, Bluetooth, hotspot and the rest switch with one tap."
+                ShadeShell.refused -> "It turned Spicy Lyrics down before, so it won't ask again. Allow it in its own list of apps."
+                ShadeShell.running -> "Running, and hasn't allowed Spicy Lyrics yet. The Wi-Fi, mobile data, Bluetooth and hotspot tiles need it."
+                else -> "Not running. The Wi-Fi, mobile data, Bluetooth and hotspot tiles need it, and so do most of the others Android keeps to itself."
+            },
             Icons.Rounded.Terminal, shizuku,
         ) {
             scope.launch {
-                if (ShadeShell.running) StatusBarClock.requestShizukuPermission() else note = "Shizuku isn't running. Start it in the Shizuku app, then try again."
+                if (ShadeShell.running && !ShadeShell.refused) StatusBarClock.requestShizukuPermission()
+                else ShadeShell.openManager(context)?.let { open(context, it) } ?: run { note = "Shizuku isn't running. Start it in the Shizuku app, then try again." }
                 look++
             }
+        }
+        if (shizuku) SettingRow(label = "Check the tiles", description = check ?: "Asks the phone how each one stands, and switches nothing.", icon = Icons.Rounded.FactCheck) {
+            SpicyButton(if (checking) "Checking" else "Check", enabled = !checking, onClick = {
+                checking = true
+                scope.launch { check = ShadeShell.check(context); checking = false }
+            })
         }
     }
 }

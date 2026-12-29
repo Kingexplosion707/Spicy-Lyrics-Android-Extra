@@ -40,10 +40,11 @@ Modified by Behnoud.
 - A panel in place of the phone's notification shade and quick settings, off until it's switched on (Settings → Control centre). It follows the finger down from the status bar, and also opens when the phone's own shade is opened another way.
 - Five styles, each light and dark: **Liquid glass** (clear slabs that bend what's behind them at their edges, drawn by a shader), **Material You** (the wallpaper's colours, shapes that change as they switch on), **Spicy** (lit by the song's cover), **Frost** and **Midnight**. Accent, clearness, corners, what shows behind the cards and how it opens are adjustable.
 - A music player with the song's Canvas, the animated cover and the app's word-by-word lyrics, in three sizes, with the queue, the player's own like and shuffle, a wave for a seek bar, and a swipe to another player.
-- 46 tiles of its own and other apps' tiles, in three sizes, dragged about in an edit mode. What Android keeps for its own shell (Wi-Fi, mobile data, Bluetooth, hotspot and the like) switches through Shizuku; without it the tile opens Android's page.
+- 46 tiles of its own and other apps' tiles, in three sizes, dragged about in an edit mode. What Android keeps for its own shell (Wi-Fi, mobile data, Bluetooth, hotspot and the like) switches through Shizuku (`ShadeHelper`, one process of the shell's that answers every tile while the panel is open), and each tile shows what the phone itself says, also when it's switched elsewhere. A tap never opens Android's settings instead: a tile that needs Shizuku, or that didn't switch, says so. Holding a tile opens its page.
 - Notifications sorted by kind, by app or by time, stacked by app and conversation, with replies, a button for login codes, progress, undo, snooze, apps kept on top or made quiet, and what was cleared lately.
 - The status bar itself can take a sideways swipe (brightness, volume, song), a double tap and a hold.
 - It stays off the lock screen, pinned apps, Emergency screens and the Oneiro blocker's cover. A crash takes it off the screen, and after two close together it stays off until it's switched on again. While it's closed it listens for windows opening and nothing else.
+- Fixed: a switch that had worked could be taken for one that failed, which opened Android's settings (the hotspot most often). A notification swiped away quickly could stay stuck half off the screen. One swiped fast and braked at the end could spring back, and a pull like that could close instead of open (`Heading`). A quick swipe on a busy phone now counts all the way to the lift (`sideways`). With only the camera blocked, the microphone showed as blocked too. A bundle's header came up by itself after the last of its notifications was cleared.
 
 ### Lyrics overlay (`overlay/`)
 - **Word effects** for the status bar lyrics (December 2026, `BarVoice`): the words of the line and of the backing vocals rise, swell, glow and fill as on the lyrics screen, moved by its animator and drawn by its renderer, in the style picked there (Spring or Bloom), with held words going letter by letter. Adjustable from 0 (only the fill, as before) to 200%. They rise about as many pixels as on the lyrics screen, with room kept over the line for it, and the bar rests once they're still.
@@ -167,6 +168,7 @@ Modified by Behnoud.
 
 ### Music Assistant (`musicassistant/`, `musicassistant/SpicyMusicAssistant.kt`)
 - The Music Assistant app inside Spicy: its library, search, players and queue, opened from a button among the lyrics screen's controls or Settings → Sources → Music Assistant. It starts only when first opened.
+- Fixed (December 2026): Android starting its media service by itself, before Music Assistant had been opened, crashed the whole app.
 - Its Spotify songs play through the Spotify account signed in here (`spotify/SpotifyPlayRoute.kt`, on by default): on this phone, straight in the Spotify app (started if needed) instead of streaming through the server; on another player, on the Spotify Connect device Music Assistant made for it, so Music Assistant still shows them playing. Anything else plays through Music Assistant as usual.
 
 ### Lyrics sources

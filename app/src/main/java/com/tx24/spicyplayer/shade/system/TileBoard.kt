@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.NotificationManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -19,6 +20,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.nfc.NfcAdapter
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -38,6 +40,7 @@ import com.tx24.spicyplayer.haptics.BackgroundHapticsService
 import com.tx24.spicyplayer.overlay.LyricsOverlayService
 import com.tx24.spicyplayer.overlay.StatusBarClock
 import com.tx24.spicyplayer.playback.SleepTimerService
+import com.tx24.spicyplayer.shade.tiles.PhoneTiles
 import com.tx24.spicyplayer.shade.tiles.TileFace
 import com.tx24.spicyplayer.shade.tiles.TileId
 import com.tx24.spicyplayer.shade.tiles.TilePlace
@@ -51,11 +54,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
+import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What every tile shows and does. States are read only while the panel is open. A switch Android
- * keeps for itself goes through Shizuku ([ShadeShell]) or the one permission it grants
- * ([StatusBarClock.canWrite]); without either, the tile opens Android's own page for it.
+ * What every tile shows and does. States are read only while the panel is open, and again when the
+ * phone says one changed. A switch Android keeps for itself goes through Shizuku ([ShadeShell]) or
+ * the one permission it grants ([StatusBarClock.canWrite]). A tap never opens Android's page in its
+ * place: without Shizuku the tile says what it needs, and one that doesn't switch says so. Holding
+ * a tile is what opens its page.
  */
 internal class TileBoard(
     private val service: ShadeService,
@@ -72,6 +79,8 @@ internal class TileBoard(
         fun keepAwake(minutes: Int?)
         val keepingAwake: Boolean
         val keepAwakeLeft: String?
+        /** A line at the bottom of the panel, with a button to press where [press] is given. */
+        fun say(line: String, button: String? = null, press: (() -> Unit)? = null)
     }
 
     private val audio = service.getSystemService(AudioManager::class.java)
@@ -92,6 +101,12 @@ internal class TileBoard(
     private var wifiName: String? = null
     private var cameraBlocked = false
     private var micBlocked = false
+    /** Other apps' tiles, as Android's own panel has them. */
+    private var foreignFaces: Map<String, TileFace> = emptyMap()
+    /** Settings Android tells the shell but not an app, as last asked. */
+    private val asked = ConcurrentHashMap<String, Int>()
+    /** Those among the placed tiles'. */
+    private val kept = ConcurrentHashMap.newKeySet<String>()
     /** A switch just pressed shows its new state at once, until the phone's own has had time to follow. */
     private val expected = HashMap<TileId, Pair<Boolean, Long>>()
 
@@ -101,20 +116,62 @@ internal class TileBoard(
             cameras.registerTorchCallback(torch, main)
             watchingTorch = true
         }
+        watch(true)
+        main.removeCallbacks(rest)
         refresh()
         scope.launch {
             if (!ShadeShell.ready) return@launch
-            val placed = model.tiles.mapNotNull { it.own }.toSet()
-            if (TileId.Internet in placed && wifi) {
-                // `cmd wifi status` says: Wifi is connected to "Name"
-                wifiName = Regex("connected to \"(.+?)\"").find(ShadeShell.run("cmd", "wifi", "status").output)?.groupValues?.get(1)
-            }
-            if (TileId.CameraAccess in placed || TileId.MicAccess in placed) readSensors()
-            refresh()
+            ShadeShell.open(service)
+            askShell()
         }
     }
 
+    /** Asks the shell what only it can say, for the tiles that are placed. */
+    private suspend fun askShell() {
+        if (!ShadeShell.ready) return
+        val placed = model.tiles.mapNotNull { it.own }.toSet()
+        if (TileId.Internet in placed) wifiName = if (wifi) {
+            // `cmd wifi status` says: Wifi is connected to "Name"
+            Regex("connected to \"(.+?)\"").find(ShadeShell.run("cmd", "wifi", "status").output)?.groupValues?.get(1)
+        } else null
+        if (TileId.CameraAccess in placed || TileId.MicAccess in placed) readSensors()
+        kept.forEach { key -> asked[key] = ShadeShell.run("settings", "get", "secure", key).output.trim().toIntOrNull() ?: 0 }
+        if (model.tiles.any { it.foreign != null }) foreignFaces = PhoneTiles.read(ShadeShell.run("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "QSTileHost").output)
+        refresh()
+    }
+
+    /** Everything a tile shows that the phone announces: what was switched elsewhere shows here at once. */
+    private var watching = false
+    private val announced = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) { changed() }
+    }
+    private val reread = Runnable { refresh(); askingAgain?.cancel(); askingAgain = scope.launch { askShell() } }
+    private var askingAgain: Job? = null
+
+    /** Something changed: the tiles are read again, once for a burst of changes. */
+    fun changed() {
+        main.removeCallbacks(reread)
+        main.postDelayed(reread, 120)
+    }
+
+    private fun watch(on: Boolean) {
+        if (on == watching) return
+        watching = on
+        if (!on) { main.removeCallbacks(reread); runCatching { service.unregisterReceiver(announced) }; return }
+        val filter = IntentFilter().apply { ANNOUNCEMENTS.forEach(::addAction) }
+        // Only the system may send these; some come from its Bluetooth and NFC parts, which count as other apps.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) service.registerReceiver(announced, filter, Context.RECEIVER_EXPORTED)
+        else @Suppress("UnspecifiedRegisterReceiverFlag") service.registerReceiver(announced, filter)
+    }
+
+    private val rest = Runnable { ShadeShell.rest() }
+
     fun closed() {
+        watch(false)
+        askingAgain?.cancel()
+        // Another pull soon after finds the helper still there.
+        main.removeCallbacks(rest)
+        main.postDelayed(rest, REST_MS)
         if (watchingTorch) runCatching { cameras?.unregisterTorchCallback(torch) }
         watchingTorch = false
         expected.clear()
@@ -123,7 +180,12 @@ internal class TileBoard(
     private val wifi: Boolean get() = service.applicationContext.getSystemService(WifiManager::class.java)?.isWifiEnabled == true
 
     private fun global(key: String) = Settings.Global.getInt(service.contentResolver, key, 0)
-    private fun secure(key: String) = Settings.Secure.getInt(service.contentResolver, key, 0)
+    private fun secure(key: String): Int = try {
+        Settings.Secure.getInt(service.contentResolver, key, 0)
+    } catch (_: SecurityException) {
+        kept += key
+        asked[key] ?: 0
+    }
     private fun system(key: String, default: Int = 0) = Settings.System.getInt(service.contentResolver, key, default)
 
     /** Reads the placed tiles again, off the main thread: settings and managers only, never the shell. */
@@ -133,8 +195,12 @@ internal class TileBoard(
         reading = scope.launch {
             val read = withContext(reader) { places.mapNotNull { place -> place.own?.let { id -> Triple(place, id, runCatching { read(id) }.getOrDefault(TileFace())) } } }
             show(read)
+            for (place in places) if (place.foreign != null) (foreignFaces[place.foreign] ?: TileFace()).let { if (model.faces[place.id] != it) model.faces[place.id] = it }
         }
     }
+
+    /** Whether a switch is on by the phone's own word, not the one it's expected to have. */
+    private suspend fun isOn(id: TileId): Boolean = withContext(reader) { runCatching { read(id).on }.getOrDefault(false) }
 
     private var reading: Job? = null
     private val reader = Dispatchers.IO.limitedParallelism(1)
@@ -163,8 +229,9 @@ internal class TileBoard(
         }
         TileId.Airplane -> TileFace(global(Settings.Global.AIRPLANE_MODE_ON) == 1)
         TileId.Hotspot -> {
-            val state = service.registerReceiver(null, IntentFilter("android.net.wifi.WIFI_AP_STATE_CHANGED"))?.getIntExtra("wifi_state", 0) ?: 0
-            TileFace(state == 12 || state == 13, detail = if (state == 12) "Turning on" else null)
+            // The helper asks Android itself; without it there's what Android last announced.
+            val state = ShadeShell.hotspotState() ?: service.registerReceiver(null, IntentFilter(HOTSPOT_CHANGED))?.getIntExtra("wifi_state", 0) ?: 0
+            TileFace(state == Hotspot.STARTING || state == Hotspot.ON, detail = if (state == Hotspot.STARTING) "Turning on" else null)
         }
         TileId.Nfc -> NfcAdapter.getDefaultAdapter(service).let { TileFace(it?.isEnabled == true, missing = it == null) }
         TileId.DataSaver -> TileFace(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && connectivity?.restrictBackgroundStatus != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED)
@@ -205,17 +272,12 @@ internal class TileBoard(
 
     private val notifications get() = service.getSystemService(NotificationManager::class.java)
 
+    /** On is the Wi-Fi switch itself, so a tap always changes what it shows. */
     private fun internet(): TileFace {
-        val link = connectivity?.getNetworkCapabilities(connectivity.activeNetwork)
-        val on = wifi
-        return when {
-            link?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> TileFace(true, detail = wifiName ?: "Wi-Fi")
-            link?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true ->
-                TileFace(true, detail = service.getSystemService(TelephonyManager::class.java)?.networkOperatorName?.takeIf { it.isNotBlank() } ?: "Mobile data")
-            link != null -> TileFace(true, detail = "Connected")
-            on -> TileFace(false, detail = "Not connected")
-            else -> TileFace(false, detail = "Off")
-        }
+        if (!wifi) return TileFace(false, detail = "Off")
+        @Suppress("DEPRECATION")
+        val connected = connectivity?.allNetworks.orEmpty().any { connectivity?.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+        return TileFace(true, detail = if (connected) wifiName ?: "Connected" else "Not connected")
     }
 
     private fun bluetoothName(): String? {
@@ -226,14 +288,9 @@ internal class TileBoard(
 
     private suspend fun readSensors() {
         // Per user, then per sensor (1 the microphone, 2 the camera), with whether it's blocked.
-        val dump = ShadeShell.run("dumpsys", "sensor_privacy").output
-        fun blocked(sensor: Int): Boolean {
-            val at = dump.indexOf("sensor=$sensor").takeIf { it >= 0 } ?: Regex("""sensor[^\d]{1,12}$sensor\b""").find(dump)?.range?.first ?: return false
-            val part = dump.substring(at, (at + 260).coerceAtMost(dump.length))
-            return Regex("""(state_type|is_enabled|state)\s*[=:]\s*(1|true|ENABLED)""", RegexOption.IGNORE_CASE).containsMatchIn(part)
-        }
-        micBlocked = blocked(1)
-        cameraBlocked = blocked(2)
+        val blocked = PhoneTiles.blockedSensors(ShadeShell.run("dumpsys", "sensor_privacy").output)
+        micBlocked = 1 in blocked
+        cameraBlocked = 2 in blocked
     }
 
     // ---- What a tap does -------------------------------------------------------------------------
@@ -243,31 +300,30 @@ internal class TileBoard(
         val face = model.faces[place.id] ?: TileFace()
         val on = !face.on
         when (id) {
-            TileId.Internet -> shell(id, !wifi, "svc", "wifi", word(!wifi)) { panel(Settings.Panel.ACTION_INTERNET_CONNECTIVITY, Settings.ACTION_WIRELESS_SETTINGS) }
-            TileId.MobileData -> shell(id, on, "svc", "data", word(on)) { panel(Settings.Panel.ACTION_INTERNET_CONNECTIVITY, Settings.ACTION_DATA_ROAMING_SETTINGS) }
-            TileId.Bluetooth -> shell(id, on, "cmd", "bluetooth_manager", word(on)) {
-                // Android asks once in its own window.
-                if (on) open(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) else open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-            }
-            TileId.Airplane -> shell(id, on, "cmd", "connectivity", "airplane-mode", word(on)) { open(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)) }
+            TileId.Internet -> shell(id, on, "svc", "wifi", word(on))
+            TileId.MobileData -> shell(id, on, "svc", "data", word(on))
+            TileId.Bluetooth -> shell(id, on, "cmd", "bluetooth_manager", word(on))
+            TileId.Airplane -> shell(id, on, "cmd", "connectivity", "airplane-mode", word(on))
             TileId.Hotspot -> hotspot(on)
-            TileId.Nfc -> shell(id, on, "svc", "nfc", word(on)) { open(Intent(Settings.ACTION_NFC_SETTINGS)) }
-            TileId.DataSaver -> shell(id, on, "cmd", "netpolicy", "set", "restrict-background", "$on") { open(Intent("android.settings.DATA_SAVER_SETTINGS"), Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
-            TileId.Location -> shell(id, on, "cmd", "location", "set-location-enabled", "$on") { open(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
-            TileId.DarkTheme -> shell(id, on, "cmd", "uimode", "night", if (on) "yes" else "no") { open(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
-            TileId.LiveCaption -> secure(id, LIVE_CAPTION, on) { open(Intent(Settings.ACTION_SOUND_SETTINGS)) }
-            TileId.NightLight -> secure(id, NIGHT_LIGHT, on) { open(Intent("android.settings.NIGHT_DISPLAY_SETTINGS"), Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
-            TileId.ExtraDim -> secure(id, EXTRA_DIM, on) { open(Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            TileId.ColorInversion -> secure(id, INVERSION, on) { open(Intent("android.settings.COLOR_INVERSION_SETTINGS"), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            TileId.ColorCorrection -> secure(id, CORRECTION, on) { open(Intent("com.android.settings.ACCESSIBILITY_COLOR_SPACE_SETTINGS"), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            TileId.OneHanded -> secure(id, ONE_HANDED, on) { open(Intent("android.settings.action.ONE_HANDED_SETTINGS"), Intent(Settings.ACTION_SETTINGS)) }
+            TileId.Nfc -> shell(id, on, "svc", "nfc", word(on))
+            TileId.DataSaver -> shell(id, on, "cmd", "netpolicy", "set", "restrict-background", "$on")
+            TileId.Location -> shell(id, on, "cmd", "location", "set-location-enabled", "$on")
+            TileId.DarkTheme -> shell(id, on, "cmd", "uimode", "night", if (on) "yes" else "no")
+            TileId.LiveCaption -> secure(id, LIVE_CAPTION, on)
+            TileId.NightLight -> secure(id, NIGHT_LIGHT, on)
+            TileId.ExtraDim -> secure(id, EXTRA_DIM, on)
+            TileId.ColorInversion -> secure(id, INVERSION, on)
+            TileId.ColorCorrection -> secure(id, CORRECTION, on)
+            TileId.OneHanded -> secure(id, ONE_HANDED, on)
             TileId.CameraAccess, TileId.MicAccess -> sensor(id, block = face.on)
-            TileId.BatterySaver -> shell(id, on, "cmd", "power", "set-mode", if (on) "1" else "0") { open(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) }
+            TileId.BatterySaver ->
+                if (on && charging) host.say("Android keeps Battery Saver off while the phone charges.")
+                else shell(id, on, "cmd", "power", "set-mode", if (on) "1" else "0")
 
-            TileId.AutoRotate -> writeSystem(Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
+            TileId.AutoRotate -> writeSystem(Settings.System.ACCELEROMETER_ROTATION, if (on) "1" else "0")
             TileId.ScreenTimeout -> {
                 val now = system(Settings.System.SCREEN_OFF_TIMEOUT, 30_000)
-                writeSystem(Settings.System.SCREEN_OFF_TIMEOUT, TIMEOUTS.firstOrNull { it > now } ?: TIMEOUTS.first())
+                writeSystem(Settings.System.SCREEN_OFF_TIMEOUT, "${TIMEOUTS.firstOrNull { it > now } ?: TIMEOUTS.first()}")
             }
             TileId.Sound -> sound()
             TileId.DoNotDisturb -> doNotDisturb(on)
@@ -286,7 +342,10 @@ internal class TileBoard(
             TileId.OpenLyrics -> open(Intent(service, LyricsActivity::class.java))
 
             TileId.Cast -> open(Intent(Settings.ACTION_CAST_SETTINGS), Intent("android.settings.WIFI_DISPLAY_SETTINGS"))
-            TileId.FontSize -> open(Intent("android.settings.TEXT_READING_SETTINGS"), Intent(Settings.ACTION_DISPLAY_SETTINGS))
+            TileId.FontSize -> {
+                val now = (service.resources.configuration.fontScale * 100).toInt()
+                writeSystem(Settings.System.FONT_SCALE, "${(FONT_SIZES.firstOrNull { it > now + 1 } ?: FONT_SIZES.first()) / 100f}")
+            }
             TileId.Alarm -> open(Intent(AlarmClock.ACTION_SHOW_ALARMS))
             TileId.Calculator -> open(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALCULATOR), launcher("com.google.android.calculator"))
             TileId.Camera -> open(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
@@ -334,63 +393,99 @@ internal class TileBoard(
 
     private fun word(on: Boolean) = if (on) "enable" else "disable"
 
-    /** Through Shizuku, or [otherwise] Android's own page. */
-    private fun shell(id: TileId, on: Boolean, vararg command: String, otherwise: () -> Unit) {
-        if (!ShadeShell.ready) return otherwise()
+    /** Runs [then] with Shizuku, or says what's missing and offers the way to it. */
+    private fun withShizuku(name: String, then: () -> Unit) {
+        if (ShadeShell.ready) return then()
+        val manager = ShadeShell.managerName(service)
+        when {
+            !ShadeShell.running -> host.say("$name needs Shizuku, and it isn't running.", "Open $manager".takeIf { ShadeShell.manager(service) != null }) { open(ShadeShell.openManager(service)) }
+            ShadeShell.refused -> host.say("$name needs Shizuku. Allow Spicy Lyrics in $manager's list of apps.", "Open $manager") { open(ShadeShell.openManager(service)) }
+            // Its question is a window of its own, which the panel would cover.
+            else -> host.say("$name needs Shizuku, which hasn't allowed Spicy Lyrics yet.", "Allow") {
+                host.closeThen {
+                    scope.launch {
+                        if (!StatusBarClock.requestShizukuPermission()) return@launch
+                        ShadeShell.open(service)
+                        then()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Through Shizuku; the tile then follows what the phone says, and a switch that didn't move is said. */
+    private fun shell(id: TileId, on: Boolean, vararg command: String) = withShizuku(id.label) {
         expect(id, on)
         scope.launch {
             val result = ShadeShell.run(*command)
-            if (!result.ok) { expected.remove(id); refresh(); otherwise() } else settle()
+            if (result.ok) settle(id, on) else failed(id, on, result.output)
         }
     }
 
-    /** A secure setting: with the granted permission, else through Shizuku, else its page. */
-    private fun secure(id: TileId, key: String, on: Boolean, otherwise: () -> Unit) {
+    /** A secure setting: with the granted permission, else through Shizuku. */
+    private fun secure(id: TileId, key: String, on: Boolean) {
         val value = if (on) 1 else 0
         if (StatusBarClock.canWrite(service) && runCatching { Settings.Secure.putInt(service.contentResolver, key, value) }.getOrDefault(false)) {
+            asked[key] = value
             expect(id, on)
-            scope.launch { settle() }
-        } else shell(id, on, "settings", "put", "secure", key, "$value", otherwise = otherwise)
+            scope.launch { settle(id, on) }
+        } else shell(id, on, "settings", "put", "secure", key, "$value")
     }
 
-    private fun sensor(id: TileId, block: Boolean) {
+    private fun sensor(id: TileId, block: Boolean) = withShizuku(id.label) {
         val name = if (id == TileId.CameraAccess) "camera" else "microphone"
         val user = android.os.Process.myUid() / 100_000
-        if (!ShadeShell.ready) return open(Intent("android.settings.PRIVACY_CONTROLS"), Intent(Settings.ACTION_PRIVACY_SETTINGS))
         expect(id, !block)
         scope.launch {
-            ShadeShell.run("cmd", "sensor_privacy", word(block), "$user", name)
+            val result = ShadeShell.run("cmd", "sensor_privacy", word(block), "$user", name)
             readSensors()
-            settle()
+            if (result.ok) settle(id, !block) else failed(id, !block, result.output)
         }
     }
 
-    private fun hotspot(on: Boolean) {
-        val page = { open(Intent("android.settings.TETHER_SETTINGS"), Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
-        if (!ShadeShell.ready || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return page()
-        expect(TileId.Hotspot, on, forMs = 6_000)
+    private fun hotspot(on: Boolean) = withShizuku(TileId.Hotspot.label) {
+        expect(TileId.Hotspot, on, forMs = 20_000)
         scope.launch {
-            if (!ShadeShell.hotspot(service, on)) { expected.remove(TileId.Hotspot); page() }
-            settle()
+            val result = ShadeShell.hotspot(service, on)
+            if (result.ok) settle(TileId.Hotspot, on, tries = 25) else failed(TileId.Hotspot, on, result.output)
         }
     }
 
-    private fun expect(id: TileId, on: Boolean, forMs: Long = 2_500) {
+    private val charging: Boolean get() = service.getSystemService(BatteryManager::class.java)?.isCharging == true
+
+    private fun expect(id: TileId, on: Boolean, forMs: Long = 8_000) {
         expected[id] = on to SystemClock.uptimeMillis() + forMs
         refresh()
     }
 
-    private suspend fun settle() {
-        repeat(3) { delay(500); refresh() }
+    /** Waits for the phone itself to say it's switched, and shows that from then on. */
+    private suspend fun settle(id: TileId, on: Boolean, tries: Int = 12) {
+        repeat(tries) {
+            // Tapped again meanwhile: that tap looks after it.
+            if (expected[id]?.first != on) return
+            if (isOn(id) == on) {
+                expected.remove(id)
+                return askShell().also { refresh() }
+            }
+            delay(300)
+            if (kept.isNotEmpty()) askShell()
+        }
+        failed(id, on, "")
     }
 
-    /** Needs "Modify system settings", asked for once; Shizuku does without. */
-    private fun writeSystem(key: String, value: Int) {
-        if (canWriteSystem()) {
-            runCatching { Settings.System.putInt(service.contentResolver, key, value) }
-            refresh()
-        } else if (ShadeShell.ready) scope.launch { ShadeShell.run("settings", "put", "system", key, "$value"); refresh() }
-        else askWriteSystem()
+    private fun failed(id: TileId, on: Boolean, why: String) {
+        if (expected[id]?.first == on) expected.remove(id)
+        refresh()
+        Timber.tag("Shade").w("%s didn't switch %s: %s", id.name, if (on) "on" else "off", why)
+        val reason = why.lines().lastOrNull { it.isNotBlank() }?.trim()?.take(90)
+        host.say("${id.label} didn't switch ${if (on) "on" else "off"}" + if (reason != null) ": $reason" else ". Hold the tile for Android's page.")
+    }
+
+    /** Needs "Modify system settings" or Shizuku; with neither, it's asked for. */
+    private fun writeSystem(key: String, value: String) {
+        if (canWriteSystem() && runCatching { Settings.System.putString(service.contentResolver, key, value) }.getOrDefault(false)) refresh()
+        else if (ShadeShell.ready) scope.launch { ShadeShell.run("settings", "put", "system", key, value); refresh() }
+        else host.say("This one needs leave to change system settings.", "Allow") { askWriteSystem() }
     }
 
     fun canWriteSystem(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.System.canWrite(service)
@@ -406,23 +501,28 @@ internal class TileBoard(
             AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
             else -> AudioManager.RINGER_MODE_NORMAL
         }
-        runCatching { a.ringerMode = next }.onFailure { open(Intent(Settings.ACTION_SOUND_SETTINGS)) }
+        // Android wants Do Not Disturb access for silent. The shell can give it, once.
+        if (runCatching { a.ringerMode = next }.isFailure) return withShizuku(TileId.Sound.label) {
+            scope.launch {
+                ShadeShell.run("cmd", "notification", "allow_dnd", service.packageName)
+                if (runCatching { a.ringerMode = next }.isFailure) host.say("Android didn't let the sound switch.")
+                refresh()
+            }
+        }
         refresh()
     }
 
     private fun doNotDisturb(on: Boolean) {
-        val own = {
-            runCatching { notifications?.setInterruptionFilter(if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL) }
-                .onFailure { open(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
-            expect(TileId.DoNotDisturb, on)
-        }
         // The shell's is the phone's one switch; an app's own only adds a mode beside it on Android 15.
-        shell(TileId.DoNotDisturb, on, "cmd", "notification", "set_dnd", if (on) "priority" else "off") { own() }
+        if (ShadeShell.ready || notifications?.isNotificationPolicyAccessGranted != true) return shell(TileId.DoNotDisturb, on, "cmd", "notification", "set_dnd", if (on) "priority" else "off")
+        runCatching { notifications?.setInterruptionFilter(if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL) }
+        expect(TileId.DoNotDisturb, on)
+        scope.launch { settle(TileId.DoNotDisturb, on) }
     }
 
     private fun flashlight(on: Boolean) {
         val id = torchCamera ?: return
-        runCatching { cameras?.setTorchMode(id, on) }.onFailure { model.message = "Another app is using the camera" }
+        runCatching { cameras?.setTorchMode(id, on) }.onFailure { host.say("Another app is using the camera") }
     }
 
     private fun flashlightLevels(): Int {
@@ -478,18 +578,19 @@ internal class TileBoard(
     /** Presses another app's tile. Android only runs tiles in its own panel, so it's added there the first time. */
     private fun tapForeign(place: TilePlace) {
         val tile = place.foreign?.let(ComponentName::unflattenFromString) ?: return
-        if (!ShadeShell.ready) {
-            model.message = "Other apps' tiles need Shizuku running. Hold the tile to open its app."
-            return
-        }
-        scope.launch {
-            val full = tile.flattenToString()
-            val placed = Settings.Secure.getString(service.contentResolver, "sysui_qs_tiles").orEmpty()
-            if (full !in placed && tile.flattenToShortString() !in placed) {
-                ShadeShell.run("cmd", "statusbar", "add-tile", full)
-                delay(600)
+        withShizuku(model.foreignTiles[place.id]?.label ?: "This tile") {
+            scope.launch {
+                val full = tile.flattenToString()
+                val placed = ShadeShell.run("settings", "get", "secure", "sysui_qs_tiles").output
+                if (full !in placed && tile.flattenToShortString() !in placed) {
+                    ShadeShell.run("cmd", "statusbar", "add-tile", full)
+                    delay(600)
+                }
+                val result = ShadeShell.run("cmd", "statusbar", "click-tile", full)
+                if (!result.ok) host.say("Android didn't press it: ${result.output.lines().lastOrNull().orEmpty().take(90)}")
+                // Its app takes a moment to say how it stands.
+                repeat(3) { delay(500); askShell() }
             }
-            ShadeShell.run("cmd", "statusbar", "click-tile", full)
         }
     }
 
@@ -504,7 +605,7 @@ internal class TileBoard(
             if (intent == null) continue
             if (runCatching { service.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return host.close()
         }
-        model.message = "This phone has no page for that"
+        host.say("This phone has no page for that")
     }
 
     private fun panel(action: String, otherwise: String) =
@@ -513,7 +614,7 @@ internal class TileBoard(
     fun startTimer(minutes: Int) {
         val intent = Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, minutes * 60).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
         val ok = runCatching { service.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-        model.message = if (ok) "Timer set for $minutes min" else "No clock app took the timer"
+        host.say(if (ok) "Timer set for $minutes min" else "No clock app took the timer")
     }
 
     private fun duration(ms: Int): String = if (ms >= Int.MAX_VALUE / 2) "Never" else if (ms < 60_000) "${ms / 1000} s" else "${ms / 60_000} min"
@@ -525,6 +626,17 @@ internal class TileBoard(
         const val INVERSION = "accessibility_display_inversion_enabled"
         const val CORRECTION = "accessibility_display_daltonizer_enabled"
         const val ONE_HANDED = "one_handed_mode_enabled"
+        const val HOTSPOT_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
+        /** How long the helper stays after the panel closes. */
+        const val REST_MS = 45_000L
+        val FONT_SIZES = listOf(85, 100, 115, 130)
+        val ANNOUNCEMENTS = listOf(
+            HOTSPOT_CHANGED, WifiManager.WIFI_STATE_CHANGED_ACTION, WifiManager.NETWORK_STATE_CHANGED_ACTION,
+            BluetoothAdapter.ACTION_STATE_CHANGED, "android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED",
+            Intent.ACTION_AIRPLANE_MODE_CHANGED, NfcAdapter.ACTION_ADAPTER_STATE_CHANGED, PowerManager.ACTION_POWER_SAVE_MODE_CHANGED,
+            LocationManager.MODE_CHANGED_ACTION, AudioManager.RINGER_MODE_CHANGED_ACTION, NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED,
+            ConnectivityManager.ACTION_RESTRICT_BACKGROUND_CHANGED,
+        )
         val TIMEOUTS = listOf(15_000, 30_000, 60_000, 120_000, 300_000, 600_000)
     }
 }

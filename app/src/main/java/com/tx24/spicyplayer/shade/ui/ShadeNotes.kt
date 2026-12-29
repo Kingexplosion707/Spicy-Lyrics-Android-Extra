@@ -2,8 +2,9 @@ package com.tx24.spicyplayer.shade.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -11,9 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,12 +48,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +71,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -78,14 +81,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tx24.spicyplayer.shade.Heading
 import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteAge
 import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSection
 import com.tx24.spicyplayer.shade.notes.NoteStack
 import com.tx24.spicyplayer.shade.notes.ShadeNote
-import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Above the notifications once there are several kinds: a tap shows only that one. */
 @Composable
@@ -179,40 +186,96 @@ private fun Hairline() {
     Box(Modifier.fillMaxWidth().padding(start = 64.dp, end = 16.dp).height(1.dp).background(look.ink.copy(alpha = 0.08f)))
 }
 
+/**
+ * Where a card is while a finger or a spring moves it sideways. The finger writes [x] itself, in
+ * step with the touch: nothing it did can arrive late and hold a card that has been let go.
+ */
+@Stable
+internal class Swipe(private val scope: CoroutineScope, slop: Float) {
+    private val heading = Heading(slop)
+    var x by mutableFloatStateOf(0f)
+        private set
+    var width = 1f
+    private var motion: Job? = null
+    /** Let go past the point: on its way out, and no touch or change to the list stops it. */
+    private var leaving = false
+
+    fun grab() {
+        if (leaving) return
+        motion?.cancel()
+        heading.start(x)
+    }
+
+    fun by(px: Float) {
+        if (leaving) return
+        x += px
+        heading.to(x)
+    }
+
+    fun past(): Boolean = abs(x) > width * PAST
+
+    /** Let go with the speed that was [reported]; [flick] is the speed that's enough by itself, px/s. */
+    fun letGo(reported: Float, may: Boolean, flick: Float, onGone: () -> Unit) {
+        if (leaving) return
+        val velocity = heading.speed(reported)
+        val back = velocity * x < 0f && abs(velocity) > flick
+        if (may && !back && (past() || abs(velocity) > flick && velocity * x > 0f)) leave(velocity, onGone)
+        else move(0f, velocity.takeIf { may } ?: 0f, spring(dampingRatio = 0.78f, stiffness = 500f, visibilityThreshold = 0.5f))
+    }
+
+    private fun leave(velocity: Float, onGone: () -> Unit) {
+        leaving = true
+        motion?.cancel()
+        val side = if (x > 0f) 1f else -1f
+        motion = scope.launch {
+            var told = false
+            fun tell() { if (!told) { told = true; onGone() } }
+            // Told once it's off the edge, and told all the same if the list takes the card away first.
+            try {
+                animate(x, side * width * 1.15f, velocity, spring(stiffness = 900f, visibilityThreshold = 1f)) { value, _ -> x = value; if (abs(value) >= width) tell() }
+            } finally { tell() }
+            // Still here a moment later, it wasn't cleared after all (or it was undone): back in its place.
+            delay(700)
+            leaving = false
+            move(0f, 0f, spring(stiffness = 500f, visibilityThreshold = 0.5f))
+        }
+    }
+
+    private fun move(to: Float, velocity: Float, how: AnimationSpec<Float>) {
+        motion?.cancel()
+        motion = scope.launch { animate(x, to, velocity, how) { value, _ -> x = value } }
+    }
+
+    private companion object { const val PAST = 0.33f }
+}
+
 /** Swipes off either side with a spring; the finger needs a third of the way, or a flick. */
 @Composable
 private fun SwipeAway(enabled: Boolean, label: String, actions: ShadeActions, onGone: () -> Unit, content: @Composable () -> Unit) {
-    val x = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    var width by remember { mutableStateOf(1f) }
+    val slop = with(LocalDensity.current) { 6.dp.toPx() }
+    val swipe = remember { Swipe(scope, slop) }
+    val may by rememberUpdatedState(enabled)
+    val gone by rememberUpdatedState(onGone)
+    val flick = with(LocalDensity.current) { 420.dp.toPx() }
     var past by remember { mutableStateOf(false) }
     Box(
         Modifier
+            .onSizeChanged { swipe.width = it.width.coerceAtLeast(1).toFloat() }
             .graphicsLayer {
-                width = size.width.coerceAtLeast(1f)
-                translationX = x.value
-                alpha = 1f - (abs(x.value) / width).coerceIn(0f, 1f) * 0.7f
+                translationX = swipe.x
+                alpha = 1f - (abs(swipe.x) / swipe.width).coerceIn(0f, 1f) * 0.7f
             }
             .semantics { if (enabled) customActions = listOf(CustomAccessibilityAction(label) { onGone(); true }) }
-            .draggable(
-                rememberDraggableState { by ->
+            .sideways(
+                onStart = { swipe.grab() },
+                onMove = { by ->
                     // What can't be cleared gives a little and comes back.
-                    val next = if (enabled) x.value + by else x.value + by * 0.15f
-                    scope.launch { x.snapTo(next) }
-                    val over = enabled && abs(next) > width * 0.33f
+                    swipe.by(if (may) by else by * 0.15f)
+                    val over = may && swipe.past()
                     if (over != past) { past = over; actions.haptic(ShadeHaptic.Tick) }
                 },
-                Orientation.Horizontal,
-                onDragStopped = { velocity ->
-                    val away = enabled && (abs(x.value) > width * 0.33f || (abs(velocity) > 1400f && velocity * x.value > 0f))
-                    past = false
-                    if (away) {
-                        x.animateTo(if (x.value > 0) width * 1.1f else -width * 1.1f, spring(stiffness = 900f), velocity)
-                        onGone()
-                        // Undone, it comes back to this same place.
-                        x.snapTo(0f)
-                    } else x.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f), velocity)
-                },
+                onEnd = { velocity -> past = false; swipe.letGo(velocity, may, flick) { gone() } },
             ),
     ) { content() }
 }

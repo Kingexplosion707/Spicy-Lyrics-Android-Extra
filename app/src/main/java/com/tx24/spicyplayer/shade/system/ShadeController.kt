@@ -47,6 +47,7 @@ import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.shade.BarSwipe
 import com.tx24.spicyplayer.shade.BarTap
 import com.tx24.spicyplayer.shade.BrightnessCurve
+import com.tx24.spicyplayer.shade.Heading
 import com.tx24.spicyplayer.shade.PlayerSize
 import com.tx24.spicyplayer.shade.ShadeBackdrop
 import com.tx24.spicyplayer.shade.ShadeLayout
@@ -326,6 +327,7 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private fun gone() {
         progress = 0f
+        held = false
         closing = false
         main.removeCallbacks(arrive)
         ticker?.cancel()
@@ -349,15 +351,40 @@ internal class ShadeController(private val service: ShadeService, private val se
         }
     }
 
+    /** The finger on the panel has it part of the way up. */
+    private var held = false
+
     override fun drag(px: Float): Boolean {
         if (!window.shown || closing) return false
+        if (!held) { pushed = 0f; push.start(0f) }
+        held = true
         motion?.cancel()
+        pushed -= px
+        push.to(pushed)
         progress = (progress - px / (travelPx * 1.25f)).coerceIn(0f, 1f)
         return true
     }
 
+    // A touch Android takes away never says how fast it was going; the panel still goes one way or the other.
+    private val letGo = Runnable { if (held) release(0f) }
+
+    override fun fingersLeft() {
+        if (!held) return
+        main.removeCallbacks(letGo)
+        main.postDelayed(letGo, 80)
+    }
+
     override fun release(velocity: Float): Boolean {
+        held = false
         if (!window.shown || closing) return false
+        return released(push.speed(velocity))
+    }
+
+    /** How far the finger on the open panel has gone, down being positive, and which way it's going. */
+    private var pushed = 0f
+    private val push = Heading(6f * density)
+
+    private fun released(velocity: Float): Boolean {
         val speed = velocity / travelPx
         if (velocity < -500f * density || (progress < 0.80f && velocity < 300f * density)) settleClosed(speed) else settleOpen(speed)
         return true
@@ -682,6 +709,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             main.removeCallbacks(rereadPhone)
             main.postDelayed(rereadPhone, 60)
+            // A switch kept among Android's secure settings: some of those only the shell may read.
+            if (uri?.pathSegments?.firstOrNull() == "secure") board.changed()
         }
     }
     private val rereadPhone = Runnable { if (window.shown) { if (SystemClock.uptimeMillis() > brightnessHeldUntil) readPhone(); board.refresh() } }
@@ -698,8 +727,10 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     // ---- Notifications ---------------------------------------------------------------------------
 
-    /** Swiped away here but still able to come back: kept from the list until [flushDismissed]. */
-    private val leaving = LinkedHashSet<String>()
+    /** Swiped away here but still able to come back, until [flushDismissed]; with when each was posted. */
+    private val leaving = LinkedHashMap<String, Long>()
+    /** Cleared for good a moment ago: kept out of the list while Android catches up. */
+    private val cleared = HashMap<String, Long>()
     private var notesJob: Job? = null
     private val notesSoon = Runnable { if (window.shown) readNotes() }
     var art: Map<String, ShadeNoteFeed.Art> = emptyMap()
@@ -715,9 +746,11 @@ internal class ShadeController(private val service: ShadeService, private val se
             model.notesAllowed = read != null
             val (notes, pictures) = read ?: (emptyList<ShadeNote>() to emptyMap())
             art = pictures
-            // One gone from the phone by itself needs no undoing.
-            leaving.retainAll(notes.map { it.key }.toSet())
             allNotes = notes
+            // One gone from the phone by itself needs no undoing, and one its app has sent again since is news.
+            val posted = notes.associate { it.key to it.postedAtMs }
+            leaving.entries.removeAll { (key, at) -> (posted[key] ?: Long.MAX_VALUE) > at }
+            cleared.entries.removeAll { (key, at) -> (posted[key] ?: Long.MAX_VALUE) > at }
             sortNotes()
             model.history = ShadeNoteFeed.history()
         }
@@ -728,9 +761,11 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun rules() = NoteSorter.Rules(names(settings.shadePinned), names(settings.shadeQuiet))
     private fun names(stored: String) = stored.split(',').filter { it.isNotBlank() }.toSet()
 
-    private fun sortNotes() { model.sections = NoteSorter.sort(allNotes.filter { it.key !in leaving }, settings.shadeNoteOrder, rules()) }
+    private fun sortNotes() {
+        model.sections = NoteSorter.sort(NoteSorter.without(allNotes, leaving.keys + cleared.keys), settings.shadeNoteOrder, rules())
+    }
 
-    override fun openNote(note: ShadeNote) { if (ShadeNoteFeed.open(service, note.key)) close() else model.message = "This one doesn't open anything" }
+    override fun openNote(note: ShadeNote) { if (ShadeNoteFeed.open(service, note.key)) close() else say("This one doesn't open anything") }
 
     override fun noteAction(note: ShadeNote, action: NoteAction, reply: String?) {
         val opens = ShadeNoteFeed.act(service, note.key, action.index, reply)
@@ -741,9 +776,9 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
 
     override fun dismiss(notes: List<ShadeNote>) {
-        val keys = notes.filter { it.clearable }.map { it.key }
-        if (keys.isEmpty()) return
-        leaving += keys
+        val going = notes.filter { it.clearable }
+        if (going.isEmpty()) return
+        going.forEach { leaving[it.key] = it.postedAtMs }
         sortNotes()
         model.undo = if (leaving.size == 1) "Cleared" else "Cleared ${leaving.size}"
         main.removeCallbacks(flush)
@@ -766,11 +801,15 @@ internal class ShadeController(private val service: ShadeService, private val se
         main.removeCallbacks(flush)
         model.undo = null
         if (leaving.isEmpty()) return
-        val keys = leaving.toList()
-        ShadeNoteFeed.cancel(keys)
-        allNotes = allNotes.filter { it.key !in leaving }
+        cleared += leaving
+        ShadeNoteFeed.cancel(leaving.toMap())
         leaving.clear()
+        main.removeCallbacks(settled)
+        main.postDelayed(settled, CLEARED_MS)
     }
+
+    /** Whatever Android wouldn't clear comes back into the list, instead of being hidden while it's still there. */
+    private val settled = Runnable { cleared.clear(); if (window.shown) readNotes() }
 
     override fun snooze(note: ShadeNote, minutes: Int) {
         ShadeNoteFeed.snooze(note.key, minutes)
@@ -806,19 +845,29 @@ internal class ShadeController(private val service: ShadeService, private val se
         say("Code copied")
     }
 
-    private val hush = Runnable { model.message = null }
+    private var messagePress: (() -> Unit)? = null
+    private val hush = Runnable { model.message = null; model.messageButton = null; messagePress = null }
 
-    private fun say(line: String) {
+    override fun say(line: String, button: String?, press: (() -> Unit)?) {
         model.message = line
+        model.messageButton = button.takeIf { press != null }
+        messagePress = press
         main.removeCallbacks(hush)
-        main.postDelayed(hush, SAY_MS)
+        main.postDelayed(hush, if (button != null || line.length > 60) SAY_LONG_MS else SAY_MS)
+    }
+
+    override fun pressMessage() {
+        val press = messagePress
+        main.removeCallbacks(hush)
+        hush.run()
+        press?.invoke()
     }
 
     override fun typing(on: Boolean) = window.typing(on)
 
     // ---- Everything else -------------------------------------------------------------------------
 
-    override fun tapTile(place: TilePlace) { model.message = null; board.tap(place); if (model.message != null) say(model.message!!) }
+    override fun tapTile(place: TilePlace) { main.removeCallbacks(hush); hush.run(); board.tap(place) }
     override fun holdTile(place: TilePlace) = board.hold(place)
     override fun saveTiles(tiles: List<TilePlace>) {
         model.tiles = tiles
@@ -827,7 +876,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
     override fun loadStore() { scope.launch { board.loadForeign() } }
     override fun flashlightStrength(level: Float) = board.flashlightStrength(level)
-    override fun startTimer(minutes: Int) { board.startTimer(minutes); model.message?.let(::say) }
+    override fun startTimer(minutes: Int) = board.startTimer(minutes)
     override fun sleepTimer(minutes: Int) { SleepTimerService.start(service, minutes); main.postDelayed({ board.refresh() }, 300); say("The music stops in $minutes min") }
 
     private var awakeUntil: Long? = null
@@ -881,6 +930,9 @@ internal class ShadeController(private val service: ShadeService, private val se
         const val PLAYER_REST_MS = 120_000L
         const val UNDO_MS = 4_000L
         const val SAY_MS = 3_200L
+        const val SAY_LONG_MS = 7_000L
+        /** Android has taken a cleared notification off its own list by then, or won't. */
+        const val CLEARED_MS = 2_500L
         /** The last frame of the panel is off the screen this long after it's hidden. */
         const val SCREEN_CLEAR_MS = 160L
         const val DAY_MS = 24 * 60 * 60_000L
