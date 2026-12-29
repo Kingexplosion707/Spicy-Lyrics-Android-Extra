@@ -1,0 +1,124 @@
+12-29 01:06:49.199 E/AppHibernationService(  669): Package com.behnoud.spicylyrics.debug is not installed for user 0
+12-29 01:06:49.199 E/AppHibernationService(  669): Package com.behnoud.spicylyrics.debug is not installed for any user
+12-29 01:06:55.838 I/agvb    ( 1936): (REDACTED) #FCF: Demo mode check status : %s
+12-29 01:07:42.876 I/ShadeLog( 3099): strip flags touchable=false
+12-29 01:07:42.887 I/ShadeLog( 3099): look shade=false bar=false open=false 1:Spicy Lyrics Plus Debug:1080x2400@0
+12-29 01:07:43.431 I/ShadeLog( 3099): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 01:07:43.885 I/ShadeLog( 3099): strip flags touchable=true
+12-29 01:07:43.898 I/ShadeLog( 3099): look shade=false bar=true open=false 
+12-29 01:07:47.080 I/Demo    ( 3099): on=true allowed=true running=true crashes=
+12-29 01:07:50.727 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:07:51.426 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:07:51.762 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 01:07:51.765 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 01:07:51.767 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 01:07:51.771 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 01:07:51.778 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 01:07:52.670 I/ShadeLog( 3099): touch 0 800,30 Waiting
+12-29 01:07:53.501 I/ShadeLog( 3099): touch 2 800,1409 Waiting
+12-29 01:07:53.518 I/ShadeLog( 3099): appear
+12-29 01:07:53.571 I/ShadeLog( 3099): touch 1 800,1500 Pull
+12-29 01:07:53.579 I/ShadeLog( 3099): settleOpen
+12-29 01:07:56.601 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:07:58.287 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:07:59.812 I/ShadeLog( 3099): settleClosed
+12-29 01:08:01.305 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:01.415 I/ShadeLog( 3099): gone
+12-29 01:08:10.802 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 01:08:10.807 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 01:08:10.810 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 01:08:10.814 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 01:08:10.818 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 01:08:11.736 I/ShadeLog( 3099): touch 0 800,30 Pull
+12-29 01:08:12.400 I/ShadeLog( 3099): touch 2 800,765 Waiting
+12-29 01:08:12.401 I/ShadeLog( 3099): appear
+12-29 01:08:13.566 I/ShadeLog( 3099): touch 1 800,1500 Pull
+12-29 01:08:13.566 I/ShadeLog( 3099): settleOpen
+12-29 01:08:13.654 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:14.911 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:27.589 I/ShadeLog( 3099): settleClosed
+12-29 01:08:28.039 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:28.316 I/ShadeLog( 3099): gone
+12-29 01:08:28.698 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 01:08:28.706 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 01:08:28.708 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 01:08:28.709 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 01:08:28.716 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 01:08:29.593 I/ShadeLog( 3099): touch 0 800,30 Pull
+12-29 01:08:29.658 I/ShadeLog( 3099): touch 2 800,182 Waiting
+12-29 01:08:29.660 I/ShadeLog( 3099): appear
+12-29 01:08:30.186 I/ShadeLog( 3099): touch 2 800,482 Pull
+12-29 01:08:30.222 I/ShadeLog( 3099): touch 1 800,1500 Pull
+12-29 01:08:30.223 I/ShadeLog( 3099): settleOpen
+12-29 01:08:30.692 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:30.935 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:41.169 I/ShadeLog( 3099): settleClosed
+12-29 01:08:41.923 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:41.948 I/ShadeLog( 3099): gone
+12-29 01:08:42.395 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 01:08:42.400 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 01:08:42.404 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 01:08:42.405 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 01:08:42.409 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 01:08:43.288 I/ShadeLog( 3099): touch 0 800,30 Pull
+12-29 01:08:43.370 I/ShadeLog( 3099): touch 2 800,239 Waiting
+12-29 01:08:43.370 I/ShadeLog( 3099): appear
+12-29 01:08:43.916 I/ShadeLog( 3099): touch 2 800,601 Pull
+12-29 01:08:43.964 I/ShadeLog( 3099): touch 1 800,1500 Pull
+12-29 01:08:43.966 I/ShadeLog( 3099): settleOpen
+12-29 01:08:44.378 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:44.965 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:55.093 I/ShadeLog( 3099): settleClosed
+12-29 01:08:55.693 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:55.793 I/ShadeLog( 3099): gone
+12-29 01:08:56.272 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 01:08:56.273 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 01:08:56.274 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 01:08:56.276 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 01:08:56.280 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 01:08:57.205 I/ShadeLog( 3099): touch 0 800,30 Pull
+12-29 01:08:57.385 I/ShadeLog( 3099): touch 2 800,278 Waiting
+12-29 01:08:57.385 I/ShadeLog( 3099): appear
+12-29 01:08:57.899 I/ShadeLog( 3099): touch 2 800,1166 Pull
+12-29 01:08:57.951 I/ShadeLog( 3099): touch 1 800,1500 Pull
+12-29 01:08:57.952 I/ShadeLog( 3099): settleOpen
+12-29 01:08:58.219 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:58.647 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:59.133 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:09.552 I/ShadeLog( 3099): settleClosed
+12-29 01:09:10.206 I/ShadeLog( 3099): gone
+12-29 01:09:10.297 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:10.661 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 01:09:10.671 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 01:09:10.674 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 01:09:10.677 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 01:09:10.679 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 01:09:11.623 I/ShadeLog( 3099): touch 0 800,30 Pull
+12-29 01:09:11.830 I/ShadeLog( 3099): touch 2 800,244 Waiting
+12-29 01:09:11.832 I/ShadeLog( 3099): appear
+12-29 01:09:12.311 I/ShadeLog( 3099): touch 2 800,1341 Pull
+12-29 01:09:12.325 I/ShadeLog( 3099): touch 1 800,1500 Pull
+12-29 01:09:12.327 I/ShadeLog( 3099): settleOpen
+12-29 01:09:12.460 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:13.045 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:13.384 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:24.486 I/ShadeLog( 3099): settleClosed
+12-29 01:09:25.177 I/ShadeLog( 3099): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:25.288 I/ShadeLog( 3099): gone
+12-29 01:09:25.645 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10234
+12-29 01:09:25.646 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10234
+12-29 01:09:25.661 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10234
+12-29 01:09:25.664 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10234
+12-29 01:09:25.668 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10234
+12-29 01:09:26.568 I/ShadeLog( 3099): touch 0 800,30 Pull
+12-29 01:09:26.772 I/ShadeLog( 3099): touch 2 800,199 Waiting
+12-29 01:09:26.773 I/ShadeLog( 3099): appear
+12-29 01:09:27.226 I/ShadeLog( 3099): touch 1 800,1500 Pull
+12-29 01:09:27.228 I/ShadeLog( 3099): settleOpen
+12-29 01:09:27.613 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:28.106 I/ShadeLog( 3099): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:43.334 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|2|null|10234
+12-29 01:09:43.343 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|3|null|10234
+12-29 01:09:43.364 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|4|null|10234
+12-29 01:09:43.387 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|5|null|10234
+12-29 01:09:43.430 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|7|null|10234
