@@ -2755,7 +2755,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
             val now = SystemClock.elapsedRealtime()
             if (now - lastPeriodicCheckMs >= PERIODIC_CHECK_MS) {
                 lastPeriodicCheckMs = now
-                refreshOutputRoute()
+                checkOutputRoute()
                 if (pendingCommand !is PendingCommand.Seek) {
                     updateFromController(preserveStatus = true, reread = true)
                 }
@@ -2781,11 +2781,22 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
-    private fun refreshOutputRoute() {
+    private fun refreshOutputRoute() = takeOutputRoute(outputRouteOf(controller))
+
+    /** The same without holding up a frame of the lyrics, for the regular check. */
+    private suspend fun checkOutputRoute() {
+        if (!outputProfiles.asksTheSystem) return refreshOutputRoute()
         val active = controller
-        val route = if (active?.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE) {
+        val route = withContext(Dispatchers.IO) { outputRouteOf(active) }
+        if (active === controller) takeOutputRoute(route)
+    }
+
+    private fun outputRouteOf(active: MediaController?): AudioOutputRoute =
+        if (active?.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE) {
             AudioOutputRoute("remote:${active.packageName}", "Remote playback (device unknown)")
         } else outputProfiles.currentRoute()
+
+    private fun takeOutputRoute(route: AudioOutputRoute) {
         if (route.key != outputRoute.key) {
             outputRoute = route
             SyncTrace.add(SystemClock.elapsedRealtime(), "output: ${route.label}")

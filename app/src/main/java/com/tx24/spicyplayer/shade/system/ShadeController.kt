@@ -603,7 +603,6 @@ internal class ShadeController(private val service: ShadeService, private val se
             model.player = null
             model.canvasShowing = false
         } else {
-            val (players, at) = live.players
             val actions = live.actions
             val like = actions.firstOrNull { it.says(LIKE) }
             val mode = actions.firstOrNull { it.says(SHUFFLE) } ?: actions.firstOrNull { it.says(REPEAT) }
@@ -613,10 +612,9 @@ internal class ShadeController(private val service: ShadeService, private val se
                 hasLyrics = live.lyrics != null,
                 like = like?.let { PlayerButton(it.action, it.name.toString(), icon(it.icon)) },
                 mode = mode?.let { PlayerButton(it.action, it.name.toString(), icon(it.icon)) },
-                output = output, players = players.coerceAtLeast(1), player = at.coerceAtLeast(0),
+                output = output, players = players, player = playerAt,
             )
-            readOutput()
-            model.queue = live.queue.take(QUEUE).map { QueueSong(it.queueId, it.description.title?.toString().orEmpty(), it.description.subtitle?.toString().orEmpty()) }.filter { it.title.isNotBlank() }
+            askAround()
         }
         if (track?.cover !== coverOf) {
             coverOf = track?.cover
@@ -637,16 +635,47 @@ internal class ShadeController(private val service: ShadeService, private val se
         return words.any { it in said }
     }
 
-    private val buttonIcons = HashMap<Pair<String?, Int>, androidx.compose.ui.graphics.ImageBitmap?>()
+    // Around the song, as last read: how many players there are and which one it is, and where the sound goes.
+    private var players = 1
+    private var playerAt = 0
+    private var output: String? = null
+    private val aroundReads = Newest(asker)
+
+    /** Reads those, and what the player has next: each asks other apps, so it's done behind what's shown, once for a burst of changes. */
+    private fun askAround() {
+        val ask = live.around()
+        aroundReads.send {
+            val around = ask()
+            val queue = around.queue.asSequence().map { QueueSong(it.queueId, it.description.title?.toString().orEmpty(), it.description.subtitle?.toString().orEmpty()) }
+                .take(QUEUE).filter { it.title.isNotBlank() }.toList()
+            val out = outputName()
+            main.post {
+                players = around.players.coerceAtLeast(1)
+                playerAt = around.player.coerceAtLeast(0)
+                output = out
+                model.player = model.player?.copy(players = players, player = playerAt, output = out)
+                if (model.player != null) model.queue = queue
+            }
+        }
+    }
+
+    /** The players' own pictures for their buttons, by app and id; one that isn't there yet, or can't be had, is null. */
+    private val buttonIcons = HashMap<Pair<String, Int>, androidx.compose.ui.graphics.ImageBitmap?>()
 
     private fun icon(id: Int): androidx.compose.ui.graphics.ImageBitmap? {
-        val player = live.playerPackage
-        return buttonIcons.getOrPut(player to id) {
-            runCatching {
-                val res = service.packageManager.getResourcesForApplication(player!!)
-                androidx.core.content.res.ResourcesCompat.getDrawable(res, id, null)?.toBitmap(72, 72)?.asImageBitmap()
-            }.getOrNull()
+        val which = (live.playerPackage ?: return null) to id
+        if (which !in buttonIcons) {
+            buttonIcons[which] = null
+            // Opening another app's resources takes a while the first time.
+            asker.execute {
+                val icon = runCatching {
+                    val res = service.packageManager.getResourcesForApplication(which.first)
+                    androidx.core.content.res.ResourcesCompat.getDrawable(res, id, null)?.toBitmap(72, 72)?.asImageBitmap()
+                }.getOrNull() ?: return@execute
+                main.post { buttonIcons[which] = icon; if (model.player != null) songChanged() }
+            }
         }
+        return buttonIcons[which]
     }
 
     /** The song's Canvas, once found; what draws it reads this. */
@@ -707,18 +736,6 @@ internal class ShadeController(private val service: ShadeService, private val se
         val shown = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && runCatching { MediaRouter2.getInstance(service).showSystemOutputSwitcher() }.getOrDefault(false)
         if (shown) close()
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) board.open(Intent(Settings.Panel.ACTION_VOLUME), Intent(Settings.ACTION_SOUND_SETTINGS))
-    }
-
-    /** Where the sound goes, as last read: Android lists every way out it has for that, which takes a while. */
-    private var output: String? = null
-
-    private fun readOutput() {
-        scope.launch {
-            val now = withContext(reader) { outputName() }
-            if (now == output) return@launch
-            output = now
-            model.player = model.player?.copy(output = now)
-        }
     }
 
     private fun outputName(): String? {
@@ -892,8 +909,9 @@ internal class ShadeController(private val service: ShadeService, private val se
         notesJob?.cancel()
         notesJob = scope.launch {
             val withMedia = !model.shown(ShadePart.Player)
+            val before = art
             val read = withContext(Dispatchers.IO) {
-                ShadeNoteFeed.read(service, withMedia)?.also { (notes, _) ->
+                ShadeNoteFeed.read(service, withMedia, before)?.also { (notes, _) ->
                     notes.forEach { ShadeNoteFeed.appIcon(service, it.pkg); if (settings.shadeNoteTint) ShadeNoteFeed.appColour(service, it.pkg) }
                 }
             }
