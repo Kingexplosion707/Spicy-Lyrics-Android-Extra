@@ -1119,6 +1119,7 @@ internal fun ControlsContent(settings: AppSettings) {
             icon = SpicyGlyphs.Queue,
         )
     }
+    KeyboardKeys()
     MoreOptions("Hiding the controls, and the resync, expand, quick settings, rotate and source buttons") {
         ToggleRow(
             label = "Hide controls",

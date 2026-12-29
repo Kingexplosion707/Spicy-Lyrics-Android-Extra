@@ -18,7 +18,6 @@ import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.R
-import com.tx24.spicyplayer.ui.settings.AppSettings
 import com.tx24.spicyplayer.ui.background.CoverColors
 
 /**
@@ -264,7 +263,8 @@ class LyricsWidget : AppWidgetProvider() {
             val areaHeightPx = (WidgetFit.linesAreaDp(settings, heightDp) * density).toInt()
             val style = WidgetLyricsPainter.Style(
                 duet = content.duet,
-                wideDuet = AppSettings(context.getSharedPreferences("ui", Context.MODE_PRIVATE)).duetLinePadding,
+                // The one setting, not a whole AppSettings: this runs every second under a progress bar.
+                wideDuet = context.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("duetLinePadding", true),
             )
             val key = listOf(content.lines, settings, areaWidthPx, areaHeightPx, style)
             if (!full && id != null && painted[id] == key) return

@@ -30,6 +30,10 @@
     <string name="sleep_timer_songs">Pausing the music after %1$d songs, this one included</string>
     <string name="sleep_timer_more">10 more minutes</string>
     <string name="sleep_timer_one_more">One more song</string>
+    <string name="shortcut_search">Search lyrics</string>
+    <string name="shortcut_nearby">Music nearby</string>
+    <string name="shortcut_saved">Saved lines</string>
+    <string name="shortcut_stats">Listening stats</string>
     <string name="tile_overlay">Lyrics overlay</string>
     <string name="tile_aod">Lyrics AOD</string>
     <string name="tile_motion">ivLyrics</string>

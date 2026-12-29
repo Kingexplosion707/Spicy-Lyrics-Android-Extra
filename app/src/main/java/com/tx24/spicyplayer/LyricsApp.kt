@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.LifecycleEventObserver
 import android.content.pm.ActivityInfo
 import com.tx24.spicyplayer.ui.settings.SettingsPage
+import com.tx24.spicyplayer.ui.settings.SettingsRequest
 import com.tx24.spicyplayer.ui.settings.StaticAutoScroll
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,6 +27,7 @@ import com.tx24.spicyplayer.ui.lyrics.RepeatPill
 import com.tx24.spicyplayer.ui.lyrics.translationOf
 import com.tx24.spicyplayer.ui.settings.HoldLine
 import com.tx24.spicyplayer.ui.settings.LYRICS_SIZE_RANGE
+import com.tx24.spicyplayer.ui.settings.LYRICS_SIZE_STEP
 import com.tx24.spicyplayer.ui.settings.openUrl
 import com.tx24.spicyplayer.ui.settings.pinchedLyricsSize
 import com.tx24.spicyplayer.quotes.SavedLinesStore
@@ -126,6 +128,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import com.tx24.spicyplayer.lyrics.spicy.RenderConfig
 import com.tx24.spicyplayer.lyrics.spicy.ScrollConfig
@@ -181,6 +184,7 @@ import com.tx24.spicyplayer.ui.components.LocalBackdrop
 import com.tx24.spicyplayer.ui.components.SpicyModalNotes
 import com.tx24.spicyplayer.ui.components.SpicyVersionRow
 import com.tx24.spicyplayer.ui.controls.KeyInput
+import com.tx24.spicyplayer.ui.controls.LyricsKey
 import com.tx24.spicyplayer.ui.controls.ActionKind
 import com.tx24.spicyplayer.ui.controls.CoverControls
 import com.tx24.spicyplayer.ui.controls.PanelTimeline
@@ -617,21 +621,28 @@ internal fun LyricsApp(
     var showSettings by remember { mutableStateOf(false) }
     // The settings pages left open, so coming back from the floating window lands on the same one.
     var settingsPages by remember { mutableStateOf(emptyList<SettingsPage>()) }
-    // The control centre's own settings button lands on its page.
-    val askedPage = com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value
+    // Asked for from outside: a page of the settings (the control centre's own button, a shortcut on
+    // the app's icon) or the lyrics search. Settings open on another page start again on this one.
+    var settingsAsked by remember { mutableIntStateOf(0) }
+    val askedPage = SettingsRequest.page.value
     LaunchedEffect(askedPage) {
         if (askedPage == null) return@LaunchedEffect
-        com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value = null
-        if (!showSettings) {
-            settingsPages = generateSequence(askedPage) { it.parent }.toList().reversed()
-            showSettings = true
-        }
+        SettingsRequest.page.value = null
+        settingsPages = generateSequence(askedPage) { it.parent }.toList().reversed()
+        settingsAsked++
+        showSettings = true
     }
     var showLyricsManager by remember { mutableStateOf(false) }
     var showQuickSettings by remember { mutableStateOf(false) }
     var quickStart by remember { mutableStateOf(QuickScreen.Main) }
     var showSpotifySearch by remember { mutableStateOf(false) }
     var showLyricsSearch by remember { mutableStateOf(false) }
+    val searchAsked = SettingsRequest.lyricsSearch.value
+    LaunchedEffect(searchAsked) {
+        if (!searchAsked) return@LaunchedEffect
+        SettingsRequest.lyricsSearch.value = false
+        showLyricsSearch = true
+    }
     var showShareLyrics by remember { mutableStateOf(false) }
     var showSleepTimer by remember { mutableStateOf(false) }
     // A held line's menu, Find in lyrics, and the text size under two fingers.
@@ -675,6 +686,13 @@ internal fun LyricsApp(
         onDispose { lockLifecycle.removeObserver(observer) }
     }
     // Touching the lyrics (Settings → Controls).
+    val skip: (Boolean) -> Unit = remember(viewModel, settings) {
+        { forward ->
+            val seconds = settings.skipSeconds
+            viewModel.seekBy(if (forward) seconds * 1_000L else -seconds * 1_000L)
+            toolScope.launch { lyricsTools.flash.show(if (forward) "+$seconds s" else "−$seconds s", if (forward) 1f else -1f) }
+        }
+    }
     val doubleTapSkips = settings.doubleTapSeek && state.canSeek
     val lyricsGestures = remember(viewModel, whenUnlocked, settings.tapToSeek, settings.holdLine, doubleTapSkips) {
         LyricsGestures(
@@ -684,11 +702,7 @@ internal fun LyricsApp(
                 HoldLine.Copy -> { line -> copyLyrics(context, line.text) }
                 HoldLine.Nothing -> null
             },
-            onDoubleTap = if (!doubleTapSkips) null else { forward ->
-                val seconds = settings.skipSeconds
-                viewModel.seekBy(if (forward) seconds * 1_000L else -seconds * 1_000L)
-                toolScope.launch { lyricsTools.flash.show(if (forward) "+$seconds s" else "−$seconds s", if (forward) 1f else -1f) }
-            },
+            onDoubleTap = skip.takeIf { doubleTapSkips },
         )
     }
     val lineActions = remember(viewModel, context) {
@@ -769,13 +783,47 @@ internal fun LyricsApp(
         // Over a Canvas there's something to see, so there they go as usual.
         (headerExpanded && !landscape && shownPortrait !is StagePicture.Canvas) || !settings.autoHideControls
     val idleMs = settings.controlsHideDelay.millis
-    // A key (remote, keyboard, gamepad) counts as a touch; a screen over the lyrics counts as shown.
-    SideEffect { keyInput.controlsShown = { controlsVisible || showSettings || showQuickSettings || showSpotifySearch || showLyricsSearch || lyricsTools.open } }
     // While something is open over the lyrics screen, a remote's arrows stay in it: the screen
     // underneath takes no focus, and gives up what it had as the overlay opens.
     val overSettings = showSpotifySearch || showLyricsManager || showLyricsSearch
     val overlayOpen = showSettings || showQuickSettings || overSettings || showShareLyrics || showSleepTimer || lyricsTools.open ||
         lyricsViewState.profileRequest != null || state.limitNotice != null
+    // A moment before the chorus, so its first word isn't clipped.
+    val toChorus = {
+        com.tx24.spicyplayer.lyrics.ChorusFinder.next(choruses, viewModel.currentLyricPositionMs())?.let { chorus ->
+            viewModel.seekToLyricPosition((chorus.first - CHORUS_LEAD_MS).coerceAtLeast(0L))
+        }
+        Unit
+    }
+    // A key (remote, keyboard, gamepad) counts as a touch; a screen over the lyrics counts as shown.
+    SideEffect {
+        keyInput.controlsShown = { controlsVisible || overlayOpen }
+        keyInput.lyricsInFront = { !overlayOpen && !showIntro && !inPip }
+        keyInput.onKey = { key ->
+            val ready = state.lyrics as? LyricsState.Ready
+            when (key) {
+                LyricsKey.PlayPause -> viewModel.playPause()
+                LyricsKey.SkipBack -> if (state.canSeek) skip(false)
+                LyricsKey.SkipOn -> if (state.canSeek) skip(true)
+                LyricsKey.Previous -> viewModel.skipPrevious()
+                LyricsKey.Next -> viewModel.skipNext()
+                LyricsKey.Chorus -> if (state.canSeek) toChorus()
+                LyricsKey.Repeat -> if (viewModel.loop != null) viewModel.stopRepeating() else if (state.canSeek && ready != null) {
+                    LyricsLoop.sungAt(ready.lines, viewModel.currentLyricPositionMs())?.let { viewModel.repeatLine(it) }
+                }
+                LyricsKey.Translate -> if (ready != null) viewModel.toggleTranslation()
+                LyricsKey.Romanize -> if (romanizationAvailable) settings.romanize = !settings.romanize
+                LyricsKey.Larger, LyricsKey.Smaller -> {
+                    val size = settings.lyricsSize(landscape) + if (key == LyricsKey.Larger) LYRICS_SIZE_STEP else -LYRICS_SIZE_STEP
+                    settings.setLyricsSize(landscape, size.coerceIn(LYRICS_SIZE_RANGE))
+                    toolScope.launch { lyricsTools.flash.show("${settings.lyricsSize(landscape)}%") }
+                }
+                LyricsKey.Find -> if (ready != null) whenUnlocked { lyricsTools.finding = true }
+                LyricsKey.QuickSettings -> whenUnlocked { quickStart = QuickScreen.Main; showQuickSettings = true }
+                LyricsKey.Settings -> whenUnlocked { showSettings = true }
+            }
+        }
+    }
     // Whichever is on top: one opened from settings takes the focus from them too.
     val topOverlay = listOf(showSpotifySearch || showLyricsSearch, showLyricsManager, showQuickSettings, showSettings, overlayOpen).indexOf(true)
     val focusManager = LocalFocusManager.current
@@ -1108,13 +1156,7 @@ internal fun LyricsApp(
                     onShareLyrics = { whenUnlocked { lyricsTools.sharing = null; showShareLyrics = true } }.takeIf { settings.shareButton && state.lyrics is LyricsState.Ready },
                     onSleepTimer = { showSleepTimer = true }.takeIf { settings.sleepTimerButton && state.sourcePackage != null },
                     sleepTimerOn = SleepTimerService.state.value != null,
-                    // A moment before it, so its first word isn't clipped.
-                    onChorus = {
-                        com.tx24.spicyplayer.lyrics.ChorusFinder.next(choruses, viewModel.currentLyricPositionMs())?.let { chorus ->
-                            viewModel.seekToLyricPosition((chorus.first - CHORUS_LEAD_MS).coerceAtLeast(0L))
-                        }
-                        Unit
-                    }.takeIf { settings.chorusButton && choruses.isNotEmpty() && state.canSeek },
+                    onChorus = toChorus.takeIf { settings.chorusButton && choruses.isNotEmpty() && state.canSeek },
                     choruses = if (settings.chorusButton && state.canSeek) chorusMarks else emptyList(),
                     repeating = viewModel.loop?.let { onPlayerClock(it.startMs..it.endMs) },
                     onFind = { whenUnlocked { lyricsTools.finding = true } }.takeIf { settings.findButton && state.lyrics is LyricsState.Ready },
@@ -1870,20 +1912,22 @@ internal fun LyricsApp(
                 .focusProperties { onEnter = { if (overSettings) cancelFocusChange() } }
                 .focusGroup(),
         ) {
-            SettingsScreen(
-                state = asCame,
-                viewModel = viewModel,
-                updater = updater,
-                settings = settings,
-                backdrop = backdrop,
-                contentPadding = padding,
-                onClosed = { showSettings = false; settingsPages = emptyList(); viewModel.customSourceForm = null },
-                onOpenLyricsManager = { whenUnlocked { showLyricsManager = true } },
-                onOpenSpotifySearch = { whenUnlocked { showSpotifySearch = true } },
-                onPeekChange = { settingsPeeking = it },
-                restorePages = settingsPages,
-                onPagesChange = { settingsPages = it },
-            )
+            key(settingsAsked) {
+                SettingsScreen(
+                    state = asCame,
+                    viewModel = viewModel,
+                    updater = updater,
+                    settings = settings,
+                    backdrop = backdrop,
+                    contentPadding = padding,
+                    onClosed = { showSettings = false; settingsPages = emptyList(); viewModel.customSourceForm = null },
+                    onOpenLyricsManager = { whenUnlocked { showLyricsManager = true } },
+                    onOpenSpotifySearch = { whenUnlocked { showSpotifySearch = true } },
+                    onPeekChange = { settingsPeeking = it },
+                    restorePages = settingsPages,
+                    onPagesChange = { settingsPages = it },
+                )
+            }
         }
 
         // Over settings, since it opens from there too.

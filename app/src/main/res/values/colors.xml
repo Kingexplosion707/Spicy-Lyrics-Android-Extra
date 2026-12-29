@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the glyphs of the app icon's shortcuts: the icon's own purple. -->
+    <color name="shortcut_plate">#4C327B</color>
+</resources>

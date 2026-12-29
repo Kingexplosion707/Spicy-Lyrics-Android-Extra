@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tx24.spicyplayer.BuildConfig
 import com.tx24.spicyplayer.analytics.UsageStats
+import com.tx24.spicyplayer.aod.AodHours
 import com.tx24.spicyplayer.haptics.HapticBeatDetection
 import com.tx24.spicyplayer.haptics.HapticBeatEngine
 import com.tx24.spicyplayer.haptics.HapticBeatMode
@@ -435,6 +436,12 @@ class AppSettings(private val prefs: SharedPreferences) {
     var aodDoubleTap by boolean("aodDoubleTap", false)
     /** It only comes up while the phone is charging. */
     var aodOnlyCharging by boolean("aodOnlyCharging", false)
+    /** It comes up only with music, for this many minutes at a time (0: no end), and stays off in the night ([AodHours]). */
+    var aodOnlyMusic by boolean(AodHours.PREF_ONLY_MUSIC, false)
+    var aodOffAfter by int(AodHours.PREF_OFF_AFTER, 0, 0..AodHours.OFF_AFTER.last())
+    var aodNightOff by boolean(AodHours.PREF_NIGHT, false)
+    var aodNightFrom by int(AodHours.PREF_NIGHT_FROM, AodHours.NIGHT_FROM, 0 until AodHours.DAY_MINUTES)
+    var aodNightUntil by int(AodHours.PREF_NIGHT_UNTIL, AodHours.NIGHT_UNTIL, 0 until AodHours.DAY_MINUTES)
     /** The always-on display stays off in a pocket, face down, or flat on its back ([com.tx24.spicyplayer.power.Posture]). */
     var aodHideInPocket by boolean("aodHideInPocket", true)
     var aodHideFaceDown by boolean("aodHideFaceDown", true)
@@ -442,7 +449,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** No music haptics while the phone lies on its screen. */
     var hapticsQuietFaceDown by boolean("hapticsQuietFaceDown", true)
     /** Which of the phone's bars stay on screen. */
-    var systemBars by enum("systemBars", SystemBarsMode.HideBoth)
+    var systemBars by enum(SystemBarsMode.PREF, SystemBarsMode.HideBoth)
     /** Leaving the app with a song playing shrinks the lyrics into a small floating window. */
     var autoPip by boolean("autoPip", true)
     /** The floating window's shape; [pipCustomRatio] for [PipShape.Custom]. */
@@ -1034,10 +1041,12 @@ enum class LyricsSize(val percent: Int, val label: String) {
 
 /** How far the lyrics' size goes either way, in percent of the default. */
 val LYRICS_SIZE_RANGE = 60..250
+/** The steps the lyrics' size goes in, in percent. */
+const val LYRICS_SIZE_STEP = 5
 
-/** The size, in percent, that lyrics at [from] get when two fingers stretch them to [by] times that: in the slider's steps of 5. */
+/** The size, in percent, that lyrics at [from] get when two fingers stretch them to [by] times that: in the slider's steps. */
 fun pinchedLyricsSize(from: Int, by: Float): Int =
-    ((from * by / 5f).roundToInt() * 5).coerceIn(LYRICS_SIZE_RANGE)
+    ((from * by / LYRICS_SIZE_STEP).roundToInt() * LYRICS_SIZE_STEP).coerceIn(LYRICS_SIZE_RANGE)
 
 /** The lyric delays, in the order quick settings lists them. */
 enum class DelayKind(val label: String) {

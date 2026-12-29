@@ -16,11 +16,15 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
+import android.view.KeyboardShortcutGroup
+import android.view.KeyboardShortcutInfo
+import android.view.Menu
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -36,6 +40,7 @@ import com.tx24.spicyplayer.ui.components.LocalGroupedControls
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.SessionAccessService
 import com.tx24.spicyplayer.ui.controls.KeyInput
+import com.tx24.spicyplayer.ui.controls.LyricsKey
 import com.tx24.spicyplayer.ui.components.LocalUiAnimations
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import com.tx24.spicyplayer.ui.settings.SystemBarsMode
@@ -79,6 +84,13 @@ class LyricsActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
         keyInput.handle(event) || super.dispatchKeyEvent(event)
 
+    /** Android's own list of keys has the lyrics screen's in it too. */
+    @RequiresApi(Build.VERSION_CODES.N)
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += KeyboardShortcutGroup(getString(R.string.app_name), LyricsKey.entries.map { KeyboardShortcutInfo(it.label, it.codes.first(), 0) })
+    }
+
     /** In the small floating window: the lyrics screen then shows the lyrics and nothing else. */
     private var inPip by mutableStateOf(false)
     /** Whether the screen in front is one it's fine to shrink (not settings, a pop-up, the intro). */
@@ -114,6 +126,8 @@ class LyricsActivity : ComponentActivity() {
         countImageDownloads()
         enableEdgeToEdge()
         applySystemBars()
+        if (savedInstanceState == null) AppShortcuts.handle(intent)
+        AppShortcuts.publish(this)
         if (pipSupported) {
             // Recreated inside the window (the system's call, not a resize), no change is reported:
             // the window's own state says where it starts.
@@ -202,6 +216,11 @@ class LyricsActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        AppShortcuts.handle(intent)
+    }
+
     /** Covers and artist images go through Coil's own client: counted like the rest. Once per process. */
     private fun countImageDownloads() {
         if (imageLoaderSet) return
@@ -275,7 +294,7 @@ class LyricsActivity : ComponentActivity() {
         if (!isChangingConfigurations) {
             val icon = runCatching { AppIcon.valueOf(getSharedPreferences("ui", Context.MODE_PRIVATE).getString("appIcon", null)!!) }
                 .getOrDefault(AppIcon.Purple)
-            AppIcon.apply(this, icon)
+            if (AppIcon.apply(this, icon)) AppShortcuts.publish(this)
         }
         super.onStop()
     }
@@ -287,7 +306,7 @@ class LyricsActivity : ComponentActivity() {
     }
 
     /** The System bars setting: a swipe from the edge shows a hidden bar for a moment over the page. */
-    internal fun applySystemBars(mode: SystemBarsMode = AppSettings(getSharedPreferences("ui", Context.MODE_PRIVATE)).systemBars) {
+    internal fun applySystemBars(mode: SystemBarsMode = SystemBarsMode.stored(getSharedPreferences("ui", Context.MODE_PRIVATE))) {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             if (mode.showStatusBar) show(WindowInsetsCompat.Type.statusBars()) else hide(WindowInsetsCompat.Type.statusBars())

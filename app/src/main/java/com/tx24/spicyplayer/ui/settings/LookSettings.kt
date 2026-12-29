@@ -44,6 +44,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import android.content.res.Configuration
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import com.tx24.spicyplayer.ui.components.Searchable
+import com.tx24.spicyplayer.ui.components.SettingsSection
+import com.tx24.spicyplayer.ui.controls.LyricsKey
+import com.tx24.spicyplayer.ui.theme.SpicyColors
+import com.tx24.spicyplayer.ui.theme.SpicyRadii
+import com.tx24.spicyplayer.ui.theme.SpicyType
 import com.tx24.spicyplayer.lyrics.LetterCase
 import com.tx24.spicyplayer.lyrics.LyricsExport
 import com.tx24.spicyplayer.lyrics.StrongWords
@@ -565,6 +580,29 @@ internal fun LyricsGestureRows(settings: AppSettings) {
         description = "Twice on the right half skips ahead, on the left half back. Single taps then answer a moment later.",
         icon = Icons.Rounded.Forward10,
     )
+}
+
+/** Controls: what a keyboard's keys do ([LyricsKey]), where there is one. */
+@Composable
+internal fun KeyboardKeys() {
+    if (LocalConfiguration.current.keyboard != Configuration.KEYBOARD_QWERTY) return
+    SettingsSection("Keyboard") {
+        Searchable("Keyboard", "Keys", "Shortcuts", *LyricsKey.entries.map { it.label }.toTypedArray()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = SpicySpacing.S4, vertical = SpicySpacing.S2)) {
+                LyricsKey.entries.forEach { key ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = SpicySpacing.S1), verticalAlignment = Alignment.CenterVertically) {
+                        Text(key.label, Modifier.weight(1f), color = SpicyColors.TextSecondary, style = SpicyType.Body)
+                        Text(
+                            key.keys,
+                            Modifier.border(1.dp, SpicyColors.HairlineStrong, RoundedCornerShape(SpicyRadii.Sm)).padding(horizontal = SpicySpacing.S2, vertical = 2.dp),
+                            color = SpicyColors.TextPrimary,
+                            style = SpicyType.Caption,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Controls: skipping by seconds, and the timeline. */

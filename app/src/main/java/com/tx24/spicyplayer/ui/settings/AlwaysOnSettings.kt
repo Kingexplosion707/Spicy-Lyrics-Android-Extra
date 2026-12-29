@@ -40,18 +40,24 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.content.Intent
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.NightsStay
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.VisibilityOff
 import com.tx24.spicyplayer.spotify.SpotifyAccount
 import com.tx24.spicyplayer.ui.components.SpicyButton
 import com.tx24.spicyplayer.ui.components.SpicyTextField
 import com.tx24.spicyplayer.ui.theme.SpicySpacing
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.tx24.spicyplayer.aod.AodFingerprint
+import com.tx24.spicyplayer.aod.AodHours
 import com.tx24.spicyplayer.aod.AodWeather
 import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SettingsSection
@@ -259,26 +265,15 @@ internal fun AlwaysOnContent(settings: AppSettings) {
         )
     }
 
-    SettingsSection("Behaviour") {
+    SettingsSection("When it shows") {
         ToggleRow(
-            label = "Double-tap to leave",
-            checked = settings.aodDoubleTap,
-            onCheckedChange = { settings.aodDoubleTap = it },
-            description = "Two taps in a row go to the lock screen, so a brush against it in a pocket doesn't.",
-            icon = Icons.Rounded.TouchApp,
+            label = "Only while music plays",
+            checked = settings.aodOnlyMusic,
+            onCheckedChange = { settings.aodOnlyMusic = it },
+            description = "With nothing playing, the screen just turns off. Once the music has been quiet for two minutes, it goes too.",
+            icon = Icons.Rounded.MusicNote,
             enabled = on,
         )
-        if (remember { AodFingerprint.supported(context) }) {
-            ToggleRow(
-                label = "Hold the fingerprint sensor to unlock",
-                checked = settings.aodFingerprintUnlock,
-                onCheckedChange = { settings.aodFingerprintUnlock = it },
-                description = "Resting a finger on the sensor brings up Android's unlock, which takes the same finger (lift and press again if it doesn't).",
-                icon = Icons.Rounded.Fingerprint,
-                enabled = on,
-            )
-            if (settings.aodFingerprintUnlock) FingerprintSpotRow(on)
-        }
         ToggleRow(
             label = "Only while charging",
             checked = settings.aodOnlyCharging,
@@ -287,6 +282,32 @@ internal fun AlwaysOnContent(settings: AppSettings) {
             icon = Icons.Rounded.BatteryChargingFull,
             enabled = on,
         )
+        SettingRow(
+            label = "Turn off after",
+            description = "How long it stays up. Touching it starts the time over.",
+            icon = Icons.Rounded.Timer,
+            enabled = on,
+        ) {
+            SpicySelect(
+                value = settings.aodOffAfter.toString(),
+                options = AodHours.OFF_AFTER.map(Int::toString),
+                labels = AodHours.OFF_AFTER.map { if (it == 0) "Never" else if (it < 60) "$it minutes" else if (it == 60) "1 hour" else "${it / 60} hours" },
+                onChange = { settings.aodOffAfter = it.toInt() },
+                enabled = on,
+            )
+        }
+        ToggleRow(
+            label = "Off at night",
+            checked = settings.aodNightOff,
+            onCheckedChange = { settings.aodNightOff = it },
+            description = "Between the hours you pick, the screen just turns off.",
+            icon = Icons.Rounded.Bedtime,
+            enabled = on,
+        )
+        if (settings.aodNightOff) {
+            TimeRow("Night starts at", Icons.Rounded.NightsStay, settings.aodNightFrom, on) { settings.aodNightFrom = it }
+            TimeRow("Night ends at", Icons.Rounded.WbSunny, settings.aodNightUntil, on) { settings.aodNightUntil = it }
+        }
         ToggleRow(
             label = "Off in a pocket",
             checked = settings.aodHideInPocket,
@@ -309,6 +330,52 @@ internal fun AlwaysOnContent(settings: AppSettings) {
             onCheckedChange = { settings.aodHideOnBack = it },
             description = "Flat on its camera (on a table, screen up), it goes dark too. Leave off to keep it up on a desk.",
             icon = Icons.Rounded.VerticalAlignTop,
+            enabled = on,
+        )
+    }
+
+    SettingsSection("Behaviour") {
+        ToggleRow(
+            label = "Double-tap to leave",
+            checked = settings.aodDoubleTap,
+            onCheckedChange = { settings.aodDoubleTap = it },
+            description = "Two taps in a row go to the lock screen, so a brush against it in a pocket doesn't.",
+            icon = Icons.Rounded.TouchApp,
+            enabled = on,
+        )
+        if (remember { AodFingerprint.supported(context) }) {
+            ToggleRow(
+                label = "Hold the fingerprint sensor to unlock",
+                checked = settings.aodFingerprintUnlock,
+                onCheckedChange = { settings.aodFingerprintUnlock = it },
+                description = "Resting a finger on the sensor brings up Android's unlock, which takes the same finger (lift and press again if it doesn't).",
+                icon = Icons.Rounded.Fingerprint,
+                enabled = on,
+            )
+            if (settings.aodFingerprintUnlock) FingerprintSpotRow(on)
+        }
+    }
+}
+
+/** A time of the day, by the half hour, as the phone writes it. */
+@Composable
+private fun TimeRow(label: String, icon: ImageVector, minuteOfDay: Int, on: Boolean, onChange: (Int) -> Unit) {
+    val context = LocalContext.current
+    val times = remember(context) {
+        val format = android.text.format.DateFormat.getTimeFormat(context)
+        (0 until AodHours.DAY_MINUTES step 30).associateWith { minute ->
+            format.format(java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.HOUR_OF_DAY, minute / 60)
+                set(java.util.Calendar.MINUTE, minute % 60)
+            }.time)
+        }
+    }
+    SettingRow(label = label, icon = icon, enabled = on) {
+        SpicySelect(
+            value = (minuteOfDay / 30 * 30).toString(),
+            options = times.keys.map(Int::toString),
+            labels = times.values.toList(),
+            onChange = { onChange(it.toInt()) },
             enabled = on,
         )
     }

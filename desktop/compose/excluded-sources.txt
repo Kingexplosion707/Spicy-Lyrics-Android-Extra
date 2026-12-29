@@ -1,5 +1,6 @@
 # :app files (under com/tx24/spicyplayer/) the desktop app leaves out: Android-only.
 MainActivity.kt
+AppShortcuts.kt
 PictureInPicture.kt
 SpicyLyricsApplication.kt
 playback/LyricsNotificationService.kt

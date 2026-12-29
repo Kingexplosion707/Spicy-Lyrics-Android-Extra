@@ -58,6 +58,15 @@ class LyricsLoopTest {
     }
 
     @Test
+    fun `without a finger on a line, it's the one being sung, or the last before a break`() {
+        assertEquals(null, LyricsLoop.sungAt(lines, 9_000))
+        assertEquals(10_000L..14_000L, LyricsLoop.sungAt(lines, 12_000))
+        assertEquals("the dots aren't a line", 14_100L..18_000L, LyricsLoop.sungAt(lines, 20_000))
+        assertEquals(25_000L..25_300L, LyricsLoop.sungAt(lines, 90_000))
+        assertEquals(null, LyricsLoop.sungAt(listOf(line(0, 0).copy(untimed = true)), 1_000))
+    }
+
+    @Test
     fun `it grows to another line, either way`() {
         val second = LyricsLoop(14_100, 18_250)
         val both = second.through(LyricsLoop(10_000, 14_100))

@@ -168,9 +168,11 @@ import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
-/** A settings page asked for from outside the app's screens (the control centre's own button). Main thread. */
+/** What's asked for from outside the app's screens (the control centre's own button, the app icon's shortcuts). Main thread. */
 internal object SettingsRequest {
     val page = mutableStateOf<SettingsPage?>(null)
+    /** The search for any song's lyrics. */
+    val lyricsSearch = mutableStateOf(false)
 }
 
 /** A page of settings; one with a [parent] opens from a group card on that page instead of the first page. */
@@ -711,7 +713,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)
-        SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
+        SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 18)
         SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 15)
         SettingsPage.Shade -> SettingsSkeleton(rows = 15)
         SettingsPage.ShadeLooks -> SettingsSkeleton(rows = 13)

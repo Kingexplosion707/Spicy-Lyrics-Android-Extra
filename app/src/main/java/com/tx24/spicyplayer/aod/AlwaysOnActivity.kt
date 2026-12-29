@@ -197,10 +197,56 @@ class AlwaysOnActivity : ComponentActivity() {
     private var screensaver = false
 
     /**
-     * In a pocket, on its screen or on its back (Settings → Device → Always-on display): nothing
-     * drawn, the screen at its lowest and allowed to time out; it all comes back when it's out.
+     * In a pocket, on its screen or on its back, or past the hours it may be up (Settings → Device
+     * → Always-on display): nothing drawn, the screen at its lowest and allowed to time out; it all
+     * comes back when that's over.
      */
     private val hiddenState = androidx.compose.runtime.mutableStateOf(false)
+    private var hiddenByHours = false
+
+    private fun showOrHide() {
+        val hide = hiddenByPosture || hiddenByHours
+        if (hide == hiddenState.value) return
+        hiddenState.value = hide
+        if (hide) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    /** The hours it may be up, when they have an end ([AodHours]). */
+    private var hours: AodHours? = null
+    private var hoursJob: kotlinx.coroutines.Job? = null
+    /** When it came up or was last touched, and when music last played (elapsed realtime). */
+    private var touchedAt = 0L
+    private var heardAt = 0L
+
+    private fun watchHours() {
+        hours = AodHours.from(getSharedPreferences("ui", MODE_PRIVATE)).takeIf { it.limited && !screensaver }
+        hiddenByHours = false
+        showOrHide()
+        if (hours == null) return
+        touchedAt = android.os.SystemClock.elapsedRealtime()
+        heardAt = touchedAt
+        hoursJob = lifecycleScope.launch {
+            while (true) {
+                lookAtHours()
+                delay(HOURS_LOOK_MS)
+            }
+        }
+    }
+
+    private fun lookAtHours() {
+        val hours = hours ?: return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (live.playing) heardAt = now
+        hiddenByHours = hours.rests(AodHours.minuteOfDay(), upMs = now - touchedAt, silentMs = now - heardAt)
+        showOrHide()
+    }
+
+    private fun stopWatchingHours() {
+        hoursJob?.cancel()
+        hoursJob = null
+    }
+
     private var postureJob: kotlinx.coroutines.Job? = null
     private var postureHeld = false
 
@@ -211,11 +257,8 @@ class AlwaysOnActivity : ComponentActivity() {
         postureJob = lifecycleScope.launch {
             com.tx24.spicyplayer.power.Posture.state.collect { s ->
                 val hide = com.tx24.spicyplayer.power.Posture.hidesAlwaysOn(this@AlwaysOnActivity, s)
-                if (hide == hiddenState.value) return@collect
-                hiddenState.value = hide
                 hiddenByPosture = hide
-                if (hide) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                else window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                showOrHide()
             }
         }
     }
@@ -317,6 +360,7 @@ class AlwaysOnActivity : ComponentActivity() {
         super.onResume()
         shownState.value = true
         watchPosture()
+        watchHours()
         if (autoBrightness) {
             light.start()
             handler.removeCallbacks(lightTick)
@@ -334,6 +378,7 @@ class AlwaysOnActivity : ComponentActivity() {
         shownState.value = false
         light.stop()
         stopWatchingPosture()
+        stopWatchingHours()
         handler.removeCallbacks(lightTick)
         if (autoBrightness) getSharedPreferences("ui", MODE_PRIVATE).edit().putFloat(AodBrightness.PREF_LAST_LUX, adaptive.lux).apply()
         cancelHold()
@@ -443,6 +488,11 @@ class AlwaysOnActivity : ComponentActivity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Touched, its time starts over.
+        if (hours != null && ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            touchedAt = android.os.SystemClock.elapsedRealtime()
+            lookAtHours()
+        }
         if (!fingerprintUnlock) return super.dispatchTouchEvent(ev)
         val view = window.decorView
         when (ev.actionMasked) {
@@ -496,6 +546,8 @@ class AlwaysOnActivity : ComponentActivity() {
         /** How long a finger rests on the fingerprint sensor before it leaves. */
         private const val HOLD_MS = 250L
         private const val UNLOCK_CHECK_MS = 500L
+        /** How often it looks whether its time is over. */
+        private const val HOURS_LOOK_MS = 10_000L
         /** The song's Spotify Canvas behind it, blurred and darkened. */
         const val PREF_CANVAS = "aodCanvas"
         /** Play/pause, previous and next under the lyrics. */

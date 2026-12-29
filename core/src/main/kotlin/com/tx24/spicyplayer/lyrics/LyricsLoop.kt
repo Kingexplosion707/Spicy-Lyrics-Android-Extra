@@ -57,6 +57,11 @@ data class LyricsLoop(val startMs: Long, val endMs: Long) {
             return LyricsLoop(line.first, end.coerceAtLeast(line.first + 1L))
         }
 
+        /** When the line being sung at [atMs] is sung, or the last one before it; null before the first. */
+        fun sungAt(lines: List<TimedLine>, atMs: Long): LongRange? = lines
+            .lastOrNull { it.role == LineRole.LEAD && !it.untimed && it.words.isNotEmpty() && it.words.first().startMs <= atMs }
+            ?.let { it.words.first().startMs..maxOf(it.endMs, it.words.last().endMs) }
+
         private const val LEAD_MS = 300L
         private const val TAIL_MS = 250L
         private const val MIN_MS = 1_500L
