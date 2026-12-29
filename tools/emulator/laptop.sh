@@ -31,5 +31,5 @@ adb shell input keyevent 26; sleep 0.5; adb shell wm dismiss-keyguard; echo "$(d
 for i in 1 2 3 4 5 6; do shot back-$i; sleep 2; done
 pid=$(adb shell pidof $P); a=$(adb shell cat /proc/$pid/stat | awk '{print $14+$15}'); sleep 10; c=$(adb shell cat /proc/$pid/stat | awk '{print $14+$15}'); echo "cpu ticks (10 ms) in 10 s: $((c-a))"
 wait; echo "$(date +%T) the laptop is off"; sleep 6; shot off
-adb logcat -d -s Probe LaptopSound | tail -80
-echo "== crashes"; adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in|StrictMode" | grep -v "Shutting\|START\|uiautomator" | head -40
+adb logcat -d -s Probe LaptopSound | tail -120
+echo "== crashes"; adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in" | grep -v "Shutting\|START\|uiautomator" | head -40

@@ -31,6 +31,7 @@ class FakeLaptop {
         var at: SocketAddress = phone
         var want = 0; var count = 0L; var heard = -1L; var heardAt = 0L; var talkAt = 0L; var saidAt = -9_999L; var frameAt = 0L; var agreedTo: SocketAddress? = null
         val buffer = ByteArray(512)
+        say("start")
         while (now() < seconds!! * 1000) {
             val p = DatagramPacket(buffer, buffer.size)
             try {
