@@ -13,7 +13,7 @@ truth() { case $1 in
   AutoRotate) sh1 settings get system accelerometer_rotation;; BatterySaver) sh1 settings get global low_power;;
   Hotspot) adb shell dumpsys tethering | grep -c "TetheredState";; Sound) sh1 settings get global mode_ringer;; FontSize) sh1 settings get system font_scale;; ScreenTimeout) sh1 settings get system screen_off_timeout;;
   CameraAccess) adb shell dumpsys sensor_privacy | tr -d '\n ' | grep -oc 'sensor=2toggles={toggle_type=1state_type=1';; MicAccess) adb shell dumpsys sensor_privacy | tr -d '\n ' | grep -oc 'sensor=1toggles={toggle_type=1state_type=1';; esac; }
-face() { nodes | grep -m1 -F "|$1" | cut -d'|' -f4; }
+face() { demo --es do faces; sleep 0.3; adb logcat -d -v raw -s Face:I | tail -1; }
 top() { focus | grep -oE "Settings|control centre|Launcher|NexusLauncher" | head -1; }
 one() { # id label [wait]
   demo --es do set --es shadeTiles "$1:W"; sleep 0.8
@@ -25,12 +25,9 @@ one() { # id label [wait]
 setup; adb shell pm revoke $P android.permission.WRITE_SECURE_SETTINGS; adb shell dumpsys battery unplug
 demo --es do set --es shadeParts "Tiles:1,Notes:1,Player:0,Sliders:0" ; adb shell settings put secure enabled_accessibility_services $SVC; adb shell settings put secure accessibility_enabled 1; demo --es do set --ez shadeOn true
 adb shell input keyevent 3; sleep 4
-note "== Shizuku not running"; pull; demo --es do set --es shadeTiles "Hotspot:W"; sleep 1; tap Hotspot 50 1; nodes | grep -i shizuku; ours; pic t1-none; closeit
+note "== Shizuku not running"; pull; demo --es do set --es shadeTiles "Hotspot:W"; sleep 1; tap Hotspot 50 1; face; closeit
 note "== running, not allowed"; fake ask; pull; tap Hotspot 50 1; nodes | grep -i -E "shizuku|allow"; pic t2-ask; tap "Allow" 50 5; note "hotspot now $(truth Hotspot), panel $(ours)"; pull; note "face [$(face Hotspot)]"; tap Hotspot 50 4 ; note "hotspot off again $(truth Hotspot)"
-note "== allowed, with the helper"
-one Hotspot Hotspot 5
-for t in "Internet|Wi-Fi" "MobileData|Mobile data" "Bluetooth|Bluetooth" "Airplane|Airplane mode" "DataSaver|Data Saver" "Location|Location" "DoNotDisturb|Do Not Disturb" "DarkTheme|Dark theme" "NightLight|Night Light" "ExtraDim|Extra dim" "LiveCaption|Live Caption" "ColorInversion|Colour inversion" "ColorCorrection|Colour correction" "OneHanded|One-handed" "AutoRotate|Auto-rotate" "BatterySaver|Battery Saver" "CameraAccess|Camera access" "MicAccess|Mic access" "Sound|Sound" "FontSize|Text size" "ScreenTimeout|Screen timeout"; do one "${t%%|*}" "${t#*|}" 4; done
-adb shell settings put system font_scale 1.0
+note "== sound"; for k in 1 2 3 4; do demo --es do set --es shadeTiles "Sound:W"; sleep 0.5; tap Sound 50 4 >/dev/null; note "sound $(truth Sound) zen $(truth DoNotDisturb) $(face)"; done; demo --es do set --es shadeTiles "ScreenTimeout:W"; sleep 0.6; tap "Screen timeout" 50 2 > /dev/null; note "timeout $(truth ScreenTimeout) $(face)"; adb shell settings put system screen_off_timeout 1800000
 note "== switched somewhere else while it's open"
 other() { demo --es do set --es shadeTiles "$1:W"; sleep 1.5; local a="$(face "$2")"; adb shell "$3"; sleep ${5:-3}; local b="$(face "$2")"; adb shell "$4"; sleep ${5:-3}; note "$1 [$a] -> [$b] -> [$(face "$2")]"; }
 other Internet Wi-Fi "svc wifi disable" "svc wifi enable" 5; other Bluetooth Bluetooth "cmd bluetooth_manager disable" "cmd bluetooth_manager enable" 4; other DoNotDisturb "Do Not Disturb" "cmd notification set_dnd priority" "cmd notification set_dnd off"

@@ -39,6 +39,10 @@ class DemoReceiver : BroadcastReceiver() {
             "show" -> Log.i("Demo", "show " + ShadeService.show())
             "crash" -> throw IllegalStateException("demo crash")
             "state" -> Log.i("Demo", "on=" + prefs.getBoolean("shadeOn", false) + " allowed=" + ShadeService.allowed(app) + " running=" + (ShadeService.running != null) + " crashes=" + prefs.getString("shadeCrashes", ""))
+            "faces" -> runCatching {
+                val c = ShadeService::class.java.declaredFields.first { it.type.simpleName == "ShadeController" }.apply { isAccessible = true }.get(ShadeService.running) as com.tx24.spicyplayer.shade.system.ShadeController
+                c.model.tiles.forEach { p -> val f = c.model.faces[p.id]; Log.i("Face", "${p.id}=${if (f?.on == true) "ON" else "off"} ${f?.detail ?: ""} open=${c.isOpen}") }
+            }.onFailure { Log.i("Face", "$it") }
             "nodes" -> nodes()
             "many" -> many(app, intent.getIntExtra("n", 6))
             "song" -> song(app)
