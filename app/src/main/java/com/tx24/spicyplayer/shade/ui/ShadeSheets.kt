@@ -52,6 +52,8 @@ internal fun SheetCard(sheet: ShadeSheet, model: ShadeModel, actions: ShadeActio
             RoundButton(Icons.Rounded.Close, "Close", size = 34.dp, glyph = 18.dp) { model.sheet = null }
         }
         when (sheet) {
+            ShadeSheet.Connections -> Connections(model, actions)
+            ShadeSheet.Brightness -> BrightnessSheet(model, actions)
             ShadeSheet.Volume -> {
                 model.volumes.forEach { v ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -93,6 +95,8 @@ internal fun SheetCard(sheet: ShadeSheet, model: ShadeModel, actions: ShadeActio
 }
 
 private val ShadeSheet.title: String get() = when (this) {
+    ShadeSheet.Connections -> "Connections"
+    ShadeSheet.Brightness -> "Brightness"
     ShadeSheet.Volume -> "Volume"
     ShadeSheet.Flashlight -> "Flashlight"
     ShadeSheet.Timer -> "Start a timer"

@@ -84,6 +84,12 @@ class ShadeModel {
 
     var look by mutableStateOf<ShadeLook?>(null)
     var layout by mutableStateOf(ShadeLayout.Together)
+    /** Two panels of their own: notifications from one side, controls from the other. [page] is the one that's open. */
+    var duo by mutableStateOf(false)
+    /** The controls panel's own tiles and pieces ([com.tx24.spicyplayer.shade.tiles.DuoLayout]). */
+    var duoTiles by mutableStateOf(com.tx24.spicyplayer.shade.tiles.DuoLayout.Default)
+    /** The live music wallpaper is behind the panel that's open. */
+    var musicBehind by mutableStateOf(false)
     var motion by mutableStateOf(ShadeMotion.Cascade)
     var parts by mutableStateOf(ShadeParts.Default)
     var columns by mutableStateOf(4)
@@ -167,7 +173,7 @@ internal suspend fun ShadeModel.ticking(everyMs: Long, step: () -> Boolean) {
 enum class ShadePage { Notes, Controls }
 
 /** What can open over the panel. */
-enum class ShadeSheet { Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue, Power }
+enum class ShadeSheet { Connections, Brightness, Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue, Power }
 
 /** What the control centre asks of the phone. Everything does nothing by default, for previews. */
 interface ShadeActions {
@@ -177,6 +183,8 @@ interface ShadeActions {
     fun tapTile(place: TilePlace) = Unit
     fun holdTile(place: TilePlace) = Unit
     fun saveTiles(tiles: List<TilePlace>) = Unit
+    /** The same for the two-panel layout's controls. */
+    fun saveDuo(tiles: List<TilePlace>) = Unit
     /** The edit page is up: other apps' tiles are wanted. */
     fun loadStore() = Unit
     fun brightness(level: Float, done: Boolean) = Unit
@@ -238,8 +246,8 @@ class ShadeSlots(
     val canvas: @Composable (Modifier) -> Unit = {},
     /** The cover, its animated one where the record has it. */
     val cover: @Composable (Modifier) -> Unit = {},
-    /** The word-by-word lyrics; the text's scale against the lyrics screen's. */
-    val lyrics: @Composable (Modifier, Float) -> Unit = { _, _ -> },
+    /** The word-by-word lyrics; the text's scale against the lyrics screen's, and whether there's room for more than three lines or so. */
+    val lyrics: @Composable (Modifier, Float, Boolean) -> Unit = { _, _, _ -> },
     /** The song's picture blurred behind the whole panel. */
     val backdrop: @Composable (Modifier) -> Unit = {},
     val positionMs: () -> Long = { 0L },
