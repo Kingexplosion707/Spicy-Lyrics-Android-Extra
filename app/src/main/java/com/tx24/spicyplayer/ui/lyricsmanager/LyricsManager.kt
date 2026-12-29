@@ -74,6 +74,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -227,7 +228,7 @@ private fun LibraryScreen(state: PlayerUiState, viewModel: ExternalPlaybackViewM
         LocalLyricsStore.listed(state.localLyrics, query, order, playing = state.localLyricsKey)
     }
     // Each row decodes a cover, so a long list comes in a page at a time.
-    var limit by remember(query, order) { mutableStateOf(PAGE) }
+    var limit by remember(query, order) { mutableIntStateOf(PAGE) }
 
     SpicyTextField(
         query,
