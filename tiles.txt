@@ -1,0 +1,72 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4156
+WaitTime: 4183
+12-29 00:53:27.528  3502  3502 I Demo    : on=true allowed=true running=true crashes=
+[00:53:28] == Shizuku not running
+  tapped '282|472|490x189|Hotspot'
+Hotspot=off  open=true
+[00:53:41] == running, not allowed
+  tapped '282|472|490x189|Hotspot'
+460|2200|733x86|Hotspot needs Shizuku, which hasn't allowed Spicy Lyrics yet.
+932|2200|159x89|Allow
+932|2201|85x40|Allow
+  tapped '932|2200|159x89|Allow'
+[00:53:58] hotspot now 5, panel ours_closed
+[00:54:01] face [Hotspot=ON  open=true]
+  tapped '282|472|490x189|Hotspot'
+[00:54:06] hotspot off again 4
+[00:54:06] == sound
+[00:54:12] sound 1 zen 0 Sound=off Vibrate open=true
+[00:54:18] sound 1 zen 1 Sound=off Silent open=true
+[00:54:24] sound 2 zen 0 Sound=ON Ring open=true
+[00:54:30] sound 1 zen 0 Sound=off Vibrate open=true
+[00:54:35] timeout 15000 ScreenTimeout=off 15 s open=true
+[00:54:35] == switched somewhere else while it's open
+[00:54:48] Internet [Internet=ON Connected open=true] -> [Internet=off Off open=true] -> [Internet=ON AndroidWifi open=true]
+[00:54:56] DoNotDisturb [DoNotDisturb=off  open=true] -> [DoNotDisturb=ON  open=true] -> [DoNotDisturb=off  open=true]
+[00:55:06] NightLight [NightLight=off  open=true] -> [NightLight=ON  open=true] -> [NightLight=off  open=true]
+[00:55:14] Location [Location=ON  open=true] -> [Location=off  open=true] -> [Location=ON  open=true]
+[00:55:23] DataSaver [DataSaver=off  open=true] -> [DataSaver=ON  open=true] -> [DataSaver=off  open=true]
+[00:55:32] BatterySaver [BatterySaver=off  open=true] -> [BatterySaver=ON  open=true] -> [BatterySaver=off  open=true]
+[00:55:41] Airplane [Airplane=off  open=true] -> [Airplane=ON  open=true] -> [Airplane=off  open=true]
+[00:55:50] LiveCaption [LiveCaption=off  open=true] -> [LiveCaption=ON  open=true] -> [LiveCaption=off  open=true]
+[00:55:59] ExtraDim [ExtraDim=off  open=true] -> [ExtraDim=ON  open=true] -> [ExtraDim=off  open=true]
+[00:56:08] OneHanded [OneHanded=off  open=true] -> [OneHanded=ON  open=true] -> [OneHanded=off  open=true]
+ok
+ok
+[00:56:20] Hotspot [Hotspot=off  open=true] -> [Hotspot=ON  open=true] -> [Hotspot=off  open=true]
+[00:56:20] == another app's tile
+com.google.android.apps.wellbeing/.focusmode.quicksettings.FocusModeTileService
+com.google.android.as/com.google.android.apps.miphone.aiai.captions.quicksetting.CaptionsTileService
+com.google.android.gms/.nearby.sharing.SharingTileService
+[00:56:20] == without the helper
+[00:56:55] Hotspot: 7 [Hotspot=off  open=true] -> 12 [Hotspot=ON  open=true] -> 12 [Hotspot=off  open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:57:10] Airplane: 0 [Airplane=off  open=true] -> 1 [Airplane=ON  open=true] -> 0 [Airplane=off  open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:57:27] Internet: 1 [Internet=ON AndroidWifi open=true] -> 0 [Internet=off Off open=true] -> 1 [Internet=ON AndroidWifi open=true] OURS_OPEN control centre Android System. AT Translated Set 2 keyboard configured. Keyboard layout set to English (US). Tap to change.
+[00:57:27] == battery saver while charging
+  tapped '282|472|490x189|Battery Saver'
+tac: failed to write to stdout: Broken pipe
+ShellCommand: Exec disable
+disable: Success
+ShellCommand: Exec enable
+enable: Success
+[00:57:43] Bluetooth [Bluetooth=ON  open=true] -> [Bluetooth=off  open=true] -> [Bluetooth=ON  open=true]
+taken away by Android: 0
+crashes: 0
+12-29 00:52:21.545 I/agvb    ( 1937): (REDACTED) #FCF: Demo mode check status : %s
+12-29 00:53:27.528 I/Demo    ( 3502): on=true allowed=true running=true crashes=
+     53 process settings get secure reduce_bright_colors_activated
+     53 process settings get secure one_handed_mode_enabled
+      4 process cmd wifi status
+      2 sent: Bundle[EMPTY_PARCEL]
+      2 process sh -c CLASSPATH='/data/app/~~WMY6CQsQzrbJX3ejB8lNcQ==/com.behnoud.spicylyrics.debug-668gOXGWuz9G4guXIIR3Qg==/base.apk' exec app_process /system/bin --nice-name=
+      1 process svc wifi enable
+      1 process svc wifi disable
+      1 process cmd power set-mode 1
+      1 process cmd connectivity airplane-mode enable
+      1 process cmd connectivity airplane-mode disable
+      1 helper wanted true
+      1 helper wanted false
+      1 asked
