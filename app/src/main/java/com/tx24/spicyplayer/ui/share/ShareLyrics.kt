@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -240,24 +241,42 @@ private fun ShareLyricsBody(
             SpicyModalButton("Share", {
                 if (chosen.isEmpty()) return@SpicyModalButton
                 scope.launch {
-                    var uri: android.net.Uri? = null
+                    var uri: Uri? = null
                     if (!withCard { uri = saveCard(context, it); true }) {
                         Toast.makeText(context, "Couldn't make the card", Toast.LENGTH_SHORT).show()
                         return@launch
                     }
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "image/png"
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        putExtra(Intent.EXTRA_TEXT, "$title — $artist")
-                        clipData = ClipData.newRawUri(null, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    runCatching { context.startActivity(Intent.createChooser(send, "Share lyrics").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    sendCard(context, uri, "$title — $artist")
                     onDismiss()
                 }
             }, Modifier.weight(1f), style = SpicyButtonStyle.Primary)
         }
     }
+}
+
+/** Opens the system's share sheet for the card at [uri], with [text] for apps that take words too. */
+private fun sendCard(context: Context, uri: Uri?, text: String) {
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "image/png"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        putExtra(Intent.EXTRA_TEXT, text)
+        clipData = ClipData.newRawUri(null, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+/** Shares [lines] as a card in the style last picked for lyrics; false when it couldn't be made. */
+internal suspend fun shareCard(context: Context, settings: AppSettings, lines: List<CardLine>, title: String, detail: String, cover: Bitmap?): Boolean {
+    val uri = withContext(Dispatchers.IO) {
+        runCatching {
+            val style = CardStyle(settings.cardLook, settings.cardShape, settings.cardCentered, settings.cardSigned, CardFonts.of(context, settings, own = settings.cardOwnFont))
+            val card = LyricsCard.render(lines, title, detail, cover, style)
+            saveCard(context, card).also { card.recycle() }
+        }.getOrNull()
+    } ?: return false
+    sendCard(context, uri, "$title — $detail")
+    return true
 }
 
 /** A row of [Chip]s, scrolling sideways when they don't fit. */

@@ -155,6 +155,7 @@ com/tx24/spicyplayer/ui/settings/SettingsPages.kt
 com/tx24/spicyplayer/ui/settings/SettingsScreen.kt
 com/tx24/spicyplayer/ui/settings/SongChangeSettings.kt
 com/tx24/spicyplayer/ui/settings/SourcePicker.kt
+com/tx24/spicyplayer/ui/settings/StatsCharts.kt
 com/tx24/spicyplayer/ui/settings/SystemBarsMode.kt
 com/tx24/spicyplayer/ui/settings/TranslationSettings.kt
 com/tx24/spicyplayer/ui/share/CardStyle.kt

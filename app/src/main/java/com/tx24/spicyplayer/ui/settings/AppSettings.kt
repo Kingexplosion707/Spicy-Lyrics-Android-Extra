@@ -17,6 +17,7 @@ import com.tx24.spicyplayer.haptics.MusicHapticsStyle
 import com.tx24.spicyplayer.lyrics.spicy.SyllableMerge
 import com.tx24.spicyplayer.lyrics.spicy.canvas.PinnedFooterMode
 import com.tx24.spicyplayer.playback.SleepTimerService
+import com.tx24.spicyplayer.stats.ListeningLog
 import com.tx24.spicyplayer.ui.components.ChromeTheme
 import com.tx24.spicyplayer.ui.nowplaying.HeaderSize
 import com.tx24.spicyplayer.ui.nowplaying.StageArt
@@ -192,6 +193,9 @@ class AppSettings(private val prefs: SharedPreferences) {
     var glow by boolean("glow", true)
     /** How strong the glow is, in percent: 100 is the desktop amount. The lyrics screen and wallpaper. */
     var glowStrength by int("glowStrength", 100, 50..300)
+    /** The days the listening stats show, and what puts a song on top there. */
+    internal var statsPeriod by enum("statsPeriod", StatsPeriod.Month)
+    var statsRank by enum("statsRank", ListeningLog.Rank.Time)
     /** How the last card of lyrics shared looked, for the next one. */
     var cardLook by enum("cardLook", CardLook.Blur)
     var cardShape by enum("cardShape", CardShape.Post)
