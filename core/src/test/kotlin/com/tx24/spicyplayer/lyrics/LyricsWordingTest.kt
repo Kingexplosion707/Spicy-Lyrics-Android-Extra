@@ -60,7 +60,7 @@ class LyricsWordingTest {
     @Test fun `ordinary words that only look strong stay`() {
         val lines = arrayOf(
             "The class will pass the bass", "Passion and grass, my Scunthorpe assassin", "What's new pussycat", "Dickens and the peacock",
-            "Don't be so fickle with this", "aishite, doushite, shitte iru",
+            "Don't be so fickle with this", "aishite, doushite, shitte iru", "They snigger behind my back",
         )
         assertEquals(lines.toList(), written(first, *lines))
     }
@@ -70,6 +70,20 @@ class LyricsWordingTest {
         assertEquals(listOf("Das Eis ist dick", "und der Himmel weit"), written(first, "Das Eis ist dick", "und der Himmel weit"))
         assertEquals(listOf("Och det är slut", "allt är slut nu"), written(first, "Och det är slut", "allt är slut nu"))
         assertEquals(listOf("you act like a d•••", "and that is what you get"), written(first, "you act like a dick", "and that is what you get"))
+        // "Listen to my song", a nickname, and "I'm happy, I'm telling you".
+        for (line in listOf("ore no uta wo kike", "Kike baila conmigo", "Sto cuntento e t'o cunto")) assertEquals(listOf(line), written(first, line))
+        assertEquals(listOf("you are such a c•••", "and you know it"), written(first, "you are such a cunt", "and you know it"))
+    }
+
+    @Test fun `a word strong in one language and ordinary in another goes by the song's letters`() {
+        // "I got one more chance", "a hundred times I told you last night", "her head on the pillow", "since I was a boy".
+        for (song in listOf("Jag fick en chans till, så glad", "Sto puta sam ti rekao noćas", "Hodet hennes på puta", "Desde puto que não paro")) {
+            assertEquals(listOf(song), written(first, song))
+        }
+        assertEquals(listOf("F••• dich und deine Freunde"), written(first, "Fick dich und deine Freunde"))
+        assertEquals(listOf("Qué p••• eres, c••••••"), written(first, "Qué puto eres, cabrona"))
+        // The reader's own words are hidden whatever the language.
+        assertEquals(listOf("Jag f••• en chans till, så glad"), written(first.copy(ownWords = "fick"), "Jag fick en chans till, så glad"))
     }
 
     @Test fun `other languages`() {

@@ -46,7 +46,7 @@ data class LyricsWording(
     /** Writes the words of one song, whose language it goes by. */
     private inner class Writer(all: Sequence<String>) {
         private val own = if (strong == StrongWords.Shown) null else StrongLanguage.Own.of(ownWords)
-        private val english = own != null && StrongLanguage.looksEnglish(all)
+        private val ordinary = if (own == null) emptySet() else StrongLanguage.ordinaryIn(all)
         // Turkish pairs i with İ and ı with I.
         private val locale = if (case != LetterCase.AsWritten && all.any { text -> text.any { it in "ığİĞ" } }) Locale("tr") else Locale.ROOT
 
@@ -80,7 +80,7 @@ data class LyricsWording(
 
         /** Which of [text]'s characters to hide; null for none. */
         private fun marks(text: String): BooleanArray? {
-            val found = StrongLanguage.find(text, english, own ?: return null)
+            val found = StrongLanguage.find(text, ordinary, own ?: return null)
             if (found.isEmpty()) return null
             val marks = BooleanArray(text.length)
             for (range in found) for (i in range) {

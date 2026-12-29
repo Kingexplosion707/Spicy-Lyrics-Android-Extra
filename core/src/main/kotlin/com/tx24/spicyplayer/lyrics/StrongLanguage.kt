@@ -3,8 +3,8 @@ package com.tx24.spicyplayer.lyrics
 /**
  * Finds strong language in lyrics, for the setting that hides it. Words are matched whole, so a
  * name or a longer word that happens to contain one is left alone; only [STEMS], which no ordinary
- * word contains, are found inside other words. Words that are strong in English and ordinary in
- * another language (German "dick", Romanian "cum") count only in songs that read as English.
+ * word contains, are found inside other words. Words that are strong in one language and ordinary
+ * in another (German "dick", Croatian "puta") go by the song they're in ([ordinaryIn]).
  */
 object StrongLanguage {
     /** The reader's own words to hide: whole words, starts of words (written "word*") and phrases. */
@@ -25,8 +25,8 @@ object StrongLanguage {
         }
     }
 
-    /** The strong words in [text], as their places in it, in order. */
-    fun find(text: String, english: Boolean, own: Own): List<IntRange> {
+    /** The strong words in [text], as their places in it, in order. [ordinary] are its song's, from [ordinaryIn]. */
+    fun find(text: String, ordinary: Set<String>, own: Own): List<IntRange> {
         val found = ArrayList<IntRange>()
         val lower = text.lowercase()
         // A letter whose small form is longer moves everything after it: such text is matched as it is.
@@ -36,7 +36,7 @@ object StrongLanguage {
             if (!plain[i].inWord()) { i++; continue }
             var end = i + 1
             while (end < plain.length && plain[end].inWord()) end++
-            if (strong(plain.substring(i, end), english, own)) found += i until end
+            if (strong(plain.substring(i, end), ordinary, own)) found += i until end
             i = end
         }
         if (plain.any { it in '\u4E00'..'\u9FFF' || it in '\uAC00'..'\uD7A3' }) UNSPACED.forEach { found.addAll(plain.places(it)) }
@@ -46,8 +46,14 @@ object StrongLanguage {
         return if (found.size < 2) found else found.sortedBy { it.first }
     }
 
+    /** The words listed here that are ordinary ones in the song made of [texts], going by its language. */
+    fun ordinaryIn(texts: Sequence<String>): Set<String> = buildSet {
+        if (!looksEnglish(texts)) addAll(ENGLISH_ONLY)
+        for ((letters, words) in ORDINARY_WITH) if (texts.any { text -> text.any { it.lowercaseChar() in letters } }) addAll(words)
+    }
+
     /** Whether [texts] read as English, going by its most ordinary words. */
-    fun looksEnglish(texts: Sequence<String>): Boolean {
+    private fun looksEnglish(texts: Sequence<String>): Boolean {
         var words = 0
         var english = 0
         for (text in texts) {
@@ -60,15 +66,15 @@ object StrongLanguage {
         return english > 0 && english >= words * ENGLISH_SHARE
     }
 
-    private fun strong(word: String, english: Boolean, own: Own): Boolean {
-        if (listed(word, english, own)) return true
+    private fun strong(word: String, ordinary: Set<String>, own: Own): Boolean {
+        if (listed(word, ordinary, own)) return true
         // Drawn out as it's sung: "shiiiit" is looked up as "shit", "assss" as "ass".
         if (!word.hasRunOf(3)) return false
-        return listed(word.squeezed(1), english, own) || listed(word.squeezed(2), english, own)
+        return listed(word.squeezed(1), ordinary, own) || listed(word.squeezed(2), ordinary, own)
     }
 
-    private fun listed(word: String, english: Boolean, own: Own): Boolean =
-        word in WORDS || (english && word in ENGLISH_ONLY) || word in own.words ||
+    private fun listed(word: String, ordinary: Set<String>, own: Own): Boolean =
+        ((word in WORDS || word in ENGLISH_ONLY) && word !in ordinary) || word in own.words ||
             (STEMS.any { it in word } && NOT_THESE.none { it in word }) ||
             STARTS.any(word::startsWith) || own.starts.any(word::startsWith)
 
@@ -113,12 +119,12 @@ object StrongLanguage {
 
     /** Found anywhere in a word. */
     private val STEMS = listOf(
-        "fuck", "phuck", "bitch", "nigga", "nigger", "faggot", "cunt", "bullshit", "cocksuck", "asshole", "arsehole", "blowjob", "handjob",
+        "fuck", "phuck", "bitch", "nigga", "nigger", "faggot", "bullshit", "cocksuck", "asshole", "arsehole", "blowjob", "handjob",
         "scheiß", "scheiss", "fotze", "hurensohn", "hurensöhn", "arschloch", "arschlöch",
         "cazz", "vaffanc", "hijueput", "hijoput", "chingad", "gilipoll", "caralho", "encul", "connard", "connass",
         "kurw", "pierdol", "pierdal", "pojeb",
     )
-    private val NOT_THESE = listOf("scunthorpe")
+    private val NOT_THESE = listOf("snigger")
 
     /** Found at a word's start. */
     private val STARTS = listOf(
@@ -133,7 +139,7 @@ object StrongLanguage {
         "shitface", "shitfaced", "horseshit", "dipshit", "dipshits", "apeshit", "batshit", "chickenshit", "dogshit", "dumbass", "dumbasses",
         "badass", "badasses", "jackass", "jackasses", "smartass", "fatass", "punkass", "asshat", "asswipe", "dickhead", "dickheads",
         "pussy", "pussies", "niggas", "niggaz", "nigguh", "wanker", "wankers", "twat", "twats", "whore", "whores", "slutty", "titties", "titty",
-        "jizz", "cumshot", "kike", "kikes", "tranny", "trannies", "wetback", "wetbacks",
+        "jizz", "cumshot", "cunt", "cunts", "cunty", "tranny", "trannies", "wetback", "wetbacks",
         // Spanish and Portuguese
         "puta", "putas", "puto", "putos", "putita", "putitas", "mierda", "mierdas", "joder", "jodido", "jodida", "coño", "cabrón", "cabron",
         "cabrona", "cabrones", "cabronas", "pendejo", "pendeja", "pendejos", "pendejas", "verga", "vergas", "chinga", "chingar", "chingas",
@@ -158,7 +164,15 @@ object StrongLanguage {
     /** Strong in English, ordinary words somewhere else. */
     private val ENGLISH_ONLY = setOf(
         "ass", "asses", "dick", "dicks", "cock", "cocks", "fag", "fags", "slut", "sluts", "hoe", "hoes", "cum", "cums", "cumming", "cummin",
-        "retard", "retards", "retarded", "tits", "wank", "spic", "spics",
+        "retard", "retards", "retarded", "tits", "wank", "spic", "spics", "kike", "kikes",
+    )
+
+    /** Words that are ordinary in songs written with these letters, which the languages they're strong in don't have. */
+    private val ORDINARY_WITH = listOf(
+        // Swedish "fick" is "got", Norwegian "puta" the pillow, Croatian and Serbian "puta" "times".
+        "åčćđšž" to setOf("fick", "puta", "putas", "pute"),
+        // In Portugal a "puto" is a boy.
+        "ãõ" to setOf("puto", "putos"),
     )
 
     /** Written without spaces between words, so found anywhere. */
