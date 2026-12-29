@@ -39,9 +39,9 @@ class DemoReceiver : BroadcastReceiver() {
             "show" -> Log.i("Demo", "show " + ShadeService.show())
             "crash" -> throw IllegalStateException("demo crash")
             "state" -> Log.i("Demo", "on=" + prefs.getBoolean("shadeOn", false) + " allowed=" + ShadeService.allowed(app) + " running=" + (ShadeService.running != null) + " crashes=" + prefs.getString("shadeCrashes", ""))
-            "ready" -> com.tx24.spicyplayer.ui.settings.AppSettings.get(app).let { it.applyShade(com.tx24.spicyplayer.shade.ShadeLooks.Ready[intent.getIntExtra("n", 0)].choices, com.tx24.spicyplayer.shade.ShadeLooks::isLook) }
-            "reset" -> com.tx24.spicyplayer.ui.settings.AppSettings.get(app).applyShade(emptyMap())
-            "round" -> com.tx24.spicyplayer.ui.settings.AppSettings.get(app).let { a -> val t = com.tx24.spicyplayer.shade.ShadeLooks.encode(a.shadeChoices()); a.applyShade(emptyMap()); a.applyShade(com.tx24.spicyplayer.shade.ShadeLooks.decode(t)!!); Log.i("Demo", "round " + (com.tx24.spicyplayer.shade.ShadeLooks.encode(a.shadeChoices()) == t) + " " + t) }
+            "ready" -> com.tx24.spicyplayer.ui.settings.AppSettings(prefs).let { it.applyShade(com.tx24.spicyplayer.shade.ShadeLooks.Ready[intent.getIntExtra("n", 0)].choices, com.tx24.spicyplayer.shade.ShadeLooks::isLook) }
+            "reset" -> com.tx24.spicyplayer.ui.settings.AppSettings(prefs).applyShade(emptyMap())
+            "round" -> com.tx24.spicyplayer.ui.settings.AppSettings(prefs).let { a -> val t = com.tx24.spicyplayer.shade.ShadeLooks.encode(a.shadeChoices()); a.applyShade(emptyMap()); a.applyShade(com.tx24.spicyplayer.shade.ShadeLooks.decode(t)!!); Log.i("Demo", "round " + (com.tx24.spicyplayer.shade.ShadeLooks.encode(a.shadeChoices()) == t) + " " + t) }
             "page" -> { com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value = com.tx24.spicyplayer.ui.settings.SettingsPage.valueOf(intent.getStringExtra("page")!!); app.startActivity(Intent(app, LyricsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
             "faces" -> runCatching {
                 val c = ShadeService::class.java.declaredFields.first { it.type.simpleName == "ShadeController" }.apply { isAccessible = true }.get(ShadeService.running) as com.tx24.spicyplayer.shade.system.ShadeController
