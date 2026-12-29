@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
@@ -38,7 +39,17 @@ private fun Modifier.along(across: Boolean, onStart: () -> Unit, onMove: (Float)
             change.consume()
             over = past
         }
-        val first = (if (across) awaitHorizontalTouchSlopOrCancellation(down.id, slop) else awaitVerticalTouchSlopOrCancellation(down.id, slop)) ?: return@awaitEachGesture
+        val first = (if (across) awaitHorizontalTouchSlopOrCancellation(down.id, slop) else awaitVerticalTouchSlopOrCancellation(down.id, slop))
+        if (first == null) {
+            // Down and up again with nothing heard in between, yet far apart: a swipe all the same.
+            val up = currentEvent.changes.firstOrNull { it.id == down.id }?.takeIf { it.changedToUpIgnoreConsumed() } ?: return@awaitEachGesture
+            val gone = up.position - down.position
+            val far = if (across) gone.x else gone.y
+            if (abs(far) < FAR * viewConfiguration.touchSlop || abs(far) < abs(if (across) gone.y else gone.x)) return@awaitEachGesture
+            onStart()
+            onMove(far)
+            return@awaitEachGesture onEnd(far * 1000f / (up.uptimeMillis - down.uptimeMillis).coerceAtLeast(16))
+        }
         onStart()
         onMove(over)
         var heard = first.uptimeMillis
@@ -59,3 +70,6 @@ private fun Modifier.along(across: Boolean, onStart: () -> Unit, onMove: (Float)
         onEnd(if (abs(seen) > abs(told)) seen else told)
     }
 }
+
+/** A lift this many times the usual slop from where the finger came down was no tap. */
+internal const val FAR = 3f

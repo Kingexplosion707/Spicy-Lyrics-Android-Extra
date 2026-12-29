@@ -49,9 +49,13 @@ internal class DuoPager(private val scope: CoroutineScope, private val count: ()
     private var way = 0f
     private var from = 0
     private var motion: Job? = null
+    /** The finger is taking the whole panel up, not turning a page. */
+    private var pushing = false
 
     fun grab() {
         motion?.cancel()
+        // Still coming down, it goes back up; all but open, it's a page that's meant.
+        pushing = pull().progress < 0.8f
         from = at.roundToInt()
         way = 0f
         heading.start(0f)
@@ -61,19 +65,22 @@ internal class DuoPager(private val scope: CoroutineScope, private val count: ()
     fun by(px: Float) {
         way += px
         heading.to(way)
-        var rest = px
-        if (pull().progress < 1f) { if (pull().drag(-px)) return }
-        val next = at - rest / height
+        if (pushing) {
+            pull().drag(-px)
+            if (px > 0f && pull().progress >= 1f) pushing = false
+            return
+        }
+        val next = at - px / height
         val last = (count() - 1).toFloat()
         if (next > last) {
-            rest = -(next - last) * height
             at = last
-            pull().drag(-rest)
+            pushing = true
+            pull().drag((next - last) * height)
         } else at = if (next < 0f) next * 0.35f else next
     }
 
     fun letGo(reported: Float, flick: Float) {
-        if (pull().progress < 1f) { pull().release(reported); return }
+        if (pushing) { pushing = false; pull().release(reported); return }
         val speed = heading.speed(reported)
         val to = when {
             speed < -flick -> from + 1
@@ -102,9 +109,9 @@ internal class DuoPager(private val scope: CoroutineScope, private val count: ()
         private var turning = false
 
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            if (source != Dragged || !turning && pull().progress >= 1f) return Offset.Zero
+            if (source != Dragged || !turning) return Offset.Zero
             by(available.y)
-            if (abs(at - from) < 0.0005f && pull().progress >= 1f) turning = false
+            if (abs(at - from) < 0.0005f && !pushing) turning = false
             return available
         }
 
