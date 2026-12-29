@@ -142,4 +142,27 @@ class NativeParityTest {
         val nativeBlur = (System.nanoTime() - started) / 20_000
         println("Three-minute song: Kotlin $kotlinMs ms, native $nativeMs ms. 360x640 blur: Kotlin $kotlinBlur µs, native $nativeBlur µs.")
     }
+
+    @Test fun `a recording is placed in its song`() {
+        assumeTrue(loaded)
+        // Notes at odd times and pitches, so no two places sound alike.
+        val random = java.util.Random(5)
+        val song = FloatArray(30 * rate)
+        repeat(260) {
+            val at = random.nextInt(song.size - rate / 2)
+            val hz = 180.0 * Math.pow(2.0, random.nextInt(36) / 12.0)
+            for (n in 0 until rate / 2) {
+                val x = n.toDouble() / rate
+                song[at + n] += (0.1 * exp(-x * 6) * (sin(2 * PI * hz * x) + 0.5 * sin(4 * PI * hz * x))).toFloat()
+            }
+        }
+        val known = SpicyNative.nearbyPeaks(song, rate)!!
+        val from = 11 * rate + 1_234
+        val heard = SpicyNative.nearbyPeaks(song.copyOfRange(from, from + 6 * rate), rate)!!
+        val place = SpicyNative.nearbyPlace(heard, known)!!
+        assertEquals(5, place.size)
+        assertEquals(from * 1000f / rate, place[0], 30f)
+        assertTrue("${place.toList()}", place[1] > 2 * place[3])
+        assertEquals(null, SpicyNative.nearbyPlace(IntArray(0), known))
+    }
 }

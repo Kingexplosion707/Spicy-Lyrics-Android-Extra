@@ -172,7 +172,12 @@ object HeardAudioStore : HeardAudioSource.Store {
         return Unit
     }
 
-    private fun refused() {
+    /** YouTube refused lately, and it's being left alone for now. */
+    internal fun refusedLately(): Boolean = ready && System.currentTimeMillis() < prefs.getLong("cooldownUntil", 0L)
+
+    /** YouTube refused (here, or as a song nearby was lined up): nothing is asked of it for a while. */
+    internal fun refused() {
+        if (!ready) return
         val refusals = prefs.getInt("refusals", 0)
         val cooldown = (FIRST_COOLDOWN_MS shl refusals.coerceAtMost(6)).coerceAtMost(MAX_COOLDOWN_MS)
         prefs.edit()

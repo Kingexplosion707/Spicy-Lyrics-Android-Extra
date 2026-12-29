@@ -11,6 +11,8 @@ import com.tx24.spicyplayer.lyrics.NoticeKind
 import com.tx24.spicyplayer.lyrics.lyricsTint
 import com.tx24.spicyplayer.ui.share.ShareLyricsModal
 import com.tx24.spicyplayer.ui.sleep.SleepTimerModal
+import com.tx24.spicyplayer.nearby.NearbyService
+import com.tx24.spicyplayer.nearby.NearbyStartActivity
 import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.lyrics.rememberLyricsTint
 import com.tx24.spicyplayer.ui.spotifysearch.LyricsSearchModal
@@ -225,6 +227,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import androidx.core.content.ContextCompat
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -629,6 +632,7 @@ internal fun LyricsApp(
             onSearchSpotify = { whenUnlocked { showSpotifySearch = true } },
             onLiveCaptions = { viewModel.setLiveCaptions(true) }.takeIf { !state.liveCaptions },
             onSearchLyrics = { whenUnlocked { showLyricsSearch = true } },
+            onNearby = { on: Boolean -> whenUnlocked { NearbyStartActivity.set(context, on) } }.takeIf { NearbyService.available },
         )
     }
     // Leaving the app only shrinks the lyrics when nothing else is half done in front of them.
@@ -1748,7 +1752,7 @@ internal fun LyricsApp(
             )
         }
 
-        SpicyToastHost(viewModel.messages, Modifier.padding(padding).padding(top = SpicySpacing.S4))
+        SpicyToastHost(remember(viewModel) { merge(viewModel.messages, NearbyService.messages) }, Modifier.padding(padding).padding(top = SpicySpacing.S4))
     }
 }
 
@@ -2327,14 +2331,22 @@ private fun LyricsPanelContent(
     wordByWord: Boolean = false,
 ) {
     when (lyrics) {
-        LyricsState.Idle -> LyricsNotice(
-            "Waiting for a song",
-            modifier.lyricsTint(tint),
-            body = if (noticeActions?.onSearchLyrics != null) "Play something, or search for a song's lyrics to follow them with nothing playing." else null,
-            actions = noticeActions,
-            bottomPx = noticeBottomPx,
-            compact = noticeActions == null,
-        )
+        LyricsState.Idle -> {
+            // Listening for the music in the room says how that's going instead.
+            val nearby by NearbyService.status.collectAsState()
+            LyricsNotice(
+                if (nearby.on) nearby.title else "Waiting for a song",
+                modifier.lyricsTint(tint),
+                body = when {
+                    noticeActions?.onSearchLyrics == null -> null
+                    nearby.on -> nearby.text
+                    else -> "Play something, or search for a song's lyrics to follow them with nothing playing."
+                },
+                actions = noticeActions,
+                bottomPx = noticeBottomPx,
+                compact = noticeActions == null,
+            )
+        }
         LyricsState.Loading -> Unit
         is LyricsState.Error -> LyricsNotice(lyrics, noticeActions, noticeBottomPx, modifier.lyricsTint(tint))
         is LyricsState.Ready -> {
