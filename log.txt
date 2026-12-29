@@ -1,0 +1,17 @@
+[03:01:20] one, over home, 300 ms
+[03:01:28] before OURS_OPEN
+[03:01:32] one, over home, 300 ms: OURS_OPEN
+[03:01:37] one, over home, slow
+[03:01:43] before OURS_OPEN
+[03:01:47] one, over home, slow: ours_closed
+[03:01:56] one, over an app, 300 ms
+[03:02:01] before OURS_OPEN
+[03:02:05] one, over an app, 300 ms: ours_closed
+[03:02:14] two, over an app, 300 ms
+[03:02:19] before OURS_OPEN
+[03:02:23] two, over an app, 300 ms: ours_closed
+[03:02:27] two, over home, 300 ms
+[03:02:32] before OURS_OPEN
+[03:02:35] two, over home, 300 ms: ours_closed
+[03:02:38] home key
+[03:02:46] home key: ours_closed

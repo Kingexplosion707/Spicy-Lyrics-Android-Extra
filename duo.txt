@@ -1,0 +1,75 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3859
+WaitTime: 3862
+2
+  Window #0 Window{8ec4d68 u0 ScreenDecorOverlayBottom}:
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion()
+  Window #1 Window{ccb0df0 u0 ScreenDecorOverlay}:
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion()
+  Window #2 Window{4a6f5e1 u0 Spicy Lyrics status bar}:
+  Window #3 Window{ee0510a u0 DisplayBackGestureHandler 0}:
+  Window #4 Window{f49ee30 u0 Taskbar}:
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion()
+  Window #5 Window{25c0d82 u0 NotificationShade}:
+  Window #6 Window{7e7d85e u0 StatusBar}:
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion((0,0,1080,136))
+  Window #7 Window{3a9dbac u0 ShellDropTarget}:
+  Window #8 Window{7207559 u0 InputMethod}:
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion((336,2274,744,2400))
+  Window #9 Window{56516e0 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+  Window #10 Window{f036d51 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity}:
+  Window #11 Window{5901ba4 u0 com.android.systemui.wallpapers.ImageWallpaper}:
+[03:01:20] one, over home, 300 ms
+[03:01:28] before OURS_OPEN
+[03:01:32] one, over home, 300 ms: OURS_OPEN
+12-29 03:01:23.262   669   794 I InputDispatcher: 809ea8a Spicy Lyrics status bar touch spent 2690ms processing FocusEvent(hasFocus=true)
+12-29 03:01:23.410   669   794 I InputDispatcher: 4a6f5e1 Spicy Lyrics status bar spent 3688ms processing MotionEvent(deviceId=-1, eventTime=103565000000ns, source=TOUCHSCREEN, displayId=0,action=MOVE, actionButton=0x00000000, flags=0x0, me
+12-29 03:01:28.380  3378  3378 I HomeWay : 0 at 2392.0 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+12-29 03:01:28.511  3378  3378 I HomeWay : 1 at 1200.0 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+[03:01:37] one, over home, slow
+[03:01:43] before OURS_OPEN
+[03:01:47] one, over home, slow: ours_closed
+12-29 03:01:42.621  3378  3378 I HomeWay : 0 at 2392.0 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+12-29 03:01:42.668   669  1393 D InputManagerService: pilferPointers
+12-29 03:01:42.668   669  1393 I InputDispatcher: Channel [Gesture Monitor] swipe-up is stealing input gesture for device -1 from [c849d7 Spicy Lyrics control centre, [Gesture Monitor] edge-swipe]
+12-29 03:01:42.671  3378  3378 I HomeWay : 3 at 2215.1865 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+Starting: Intent { act=android.settings.SETTINGS }
+[03:01:56] one, over an app, 300 ms
+[03:02:01] before OURS_OPEN
+[03:02:05] one, over an app, 300 ms: ours_closed
+12-29 03:02:01.134  3378  3378 I HomeWay : 0 at 2392.0 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+12-29 03:02:01.179   669  1246 D InputManagerService: pilferPointers
+12-29 03:02:01.179   669  1246 I InputDispatcher: Channel [Gesture Monitor] swipe-up is stealing input gesture for device -1 from [c849d7 Spicy Lyrics control centre, [Gesture Monitor] edge-swipe]
+12-29 03:02:01.257  3378  3378 I HomeWay : 3 at 2280.747 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+12-29 03:02:01.272   669  1043 V WifiDialogManager: Received action: android.intent.action.CLOSE_SYSTEM_DIALOGS
+12-29 03:02:01.272   669  1043 V WifiDialogManager: ACTION_CLOSE_SYSTEM_DIALOGS received, cancelling all legacy dialogs.
+12-29 03:02:02.309  3378  3378 I HomeWay : told android.intent.action.CLOSE_SYSTEM_DIALOGS recentapps
+      topResumedActivity=ActivityRecord{57532077 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+Starting: Intent { act=android.settings.SETTINGS }
+Warning: Activity not started, its current task has been brought to the front
+[03:02:14] two, over an app, 300 ms
+[03:02:19] before OURS_OPEN
+[03:02:23] two, over an app, 300 ms: ours_closed
+12-29 03:02:19.215  3378  3378 I HomeWay : 0 at 2392.0 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+12-29 03:02:19.251   669  1246 D InputManagerService: pilferPointers
+12-29 03:02:19.251   669  1246 I InputDispatcher: Channel [Gesture Monitor] swipe-up is stealing input gesture for device -1 from [c849d7 Spicy Lyrics control centre, [Gesture Monitor] edge-swipe]
+12-29 03:02:19.251  3378  3378 I HomeWay : 3 at 1458.2666 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+12-29 03:02:19.367   669  1043 V WifiDialogManager: Received action: android.intent.action.CLOSE_SYSTEM_DIALOGS
+12-29 03:02:19.367   669  1043 V WifiDialogManager: ACTION_CLOSE_SYSTEM_DIALOGS received, cancelling all legacy dialogs.
+12-29 03:02:20.419  3378  3378 I HomeWay : told android.intent.action.CLOSE_SYSTEM_DIALOGS recentapps
+[03:02:27] two, over home, 300 ms
+[03:02:32] before OURS_OPEN
+[03:02:35] two, over home, 300 ms: ours_closed
+12-29 03:02:31.831  3378  3378 I HomeWay : 0 at 2392.0 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+12-29 03:02:31.890   669  2338 D InputManagerService: pilferPointers
+12-29 03:02:31.890   669  2338 I InputDispatcher: Channel [Gesture Monitor] swipe-up is stealing input gesture for device -1 from [c849d7 Spicy Lyrics control centre, [Gesture Monitor] edge-swipe]
+12-29 03:02:32.057  3378  3378 I HomeWay : 3 at 1891.3604 edge=true 2400 Insets{left=0, top=168, right=0, bottom=84}
+[03:02:38] home key
+[03:02:46] home key: ours_closed
