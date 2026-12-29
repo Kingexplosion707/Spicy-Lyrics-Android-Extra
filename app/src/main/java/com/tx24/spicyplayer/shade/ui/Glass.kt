@@ -36,12 +36,14 @@ class GlassBack {
 
     /** Read as each piece is drawn, so they follow the panel while it's still coming down. */
     var moving: () -> Float = { 1f }
-
-    /** What the picture itself is on, for a panel that slides with it: pieces then keep their place on it, and needn't be drawn again as it moves. */
-    var sheet: LayoutCoordinates? = null
 }
 
 val LocalGlassBack = staticCompositionLocalOf { GlassBack() }
+
+/** A panel that slides with the picture on it: its pieces keep their place on the picture, and needn't be drawn again as it moves. */
+class GlassSheet { var at: LayoutCoordinates? = null }
+
+val LocalGlassSheet = staticCompositionLocalOf<GlassSheet?> { null }
 
 /** What one piece of glass is drawn with; sizes in px. */
 class GlassPiece(
@@ -166,9 +168,10 @@ private fun Modifier.glassSurface(look: ShadeLook, surface: Surface, radius: Dp,
     val makePainter = LocalGlassPainter.current
     val painter = remember(makePainter) { makePainter() }
     var placed by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
+    val moves = LocalGlassSheet.current
     var onSheet by remember { mutableStateOf<Offset?>(null) }
     onGloballyPositioned {
-        val sheet = back.sheet?.takeIf { s -> s.isAttached && it.isAttached }
+        val sheet = moves?.at?.takeIf { s -> s.isAttached && it.isAttached }
         if (sheet == null) { onSheet = null; placed = it } else onSheet = sheet.localPositionOf(it, Offset.Zero)
     }.drawBehind {
         val at = onSheet ?: run { back.moving(); placed?.takeIf { it.isAttached }?.positionInRoot() ?: Offset.Zero }

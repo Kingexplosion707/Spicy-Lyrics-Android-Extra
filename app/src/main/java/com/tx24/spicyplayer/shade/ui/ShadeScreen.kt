@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,8 +36,8 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -52,6 +53,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -150,20 +152,25 @@ private fun One(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
 @Composable
 private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
     val look = LocalShadeLook.current
-    val glass = LocalGlassBack.current
     val closing = closing(model, pull)
-    if (model.page == ShadePage.Notes) Box(
-        Modifier.fillMaxSize().graphicsLayer {
-            val p = pull.progress.coerceIn(0f, 1f)
-            translationY = -(1f - p) * size.height
-            clip = p < 1f
-            shape = SHEET
-        }.onGloballyPositioned { glass.sheet = it },
-    ) {
-        Backdrop(model, slots, look)
-        DuoNotes(model, actions, slots, pull, insets, closing)
-        DisposableEffect(Unit) { onDispose { glass.sheet = null } }
-    } else {
+    val sheet = remember { GlassSheet() }
+    // Both stay put together, so whichever is pulled is there at once.
+    Kept(model.page == ShadePage.Notes) {
+        CompositionLocalProvider(LocalGlassSheet provides sheet) {
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    val p = pull.progress.coerceIn(0f, 1f)
+                    translationY = -(1f - p) * size.height
+                    clip = p < 1f
+                    shape = SHEET
+                }.onGloballyPositioned { sheet.at = it },
+            ) {
+                Backdrop(model, slots, look)
+                DuoNotes(model, actions, slots, pull, insets, closing)
+            }
+        }
+    }
+    Kept(model.page == ShadePage.Controls) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) { Backdrop(model, slots, look) }
         Box(
             Modifier.fillMaxSize().graphicsLayer {
@@ -176,6 +183,23 @@ private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
                 alpha = (near * 1.5f - 0.15f).coerceIn(0f, 1f)
             },
         ) { DuoControls(model, actions, slots, pull, insets, closing) }
+    }
+}
+
+/** Whether what's drawn here is the panel that shows: the videos and the lyrics of the other one rest. */
+val LocalShowing = compositionLocalOf { true }
+
+/** Puts [content] together and measures it, and places it only while it's the one that [shows]. */
+@Composable
+private fun Kept(shows: Boolean, content: @Composable BoxScope.() -> Unit) {
+    CompositionLocalProvider(LocalShowing provides shows) {
+        Box(
+            Modifier.fillMaxSize().layout { measurable, constraints ->
+                val placed = measurable.measure(constraints)
+                layout(placed.width, placed.height) { if (shows) placed.place(0, 0) }
+            },
+            content = content,
+        )
     }
 }
 
