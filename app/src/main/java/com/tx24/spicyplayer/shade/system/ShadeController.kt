@@ -44,6 +44,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.aod.AodWeather
 import com.tx24.spicyplayer.haptics.batterySaverOn
+import com.tx24.spicyplayer.platform.Newest
 import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.LiveLyrics
 import com.tx24.spicyplayer.playback.SleepTimerService

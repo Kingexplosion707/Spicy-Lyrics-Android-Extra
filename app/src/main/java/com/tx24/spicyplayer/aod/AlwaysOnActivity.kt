@@ -120,6 +120,8 @@ class AlwaysOnActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         AodNotifications.revealed.value = false
+        // Asked for now, so they're there by the first picture.
+        AodNotifications.watch(true)
         live = LiveLyrics(this)
         live.start()
         // The Canvas stays off while the phone's battery saver is on.
@@ -369,13 +371,14 @@ class AlwaysOnActivity : ComponentActivity() {
         handler.removeCallbacks(lockCheck)
         handler.post(lockCheck)
         // The notification icons and the weather as they are now.
-        AodNotifications.refresher?.invoke()
+        AodNotifications.watch(true)
         if (AodWeather.enabled(this)) lifecycleScope.launch { AodWeather.refreshIfStale(this@AlwaysOnActivity) }
     }
 
     override fun onPause() {
         super.onPause()
         shownState.value = false
+        AodNotifications.watch(false)
         light.stop()
         stopWatchingPosture()
         stopWatchingHours()

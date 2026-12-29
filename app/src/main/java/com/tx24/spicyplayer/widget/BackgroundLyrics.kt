@@ -101,18 +101,18 @@ internal class BackgroundLyrics(context: Context) {
         }
 
     /**
-     * Finds and renders the songs coming up next ([upcoming], from the player's queue) one at a
-     * time while the current song plays, so each is ready the moment it starts: the song change
-     * then costs no lookup and no parsing on the phone. A new call stops the last one.
+     * Finds and renders the songs coming up next ([upcoming] asks the player's queue, on this
+     * job's thread) one at a time while the current song plays, so each is ready the moment it
+     * starts: the song change then costs no lookup and no parsing on the phone. A new call stops
+     * the last one.
      */
-    fun prepareAhead(upcoming: List<LyricsLookupRequest>, romanize: Boolean) {
+    fun prepareAhead(upcoming: () -> List<LyricsLookupRequest>, romanize: Boolean) {
         synchronized(shared) {
             shared.aheadJob?.cancel()
-            if (upcoming.isEmpty()) return
             shared.aheadJob = shared.scope.launch {
                 // Out of the current song's way: its lookup and first frames come first.
                 delay(AHEAD_START_DELAY_MS)
-                for (request in upcoming) {
+                for (request in upcoming()) {
                     val key = aheadKey(request, romanize)
                     if (synchronized(shared) { shared.ahead.containsKey(key) }) continue
                     val result = runCatching { lookUpNow(request, romanize, null) }

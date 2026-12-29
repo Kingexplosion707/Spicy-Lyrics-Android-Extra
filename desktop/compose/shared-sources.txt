@@ -77,6 +77,7 @@ com/tx24/spicyplayer/playback/BackgroundSession.kt
 com/tx24/spicyplayer/playback/BackgroundTranslation.kt
 com/tx24/spicyplayer/playback/CrashLog.kt
 com/tx24/spicyplayer/playback/ExternalPlaybackViewModel.kt
+com/tx24/spicyplayer/playback/HeldSession.kt
 com/tx24/spicyplayer/playback/ListeningSync.kt
 com/tx24/spicyplayer/playback/LiveLyrics.kt
 com/tx24/spicyplayer/playback/NextUp.kt
@@ -89,6 +90,7 @@ com/tx24/spicyplayer/playback/SongDelays.kt
 com/tx24/spicyplayer/playback/SyncTrace.kt
 com/tx24/spicyplayer/playback/TapCalibration.kt
 com/tx24/spicyplayer/playback/TranslationSettingsStore.kt
+com/tx24/spicyplayer/playback/UpdateBurst.kt
 com/tx24/spicyplayer/power/BatterySaverRules.kt
 com/tx24/spicyplayer/quotes/SavedLinesStore.kt
 com/tx24/spicyplayer/shade/ShadeChoices.kt

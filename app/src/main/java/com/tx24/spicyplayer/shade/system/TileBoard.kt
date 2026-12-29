@@ -41,6 +41,7 @@ import com.tx24.spicyplayer.nearby.NearbyStartActivity
 import com.tx24.spicyplayer.haptics.BackgroundHapticsService
 import com.tx24.spicyplayer.overlay.LyricsOverlayService
 import com.tx24.spicyplayer.overlay.StatusBarClock
+import com.tx24.spicyplayer.platform.Newest
 import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.shade.tiles.DuoLayout
 import com.tx24.spicyplayer.shade.tiles.PhoneTiles

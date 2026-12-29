@@ -15,6 +15,7 @@ haptics/BackgroundHapticsService.kt
 haptics/LiveHapticsService.kt
 haptics/CaptureConsentActivity.kt
 haptics/heard/AudioDecoder.kt
+haptics/heard/Downmix.kt
 haptics/heard/HeardAudioStore.kt
 haptics/heard/OfficialAudio.kt
 ui/nowplaying/MotionCover.kt
@@ -43,5 +44,8 @@ overlay/StatusBarClock.kt
 update/UpdateViewModel.kt
 flipper/FlipperService.kt
 flipper/FlipperBleLink.kt
+flipper/FlipperSearch.kt
+platform/QuietWork.kt
+platform/ServiceNote.kt
 power/Posture.kt
 power/FlipToPause.kt

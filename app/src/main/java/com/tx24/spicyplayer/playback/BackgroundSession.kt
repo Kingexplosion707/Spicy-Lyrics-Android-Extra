@@ -26,7 +26,7 @@ import kotlinx.coroutines.asExecutor
  * Every one of them shares one follower ([SessionCore]): one set of player callbacks and one
  * clock however many are on, instead of each asking the system about every player change.
  * [start] joins it (and hears the song playing now at once), [stop] leaves it; the last to leave
- * ends it. Main thread only, apart from [positionMs].
+ * ends it. Main thread only, apart from [positionMs] and [upcoming].
  */
 internal class BackgroundSession(context: Context) {
     /** A new song (or a new cover for it) to follow; null when nothing is playing. */
@@ -53,8 +53,8 @@ internal class BackgroundSession(context: Context) {
     /** The player's own buttons (like, shuffle, ...) as it publishes them now. */
     val customActions: List<android.media.session.PlaybackState.CustomAction> get() = core?.customActions.orEmpty()
     fun sendCustomAction(action: String) { core?.sendCustomAction(action) }
-    /** The next few songs in the player's queue, as lyrics lookups (no album: queues don't say). */
-    fun upcoming(count: Int): List<com.tx24.spicyplayer.network.data.LyricsLookupRequest> = core?.upcoming(count).orEmpty()
+    /** The next few songs in the player's queue, as lyrics lookups. Not on the main thread ([comingUp]). */
+    fun upcoming(count: Int): List<LyricsLookupRequest> = core?.upcoming(count).orEmpty()
 
     /** The player's position, held back by every delay, as the lyrics screen reads it. Any thread. */
     fun positionMs(): Long = core?.positionMs() ?: 0L
@@ -170,7 +170,7 @@ private class SessionCore(private val app: Context) {
     /** Looks at the sessions again once the followed one has been stopped for its grace. */
     private val sessionRecheck = Runnable { refreshSessions() }
     private var sessionManager: MediaSessionManager? = null
-    private var controller: MediaController? = null
+    @Volatile private var controller: MediaController? = null
     private val observedSessions = HashMap<MediaSession.Token, MediaController>()
     private val observedCallbacks = HashMap<MediaSession.Token, MediaController.Callback>()
     /** A new song whose first report hasn't come yet: the clock takes it outright. */
@@ -239,24 +239,7 @@ private class SessionCore(private val app: Context) {
 
     fun playQueueItem(id: Long) { controller?.transportControls?.skipToQueueItem(id) }
 
-    /** The next [count] songs in the followed player's queue, as lyrics lookups. */
-    fun upcoming(count: Int): List<com.tx24.spicyplayer.network.data.LyricsLookupRequest> {
-        val session = controller ?: return emptyList()
-        val queue = runCatching { session.queue }.getOrNull().orEmpty()
-        val at = queue.indexOfFirst { it.queueId == session.playbackState?.activeQueueItemId }
-        if (at < 0) return emptyList()
-        return queue.drop(at + 1).take(count).mapNotNull { item ->
-            val d = item.description
-            val names = com.tx24.spicyplayer.network.data.TrackNameCleaner.clean(d.title?.toString().orEmpty(), d.subtitle?.toString().orEmpty())
-            if (names.title.isBlank() || names.artist.isBlank()) return@mapNotNull null
-            com.tx24.spicyplayer.network.data.LyricsLookupRequest(
-                artist = names.artist,
-                title = names.title,
-                album = "",
-                durationSeconds = ((d.extras?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L) / 1_000L).toInt(),
-            )
-        }
-    }
+    fun upcoming(count: Int): List<LyricsLookupRequest> = controller?.comingUp(count).orEmpty().mapNotNull { it.lookupRequest() }
 
     /** Play or pause the followed player. */
     fun playPause() {
@@ -278,7 +261,7 @@ private class SessionCore(private val app: Context) {
     val sessionActivity: android.app.PendingIntent? get() = controller?.sessionActivity
 
     val customActions: List<android.media.session.PlaybackState.CustomAction>
-        get() = (heldPlayback ?: controller?.playbackState)?.customActions.orEmpty()
+        get() = controller?.let(held::playback)?.customActions.orEmpty()
 
     fun sendCustomAction(action: String) {
         val session = controller ?: return
@@ -330,57 +313,26 @@ private class SessionCore(private val app: Context) {
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { follow(it.orEmpty()) }
 
-    /**
-     * What the followed session last gave its callbacks, so a burst of updates (Spotify sends
-     * dozens at a song change or seek) isn't a binder read of the metadata, cover and all, and of
-     * the playback state for each.
-     */
-    private var heldMetadata: MediaMetadata? = null
-    private var hasHeldMetadata = false
-    private var heldPlayback: PlaybackState? = null
-    private var hasHeldPlayback = false
-    private var updateScheduled = false
-    private var lastUpdateAt = 0L
-    private val scheduledUpdate = Runnable {
-        updateScheduled = false
-        lastUpdateAt = SystemClock.elapsedRealtime()
-        update()
-    }
-
-    /** Takes the session's update now, or once for all of a burst that arrive within [UPDATE_COALESCE_MS]. */
-    private fun scheduleUpdate() {
-        if (updateScheduled) return
-        val since = SystemClock.elapsedRealtime() - lastUpdateAt
-        if (since >= UPDATE_COALESCE_MS) {
-            scheduledUpdate.run()
-        } else {
-            updateScheduled = true
-            main.postDelayed(scheduledUpdate, UPDATE_COALESCE_MS - since)
-        }
-    }
+    private val held = HeldSession()
+    private val updates = UpdateBurst(main, ::update)
 
     private fun forgetHeld() {
-        main.removeCallbacks(scheduledUpdate)
-        updateScheduled = false
-        heldMetadata = null
-        hasHeldMetadata = false
-        heldPlayback = null
-        hasHeldPlayback = false
+        updates.cancel()
+        held.clear()
     }
 
     private val controllerCallback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) {
-            heldMetadata = metadata
-            hasHeldMetadata = true
+            held.take(metadata)
             coverStale = true
-            scheduleUpdate()
+            updates.ask()
         }
         // The session observers below look at the sessions again when its state changes.
         override fun onPlaybackStateChanged(state: PlaybackState?) {
-            heldPlayback = state
-            hasHeldPlayback = true
-            scheduleUpdate()
+            held.take(state)
+            updates.ask()
         }
+        override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) = held.take(info)
         override fun onSessionDestroyed() = refreshSessions()
     }
 
@@ -512,11 +464,7 @@ private class SessionCore(private val app: Context) {
 
     private fun update() {
         val session = controller
-        if (session != null && !hasHeldMetadata) {
-            heldMetadata = session.metadata
-            hasHeldMetadata = true
-        }
-        val metadata = if (session == null) null else heldMetadata
+        val metadata = session?.let(held::metadata)
         val key = metadata.lyricsKey()
         if (session == null || metadata == null || key == null) {
             if (track != null) {
@@ -585,7 +533,7 @@ private class SessionCore(private val app: Context) {
         val session = controller ?: return
         val key = automixSongKey ?: return
         if (songKeyOf(session) != key) return
-        val playback = heldPlayback
+        val playback = held.playback(session)
         if (playback?.state != PlaybackState.STATE_PLAYING) {
             if (automixRetries++ < AutomixResync.MAX_RETRIES) main.postDelayed(automixResync, AutomixResync.RETRY_MS)
             return
@@ -601,8 +549,8 @@ private class SessionCore(private val app: Context) {
 
     private fun songKeyOf(session: MediaController) = AutomixResync.songKey(
         session.packageName,
-        heldMetadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
-        heldMetadata?.getString(MediaMetadata.METADATA_KEY_ARTIST),
+        held.metadata(session)?.getString(MediaMetadata.METADATA_KEY_TITLE),
+        held.metadata(session)?.getString(MediaMetadata.METADATA_KEY_ARTIST),
     )
 
     /** [ListeningSync] heard where the audio is: the lyrics move there, the music is left alone. */
@@ -650,38 +598,53 @@ private class SessionCore(private val app: Context) {
         return true
     }
 
-    /** Reads the player again and puts the clock where it says, every couple of seconds while it plays. */
+    /**
+     * Asks the player where it is, every couple of seconds while it plays, for [resync]. Another
+     * thread asks: it's a call to the system, which a busy phone holds up for several frames.
+     */
     private fun periodicResyncNow() {
+        val session = controller
+        if (session == null) {
+            periodicResyncPosted = false
+            return
+        }
+        val said = held.said
+        lookups.execute {
+            val answer = runCatching { session.playbackState }.getOrNull()
+            main.post { resync(session, answer, said) }
+        }
+    }
+
+    /** Puts the clock where the player says it is. */
+    private fun resync(session: MediaController, answer: PlaybackState?, said: Int) {
+        // Another player is followed by now: its turn.
+        if (session !== controller) return periodicResyncNow()
         periodicResyncPosted = false
-        val session = controller ?: return
-        val playback = session.playbackState ?: return
-        heldPlayback = playback
-        hasHeldPlayback = true
+        if (answer == null) return
+        // What it said meanwhile is newer than its answer.
+        if (held.said == said) held.take(answer)
+        val playback = held.playback(session) ?: return
         if (playback.state != PlaybackState.STATE_PLAYING) return
         ListeningSync.onReport(
             listeningId, playback.position, playback.lastPositionUpdateTime,
             LyricClock.playingSpeed(true, playback.playbackSpeed), true,
         )
         if (!awaitingReport) {
-            val relayed = session.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
             val report = LyricClock.Report(
                 playback.state, true, playback.position + transitionOffsetMs, playback.lastPositionUpdateTime,
-                LyricClock.playingSpeed(true, playback.playbackSpeed), relayed,
+                LyricClock.playingSpeed(true, playback.playbackSpeed), held.remote(session),
             )
             clock.resyncTo(report, SystemClock.elapsedRealtime())
         }
         periodicResyncPosted = true
+        main.removeCallbacks(periodicResync)
         main.postDelayed(periodicResync, LyricClock.RESYNC_EVERY_MS)
     }
 
     /** Takes the session's latest position report, as the widget does but without its corrections for seeks. */
     private fun report(session: MediaController, newSong: Boolean) {
         val now = SystemClock.elapsedRealtime()
-        if (!hasHeldPlayback) {
-            heldPlayback = session.playbackState
-            hasHeldPlayback = true
-        }
-        val playback = heldPlayback
+        val playback = held.playback(session)
         if (playback?.state == PlaybackState.STATE_PLAYING && !periodicResyncPosted) {
             periodicResyncPosted = true
             main.postDelayed(periodicResync, LyricClock.RESYNC_EVERY_MS)
@@ -692,7 +655,7 @@ private class SessionCore(private val app: Context) {
         }
         val playing = playback.state == PlaybackState.STATE_PLAYING
         val speed = LyricClock.playingSpeed(playing, playback.playbackSpeed)
-        val relayed = session.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
+        val relayed = held.remote(session)
         // The report as the player gave it; a jump in it drops a heard offset before it's added below.
         ListeningSync.onReport(listeningId, playback.position, playback.lastPositionUpdateTime, speed, playing)
         val position = playback.position + if (playing) transitionOffsetMs else 0L
@@ -723,8 +686,6 @@ private class SessionCore(private val app: Context) {
 
         /** How long the followed session may stay stopped before another playing one takes over. */
         private const val SESSION_SWITCH_GRACE_MS = 2_000L
-        /** A burst of session updates is taken at most this often. */
-        private const val UPDATE_COALESCE_MS = 40L
         /** How long a looked-up delay is used before it's looked up again (a new output, a changed setting). */
         private const val DELAYS_FRESH_MS = 1_000L
         private val lookups = Dispatchers.IO.asExecutor()

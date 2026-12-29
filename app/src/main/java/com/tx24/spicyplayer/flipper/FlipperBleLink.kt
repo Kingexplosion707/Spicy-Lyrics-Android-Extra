@@ -11,6 +11,8 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
+import android.bluetooth.le.ScanRecord
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
@@ -19,6 +21,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 
 /**
  * The phone's way to the Flipper: its Bluetooth serial service, the one the Flipper's own app uses.
@@ -31,7 +35,8 @@ import java.util.UUID
  *
  * A known Flipper that doesn't answer (off, or out of reach) is left to Android's background
  * connection, which waits at little cost and connects once it's back, rather than trying again
- * and again, each try holding the radio for half a minute.
+ * and again, each try holding the radio for half a minute. One never paired is looked for as
+ * [FlipperSearch] says.
  *
  * Needs the nearby devices permission ([FlipperService.permissions]). Callbacks on the main thread.
  */
@@ -47,7 +52,14 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
     private var gatt: BluetoothGatt? = null
     private var rx: BluetoothGattCharacteristic? = null
     private var ready = false
+    private val search = FlipperSearch()
     private var scanning = false
+    /** The look going on is at full power. */
+    private var scanningHard = false
+    /** This phone turned a search for the Flipper's name down: every device's is read instead. */
+    private var noNameFilter = false
+    /** The phone's Bluetooth is being asked for its paired devices. */
+    private var asking = false
     private var device: BluetoothDevice? = null
     private var chunk = 20
     private val writes = ArrayDeque<ByteArray>()
@@ -60,7 +72,7 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
     private var reached = false
 
     private val retry = Runnable { connect() }
-    private val stopScan = Runnable { endScan(); scheduleRetry() }
+    private val stopScan = Runnable { foundNothing() }
 
     override fun start(onLine: (String) -> Unit, onConnected: (Boolean) -> Unit) {
         this.onLine = onLine
@@ -94,16 +106,35 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
 
     // Finding the Flipper ---------------------------------------------------------------------
 
+    override fun lookNow() {
+        main.post {
+            search.again()
+            // Connected, or Android is waiting for one it knows; or a look at full power is on already.
+            if (!running || gatt != null || (scanning && scanningHard)) return@post
+            endScan()
+            main.removeCallbacks(retry)
+            connect()
+        }
+    }
+
     private fun connect() {
-        if (!running || gatt != null) return
+        if (!running || gatt != null || asking) return
         val bt = adapter
         if (bt == null || !bt.isEnabled) {
             scheduleRetry()
             return
         }
-        val paired = runCatching { bt.bondedDevices.orEmpty().firstOrNull { it.name.orEmpty().startsWith(NAME_PREFIX) } }.getOrNull()
-        val target = device ?: paired
-        if (target != null) open(target) else scan()
+        device?.let { open(it); return }
+        // Every paired device's name is a call to the Bluetooth app: not on the thread that draws.
+        asking = true
+        asker.execute {
+            val paired = runCatching { bt.bondedDevices.orEmpty().firstOrNull { FlipperSearch.isFlipper(it.name) } }.getOrNull()
+            main.post {
+                asking = false
+                if (!running || gatt != null) return@post
+                if (paired != null) open(paired) else scan()
+            }
+        }
     }
 
     private fun scan() {
@@ -113,22 +144,42 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
             return
         }
         scanning = true
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
-        if (runCatching { scanner.startScan(null, settings, scanCallback) }.isFailure) {
+        scanningHard = search.hard
+        val mode = if (scanningHard) ScanSettings.SCAN_MODE_LOW_LATENCY else ScanSettings.SCAN_MODE_BALANCED
+        val settings = ScanSettings.Builder().setScanMode(mode).build()
+        // At full power every device around is heard, as before; the later looks leave the sorting
+        // to the phone's Bluetooth, so the app isn't woken for each one.
+        val filters = if (scanningHard || noNameFilter) null else nameFilter()
+        if (runCatching { scanner.startScan(filters, settings, scanCallback) }.isFailure) {
             scanning = false
             scheduleRetry()
             return
         }
-        main.postDelayed(stopScan, SCAN_MS)
+        main.postDelayed(stopScan, FlipperSearch.LOOK_MS)
+    }
+
+    /** Lets only a name starting as a Flipper's does through, where Android can match a part of it. */
+    private fun nameFilter(): List<ScanFilter>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        val name = FlipperSearch.NAME_PREFIX.toByteArray(Charsets.US_ASCII)
+        val all = ByteArray(name.size) { 0xFF.toByte() }
+        return runCatching {
+            listOf(ScanFilter.Builder().setAdvertisingDataTypeWithData(ScanRecord.DATA_TYPE_LOCAL_NAME_COMPLETE, name, all).build())
+        }.getOrNull()
+    }
+
+    private fun foundNothing() {
+        endScan()
+        if (!running) return
+        main.removeCallbacks(retry)
+        main.postDelayed(retry, search.foundNothing())
     }
 
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
-            val name = result.scanRecord?.deviceName ?: runCatching { result.device.name }.getOrNull()
-            if (name?.startsWith(NAME_PREFIX) != true) return
+            if (!FlipperSearch.isFlipper(result.scanRecord?.deviceName)) return
             main.post {
                 if (!scanning) return@post
-                main.removeCallbacks(stopScan)
                 endScan()
                 device = result.device
                 open(result.device)
@@ -136,13 +187,17 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
         }
 
         override fun onScanFailed(errorCode: Int) {
-            main.post { endScan(); scheduleRetry() }
+            main.post {
+                if (errorCode == SCAN_FAILED_FEATURE_UNSUPPORTED) noNameFilter = true
+                foundNothing()
+            }
         }
     }
 
     private fun endScan() {
         if (!scanning) return
         scanning = false
+        main.removeCallbacks(stopScan)
         runCatching { adapter?.bluetoothLeScanner?.stopScan(scanCallback) }
     }
 
@@ -354,11 +409,9 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
 
     private companion object {
         const val TAG = "FlipperBle"
-        const val NAME_PREFIX = "Flipper"
         const val MTU = 247
         const val MAX_CHUNK = 240
         const val MAX_QUEUED = 64
-        const val SCAN_MS = 12_000L
         const val OWNER_CHECK_MS = 900L
         const val RETRY_MIN_MS = 3_000L
         const val RETRY_MAX_MS = 20_000L
@@ -372,5 +425,6 @@ internal class FlipperBleLink(context: Context) : FlipperLink {
         /** Whether the Flipper's own remote control has the channel (non-zero) or an app does. */
         val RPC_STATUS: UUID = UUID.fromString("19ed82ae-ed21-4c9d-4145-228e64fe0000")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+        val asker = Dispatchers.IO.asExecutor()
     }
 }

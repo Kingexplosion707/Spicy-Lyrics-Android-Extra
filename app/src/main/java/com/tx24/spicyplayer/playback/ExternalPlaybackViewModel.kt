@@ -51,7 +51,6 @@ import com.tx24.spicyplayer.network.data.ProviderAttemptOutcome
 import com.tx24.spicyplayer.network.data.ProviderResult
 import com.tx24.spicyplayer.network.data.RemoteLyricsResolution
 import com.tx24.spicyplayer.network.data.RemoteLyricsSelection
-import com.tx24.spicyplayer.network.data.TrackNameCleaner
 import com.tx24.spicyplayer.network.data.LyricsOrigins
 import com.tx24.spicyplayer.network.data.TrafficCounter
 import com.tx24.spicyplayer.network.data.counted
@@ -124,8 +123,6 @@ private const val SKIP_DIRECTION_WINDOW_MS = 3_000L
 
 /** How often the ticker reads the player and the audio output while the screen is up. */
 private const val PERIODIC_CHECK_MS = 2_000L
-/** A burst of session updates is taken at most this often ([ExternalPlaybackViewModel.scheduleUpdate]). */
-private const val UPDATE_COALESCE_MS = 40L
 /** How often the ticker looks while a seek waits for the player to confirm it. */
 private const val SEEK_CHECK_MS = 100L
 
@@ -775,71 +772,29 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         val score: List<MusicHaptic>,
     )
 
-    /**
-     * What the followed session last gave its callbacks. Reading them back from the session is a
-     * binder call each (the metadata with its cover, the queue with every item) on the main
-     * thread, and Spotify sends dozens of updates within a fifth of a second at every song change
-     * and seek: read back each time, they held up the frames being drawn.
-     */
     private val held = HeldSession()
-
-    private class HeldSession {
-        var metadata: MediaMetadata? = null
-        var hasMetadata = false
-        var playback: PlaybackState? = null
-        var hasPlayback = false
-        var queueIds: LongArray? = null
-
-        fun clear() {
-            metadata = null
-            hasMetadata = false
-            playback = null
-            hasPlayback = false
-            queueIds = null
-        }
-    }
 
     private val controllerCallback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) {
-            held.metadata = metadata
-            held.hasMetadata = true
-            scheduleUpdate(metadataChanged = true)
+            held.take(metadata)
+            metadataNews = true
+            updates.ask()
         }
         override fun onPlaybackStateChanged(playbackState: PlaybackState?) {
-            held.playback = playbackState
-            held.hasPlayback = true
-            scheduleUpdate()
+            held.take(playbackState)
+            updates.ask()
         }
+        override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) = held.take(info)
         override fun onQueueChanged(queue: MutableList<MediaSession.QueueItem>?) = refreshQueue()
         override fun onSessionDestroyed() = refresh()
     }
 
-    private var updateScheduled = false
-    private var scheduledMetadataChanged = false
-    private var lastUpdateAt = 0L
-    private val scheduledUpdate = Runnable {
-        updateScheduled = false
-        val metadataChanged = scheduledMetadataChanged
-        scheduledMetadataChanged = false
-        lastUpdateAt = SystemClock.elapsedRealtime()
+    /** The updates waiting to be taken bring new metadata. */
+    private var metadataNews = false
+    private val updates = UpdateBurst(mainHandler) {
+        val metadataChanged = metadataNews
+        metadataNews = false
         updateFromController(metadataChanged = metadataChanged)
-    }
-
-    /**
-     * Takes the session's update now, or, in a burst, once for all that arrive within
-     * [UPDATE_COALESCE_MS] of the last one taken. Nothing is lost: each report carries its own
-     * time, and the last one is the one that counts.
-     */
-    private fun scheduleUpdate(metadataChanged: Boolean = false) {
-        scheduledMetadataChanged = scheduledMetadataChanged || metadataChanged
-        if (updateScheduled) return
-        val since = SystemClock.elapsedRealtime() - lastUpdateAt
-        if (since >= UPDATE_COALESCE_MS) {
-            scheduledUpdate.run()
-        } else {
-            updateScheduled = true
-            mainHandler.postDelayed(scheduledUpdate, UPDATE_COALESCE_MS - since)
-        }
     }
 
     /** [ListeningSync] heard where the audio is: the lyrics move there, the music is left alone. */
@@ -945,13 +900,13 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     /** Jumps to a song in the player's queue. */
     fun skipToQueueItem(id: Long) {
         val active = controller ?: return
-        val queue = active.queue.orEmpty()
-        val from = queue.indexOfFirst { it.queueId == active.playbackState?.activeQueueItemId }
-        val to = queue.indexOfFirst { it.queueId == id }
+        val ids = queueIds(active)
+        val from = held.playback(active)?.activeQueueItemId?.let(ids::indexOf) ?: -1
+        val to = ids.indexOf(id)
         if (to < 0 || to == from) return
         pendingSkip = (if (from in 0 until to) TrackDirection.Forward else TrackDirection.Backward) to SystemClock.elapsedRealtime()
         // Sent even when the player doesn't list queue jumps (Spotify doesn't): some take them anyway.
-        val before = active.metadata.trackIdentity()
+        val before = held.metadata(active).trackIdentity()
         commandForTrackChange { skipToQueueItem(id) }
         skipCheckJob?.cancel()
         skipCheckJob = viewModelScope.launch {
@@ -962,12 +917,15 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    private fun queueIds(active: MediaController): LongArray = held.queueIds
+        ?: active.queue.orEmpty().let { items -> LongArray(items.size) { items[it].queueId } }.also { held.queueIds = it }
+
     /** Re-reads the player's queue into the state; cheap, so it runs on every change that can move it. */
     private fun refreshQueue() {
         val active = controller
         val items = active?.queue.orEmpty()
         held.queueIds = LongArray(items.size) { items[it].queueId }
-        val currentId = (if (held.hasPlayback) held.playback else active?.playbackState)?.activeQueueItemId
+        val currentId = active?.let(held::playback)?.activeQueueItemId
         val queue = items.map { item ->
             val d = item.description
             QueueEntry(
@@ -999,11 +957,11 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     private fun watchForRefusedSkip(limit: PlayerLimit, action: Long) {
         val active = controller ?: return
         if (active.packageName != SPOTIFY_PACKAGE) return
-        if (((active.playbackState?.actions ?: 0L) and action) == 0L) {
+        if (((held.playback(active)?.actions ?: 0L) and action) == 0L) {
             explainLimit(limit)
             return
         }
-        val before = active.metadata.trackIdentity()
+        val before = held.metadata(active).trackIdentity()
         val positionBefore = currentPositionMs()
         skipCheckJob?.cancel()
         skipCheckJob = viewModelScope.launch {
@@ -1017,7 +975,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     /** Presses one of the player's own buttons (see [PlayerUiState.customActions]). */
     fun sendCustomAction(action: String) {
         val active = controller ?: return
-        val extras = active.playbackState?.customActions?.firstOrNull { it.action == action }?.extras
+        val extras = held.playback(active)?.customActions?.firstOrNull { it.action == action }?.extras
         active.transportControls.sendCustomAction(action, extras)
     }
 
@@ -1087,7 +1045,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
 
     private fun seekTo(targetMs: Long, resync: Boolean) {
         val active = controller ?: return
-        if (((active.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) == 0L) {
+        if (((held.playback(active)?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) == 0L) {
             mutableState.value = mutableState.value.copy(
                 status = "${active.packageName} does not expose seeking through MediaSession",
             )
@@ -1119,7 +1077,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         pendingCommand = null
         refresh()
         val active = controller
-        val seekable = ((active?.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) != 0L
+        val seekable = ((active?.let(held::playback)?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) != 0L
         val bySeek = active != null && seekable && active.packageName != seekRefusedBy
         SyncTrace.add(
             SystemClock.elapsedRealtime(),
@@ -1927,23 +1885,9 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         if (!uiStarted.value) return
         if (com.tx24.spicyplayer.power.SaverRule.FetchAhead.stopsNow(getApplication())) return
         val session = controller ?: return
-        val queue = session.queue.orEmpty()
-        val at = queue.indexOfFirst { it.queueId == session.playbackState?.activeQueueItemId }
-        if (at < 0) return
-        val upcoming = queue.drop(at + 1).take(FETCH_AHEAD).mapNotNull { item ->
-            val d = item.description
-            val names = TrackNameCleaner.clean(d.title?.toString().orEmpty(), d.subtitle?.toString().orEmpty())
-            if (names.title.isBlank() || names.artist.isBlank()) return@mapNotNull null
-            LyricsLookupRequest(
-                artist = names.artist,
-                title = names.title,
-                album = "",
-                durationSeconds = ((d.extras?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L) / 1_000L).toInt(),
-            )
-        }
         val backend = lyricsBackend
         warmJob = viewModelScope.launch(Dispatchers.IO) {
-            for (request in upcoming) {
+            for (request in session.comingUp(FETCH_AHEAD).mapNotNull { it.lookupRequest() }) {
                 if (localLyrics.contains(request.title, request.artist) || lyricsFolder.has(request.title, request.artist)) continue
                 val resolution = backend.cachedResolution(request)?.resolution
                     // Failures are not reported: nobody is looking at this song yet.
@@ -2219,11 +2163,11 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         val now = SystemClock.elapsedRealtime()
         val active = controller ?: return
         val key = automixSongKey ?: return
-        if (songKeyOf(active.packageName, held.metadata) != key) {
+        if (songKeyOf(active.packageName, held.metadata(active)) != key) {
             SyncTrace.add(now, "resync skipped: another song by now")
             return
         }
-        val playback = held.playback
+        val playback = held.playback(active)
         if (playback?.state != PlaybackState.STATE_PLAYING || pendingCommand != null) {
             // Still loading, or a command of ours is in the air: again shortly, a few times.
             if (automixRetries++ < AutomixResync.MAX_RETRIES) {
@@ -2248,9 +2192,8 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
     }
 
     private fun detachController() {
-        mainHandler.removeCallbacks(scheduledUpdate)
-        updateScheduled = false
-        scheduledMetadataChanged = false
+        updates.cancel()
+        metadataNews = false
         held.clear()
         mainHandler.removeCallbacks(automixResync)
         transitionOffsetMs = 0L
@@ -2273,7 +2216,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         awaitingTrackReport = false
     }
 
-    private fun updateFromController(metadataChanged: Boolean = false, preserveStatus: Boolean = false, reread: Boolean = false) {
+    private fun updateFromController(metadataChanged: Boolean = false, preserveStatus: Boolean = false) {
         val active = controller
         if (active == null) {
             ClockDrift.ms = null
@@ -2307,18 +2250,8 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
             )
             return
         }
-        // From the callbacks where they've given them; read from the session otherwise (a new
-        // session, or the periodic check, which reads the small playback state again).
-        if (!held.hasMetadata) {
-            held.metadata = active.metadata
-            held.hasMetadata = true
-        }
-        if (!held.hasPlayback || reread) {
-            held.playback = active.playbackState
-            held.hasPlayback = true
-        }
-        val metadata = held.metadata
-        val playback = held.playback
+        val metadata = held.metadata(active)
+        val playback = held.playback(active)
         val trackIdentity = metadata.trackIdentity()
         val trackChanged = trackIdentity != currentTrackIdentity
         val refreshArtwork = metadataChanged || trackChanged
@@ -2345,7 +2278,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
             ?.let { SystemClock.elapsedRealtime() - it.issuedAtMs }
         if (latency != null) pendingCommand = null
 
-        val queueIds = held.queueIds ?: active.queue.orEmpty().let { items -> LongArray(items.size) { items[it].queueId } }.also { held.queueIds = it }
+        val queueIds = queueIds(active)
         val queueIndex = playback?.activeQueueItemId?.let(queueIds::indexOf) ?: -1
         val direction = if (trackChanged) {
             // Our own skip says it outright; otherwise a lower queue position means we went back.
@@ -2711,14 +2644,10 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
 
     /** The next song in the player's queue, for hearing it ahead, or null. */
     private fun nextInQueue(): com.tx24.spicyplayer.haptics.HeardWant? {
-        val session = controller ?: return null
-        val queue = runCatching { session.queue }.getOrNull().orEmpty()
-        val at = queue.indexOfFirst { it.queueId == session.playbackState?.activeQueueItemId }
-        val d = queue.getOrNull(at + 1)?.takeIf { at >= 0 }?.description ?: return null
-        val names = TrackNameCleaner.clean(d.title?.toString().orEmpty(), d.subtitle?.toString().orEmpty())
-        if (names.title.isBlank() || names.artist.isBlank()) return null
-        val durationMs = d.extras?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
-        return com.tx24.spicyplayer.haptics.HeardWant(LocalTrackMetadata(names.title, names.artist, "", durationMs), null)
+        val next = controller?.comingUp(1)?.firstOrNull() ?: return null
+        val song = next.lookupRequest() ?: return null
+        val durationMs = next.description.extras?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        return com.tx24.spicyplayer.haptics.HeardWant(LocalTrackMetadata(song.title, song.artist, "", durationMs), null)
     }
 
     /** The year the player itself gives for the song, if any. */
@@ -2756,9 +2685,8 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
             if (now - lastPeriodicCheckMs >= PERIODIC_CHECK_MS) {
                 lastPeriodicCheckMs = now
                 checkOutputRoute()
-                if (pendingCommand !is PendingCommand.Seek) {
-                    updateFromController(preserveStatus = true, reread = true)
-                }
+                rereadPlayback()
+                if (pendingCommand !is PendingCommand.Seek) updateFromController(preserveStatus = true)
             }
             if (controller != null) {
                 val seek = pendingCommand as? PendingCommand.Seek
@@ -2766,7 +2694,8 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
                     pendingCommand = null
                     seekRefusedBy = controller?.packageName
                     SyncTrace.add(SystemClock.elapsedRealtime(), "seek to ${seek.targetMs} not confirmed")
-                    updateFromController(reread = true)
+                    rereadPlayback()
+                    updateFromController()
                     // Spotify Free lists seeking but ignores it: resync from its reports instead.
                     if (seek.resync) resyncFromReports()
                     mutableState.value = mutableState.value.copy(
@@ -2781,20 +2710,28 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
-    private fun refreshOutputRoute() = takeOutputRoute(outputRouteOf(controller))
+    /** Asks the player again where it is, without holding up a frame of the lyrics. */
+    private suspend fun rereadPlayback() {
+        val active = controller ?: return
+        val said = held.said
+        val playback = withContext(Dispatchers.IO) { runCatching { active.playbackState }.getOrNull() }
+        // What it said meanwhile is newer than its answer.
+        if (active === controller && held.said == said) held.take(playback)
+    }
+
+    private fun refreshOutputRoute() = takeOutputRoute(remoteRoute() ?: outputProfiles.currentRoute())
 
     /** The same without holding up a frame of the lyrics, for the regular check. */
     private suspend fun checkOutputRoute() {
         if (!outputProfiles.asksTheSystem) return refreshOutputRoute()
         val active = controller
-        val route = withContext(Dispatchers.IO) { outputRouteOf(active) }
+        val route = remoteRoute() ?: withContext(Dispatchers.IO) { outputProfiles.currentRoute() }
         if (active === controller) takeOutputRoute(route)
     }
 
-    private fun outputRouteOf(active: MediaController?): AudioOutputRoute =
-        if (active?.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE) {
-            AudioOutputRoute("remote:${active.packageName}", "Remote playback (device unknown)")
-        } else outputProfiles.currentRoute()
+    /** Where the music sounds when that's another device, or null. */
+    private fun remoteRoute(): AudioOutputRoute? = controller?.takeIf(held::remote)
+        ?.let { AudioOutputRoute("remote:${it.packageName}", "Remote playback (device unknown)") }
 
     private fun takeOutputRoute(route: AudioOutputRoute) {
         if (route.key != outputRoute.key) {
@@ -2815,7 +2752,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         if (playback.position < 0L) return
         val playing = playback.state == PlaybackState.STATE_PLAYING
         val speed = LyricClock.playingSpeed(playing, playback.playbackSpeed)
-        val relayed = controller?.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
+        val relayed = controller?.let(held::remote) == true
         // The report as the player gave it; a jump in it drops a heard offset before it's added below.
         ListeningSync.onReport(listeningId, playback.position, playback.lastPositionUpdateTime, speed, playing)
         // Where the audio was heard to be, when the song is listened to.

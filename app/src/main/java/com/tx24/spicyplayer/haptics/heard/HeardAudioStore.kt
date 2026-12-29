@@ -10,7 +10,9 @@ import com.tx24.spicyplayer.haptics.HeardAudioSource
 import com.tx24.spicyplayer.haptics.HeardWant
 import com.tx24.spicyplayer.haptics.HeardTrack
 import com.tx24.spicyplayer.haptics.MusicHapticScore
+import com.tx24.spicyplayer.nativecore.SpicyNative
 import com.tx24.spicyplayer.network.data.spotify.SharedSpotify
+import com.tx24.spicyplayer.platform.QuietWork
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import timber.log.Timber
 import java.io.File
@@ -46,7 +49,6 @@ object HeardAudioStore : HeardAudioSource.Store {
     private const val FIRST_COOLDOWN_MS = 30 * 60_000L
     private const val MAX_COOLDOWN_MS = 24 * 60 * 60_000L
     private const val MAX_FILES = 400
-
 
     private lateinit var app: Context
     private lateinit var prefs: SharedPreferences
@@ -137,18 +139,23 @@ object HeardAudioStore : HeardAudioSource.Store {
             // A stream that wouldn't download or decode may work another day.
             if (!ok) { miss(trackId, retryDays = 1); return }
             prefs.edit().putInt("refusals", 0).apply()
-            val pcm = AudioDecoder.decode(temp) ?: run { miss(trackId, retryDays = 1); return }
-            temp.delete()
-            // The number crunching natively (Rust) when the library loaded, else in Kotlin: same result.
-            val heard = AudioOnsetAnalyzer.hear(pcm.samples, pcm.sampleRate, com.tx24.spicyplayer.nativecore.SpicyNative::audioFeatures)
-            val reference = MusicHapticScore.loudnessCurve(analysis, want.meta.durationMs)
-            val offset = AudioOnsetAnalyzer.align(heard, reference) ?: run { miss(trackId); return }
-            val track = AudioOnsetAnalyzer.aligned(heard, offset)
+            // The song plays on meanwhile: what's drawn goes first.
+            val track = withContext(QuietWork) {
+                val pcm = AudioDecoder.decode(temp)
+                temp.delete()
+                if (pcm == null) { miss(trackId, retryDays = 1); return@withContext null }
+                // The number crunching natively (Rust) when the library loaded, else in Kotlin: same result.
+                val heard = AudioOnsetAnalyzer.hear(pcm.samples, pcm.sampleRate, SpicyNative::audioFeatures)
+                val reference = MusicHapticScore.loudnessCurve(analysis, want.meta.durationMs)
+                val offset = AudioOnsetAnalyzer.align(heard, reference)
+                if (offset == null) { miss(trackId); return@withContext null }
+                Timber.tag("HeardAudio").i("heard %s: %d sounds, offset %d ms", want.meta.title, heard.onsets.size, offset)
+                AudioOnsetAnalyzer.aligned(heard, offset)
+            } ?: return
             file(trackId).writeText(track.encode())
             trim()
             memory.put(trackId, track)
             updatesFlow.value = trackId
-            Timber.tag("HeardAudio").i("heard %s: %d sounds, offset %d ms", want.meta.title, track.onsets.size, offset)
         } finally {
             temp.delete()
         }

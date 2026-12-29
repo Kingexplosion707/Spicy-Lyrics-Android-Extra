@@ -4,14 +4,22 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.graphics.drawable.Icon
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.service.notification.StatusBarNotification
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 
 /**
  * The notifications waiting, for the always-on display (as Android's own shows them), from the
  * notification listener the app already has: one icon per app, newest first, and tapped, a list
  * of them. What a notification says shows only as the phone's lock screen would show it: a
  * private one (or every one, with the lock screen set to hide what they say) shows its app alone.
+ *
+ * They're gathered only while the always-on display is up ([watch]) and not on the main thread:
+ * each [look] has Android send every notification there is, which can take tens of milliseconds.
  */
 internal object AodNotifications {
     class Entry(val packageName: String, val icon: Icon)
@@ -35,6 +43,9 @@ internal object AodNotifications {
         val open: PendingIntent?,
     )
 
+    /** What's waiting, ready to show; [arrival] the one that just came in, by its place in [details]. */
+    private class Waiting(val icons: List<Entry>, val details: List<Detail>, val arrival: Int?)
+
     /** Compose state, main thread. */
     val entries = mutableStateOf<List<Entry>>(emptyList())
     val details = mutableStateOf<List<Detail>>(emptyList())
@@ -44,26 +55,73 @@ internal object AodNotifications {
      */
     val arrival = mutableStateOf<Detail?>(null)
     val arrivalAt = mutableStateOf(0L)
-    private val arrivals = AodArrivals()
 
     /** A face or fingerprint was given on the always-on display: what they say shows until it closes. */
     val revealed = mutableStateOf(false)
 
-    /** Rebuilds [entries] from the listener while it's connected (the display asks as it comes up). */
+    /** Has the listener [look] at them, while it's connected. */
     @Volatile var refresher: (() -> Unit)? = null
 
-    /** Whether the always-on display shows them: otherwise nothing is gathered. */
-    fun wanted(context: Context): Boolean {
-        val prefs = context.getSharedPreferences("ui", Context.MODE_PRIVATE)
-        return prefs.getBoolean("ambientAsAod", false) && prefs.getBoolean(PREF, true)
+    private val main = Handler(Looper.getMainLooper())
+    private val reader = Dispatchers.IO.limitedParallelism(1).asExecutor()
+
+    /** Which time the always-on display is up now, counted from 1; 0 while it isn't. */
+    @Volatile private var watch = 0
+    private var watches = 0
+    private var lookedAt = 0L
+    private var lookDue = false
+
+    /** The always-on display came up ([on]) or went. Main thread. */
+    fun watch(on: Boolean) {
+        if (on == (watch != 0)) return
+        watch = if (on) ++watches else 0
+        lookedAt = 0L
+        if (on) refresher?.invoke()
     }
 
-    /** Rebuilds the list from what's showing now; [silent] says which Android shows without a sound or a pop-up. */
-    fun update(context: Context, active: Array<StatusBarNotification>?, silent: (StatusBarNotification) -> Boolean = { false }) {
-        if (active == null || !wanted(context)) {
-            entries.value = emptyList()
-            details.value = emptyList()
+    /** Whether to gather them now: the always-on display is up, and shows them. */
+    private fun wanted(context: Context): Boolean =
+        watch != 0 && context.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean(PREF, true)
+
+    /**
+     * They changed: shows what's waiting now, while the always-on display is up. [active] asks
+     * Android for all of them, and [silent] says which it shows without a sound or a pop-up. At
+     * once after a quiet while, else once every [LOOKS_APART_MS]: some apps post several a second.
+     * Main thread.
+     */
+    fun look(context: Context, active: () -> Array<StatusBarNotification>?, silent: (StatusBarNotification) -> Boolean) {
+        if (!wanted(context)) {
+            show(null)
             return
+        }
+        if (lookDue) return
+        val wait = lookedAt + LOOKS_APART_MS - SystemClock.uptimeMillis()
+        if (lookedAt == 0L || wait <= 0L) {
+            lookNow(context, active, silent)
+        } else {
+            lookDue = true
+            main.postDelayed({ lookDue = false; look(context, active, silent) }, wait)
+        }
+    }
+
+    private fun lookNow(context: Context, active: () -> Array<StatusBarNotification>?, silent: (StatusBarNotification) -> Boolean) {
+        lookedAt = SystemClock.uptimeMillis()
+        reader.execute {
+            val waiting = runCatching { active()?.let { read(context, it, silent) } }.getOrNull()
+            main.post { show(waiting.takeIf { wanted(context) }) }
+        }
+    }
+
+    /** The arrivals since the always-on display came up, and which time that was. */
+    private var arrivals = AodArrivals()
+    private var arrivalsOf = 0
+
+    private fun read(context: Context, active: Array<StatusBarNotification>, silent: (StatusBarNotification) -> Boolean): Waiting {
+        val now = watch
+        // What came while the display wasn't up hasn't just come in: the first look learns what's there.
+        if (now != arrivalsOf) {
+            arrivals = AodArrivals()
+            arrivalsOf = now
         }
         val own = context.packageName
         val seen = HashSet<String>()
@@ -96,11 +154,6 @@ internal object AodNotifications {
                 open = n.contentIntent,
             )
         }
-        details.value = list
-        arrivals.newest(notes)?.let {
-            arrival.value = list[it]
-            arrivalAt.value = android.os.SystemClock.uptimeMillis()
-        }
         val icons = shown
             .mapNotNull { sbn ->
                 if (!seen.add(sbn.packageName)) return@mapNotNull null
@@ -108,7 +161,17 @@ internal object AodNotifications {
                 Entry(sbn.packageName, icon)
             }
             .take(MAX_ICONS)
-        entries.value = icons
+        return Waiting(icons, list, arrivals.newest(notes))
+    }
+
+    /** Null shows none: they can't be read, or nobody's looking. */
+    private fun show(waiting: Waiting?) {
+        entries.value = waiting?.icons.orEmpty()
+        details.value = waiting?.details.orEmpty()
+        waiting?.arrival?.let {
+            arrival.value = waiting.details[it]
+            arrivalAt.value = SystemClock.uptimeMillis()
+        }
     }
 
     private fun shows(sbn: StatusBarNotification, own: String): Boolean {
@@ -147,6 +210,7 @@ internal object AodNotifications {
     }.getOrDefault(true)
 
     const val PREF = "aodNotifications"
+    private const val LOOKS_APART_MS = 500L
     private const val MAX_ICONS = 8
     private const val MAX_DETAILS = 60
 }

@@ -125,7 +125,7 @@ class MediaController(context: Context?, val sessionToken: MediaSession.Token) {
         open fun onExtrasChanged(extras: Bundle?) {}
         open fun onSessionDestroyed() {}
         open fun onSessionEvent(event: String, extras: Bundle?) {}
-        open fun onAudioInfoChanged(info: PlaybackInfo?) {}
+        open fun onAudioInfoChanged(info: PlaybackInfo) {}
     }
 
     class TransportControls internal constructor(private val id: String) {

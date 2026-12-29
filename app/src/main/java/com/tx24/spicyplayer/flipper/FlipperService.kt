@@ -47,7 +47,9 @@ class FlipperService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (relay == null) begin()
+        val running = relay
+        // Started again while it runs: the app was opened, or Look again pressed.
+        if (running == null) begin() else running.lookNow()
         return START_STICKY
     }
 
@@ -113,11 +115,16 @@ class FlipperService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             ),
         )
+        .apply { if (!connected) addAction(R.drawable.app_glyph, "Look again", lookAgain()) }
         .setOngoing(true)
         .setSilent(true)
         .setShowWhen(false)
         .setCategory(NotificationCompat.CATEGORY_SERVICE)
         .build()
+
+    private fun lookAgain() = PendingIntent.getService(
+        this, 2, Intent(this, FlipperService::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
