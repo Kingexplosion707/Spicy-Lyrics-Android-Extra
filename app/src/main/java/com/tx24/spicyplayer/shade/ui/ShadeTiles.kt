@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -165,7 +164,7 @@ internal fun TileGrid(
     if (rows > 0 && !model.editing && (model.allTiles || shown.size < tiles.size)) Box(
         Modifier.pressable(if (model.allTiles) "Fewer tiles" else "More tiles", onTap = { actions.haptic(ShadeHaptic.Tick); model.allTiles = !model.allTiles }).fillMaxWidth().height(30.dp),
         contentAlignment = Alignment.Center,
-    ) { Icon(if (model.allTiles) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = look.inkSoft, modifier = Modifier.size(24.dp)) }
+    ) { Glyph(if (model.allTiles) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, look.inkSoft, 24.dp) }
     }
 }
 
@@ -241,7 +240,7 @@ private fun Badge(icon: androidx.compose.ui.graphics.vector.ImageVector, label: 
                 drawCircle(if (look.dark) Color(0xFFF4F5F7) else Color(0xFF1C1E22))
             },
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, tint = if (look.dark) Color(0xFF1C1E22) else Color.White, modifier = Modifier.size(14.dp)) }
+        ) { Glyph(icon, if (look.dark) Color(0xFF1C1E22) else Color.White, 14.dp) }
     }
 }
 
@@ -320,9 +319,9 @@ internal fun TileGlyph(place: TilePlace, model: ShadeModel, on: Boolean, ink: Co
     val own = place.own
     val foreign = model.foreignTiles[place.id]?.icon
     when {
-        own != null -> Icon(own.icon(on), null, tint = ink, modifier = Modifier.size(size))
+        own != null -> Glyph(own.icon(on), ink, size)
         foreign != null -> Image(foreign, null, colorFilter = ColorFilter.tint(ink), modifier = Modifier.size(size))
-        else -> Icon(Icons.Rounded.Apps, null, tint = ink, modifier = Modifier.size(size))
+        else -> Glyph(Icons.Rounded.Apps, ink, size)
     }
 }
 

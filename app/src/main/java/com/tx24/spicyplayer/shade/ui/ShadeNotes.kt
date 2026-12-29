@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.shade.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
@@ -44,7 +45,6 @@ import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Snooze
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -53,7 +53,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -67,7 +66,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -126,13 +124,13 @@ internal fun SectionTitle(section: NoteSection, actions: ShadeActions, modifier:
         Words(section.title, size = 13.5.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
         if (section.count > 1) { Gap(6.dp); Words("${section.count}", size = 13.sp, color = look.inkFaint) }
         if (folded != null) Box(Modifier.pressable(if (folded) "Show ${section.title}" else "Fold ${section.title}", shrink = 0.85f, onTap = onFold).size(34.dp), contentAlignment = Alignment.Center) {
-            Icon(if (folded) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess, null, tint = look.inkSoft, modifier = Modifier.size(20.dp))
+            Glyph(if (folded) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess, look.inkSoft, 20.dp)
         }
         Box(Modifier.weight(1f))
         val clear = section.stacks.flatMap { it.notes }.filter { it.clearable }
         if (clear.isNotEmpty()) {
             Box(Modifier.pressable("Clear ${section.title}", shrink = 0.85f) { actions.haptic(ShadeHaptic.Off); actions.dismiss(clear) }.size(30.dp), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Close, null, tint = look.inkFaint, modifier = Modifier.size(16.dp))
+                Glyph(Icons.Rounded.Close, look.inkFaint, 16.dp)
             }
         }
     }
@@ -172,7 +170,7 @@ internal fun StackCard(stack: NoteStack, model: ShadeModel, actions: ShadeAction
                     }
                 }
                 if (open && many) Box(Modifier.fillMaxWidth().pressable("Fold up", shrink = 0.98f) { actions.haptic(ShadeHaptic.Tick); open = false }.height(30.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.ExpandLess, null, tint = look.inkSoft, modifier = Modifier.size(20.dp))
+                    Glyph(Icons.Rounded.ExpandLess, look.inkSoft, 20.dp)
                 }
             }
         }
@@ -353,14 +351,14 @@ private fun NoteRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Words("$more", size = 12.5.sp, weight = FontWeight.SemiBold)
-                Icon(Icons.Rounded.ExpandMore, null, tint = look.ink, modifier = Modifier.size(17.dp))
+                Glyph(Icons.Rounded.ExpandMore, look.ink, 17.dp)
             } else {
                 val picture = if (bare && tune.shows(NoteBit.Pictures)) slots.notePicture(note) else null
                 if (picture != null && !expanded) Image(picture, null, Modifier.padding(start = 8.dp).size(44.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
                 if (bare && !live && !quiet && (note.actions.isNotEmpty() || note.longText.length > 80 || note.picture || note.messages.size > 1)) Box(
                     Modifier.pressable(if (wide) "Show less" else "Show more", shrink = 0.85f) { actions.haptic(ShadeHaptic.Tick); wide = !wide }.size(34.dp),
                     contentAlignment = Alignment.Center,
-                ) { Icon(if (wide) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = look.inkSoft, modifier = Modifier.size(20.dp)) }
+                ) { Glyph(if (wide) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, look.inkSoft, 20.dp) }
             }
         }
         if (expanded && note.picture && tune.shows(NoteBit.Pictures)) slots.notePicture(note)?.let {
@@ -380,11 +378,11 @@ private fun NoteRow(
                 }
             }
         }
-        AnimatedVisibility(replying != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        Unfolds(replying != null) {
             val action = replying ?: note.actions.firstOrNull { it.reply }
             if (action != null) Reply(action, actions) { text -> actions.noteAction(note, action, text); replying = null }
         }
-        AnimatedVisibility(tools, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        Unfolds(tools) {
             FlowRow(Modifier.padding(start = 14.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (note.clearable) {
                     SmallPill("15 min", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 15) }
@@ -399,6 +397,14 @@ private fun NoteRow(
     }
 }
 
+/** Opens out under a note's words and folds up again. Hardly any note is ever asked for it, so there's nothing there until one is. */
+@Composable
+private fun Unfolds(open: Boolean, content: @Composable () -> Unit) {
+    val state = remember { MutableTransitionState(false) }
+    state.targetState = open
+    if (open || !state.isIdle || state.currentState) AnimatedVisibility(state, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { content() }
+}
+
 @Composable
 private fun NoteIcon(note: ShadeNote, slots: ShadeSlots, size: Int, face: Boolean = true) {
     val look = LocalShadeLook.current
@@ -408,7 +414,7 @@ private fun NoteIcon(note: ShadeNote, slots: ShadeSlots, size: Int, face: Boolea
         val main = person ?: app
         if (main != null) Image(main, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
         else Box(Modifier.fillMaxSize().background(look.ink.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Apps, null, tint = look.inkSoft, modifier = Modifier.size((size * 0.55f).dp))
+            Glyph(Icons.Rounded.Apps, look.inkSoft, (size * 0.55f).dp)
         }
         // Whose app a person's picture came through.
         if (person != null && app != null && size > 30) Image(app, null, Modifier.align(Alignment.BottomEnd).size((size * 0.45f).dp).clip(CircleShape), contentScale = ContentScale.Crop)
@@ -420,17 +426,17 @@ private fun NoteIcon(note: ShadeNote, slots: ShadeSlots, size: Int, face: Boolea
 private fun Age(note: ShadeNote, model: ShadeModel, slots: ShadeSlots) {
     val look = LocalShadeLook.current
     val from = note.chronometerMs
-    val text by produceState("", note.key, from, note.postedAtMs) {
-        model.ticking(if (from != null) 1000 else 30_000) {
-            val now = slots.now()
-            value = when {
-                from == null -> NoteAge.of(note.postedAtMs, now, slots.dayName)
-                note.countsDown -> clock((from - now).coerceAtLeast(0))
-                else -> clock(now - from)
-            }
-            true
+    fun words(): String {
+        val now = slots.now()
+        return when {
+            from == null -> NoteAge.of(note.postedAtMs, now, slots.dayName)
+            note.countsDown -> clock((from - now).coerceAtLeast(0))
+            else -> clock(now - from)
         }
     }
+    // There from the first, not a frame later: that would lay the card out twice.
+    var text by remember(note.key, from, note.postedAtMs) { mutableStateOf(words()) }
+    LaunchedEffect(note.key, from, note.postedAtMs) { model.ticking(if (from != null) 1000 else 30_000) { text = words(); true } }
     Words(text, size = 12.sp, color = if (from != null) look.ink else look.inkSoft, weight = if (from != null) FontWeight.SemiBold else FontWeight.Medium)
 }
 
@@ -457,7 +463,7 @@ private fun SmallPill(text: String, icon: androidx.compose.ui.graphics.vector.Im
             .background(if (strong) look.accent else look.ink.copy(alpha = 0.11f), RoundedCornerShape(16.dp)).padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = ink, modifier = Modifier.size(15.dp))
+        if (icon != null) Glyph(icon, ink, 15.dp)
         Words(text, size = 13.sp, weight = FontWeight.SemiBold, color = ink)
     }
 }
@@ -512,7 +518,7 @@ internal fun HistoryCard(model: ShadeModel, slots: ShadeSlots, actions: ShadeAct
     val look = LocalShadeLook.current
     Column(modifier.fillMaxWidth().shadeSurface(look, Surface.Card, look.cardRadius, look.card).padding(vertical = 10.dp)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.History, null, tint = look.inkSoft, modifier = Modifier.size(18.dp))
+            Glyph(Icons.Rounded.History, look.inkSoft, 18.dp)
             Gap(8.dp)
             Words("Cleared lately", size = 14.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
         }

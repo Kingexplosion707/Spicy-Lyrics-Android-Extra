@@ -22,8 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -125,7 +123,7 @@ private fun BigClock(model: ShadeModel, actions: ShadeActions, scale: Float) {
         }
         if (tune.shows(HeaderBit.Alarm)) face.alarm?.let {
             Row(Modifier.pressable("Next alarm $it", onTap = actions::openClock), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Alarm, null, tint = look.inkSoft, modifier = Modifier.size(15.dp))
+                Glyph(Icons.Rounded.Alarm, look.inkSoft, 15.dp)
                 Gap(5.dp)
                 Words(it, size = 14.sp, color = look.inkSoft)
             }

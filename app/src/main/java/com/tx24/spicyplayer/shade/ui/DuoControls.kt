@@ -1,8 +1,5 @@
 package com.tx24.spicyplayer.shade.ui
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -48,11 +45,9 @@ import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeMute
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -61,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -136,7 +132,7 @@ internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeS
                 val here = pager.page == i
                 Box(Modifier.pressable(page.label, shrink = 0.8f) { turn(page) }.size(22.dp, 30.dp), contentAlignment = Alignment.Center) {
                     val look = LocalShadeLook.current
-                    if (here) Icon(page.icon, null, tint = look.ink, modifier = Modifier.size(14.dp))
+                    if (here) Glyph(page.icon, look.ink, 14.dp)
                     else Box(Modifier.size(6.dp).background(look.inkFaint, CircleShape))
                 }
             }
@@ -194,10 +190,10 @@ private fun DuoItem(place: TilePlace, model: ShadeModel, actions: ShadeActions, 
         DuoPiece.Player -> PlayerPiece(model, actions, slots, modifier, on, band, toMusic)
         DuoPiece.Lyrics -> LyricsPiece(model, actions, slots, modifier, on, band, toMusic)
         DuoPiece.Brightness -> TallSlider(
-            model.brightness, "Brightness", ::sun, actions::brightness, modifier, on, actions::haptic,
+            { model.brightness }, "Brightness", ::sun, actions::brightness, modifier, on, actions::haptic,
         ) { actions.haptic(ShadeHaptic.Long); model.sheet = ShadeSheet.Brightness }
         DuoPiece.Volume -> TallSlider(
-            model.volume, "Media volume", ::speaker, actions::volume, modifier, on, actions::haptic,
+            { model.volume }, "Media volume", ::speaker, actions::volume, modifier, on, actions::haptic,
         ) { actions.haptic(ShadeHaptic.Long); model.sheet = ShadeSheet.Volume }
     }
 }
@@ -282,7 +278,7 @@ private fun PlayerPiece(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
     val card = modifier.pressable(if (face == null) "Music" else "${face.title}, ${face.artist}", enabled = on, shrink = 0.97f, onHold = hold, onTap = toMusic)
         .shadeSurface(look, Surface.Card, DUO_CORNER, look.card)
     if (face == null) return Column(card, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Rounded.MusicNote, null, tint = look.inkSoft, modifier = Modifier.size(30.dp))
+        Glyph(Icons.Rounded.MusicNote, look.inkSoft, 30.dp)
         Spacer(Modifier.height(8.dp))
         Words("Nothing playing", size = 14.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
     }
@@ -333,7 +329,7 @@ private fun LyricsPiece(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
     ) {
         if (face?.hasLyrics == true) slots.lyrics(Modifier.fillMaxSize(), (if (band) 0.72f else 0.5f) * model.tune.lyrics / 100f, false)
         else Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Lyrics, null, tint = look.inkSoft, modifier = Modifier.size(24.dp))
+            Glyph(Icons.Rounded.Lyrics, look.inkSoft, 24.dp)
             Gap(12.dp)
             Words(if (face == null) "Lyrics show here while a song plays" else "No lyrics for this song", size = 14.sp, color = look.inkSoft, lines = 3)
         }
@@ -343,32 +339,32 @@ private fun LyricsPiece(model: ShadeModel, actions: ShadeActions, slots: ShadeSl
 /** A tall slider that fills from the bottom; like [FatSlider], it moves by as much as the finger does. */
 @Composable
 internal fun TallSlider(
-    value: Float, label: String, glyph: (Float) -> ImageVector, onChange: (Float, Boolean) -> Unit, modifier: Modifier, enabled: Boolean = true,
+    value: () -> Float, label: String, glyph: (Float) -> ImageVector, onChange: (Float, Boolean) -> Unit, modifier: Modifier, enabled: Boolean = true,
     haptic: (ShadeHaptic) -> Unit = {}, corner: Dp = 80.dp, onHold: (() -> Unit)? = null,
 ) {
     val look = LocalShadeLook.current
-    var held by remember { mutableStateOf<Float?>(null) }
-    val shown by animateFloatAsState(held ?: value, if (held != null) spring(stiffness = 3000f) else spring(stiffness = 300f), label = "slider")
+    val level = rememberSliderLevel(value)
     val change by rememberUpdatedState(onChange)
-    val current by rememberUpdatedState(value)
-    val grown by animateDpAsState(if (held != null) 3.dp else 0.dp, spring(dampingRatio = 0.6f), label = "grown")
     Box(
         modifier.pressable(label, enabled = enabled, shrink = 0.98f, onHold = onHold, onTap = {}).semantics {
             contentDescription = label
-            progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
+            progressBarRangeInfo = ProgressBarRangeInfo(level.value, 0f..1f)
             setProgress { change(it.coerceIn(0f, 1f), true); true }
             if (onHold != null) onLongClick { onHold(); true }
-        }.drawBehind { if (grown > 0.dp) drawRoundRect(look.ink.copy(alpha = 0.10f), Offset(-grown.toPx(), -grown.toPx()), Size(size.width + 2 * grown.toPx(), size.height + 2 * grown.toPx()), androidx.compose.ui.geometry.CornerRadius(size.width)) },
+        }.drawBehind {
+            val out = 3.dp.toPx() * level.swell
+            if (out > 0f) drawRoundRect(look.ink.copy(alpha = 0.10f), Offset(-out, -out), Size(size.width + 2 * out, size.height + 2 * out), CornerRadius(size.width))
+        },
     ) {
         Box(
             Modifier.fillMaxSize().shadeSurface(look, Surface.Track, corner, look.track).clip(RoundedCornerShape(corner)).drawBehind {
-                val h = size.height * shown.coerceIn(0f, 1f)
+                val h = size.height * level.shown.coerceIn(0f, 1f)
                 if (h > 0f) drawRect(look.fill, Offset(0f, size.height - h), Size(size.width, h))
             }.then(
                 if (!enabled) Modifier else Modifier.pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        val start = current
+                        val start = level.value
                         var last = start
                         val dragged = awaitVerticalTouchSlopOrCancellation(down.id) { drag, _ -> drag.consume() }
                         if (dragged == null) {
@@ -376,28 +372,27 @@ internal fun TallSlider(
                             return@awaitEachGesture
                         }
                         val from = dragged.position.y
-                        held = start
+                        level.held = start
                         haptic(ShadeHaptic.Tick)
                         fun to(y: Float) {
                             val next = (start + (from - y) / size.height).coerceIn(0f, 1f)
                             if (next == last) return
                             if (next == 0f || next == 1f) haptic(ShadeHaptic.Edge)
                             last = next
-                            held = next
+                            level.held = next
                             change(next, false)
                         }
                         val lifted = verticalDrag(dragged.id) { move -> move.consume(); to(move.position.y) }
                         // Where it left counts too, as in FatSlider.
                         if (lifted) currentEvent.changes.firstOrNull { it.id == dragged.id }?.let { to(it.position.y) }
                         change(last, true)
-                        held = null
+                        level.held = null
                     }
                 },
             ),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            val under by androidx.compose.animation.animateColorAsState(if (shown > 0.22f) look.fillInk else look.tileOffInk, label = "glyph")
-            Icon(glyph(shown), null, tint = under, modifier = Modifier.padding(bottom = 22.dp).size(28.dp))
+            LevelGlyph(level, glyph, covered = 0.22f, 28.dp, Modifier.padding(bottom = 22.dp))
         }
     }
 }
@@ -407,7 +402,7 @@ internal fun TallSlider(
 internal fun BrightnessSheet(model: ShadeModel, actions: ShadeActions) {
     val look = LocalShadeLook.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        TallSlider(model.brightness, "Brightness", ::sun, actions::brightness, Modifier.size(112.dp, 260.dp), haptic = actions::haptic, corner = DUO_CORNER)
+        TallSlider({ model.brightness }, "Brightness", ::sun, actions::brightness, Modifier.size(112.dp, 260.dp), haptic = actions::haptic, corner = DUO_CORNER)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             @Composable fun Choice(id: TileId) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val place = TilePlace(id.name, TileSize.Small)
@@ -445,7 +440,7 @@ private fun MusicPage(model: ShadeModel, actions: ShadeActions, slots: ShadeSlot
     @Composable fun Rest() {
         SeekRow(face, model, actions, slots, ink)
         Controls(face, model, actions, ink, sizes = false)
-        FatSlider(model.volume, "Media volume", ::speaker, actions::volume, Modifier.padding(top = 10.dp), height = 44.dp, haptic = actions::haptic)
+        FatSlider({ model.volume }, "Media volume", ::speaker, actions::volume, Modifier.padding(top = 10.dp), height = 44.dp, haptic = actions::haptic)
     }
     @Composable fun Name() = Row(verticalAlignment = Alignment.CenterVertically) {
         if (face.hasLyrics) Cover(face, model, actions, slots, 60.dp, 14.dp)

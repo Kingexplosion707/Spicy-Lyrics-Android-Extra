@@ -113,6 +113,7 @@ class ShadeModel {
     var autoBrightness by mutableStateOf(true)
     var volume by mutableStateOf(0.4f)
     var volumes by mutableStateOf<List<VolumeFace>>(emptyList())
+    fun volumeOf(stream: Int): Float = volumes.firstOrNull { it.id == stream }?.level ?: 0f
 
     var player by mutableStateOf<PlayerFace?>(null)
     /** The song's Canvas is running behind the player, which then goes dark with white ink. */

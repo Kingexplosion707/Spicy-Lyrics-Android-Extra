@@ -21,8 +21,8 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RingVolume
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,17 +55,19 @@ internal fun SheetCard(sheet: ShadeSheet, model: ShadeModel, actions: ShadeActio
             ShadeSheet.Connections -> Connections(model, actions)
             ShadeSheet.Brightness -> BrightnessSheet(model, actions)
             ShadeSheet.Volume -> {
-                model.volumes.forEach { v ->
+                // Which there are, not how loud: that changes with every move of a finger.
+                val all by remember { derivedStateOf { model.volumes.map { it.id to it.label } } }
+                all.forEach { (id, label) ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Words(v.label, color = look.inkSoft, size = 13.sp)
-                        FatSlider(v.level, v.label, { volumeIcon(v.id) }, { level, _ -> actions.volumeOf(v.id, level) }, height = 46.dp, haptic = actions::haptic)
+                        Words(label, color = look.inkSoft, size = 13.sp)
+                        FatSlider({ model.volumeOf(id) }, label, { volumeIcon(id) }, { level, _ -> actions.volumeOf(id, level) }, height = 46.dp, haptic = actions::haptic)
                     }
                 }
                 Pill("Choose where the sound plays") { actions.outputs() }
             }
             ShadeSheet.Flashlight -> {
                 var level by remember { mutableStateOf(1f) }
-                FatSlider(level, "Flashlight brightness", { Icons.Rounded.FlashlightOn }, { l, _ -> level = l; actions.flashlightStrength(l) }, haptic = actions::haptic)
+                FatSlider({ level }, "Flashlight brightness", { Icons.Rounded.FlashlightOn }, { l, _ -> level = l; actions.flashlightStrength(l) }, haptic = actions::haptic)
                 Words("Hold the tile to come back here.", color = look.inkSoft, size = 13.sp)
             }
             ShadeSheet.Timer -> Minutes(listOf(1, 3, 5, 10, 15, 20, 30, 45, 60), actions) { actions.startTimer(it); model.sheet = null }
@@ -143,7 +145,7 @@ private fun BigChoice(icon: ImageVector, label: String, modifier: Modifier, onCl
         modifier.pressable(label, onTap = onClick).shadeSurface(look, Surface.Tile, look.tileRadius, look.tileOff).padding(vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(icon, null, tint = look.tileOffInk, modifier = Modifier.size(28.dp))
+        Glyph(icon, look.tileOffInk, 28.dp)
         Words(label, size = 14.sp, weight = FontWeight.SemiBold, color = look.tileOffInk)
     }
 }
