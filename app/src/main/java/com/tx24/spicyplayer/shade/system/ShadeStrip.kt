@@ -68,6 +68,7 @@ internal class ShadeStrip(
         main.removeCallbacksAndMessages(null)
         passing = false
         touch.hold(false)
+        if (view?.touched == true) controller.fingerLeft()
         view?.let { runCatching { windows.removeView(it) } }
         view = null
         params = null
@@ -139,6 +140,9 @@ internal class ShadeStrip(
         private val gesture = PullGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), { controller.travelPx }, 700f * density)
         private val double = DoubleTap(ViewConfiguration.getDoubleTapTimeout().toLong(), 60f * density)
         private var velocity: VelocityTracker? = null
+        /** A finger is on it that may yet pull. */
+        var touched = false
+            private set
         private var allowed = false
         private var longPressed = false
         private var startX = 0f
@@ -165,6 +169,7 @@ internal class ShadeStrip(
                     velocity?.recycle()
                     velocity = VelocityTracker.obtain()
                     // First: which panel it is says how far the pull goes.
+                    touched = allowed
                     if (allowed) controller.fingerDown(gesture.across(x, controller.screenWidth.toFloat()))
                     gesture.down(x, y)
                     if (settings.shadeBarHold != BarTap.Off) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
@@ -180,8 +185,10 @@ internal class ShadeStrip(
                     val speed = gesture.speed(velocity?.yVelocity ?: 0f)
                     velocity?.recycle()
                     velocity = null
+                    touched = false
+                    val pulled = gesture.kind == PullGesture.Kind.Pull && allowed && !longPressed
                     when (gesture.kind) {
-                        PullGesture.Kind.Pull -> if (allowed && !longPressed) {
+                        PullGesture.Kind.Pull -> if (pulled) {
                             // Taken away while still going down, Android has given it to its own shade after
                             // all: the pull was meant, so it opens (and closes that one under it).
                             controller.pullEnd(if (up) gesture.opens(gesture.progress(y), speed) else speed >= 0f && service.mayOpen(), if (up) speed else 0f)
@@ -190,7 +197,7 @@ internal class ShadeStrip(
                         PullGesture.Kind.Waiting -> if (up && !longPressed && abs(x - startX) < 24f * density) tapped(x, y)
                         PullGesture.Kind.Ignored -> Unit
                     }
-                    if (gesture.kind != PullGesture.Kind.Pull) controller.fingerLeft()
+                    if (!pulled) controller.fingerLeft()
                     touch.hold(false)
                     return true
                 }

@@ -41,6 +41,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -106,7 +107,8 @@ fun ShadeScreen(
                 },
         ) {
             if (model.duo) Duo(model, actions, slots, pull, insets) else One(model, actions, slots, pull, insets)
-            Over(model, actions, insets)
+            // Got ready under the finger, before there's a pull, the panel has nothing to see: not even what last lay over it.
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (pull.progress > 0f) 1f else 0f }) { Over(model, actions, insets) }
         }
     }
 }
@@ -242,8 +244,7 @@ private fun closing(model: ShadeModel, pull: ShadePull): NestedScrollConnection 
 private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
     val list = rememberLazyListState()
     val controls = rememberLazyListState()
-    // Each opening starts from the top.
-    LaunchedEffect(model.open) { if (model.open) { list.scrollToItem(0); controls.scrollToItem(0) } }
+    BackToTop(model, list, controls)
     LaunchedEffect(model.editing, model.page) { if (model.editing) { list.animateScrollToItem(0); controls.animateScrollToItem(0) } }
     val nested = closing(model, pull)
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -262,6 +263,16 @@ private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, p
                 side = if (beside) ShadePage.Controls else if (split) model.page else null, foot = !beside,
             )
             if (beside && !tune.swapped) Pane(model, actions, slots, pull, controls, padding, Modifier.weight(1f), header = false, side = ShadePage.Notes)
+        }
+    }
+}
+
+/** Each opening starts from the top: the lists go back there as the panel closes, out of sight, so there's nothing to do as it opens. */
+@Composable
+internal fun BackToTop(model: ShadeModel, vararg lists: LazyListState) {
+    LaunchedEffect(Unit) {
+        snapshotFlow { model.open }.collect {
+            for (list in lists) if (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0) list.scrollToItem(0)
         }
     }
 }

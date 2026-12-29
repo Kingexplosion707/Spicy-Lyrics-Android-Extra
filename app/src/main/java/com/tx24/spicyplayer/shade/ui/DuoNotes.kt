@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -50,7 +49,7 @@ import com.tx24.spicyplayer.shade.tiles.TileSize
 internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets, closing: NestedScrollConnection) {
     val look = LocalShadeLook.current
     val list = rememberLazyListState()
-    LaunchedEffect(model.open) { if (model.open) list.scrollToItem(0) }
+    BackToTop(model, list)
     val duo = model.tune.duo
     val face = model.player
     val lyrics = duo.notesLyrics && face?.hasLyrics == true

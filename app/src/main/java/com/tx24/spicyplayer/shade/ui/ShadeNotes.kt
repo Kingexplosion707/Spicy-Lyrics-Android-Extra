@@ -308,7 +308,7 @@ private fun NoteRow(
     val icon = (if (quiet) 24 else 40) * tune.noteIcon / 100
     var wide by remember(note.key, tune.openOut) { mutableStateOf(tune.openOut && !quiet) }
     // Covered until the first tap, where the user wants that.
-    var bare by remember(note.key, tune.private, model.open) { mutableStateOf(!tune.private || note.ongoing) }
+    var bare by remember(note.key, tune.private, tune.private && model.open) { mutableStateOf(!tune.private || note.ongoing) }
     var tools by remember(note.key) { mutableStateOf(false) }
     var replying by remember(note.key) { mutableStateOf<NoteAction?>(null) }
     val live = note.ongoing || note.progress != null

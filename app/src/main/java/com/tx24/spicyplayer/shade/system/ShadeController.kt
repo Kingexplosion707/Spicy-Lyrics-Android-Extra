@@ -125,8 +125,13 @@ internal class ShadeController(private val service: ShadeService, private val se
     private var motion: Job? = null
     private var ticker: Job? = null
     private var closing = false
-    /** A finger is on the strip, so the picture behind is being got ready. */
+    /** A finger is on the strip. */
     private var touching = false
+    /** Everything the panel shows has been read, or is being, for this opening; and when that began ([getReady]). */
+    private var ready = false
+    private var readyAt = 0L
+    /** When the panel last closed. */
+    private var goneAt = -PLAYER_REST_MS
 
     val isOpen: Boolean get() = window.shown && !closing
     val replaces: Boolean get() = settings.shadeReplace
@@ -236,7 +241,7 @@ internal class ShadeController(private val service: ShadeService, private val se
         window.prepare()
     }
 
-    /** A finger landed on the strip, [across] of the way: whatever it turns out to be, the picture behind is started now. */
+    /** A finger landed on the strip, [across] of the way: whatever it turns out to be, all that a pull shows is got ready now, out of sight. */
     fun fingerDown(across: Float) {
         touching = true
         if (model.duo) {
@@ -246,11 +251,31 @@ internal class ShadeController(private val service: ShadeService, private val se
             if (!window.shown) turnTo(page)
         }
         if (window.shown) return
+        getReady()
+        window.ready()
+        afterFrame(follow)
+    }
+
+    /** Has the picture behind the cards made and everything on them read; the main thread only sets it going. */
+    private fun getReady() {
+        ready = true
+        readyAt = SystemClock.uptimeMillis()
         if (wantsSong) { main.removeCallbacks(restPlayer); startPlayer() }
-        if (backdropKind() == ShadeBackdrop.Blur) backdrop.takeScreen()
+        when (backdropKind()) {
+            ShadeBackdrop.Blur -> backdrop.takeScreen()
+            ShadeBackdrop.Plain -> backdrop.clear()
+            else -> backdrop.useCover(live.track?.cover)
+        }
         readPhone()
         board.refresh()
+        ShadeNoteFeed.onChanged = { main.post(notesSoon) }
+        readNotes()
     }
+
+    /** The player takes the main thread a moment, so it waits its turn behind the first frame. */
+    private val follow = Runnable { if (touching && ready) { main.removeCallbacks(restPlayer); startPlayer() } }
+
+    private fun afterFrame(then: Runnable) { window.view?.postOnAnimation { main.post(then) } ?: main.post(then) }
 
     /** Which of the two panels comes: each has its own look and picture behind it. */
     private fun turnTo(page: ShadePage) {
@@ -262,8 +287,13 @@ internal class ShadeController(private val service: ShadeService, private val se
     fun fingerLeft() {
         touching = false
         if (window.shown) return
+        window.rest()
+        ready = false
+        ShadeNoteFeed.onChanged = null
         backdrop.clear()
-        if (liveOn) { main.removeCallbacks(restPlayer); main.postDelayed(restPlayer, PLAYER_REST_MS) }
+        // Only a tap on the bar, long after the panel was last open, is no reason to keep following the player.
+        val again = SystemClock.uptimeMillis() - goneAt < PLAYER_REST_MS
+        if (liveOn) { main.removeCallbacks(restPlayer); main.postDelayed(restPlayer, if (again) PLAYER_REST_MS else TAP_REST_MS) }
     }
 
     fun pullStart(across: Float) {
@@ -286,7 +316,6 @@ internal class ShadeController(private val service: ShadeService, private val se
     fun open(page: ShadePage = ShadePage.Notes) {
         if (isOpen) return
         if (model.duo && !window.shown) turnTo(page)
-        if (!window.shown && backdropKind() == ShadeBackdrop.Blur && !touching) backdrop.takeScreen()
         appear()
         settleOpen(0f)
     }
@@ -294,29 +323,23 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun appear() {
         closing = false
         if (window.shown) return
+        if (!ready) getReady()
         main.removeCallbacks(restPlayer)
-        if (wantsSong) startPlayer()
         model.open = true
         window.show()
         // The rest waits its turn behind the first frame, so the panel is under the finger at once.
-        window.view?.postOnAnimation { main.post(arrive) } ?: main.post(arrive)
-        when (backdropKind()) {
-            ShadeBackdrop.Song, ShadeBackdrop.Canvas -> backdrop.useCover(live.track?.cover)
-            ShadeBackdrop.Plain -> backdrop.clear()
-            else -> Unit
-        }
+        afterFrame(arrive)
         restyle()
     }
 
     private val arrive = Runnable { if (window.shown) arrived() }
 
-    /** Everything it shows, read and followed for as long as it's on screen. */
+    /** What it shows is followed for as long as it's on screen. */
     private fun arrived() {
         startPlayer()
-        readPhone()
-        readNotes()
+        // The finger may have rested on the strip a while.
+        if (SystemClock.uptimeMillis() - readyAt > FRESH_MS) readPhone()
         board.opened()
-        ShadeNoteFeed.onChanged = { main.post(notesSoon) }
         watchPhone(true)
         findCanvas()
         ticker = scope.launch {
@@ -377,6 +400,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         typing = false
         main.removeCallbacks(alone)
         closing = false
+        ready = false
+        goneAt = SystemClock.uptimeMillis()
         main.removeCallbacks(arrive)
         ticker?.cancel()
         ShadeNoteFeed.onChanged = null
@@ -514,7 +539,8 @@ internal class ShadeController(private val service: ShadeService, private val se
     private val restPlayer = Runnable { stopPlayer() }
 
     private fun startPlayer() {
-        if (liveOn) { songChanged(); return }
+        // Mostly read a moment ago, as the finger landed.
+        if (liveOn) { if (SystemClock.uptimeMillis() - songReadAt > FRESH_MS) songChanged(); return }
         liveOn = true
         live.onChange = ::songChanged
         live.start()
@@ -538,10 +564,12 @@ internal class ShadeController(private val service: ShadeService, private val se
         if (!window.shown) main.postDelayed(restPlayer, PLAYER_REST_MS)
     }
 
+    private var songReadAt = 0L
     private var songKey: String? = null
     private var coverOf: android.graphics.Bitmap? = null
 
     private fun songChanged() {
+        songReadAt = SystemClock.uptimeMillis()
         // One that's only paused can stay out of the way, but never goes from under a finger.
         val track = live.track?.takeIf { live.playing || settings.shadePaused || (window.shown && model.player != null) }
         if (track == null) {
@@ -567,7 +595,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             coverAccent = track?.cover?.let(ShadeColors::ofCover)
             model.songColour = coverAccent
             restyle()
-            if (window.shown && backdropKind().let { it == ShadeBackdrop.Song || it == ShadeBackdrop.Canvas }) backdrop.useCover(track?.cover)
+            if ((window.shown || ready) && backdropKind().let { it == ShadeBackdrop.Song || it == ShadeBackdrop.Canvas }) backdrop.useCover(track?.cover)
         }
         if (track?.key != songKey) {
             songKey = track?.key
@@ -803,7 +831,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     /** Cleared for good a moment ago: kept out of the list while Android catches up. */
     private val cleared = HashMap<String, Long>()
     private var notesJob: Job? = null
-    private val notesSoon = Runnable { if (window.shown) readNotes() }
+    private val notesSoon = Runnable { if (window.shown || ready) readNotes() }
     var art: Map<String, ShadeNoteFeed.Art> = emptyMap()
         private set
 
@@ -1023,7 +1051,10 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private companion object {
         const val TICK_MS = 1_500L
+        /** What was read this lately needs no reading again. */
+        const val FRESH_MS = 600L
         const val PLAYER_REST_MS = 120_000L
+        const val TAP_REST_MS = 10_000L
         const val UNDO_MS = 4_000L
         const val SAY_MS = 3_200L
         const val CLOSE_AFTER_TILE_MS = 700L

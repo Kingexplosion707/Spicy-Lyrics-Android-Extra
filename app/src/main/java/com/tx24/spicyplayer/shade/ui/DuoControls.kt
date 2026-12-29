@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -103,7 +104,9 @@ internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeS
     val flick = with(density) { 380.dp.toPx() }
     val pager = rememberDuoPager(pull, with(density) { 6.dp.toPx() }) { pages.size }
     val turn = { page: DuoPage -> if (page in pages) { actions.haptic(ShadeHaptic.Tick); pager.turnTo(pages.indexOf(page)) } }
-    LaunchedEffect(model.open, model.editing, pages.size) { pager.reset() }
+    LaunchedEffect(model.editing, pages.size) { pager.reset() }
+    // As it closes, out of sight; opening then finds it there.
+    LaunchedEffect(pager) { snapshotFlow { model.open }.collect { pager.reset() } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
         val columns = if (wide) 8 else 4
