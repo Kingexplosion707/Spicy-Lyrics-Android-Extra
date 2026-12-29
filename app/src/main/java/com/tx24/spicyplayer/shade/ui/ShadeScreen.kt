@@ -154,7 +154,7 @@ private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, p
         val tune = model.tune
         val beside = tune.wide && maxWidth > maxHeight && maxWidth >= 620.dp && !model.editing
         val split = model.layout == ShadeLayout.Split && !model.editing && !beside
-        val padding = PaddingValues(start = tune.side.dp, end = tune.side.dp, top = insets.top + 6.dp + (if (beside) 0 else tune.drop).dp, bottom = insets.bottom + 26.dp)
+        val padding = PaddingValues(start = tune.side.dp, end = tune.side.dp, top = insets.top + 6.dp + (if (maxWidth > maxHeight) 0 else tune.drop).dp, bottom = insets.bottom + 26.dp)
         Row(
             Modifier.widthIn(max = if (beside) 1000.dp else 520.dp).fillMaxSize().nestedScroll(nested).imePadding()
                 .then(if (split) Modifier.pageSwipes(model, actions) else Modifier),
