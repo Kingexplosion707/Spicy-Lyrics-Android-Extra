@@ -12,7 +12,7 @@ reset_frames() { adb shell dumpsys gfxinfo $P reset > /dev/null; }
 setup; adb shell input keyevent 3; sleep 1
 demo --es do song; demo --es do on; sleep 5
 adb shell settings get secure navigation_mode; adb shell dumpsys window windows | grep -E "Window #|touchable region|mTouchableInsets" | cut -c1-140 | head -40
-try() { note "$1"; adb logcat -c; pull 540 260 4; note "before $(ours)"; adb shell dumpsys input | grep -E "name='|touchableRegion" | cut -c1-200 | head -24; sw 540 2415 540 1200 ${2:-300}; sleep 3; note "$1: $(ours)"; adb logcat -d | grep -E "HomeWay|FATAL|ilfer|closeSystem|CLOSE_SYS|TouchInteraction|InputDispatcher" | cut -c1-240 | tail -25; pic "$3"; closeit; sleep 1; }
+try() { note "$1"; adb logcat -c; pull 540 260 4; note "before $(ours)"; sw 540 2392 540 1200 ${2:-300}; sleep 3; note "$1: $(ours)"; adb logcat -d | grep -E "HomeWay|FATAL|ilfer|closeSystem|CLOSE_SYS|TouchInteraction|InputDispatcher" | cut -c1-240 | tail -25; pic "$3"; closeit; sleep 1; }
 try "one, over home, 300 ms" 300 w1
 try "one, over home, slow" 1200 w2
 adb shell am start -a android.settings.SETTINGS; sleep 5
