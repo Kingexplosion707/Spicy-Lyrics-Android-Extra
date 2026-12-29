@@ -63,6 +63,8 @@ internal class ShadeWindow(
         ).apply {
             gravity = Gravity.TOP
             title = "Spicy Lyrics control centre"
+            // What's under it may have asked for a slower screen, as the lyrics screen does: that isn't for this.
+            preferredDisplayModeId = fastest()
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) setFitInsetsTypes(0)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -98,6 +100,7 @@ internal class ShadeWindow(
         val frame = root ?: return
         if (shown || waiting) return
         waiting = true
+        quicken()
         frame.removeCallbacks(sleep)
         owner?.setActive(true)
         frame.visibility = View.VISIBLE
@@ -121,6 +124,7 @@ internal class ShadeWindow(
      */
     fun show() {
         if (!prepare() || shown) return
+        if (!waiting) quicken()
         shown = true
         waiting = false
         root?.removeCallbacks(giveUp)
@@ -160,6 +164,24 @@ internal class ShadeWindow(
         p.height = want
         runCatching { windows.updateViewLayout(frame, p) }
         onKeyboard(height)
+    }
+
+    /** Again before each opening: the screen may have been set to another size since, which this must leave alone. */
+    private fun quicken() {
+        val p = params ?: return
+        val mode = fastest()
+        if (p.preferredDisplayModeId == mode) return
+        p.preferredDisplayModeId = mode
+        runCatching { windows.updateViewLayout(root ?: return, p) }
+    }
+
+    /** The screen's quickest mode at the size it's set to, for as long as this window shows; the phone's own limit still holds. */
+    @Suppress("DEPRECATION")
+    private fun fastest(): Int {
+        val display = windows.defaultDisplay
+        val now = display.mode
+        return display.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
+            .maxByOrNull { it.refreshRate }?.modeId ?: 0
     }
 
     @Suppress("DEPRECATION")

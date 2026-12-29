@@ -18,7 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.tx24.spicyplayer.shade.ShadeCover
 import com.tx24.spicyplayer.ui.ComposeWindowOwner
+import com.tx24.spicyplayer.ui.FramePace
+import com.tx24.spicyplayer.ui.pacedComposition
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -74,6 +77,7 @@ internal class LyricsOverlayWindow(
         val frame = DragFrame(windowContext).apply {
             addView(ComposeView(windowContext).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                setParentCompositionContext(pacedComposition(FramePace { ShadeCover.step(0L) }, windowOwner.lifecycle))
                 setContent(content)
             })
         }

@@ -61,17 +61,6 @@ enum class EdgeColor(val label: String, val hue: Float? = null) {
     Own("Your own"),
 }
 
-/** The most frames a second the light over every app draws. */
-enum class EdgeFrames(val label: String, internal val stepNs: Long) {
-    Saver("30", 31_000_000L),
-    Usual("60", 15_000_000L),
-    Screen("As the screen", 0L);
-
-    companion object {
-        const val PREF = "edgeFrames"
-    }
-}
-
 /** Whose sound the visualizer follows. The laptop's comes through Orbit Hub there ([LaptopSound]); while it's off or quiet, this phone's own is followed. */
 enum class EdgeSource(val label: String) {
     Phone("This phone"),

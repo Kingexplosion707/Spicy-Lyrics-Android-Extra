@@ -151,6 +151,7 @@ com/tx24/spicyplayer/ui/settings/CustomSources.kt
 com/tx24/spicyplayer/ui/settings/DebugReport.kt
 com/tx24/spicyplayer/ui/settings/DelayCalibration.kt
 com/tx24/spicyplayer/ui/settings/FontGallery.kt
+com/tx24/spicyplayer/ui/settings/FrameLimit.kt
 com/tx24/spicyplayer/ui/settings/KeepACopy.kt
 com/tx24/spicyplayer/ui/settings/ListeningStatsSettings.kt
 com/tx24/spicyplayer/ui/settings/LookSettings.kt

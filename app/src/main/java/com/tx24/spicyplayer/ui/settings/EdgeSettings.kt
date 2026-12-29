@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tx24.spicyplayer.edge.EdgeColor
 import com.tx24.spicyplayer.edge.EdgeEverywhere
-import com.tx24.spicyplayer.edge.EdgeFrames
 import com.tx24.spicyplayer.edge.EdgeSides
 import com.tx24.spicyplayer.edge.EdgeStyle
 import com.tx24.spicyplayer.edge.EdgeVisualizer
@@ -89,9 +88,9 @@ internal fun EdgeContent(settings: AppSettings) {
         ) {
             SpicySelect(
                 value = settings.edgeFrames.name,
-                options = EdgeFrames.entries.map { it.name },
-                labels = EdgeFrames.entries.map { it.label },
-                onChange = { settings.edgeFrames = EdgeFrames.valueOf(it) },
+                options = FrameLimit.entries.map { it.name },
+                labels = FrameLimit.entries.map { it.label },
+                onChange = { settings.edgeFrames = FrameLimit.valueOf(it) },
             )
         }
     }

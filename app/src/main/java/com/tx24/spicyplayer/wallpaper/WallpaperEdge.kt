@@ -11,6 +11,7 @@ import com.tx24.spicyplayer.edge.EdgeEverywhere
 import com.tx24.spicyplayer.edge.EdgeVisualizer
 import com.tx24.spicyplayer.edge.rememberWordTimes
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.settings.FrameLimit
 
 /**
  * The screen edge visualizer over the wallpaper, when it's on (Settings → Device → Screen edge
@@ -34,6 +35,10 @@ internal fun WallpaperEdge(ui: WallpaperUi, prefs: SharedPreferences, positionMs
         cover = ui.cover,
         wordTimes = rememberWordTimes(ui.lyrics),
         positionMs = positionMs,
+        maxFrameRate = if (settings.wallpaperFrames == FrameLimit.Screen) FASTEST_SCREEN else 60f,
         stoppedAtMs = { ui.stoppedAtMs },
     )
 }
+
+/** No screen shows more frames a second than this. */
+private const val FASTEST_SCREEN = 240f

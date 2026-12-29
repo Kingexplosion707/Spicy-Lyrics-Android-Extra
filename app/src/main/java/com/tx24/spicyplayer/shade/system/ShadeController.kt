@@ -57,6 +57,7 @@ import com.tx24.spicyplayer.shade.PlayerSize
 import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.ShadeBackdrop
 import com.tx24.spicyplayer.shade.ShadeLayout
+import com.tx24.spicyplayer.shade.ShadeCover
 import com.tx24.spicyplayer.shade.ShadePart
 import com.tx24.spicyplayer.shade.ShadeParts
 import com.tx24.spicyplayer.shade.ShadeStyle
@@ -113,8 +114,14 @@ internal class ShadeController(private val service: ShadeService, private val se
     private val slots = ShadeStage(this, settings)
     private val window = ShadeWindow(service, onBack = ::back, onLeave = ::close) { slots.Panel(this) }
 
-    override var progress by mutableFloatStateOf(0f)
-        private set
+    private val pulled = mutableFloatStateOf(0f)
+    override var progress: Float
+        get() = pulled.floatValue
+        private set(value) {
+            pulled.floatValue = value
+            // Only a panel that's really there is over anything: what's behind it rests for as long as it says so.
+            ShadeCover.at(if (window.shown) value else 0f)
+        }
     override var from by mutableFloatStateOf(0.5f)
         private set
     var insets by androidx.compose.runtime.mutableStateOf(ShadeInsets())
@@ -337,7 +344,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         appear()
     }
 
-    fun pullTo(value: Float) { progress = value }
+    /** The finger may still be pulling at a panel that closed under it, as the screen went off. */
+    fun pullTo(value: Float) { if (window.shown) progress = value }
 
     fun pullEnd(opens: Boolean, speed: Float) {
         touching = false

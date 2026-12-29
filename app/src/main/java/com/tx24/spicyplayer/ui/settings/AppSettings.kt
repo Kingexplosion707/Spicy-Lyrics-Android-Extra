@@ -405,7 +405,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var edgeDrift by int("edgeDrift", 100, EDGE_DRIFT)
     /** The colour of [com.tx24.spicyplayer.edge.EdgeColor.Own], as `#RRGGBB`. */
     var edgeOwnColor by string("edgeOwnColor", "#FF4FA3")
-    var edgeFrames by enum(com.tx24.spicyplayer.edge.EdgeFrames.PREF, com.tx24.spicyplayer.edge.EdgeFrames.Usual)
+    /** The most frames a second it draws over every app. */
+    var edgeFrames by enum("edgeFrames", FrameLimit.Usual)
     /** It moves to the sound playing where Android shares it; else to the lyrics' timing. */
     var edgeSound by boolean("edgeSound", true)
 
@@ -561,11 +562,14 @@ class AppSettings(private val prefs: SharedPreferences) {
     var wallpaperLyricsSize by int("wallpaperLyricsSize", 100, 60..160)
     /** How dark the veil over the wallpaper's picture is, in percent of the usual one. */
     var wallpaperDim by int("wallpaperDim", 100, 0..200)
+    /** The most frames a second the wallpaper draws, whatever moves on it. */
+    var wallpaperFrames by enum(com.tx24.spicyplayer.wallpaper.PowerSaving.PREF_FRAMES, FrameLimit.Usual)
     /** When the wallpaper saves power, and what it cuts then. */
     internal var wallpaperPowerSaving by enum("wallpaperPowerSaving", com.tx24.spicyplayer.wallpaper.PowerSaving.BatterySaver)
     var wallpaperSaveNoCanvas by boolean("wallpaperSaveNoCanvas", true)
     var wallpaperSaveNoAnimatedCover by boolean("wallpaperSaveNoAnimatedCover", true)
     var wallpaperSaveNoEdge by boolean("wallpaperSaveNoEdge", true)
+    var wallpaperSaveFrames by boolean(com.tx24.spicyplayer.wallpaper.PowerSaving.PREF_FEWER_FRAMES, true)
     var wallpaperSaveSimpler by boolean("wallpaperSaveSimpler", true)
     var wallpaperSaveLineByLine by boolean("wallpaperSaveLineByLine", false)
     var wallpaperSaveStopAll by boolean("wallpaperSaveStopAll", false)

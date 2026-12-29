@@ -33,8 +33,9 @@ internal class EdgeSound(context: Context) {
     @Volatile var eager = true
     private var visualizer: Visualizer? = null
     private var bytes = ByteArray(0)
-    private var triedAtMs = 0L
-    private var opened = false
+    private var openedAtMs = 0L
+    /** Android wouldn't, or it stopped answering: not asked again before this. */
+    private var notBeforeMs = 0L
 
     /** The sound now, or null while there's none to hear. */
     fun latest(): Block? {
@@ -76,18 +77,21 @@ internal class EdgeSound(context: Context) {
                 }
                 if (loud) block = Block(samples, active.samplingRate / 1000, now)
             } else {
-                // It stopped answering: opened again in a while.
+                // It stopped answering: opened again, but not over and over.
                 release()
+                notBeforeMs = openedAtMs + RETRY_MS
             }
             worker.postDelayed(this, if (eager) READ_MS else IDLE_READ_MS)
         }
     }
 
     private fun open(now: Long): Visualizer? {
-        if (opened && now - triedAtMs < RETRY_MS) return null
-        opened = true
-        triedAtMs = now
-        return start().also { refused = it == null }
+        if (now < notBeforeMs) return null
+        openedAtMs = now
+        return start().also {
+            refused = it == null
+            if (it == null) notBeforeMs = now + RETRY_MS
+        }
     }
 
     private fun start(): Visualizer? {

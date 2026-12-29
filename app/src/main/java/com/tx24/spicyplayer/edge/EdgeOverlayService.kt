@@ -35,7 +35,9 @@ import com.tx24.spicyplayer.aod.AlwaysOnActivity
 import com.tx24.spicyplayer.haptics.BatterySaverReceiver
 import com.tx24.spicyplayer.playback.BackgroundSession
 import com.tx24.spicyplayer.power.SaverRule
+import com.tx24.spicyplayer.shade.ShadeCover
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.settings.FrameLimit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,7 +66,7 @@ class EdgeOverlayService : Service() {
     private lateinit var windows: EdgeWindows
     private lateinit var sound: EdgeSound
     private var look = EdgeLook()
-    private var frames = EdgeFrames.Usual
+    private var frames = FrameLimit.Usual
     private lateinit var show: EdgeShow
     private val stage = EdgeStage()
     private var session: BackgroundSession? = null
@@ -146,6 +148,14 @@ class EdgeOverlayService : Service() {
 
     private val frame = Choreographer.FrameCallback(::onFrame)
 
+    /** The control centre lies over these windows: all the way down, nobody sees them, and the light waits where it is. */
+    private val onCover: () -> Unit = {
+        if (drawing && !ShadeCover.covers) {
+            Choreographer.getInstance().removeFrameCallback(frame)
+            Choreographer.getInstance().postFrameCallback(frame)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         prefs = getSharedPreferences("ui", MODE_PRIVATE)
@@ -175,6 +185,7 @@ class EdgeOverlayService : Service() {
         // The always-on display can close onto the home screen with nothing else said.
         scope.launch { snapshotFlow { AlwaysOnActivity.showing }.collect { update() } }
         scope.launch { LaptopSound.sounding.drop(1).collect { onSounding() } }
+        ShadeCover.listen(onCover)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -188,6 +199,7 @@ class EdgeOverlayService : Service() {
     }
 
     override fun onDestroy() {
+        ShadeCover.forget(onCover)
         main.removeCallbacksAndMessages(null)
         audio.unregisterAudioPlaybackCallback(playback)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(screenTurned)
@@ -320,8 +332,8 @@ class EdgeOverlayService : Service() {
     }
 
     private fun onFrame(now: Long) {
-        if (!drawing) return
-        if (lastFrame != 0L && now - lastFrame < frames.stepNs) {
+        if (!drawing || ShadeCover.covers) return
+        if (lastFrame != 0L && now - lastFrame < ShadeCover.step(frames.stepNs)) {
             Choreographer.getInstance().postFrameCallback(frame)
             return
         }

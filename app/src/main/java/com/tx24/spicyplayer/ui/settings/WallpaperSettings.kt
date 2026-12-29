@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Gradient
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Speed
 import com.tx24.spicyplayer.aod.AlwaysOnService
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.Straighten
@@ -120,6 +121,19 @@ internal fun WallpaperSection(settings: AppSettings, showPickerButton: Boolean =
         // The wallpaper's own settings, outside the app, have no pages to open.
         if (showPickerButton) EdgeCard(settings)
         IdlePictureRow()
+        SettingRow(
+            label = "Frames a second",
+            description = "The most the wallpaper draws. 30 is easier on the battery; more than 60 can make other apps stutter.",
+            icon = Icons.Rounded.Speed,
+            searchDescription = "Smoothness, frame rate, fps, 60 or 120 Hz screen. Lag, stutter, battery.",
+        ) {
+            SpicySelect(
+                value = settings.wallpaperFrames.name,
+                options = FrameLimit.entries.map { it.name },
+                labels = FrameLimit.entries.map { it.label },
+                onChange = { settings.wallpaperFrames = FrameLimit.valueOf(it) },
+            )
+        }
         PowerSavingRows(settings)
         SettingRow(
             label = "Canvas",
@@ -501,8 +515,8 @@ private fun PowerSavingRows(settings: AppSettings) {
         label = "Power saving",
         description = when (settings.wallpaperPowerSaving) {
             PowerSaving.Off -> "The wallpaper and haptics always run in full."
-            PowerSaving.BatterySaver -> "Cuts what you choose below while the phone's battery saver is on."
-            PowerSaving.Always -> "Always cuts what you choose below."
+            PowerSaving.BatterySaver -> "Cuts what's picked under More options while the phone's battery saver is on."
+            PowerSaving.Always -> "Always cuts what's picked under More options."
         },
         icon = Icons.Rounded.BatterySaver,
     ) {
@@ -514,61 +528,71 @@ private fun PowerSavingRows(settings: AppSettings) {
         )
     }
     val on = settings.wallpaperPowerSaving != PowerSaving.Off
-    ToggleRow(
-        label = "Stop the Canvas video",
-        checked = settings.wallpaperSaveNoCanvas,
-        onCheckedChange = { settings.wallpaperSaveNoCanvas = it },
-        description = "The blurred still cover shows behind instead.",
-        icon = Icons.Rounded.Movie,
-        enabled = on && !settings.wallpaperSaveStopAll,
-    )
-    ToggleRow(
-        label = "Stop the animated cover",
-        checked = settings.wallpaperSaveNoAnimatedCover,
-        onCheckedChange = { settings.wallpaperSaveNoAnimatedCover = it },
-        description = "The still album cover shows instead.",
-        icon = Icons.Rounded.Album,
-        enabled = on && !settings.wallpaperSaveStopAll,
-    )
-    ToggleRow(
-        label = "Stop the screen edge visualizer",
-        checked = settings.wallpaperSaveNoEdge,
-        onCheckedChange = { settings.wallpaperSaveNoEdge = it },
-        icon = Icons.Rounded.GraphicEq,
-        enabled = on && !settings.wallpaperSaveStopAll,
-    )
-    ToggleRow(
-        label = "Simpler lyrics animation",
-        checked = settings.wallpaperSaveSimpler,
-        onCheckedChange = { settings.wallpaperSaveSimpler = it },
-        description = "No glow, distance blur or word lift on the lyrics.",
-        icon = Icons.Rounded.AutoAwesomeMotion,
-        enabled = on && !settings.wallpaperSaveStopAll,
-    )
-    ToggleRow(
-        label = "Line by line",
-        checked = settings.wallpaperSaveLineByLine,
-        onCheckedChange = { settings.wallpaperSaveLineByLine = it },
-        description = "Each line lights up whole instead of word by word.",
-        icon = Icons.Rounded.ViewHeadline,
-        enabled = on && !settings.wallpaperSaveStopAll,
-    )
-    ToggleRow(
-        label = "Stop everything",
-        checked = settings.wallpaperSaveStopAll,
-        onCheckedChange = { settings.wallpaperSaveStopAll = it },
-        description = "Shows your picture for when nothing plays (or a still frame without one), with nothing moving.",
-        icon = Icons.Rounded.Wallpaper,
-        enabled = on,
-    )
-    ToggleRow(
-        label = "Stop the haptics",
-        checked = settings.wallpaperSaveNoHaptics,
-        onCheckedChange = { settings.wallpaperSaveNoHaptics = it },
-        description = "No vibrations to the music, in the app or in the background.",
-        icon = Icons.Rounded.Vibration,
-        enabled = on,
-    )
+    MoreOptions("Power saving cuts: videos, light, haptics") {
+        ToggleRow(
+            label = "Stop the Canvas video",
+            checked = settings.wallpaperSaveNoCanvas,
+            onCheckedChange = { settings.wallpaperSaveNoCanvas = it },
+            description = "The blurred still cover shows behind instead.",
+            icon = Icons.Rounded.Movie,
+            enabled = on && !settings.wallpaperSaveStopAll,
+        )
+        ToggleRow(
+            label = "Stop the animated cover",
+            checked = settings.wallpaperSaveNoAnimatedCover,
+            onCheckedChange = { settings.wallpaperSaveNoAnimatedCover = it },
+            description = "The still album cover shows instead.",
+            icon = Icons.Rounded.Album,
+            enabled = on && !settings.wallpaperSaveStopAll,
+        )
+        ToggleRow(
+            label = "Stop the screen edge visualizer",
+            checked = settings.wallpaperSaveNoEdge,
+            onCheckedChange = { settings.wallpaperSaveNoEdge = it },
+            icon = Icons.Rounded.GraphicEq,
+            enabled = on && !settings.wallpaperSaveStopAll,
+        )
+        ToggleRow(
+            label = "Fewer frames",
+            checked = settings.wallpaperSaveFrames,
+            onCheckedChange = { settings.wallpaperSaveFrames = it },
+            description = "30 a second at most: half the drawing, and a little less smooth.",
+            icon = Icons.Rounded.Speed,
+            enabled = on && !settings.wallpaperSaveStopAll,
+        )
+        ToggleRow(
+            label = "Simpler lyrics animation",
+            checked = settings.wallpaperSaveSimpler,
+            onCheckedChange = { settings.wallpaperSaveSimpler = it },
+            description = "No glow, distance blur or word lift on the lyrics.",
+            icon = Icons.Rounded.AutoAwesomeMotion,
+            enabled = on && !settings.wallpaperSaveStopAll,
+        )
+        ToggleRow(
+            label = "Line by line",
+            checked = settings.wallpaperSaveLineByLine,
+            onCheckedChange = { settings.wallpaperSaveLineByLine = it },
+            description = "Each line lights up whole instead of word by word.",
+            icon = Icons.Rounded.ViewHeadline,
+            enabled = on && !settings.wallpaperSaveStopAll,
+        )
+        ToggleRow(
+            label = "Stop everything",
+            checked = settings.wallpaperSaveStopAll,
+            onCheckedChange = { settings.wallpaperSaveStopAll = it },
+            description = "Shows your picture for when nothing plays (or a still frame without one), with nothing moving.",
+            icon = Icons.Rounded.Wallpaper,
+            enabled = on,
+        )
+        ToggleRow(
+            label = "Stop the haptics",
+            checked = settings.wallpaperSaveNoHaptics,
+            onCheckedChange = { settings.wallpaperSaveNoHaptics = it },
+            description = "No vibrations to the music, in the app or in the background.",
+            icon = Icons.Rounded.Vibration,
+            enabled = on,
+        )
+    }
 }
 
 /** The picture the wallpaper shows while nothing plays: pick one, or remove it. */

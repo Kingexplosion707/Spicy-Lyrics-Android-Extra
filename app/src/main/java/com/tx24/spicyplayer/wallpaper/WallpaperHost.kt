@@ -21,12 +21,19 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.tx24.spicyplayer.ui.FramePace
+import com.tx24.spicyplayer.ui.paced
+import com.tx24.spicyplayer.ui.pacedComposition
 
 /**
  * Draws Compose content into a live wallpaper's surface, hardware-accelerated and paced by the
  * display like any window: a private virtual display shows the wallpaper's surface, and a
  * [Presentation] on it holds the content. That lets the wallpaper use the app's own composables
  * (the lyrics renderer, the looping video views) instead of copies drawn by hand.
+ *
+ * Everything on it keeps to [pace]: the lyrics, the light round the edge and two videos each ask for
+ * frames of their own, which came to more of them than the lyrics screen draws, on the one thread that
+ * draws all of the app's windows, and Android copies each onto the screen once more.
  *
  * [setActive] moves the content's lifecycle between started (the loops play) and created (they
  * hold their frame). Main thread only.
@@ -37,6 +44,7 @@ internal class WallpaperHost(
     width: Int,
     height: Int,
     private val densityDpi: Int,
+    pace: FramePace,
     content: @Composable () -> Unit,
 ) : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
     private val lifecycleRegistry = LifecycleRegistry(this)
@@ -62,6 +70,7 @@ internal class WallpaperHost(
                 window?.setBackgroundDrawable(ColorDrawable(Color.BLACK))
                 val view = ComposeView(this.context).apply {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                    setParentCompositionContext(pacedComposition(pace, lifecycle))
                     setContent(content)
                 }
                 setContentView(view)
@@ -69,6 +78,7 @@ internal class WallpaperHost(
                     decor.setViewTreeLifecycleOwner(this@WallpaperHost)
                     decor.setViewTreeSavedStateRegistryOwner(this@WallpaperHost)
                     decor.setViewTreeViewModelStoreOwner(this@WallpaperHost)
+                    decor.paced(pace)
                 }
                 show()
             }

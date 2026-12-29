@@ -14,6 +14,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.RememberObserver
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,7 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.tx24.spicyplayer.network.data.TrafficCounter
 import com.tx24.spicyplayer.network.data.counted
 import com.tx24.spicyplayer.network.motion.MotionCoverFinder
+import com.tx24.spicyplayer.shade.underShade
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
@@ -175,7 +177,19 @@ fun MotionCoverVideo(
     held: Boolean = false,
 ) = key(url) {
     val latestOnFirstFrame by rememberUpdatedState(onFirstFrame)
-    val stream = rememberMotionCoverStream(url, onFailed, held)
+    val covered = held || underShade()
+    val stream = rememberMotionCoverStream(url, onFailed, covered)
+    val picture = remember(stream) { VideoPicture(stream) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(picture, lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) picture.started = true
+            if (event == Lifecycle.Event.ON_STOP) picture.started = false
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    SideEffect { picture.covered = covered }
     var firstFrame by remember { mutableStateOf(false) }
     val alpha by animateFloatAsState(
         targetValue = if (firstFrame && visible) 1f else 0f,
@@ -196,6 +210,7 @@ fun MotionCoverVideo(
                             firstFrame = true
                             latestOnFirstFrame()
                         }
+                        picture.texture = surface
                     }
 
                     override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {
@@ -204,6 +219,7 @@ fun MotionCoverVideo(
 
                     // The stream releases it, after it has stopped drawing into it.
                     override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                        picture.texture = null
                         stream.removeView(surface)
                         return false
                     }
@@ -269,12 +285,34 @@ internal fun rememberMotionCoverStream(url: String, onFailed: () -> Unit, held: 
             if (started) stream.onScreen(false)
         }
     }
-    DisposableEffect(stream, held) {
-        if (!held) return@DisposableEffect onDispose {}
+    val covered = held || underShade()
+    DisposableEffect(stream, covered) {
+        if (!covered) return@DisposableEffect onDispose {}
         stream.cover(true)
         onDispose { stream.cover(false) }
     }
     return stream
+}
+
+/**
+ * One view of a [stream], which goes on for as long as any view of it can be seen: this one keeps its
+ * picture while its own screen isn't [started] (the wallpaper with an app over it) or it's [covered].
+ */
+private class VideoPicture(private val stream: MotionCoverStream) {
+    var texture: SurfaceTexture? = null
+        set(value) { field = value; held = false; tell() }
+    var started = false
+        set(value) { field = value; tell() }
+    var covered = false
+        set(value) { field = value; tell() }
+    private var held = false
+
+    private fun tell() {
+        val now = !started || covered
+        if (now == held) return
+        stream.holdView(texture ?: return, now)
+        held = now
+    }
 }
 
 /** Gives the stream back when it leaves the composition, or never made it in. */

@@ -23,6 +23,7 @@ import com.tx24.spicyplayer.R
 import com.tx24.spicyplayer.haptics.BatterySaverReceiver
 import com.tx24.spicyplayer.power.SaverRule
 import com.tx24.spicyplayer.playback.LiveLyrics
+import com.tx24.spicyplayer.shade.ShadeCover
 import com.tx24.spicyplayer.wallpaper.WallpaperPresence
 
 /**
@@ -101,7 +102,8 @@ class LyricsOverlayService : Service() {
         createChannel()
         live = LiveLyrics(this).apply { onChange = { update() } }
         window = LyricsOverlayWindow(this) {
-            OverlayContent(live, prefs, visible = { window.isShown }, barSegments = { window.barSegments })
+            // They rest while the control centre is over them, as while they're hidden.
+            OverlayContent(live, prefs, visible = { window.isShown && !ShadeCover.covers }, barSegments = { window.barSegments })
         }
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         (application as Application).registerActivityLifecycleCallbacks(activityCallbacks)
