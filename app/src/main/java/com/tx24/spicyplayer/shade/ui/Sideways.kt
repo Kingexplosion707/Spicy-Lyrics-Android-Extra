@@ -3,8 +3,11 @@ package com.tx24.spicyplayer.shade.ui
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
@@ -18,33 +21,40 @@ import kotlin.math.abs
  * heard of and the lift, and calls a finger it hasn't heard from for 40 ms a still one. On a phone that is
  * busy for a moment that can be most of a quick swipe, so here the lift counts as a move too.
  */
-internal fun Modifier.sideways(onStart: () -> Unit, onMove: (Float) -> Unit, onEnd: (Float) -> Unit): Modifier = pointerInput(Unit) {
+internal fun Modifier.sideways(onStart: () -> Unit, onMove: (Float) -> Unit, onEnd: (Float) -> Unit): Modifier = along(true, onStart, onMove, onEnd)
+
+/** The same for a finger going up or down; down is positive. */
+internal fun Modifier.upright(onStart: () -> Unit, onMove: (Float) -> Unit, onEnd: (Float) -> Unit): Modifier = along(false, onStart, onMove, onEnd)
+
+private fun Modifier.along(across: Boolean, onStart: () -> Unit, onMove: (Float) -> Unit, onEnd: (Float) -> Unit): Modifier = pointerInput(Unit) {
     val tracker = VelocityTracker()
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         tracker.resetTracking()
         tracker.addPointerInputChange(down)
         var over = 0f
-        val first = awaitHorizontalTouchSlopOrCancellation(down.id) { change, past ->
+        val slop = { change: PointerInputChange, past: Float ->
             tracker.addPointerInputChange(change)
             change.consume()
             over = past
-        } ?: return@awaitEachGesture
+        }
+        val first = (if (across) awaitHorizontalTouchSlopOrCancellation(down.id, slop) else awaitVerticalTouchSlopOrCancellation(down.id, slop)) ?: return@awaitEachGesture
         onStart()
         onMove(over)
         var heard = first.uptimeMillis
-        val lifted = horizontalDrag(first.id) { change ->
+        val step = { change: PointerInputChange ->
             tracker.addPointerInputChange(change)
             heard = change.uptimeMillis
-            onMove(change.positionChange().x)
+            onMove(change.positionChange().let { if (across) it.x else it.y })
             change.consume()
         }
+        val lifted = if (across) horizontalDrag(first.id, step) else verticalDrag(first.id, step)
         val lift = currentEvent.changes.firstOrNull { it.id == first.id }
         if (!lifted || lift == null) return@awaitEachGesture onEnd(0f)
         tracker.addPointerInputChange(lift)
-        val last = lift.positionChangeIgnoreConsumed().x
+        val last = lift.positionChangeIgnoreConsumed().let { if (across) it.x else it.y }
         if (last != 0f) onMove(last)
-        val told = tracker.calculateVelocity().x
+        val told = tracker.calculateVelocity().let { if (across) it.x else it.y }
         val seen = last * 1000f / (lift.uptimeMillis - heard).coerceAtLeast(8)
         onEnd(if (abs(seen) > abs(told)) seen else told)
     }

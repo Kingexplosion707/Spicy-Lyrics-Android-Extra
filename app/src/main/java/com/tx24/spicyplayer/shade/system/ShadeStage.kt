@@ -26,6 +26,7 @@ import com.tx24.spicyplayer.shade.ui.androidGlass
 import com.tx24.spicyplayer.shade.ui.GlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassPainter
+import com.tx24.spicyplayer.shade.ui.LocalShowing
 import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ui.ShadeScreen
 import com.tx24.spicyplayer.shade.ui.ShadeSlots
@@ -101,7 +102,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
             if (still != null) Image(still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Box(Modifier.fillMaxSize().background(Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(12)))
             if (track == null) return@Box
-            val url = rememberMotionCoverUrl(settings.animatedCover && settings.shadeCoverMoves && open && controller.movingPictures, MotionCoverQuery(track.artist, track.album, track.title))
+            val url = rememberMotionCoverUrl(settings.animatedCover && settings.shadeCoverMoves && open && controller.movingPictures && LocalShowing.current, MotionCoverQuery(track.artist, track.album, track.title))
             var failed by remember(track.key) { mutableStateOf<String?>(null) }
             if (url != null && url != failed) MotionCoverVideo(url = url, visible = open, onFailed = { failed = url }, modifier = Modifier.fillMaxSize(), held = !open)
         }
@@ -111,6 +112,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
     private fun Lyrics(modifier: Modifier, scale: Float, room: Boolean) {
         val live = controller.live
         val lyrics = live.lyrics ?: return
+        if (!LocalShowing.current) return
         val look = controller.model.look ?: return
         val model = controller.model
         val dark = if (model.duo) model.musicBehind else model.canvasShowing && model.playerCanvas || model.tune.playerBack == PlayerBack.Song && model.songColour != null
@@ -129,6 +131,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
     @Composable
     private fun Backdrop(modifier: Modifier) {
         val look = controller.model.look ?: return
+        if (!LocalShowing.current) return
         val soft = controller.backdrop.far
         val duo = controller.model.duo
         val sheet = duo && controller.model.page == ShadePage.Notes

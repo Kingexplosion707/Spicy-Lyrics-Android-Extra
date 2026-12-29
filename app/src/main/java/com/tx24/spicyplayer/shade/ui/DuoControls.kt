@@ -1,11 +1,8 @@
-@file:OptIn(ExperimentalFoundationApi::class)
-
 package com.tx24.spicyplayer.shade.ui
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -26,8 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.pager.VerticalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,7 +54,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,12 +64,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -93,7 +83,6 @@ import com.tx24.spicyplayer.shade.tiles.TileFace
 import com.tx24.spicyplayer.shade.tiles.TileId
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.tiles.TileSize
-import kotlinx.coroutines.launch
 
 /** The controls panel's pages, turned by swiping up and down. */
 private enum class DuoPage(val label: String, val icon: ImageVector) {
@@ -105,24 +94,25 @@ internal val DUO_CORNER = 38.dp
 
 /**
  * The controls of the two-panel layout: a grid of round tiles and larger pieces, with the music and
- * the connections on pages of their own under it. [closing] closes it from past the last page.
+ * the connections on pages of their own under it. Pushed past the last page, it closes.
  */
 @Composable
-internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets, closing: NestedScrollConnection) {
+internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
     val pages = if (model.tune.duo.pages) DuoPage.entries else listOf(DuoPage.Controls)
-    val pager = rememberPagerState { pages.size }
-    val scope = rememberCoroutineScope()
-    val turn = { page: DuoPage -> if (page in pages) { actions.haptic(ShadeHaptic.Tick); scope.launch { pager.animateScrollToPage(pages.indexOf(page)) } } }
-    LaunchedEffect(model.open, model.editing) { if (model.open && pager.currentPage != 0) pager.scrollToPage(0) }
-    BoxWithConstraints(Modifier.fillMaxSize().nestedScroll(closing)) {
+    val density = LocalDensity.current
+    val flick = with(density) { 380.dp.toPx() }
+    val pager = rememberDuoPager(pull, with(density) { 6.dp.toPx() }) { pages.size }
+    val turn = { page: DuoPage -> if (page in pages) { actions.haptic(ShadeHaptic.Tick); pager.turnTo(pages.indexOf(page)) } }
+    LaunchedEffect(model.open, model.editing, pages.size) { pager.reset() }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
         val columns = if (wide) 8 else 4
         val room = Modifier.widthIn(max = if (wide) 780.dp else 440.dp).fillMaxWidth().padding(horizontal = 30.dp)
         val gap = 14.dp
-        VerticalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !model.editing && pages.size > 1) { at ->
+        DuoPages(pager, pages.size, turns = !model.editing, flick) { at ->
             Box(Modifier.fillMaxSize().padding(top = insets.top + 58.dp, bottom = insets.bottom + 40.dp), contentAlignment = Alignment.TopCenter) {
-                when (pages[at.coerceAtMost(pages.lastIndex)]) {
-                    DuoPage.Controls -> Column(room.verticalScroll(rememberScrollState()).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                when (pages[at]) {
+                    DuoPage.Controls -> Column(room.scrolls().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                         TileGrid(model, actions, places = model.duoTiles, onSave = actions::saveDuo, columns = columns, rows = 0, square = true, gap = gap) { place, m, on ->
                             DuoItem(place, model, actions, slots, m, on, toMusic = { turn(DuoPage.Music) })
                         }
@@ -130,7 +120,7 @@ internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeS
                     }
                     DuoPage.Music -> MusicPage(model, actions, slots, room.fillMaxHeight(), wide)
                     DuoPage.Connections -> Box(room.fillMaxHeight(), contentAlignment = Alignment.Center) {
-                        Box(Modifier.fillMaxWidth().shadeSurface(LocalShadeLook.current, Surface.Card, DUO_CORNER, LocalShadeLook.current.card).verticalScroll(rememberScrollState()).padding(20.dp)) {
+                        Box(Modifier.fillMaxWidth().shadeSurface(LocalShadeLook.current, Surface.Card, DUO_CORNER, LocalShadeLook.current.card).scrolls().padding(20.dp)) {
                             Connections(model, actions, columns = if (wide) 3 else 2)
                         }
                     }
@@ -140,7 +130,7 @@ internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeS
         Top(model, actions, Modifier.align(Alignment.TopCenter).widthIn(max = if (wide) 780.dp else 440.dp).fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = insets.top + 8.dp))
         if (pages.size > 1 && !model.editing) Column(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             pages.forEachIndexed { i, page ->
-                val here = pager.currentPage == i
+                val here = pager.page == i
                 Box(Modifier.pressable(page.label, shrink = 0.8f) { turn(page) }.size(22.dp, 30.dp), contentAlignment = Alignment.Center) {
                     val look = LocalShadeLook.current
                     if (here) Icon(page.icon, null, tint = look.ink, modifier = Modifier.size(14.dp))
@@ -151,6 +141,13 @@ internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeS
         // Pushing up from the bottom edge closes it from any page.
         Handle(actions, pull, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(insets.bottom + 40.dp))
     }
+}
+
+/** Scrolls when it's taller than there's room for, and leaves the finger alone when it isn't. */
+@Composable
+private fun Modifier.scrolls(): Modifier {
+    val state = rememberScrollState()
+    return verticalScroll(state, enabled = state.maxValue in 1 until Int.MAX_VALUE)
 }
 
 /** The clock and the battery between the edit and power buttons. */
@@ -175,17 +172,11 @@ internal fun Handle(actions: ShadeActions, pull: ShadePull, modifier: Modifier) 
     val now by rememberUpdatedState(pull)
     val look = LocalShadeLook.current
     Box(
-        modifier.semantics { contentDescription = "Close" }.pointerInput(Unit) {
-            val tracker = VelocityTracker()
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                tracker.resetTracking()
-                tracker.addPointerInputChange(down)
-                val first = awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if (over < 0) { change.consume(); now.drag(-over) } } ?: return@awaitEachGesture
-                val lifted = verticalDrag(first.id) { tracker.addPointerInputChange(it); now.drag(-it.positionChange().y); it.consume() }
-                now.release(if (lifted) tracker.calculateVelocity().y else 0f)
-            }
-        },
+        modifier.semantics { contentDescription = "Close" }.upright(
+            onStart = {},
+            onMove = { by -> if (by < 0f || now.progress < 1f) now.drag(-by) },
+            onEnd = { velocity -> now.release(velocity) },
+        ),
         contentAlignment = Alignment.BottomCenter,
     ) { Box(Modifier.padding(bottom = 9.dp).size(132.dp, 5.dp).background(look.ink.copy(alpha = 0.55f), CircleShape)) }
 }

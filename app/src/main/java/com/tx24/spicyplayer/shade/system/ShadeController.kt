@@ -239,8 +239,13 @@ internal class ShadeController(private val service: ShadeService, private val se
     /** A finger landed on the strip, [across] of the way: whatever it turns out to be, the picture behind is started now. */
     fun fingerDown(across: Float) {
         touching = true
+        if (model.duo) {
+            val page = if ((across < settings.shadeDuoSplit / 100f) != settings.shadeSwapped) ShadePage.Notes else ShadePage.Controls
+            // The other one is still on its way out: this one doesn't wait for it.
+            if (page != model.page && closing) closeNow()
+            if (!window.shown) turnTo(page)
+        }
         if (window.shown) return
-        if (model.duo) turnTo(if ((across < settings.shadeDuoSplit / 100f) != settings.shadeSwapped) ShadePage.Notes else ShadePage.Controls)
         if (wantsSong) { main.removeCallbacks(restPlayer); startPlayer() }
         if (backdropKind() == ShadeBackdrop.Blur) backdrop.takeScreen()
         readPhone()
