@@ -38,8 +38,11 @@ import java.nio.FloatBuffer
  * decoder to shut down) never stalls a frame; every call to it goes through [onPlayer].
  */
 @OptIn(UnstableApi::class)
-internal class MotionCoverStream(val url: String, private val player: ExoPlayer) {
+internal class MotionCoverStream(val url: String, create: () -> ExoPlayer) {
     private val main = Handler(Looper.getMainLooper())
+
+    /** Built by its first use, on its own thread too: putting one together would hold up a frame. */
+    private val player by lazy(LazyThreadSafetyMode.NONE, create)
 
     /** Runs [block] with the player on its own thread, unless it has been released by then. */
     private fun onPlayer(block: ExoPlayer.() -> Unit) {

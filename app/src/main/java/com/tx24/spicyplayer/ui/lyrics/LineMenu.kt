@@ -81,6 +81,8 @@ internal fun LineMenuModal(
     translation: (HeldLine) -> String?,
     loop: LyricsLoop?,
     canSeek: Boolean,
+    /** Whether the music goes back too, which it doesn't when it's only heard in the room. */
+    canRepeat: Boolean,
     actions: LineActions,
     backdrop: HazeState?,
     onDismiss: () -> Unit,
@@ -104,7 +106,7 @@ internal fun LineMenuModal(
                 MenuRow("Play from here", Icons.Rounded.PlayArrow, choose { actions.onPlayFrom(held) })
                 if (loop != null && loop.holds(sung)) {
                     MenuRow("Stop repeating", Icons.Rounded.Stop, choose(actions.onStopRepeating))
-                } else {
+                } else if (canRepeat) {
                     if (loop != null) MenuRow("Repeat up to this line", Icons.Rounded.Repeat, choose { actions.onRepeat(held, true) })
                     MenuRow(if (loop != null) "Repeat only this line" else "Repeat this line", Icons.Rounded.RepeatOne, choose { actions.onRepeat(held, false) })
                 }

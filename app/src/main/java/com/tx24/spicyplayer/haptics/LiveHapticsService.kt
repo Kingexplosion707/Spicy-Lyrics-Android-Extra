@@ -26,6 +26,13 @@ import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.R
 import com.tx24.spicyplayer.playback.BackgroundSession
 import com.tx24.spicyplayer.power.SaverRule
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * Haptics from live sound, for what has no song analysis (Settings → Device → Haptics), each its
@@ -49,6 +56,9 @@ class LiveHapticsService : Service() {
     private val thread = HandlerThread("live-haptics").apply { start() }
     private val worker = Handler(thread.looper)
     private var source: Source? = null
+    /** The running source's, and how firm its hits are: both follow the settings while it runs ([tune]). */
+    private var detector: LiveBeatDetector? = null
+    @Volatile private var strength = 1f
     /** Started in the foreground: the sources wait for it (the microphone needs it). */
     private var foreground = false
     /** What it's hearing, for its notification: hits felt, and whether its source works. */
@@ -73,12 +83,7 @@ class LiveHapticsService : Service() {
     @Volatile private var level = 0f
     /** Android's audio capture, when allowed: what the phone plays, from the apps that share it. */
     private var projection: android.media.projection.MediaProjection? = null
-    private val statusTick = object : Runnable {
-        override fun run() {
-            publishStatus()
-            main.postDelayed(this, STATUS_TICK_MS)
-        }
-    }
+    private val scope = MainScope()
     private val main = Handler(android.os.Looper.getMainLooper())
     private val refresh = object : Runnable {
         override fun run() {
@@ -101,6 +106,15 @@ class LiveHapticsService : Service() {
             onPlayingChanged = { update() }
         }
         session.start()
+        // Its status is only worked out while the settings page shows it.
+        scope.launch {
+            status.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { shown ->
+                while (shown) {
+                    if (foreground) publishStatus()
+                    delay(STATUS_TICK_MS)
+                }
+            }
+        }
         prefs.registerOnSharedPreferenceChangeListener(settings)
         batterySaver.register(this)
     }
@@ -165,8 +179,6 @@ class LiveHapticsService : Service() {
         update()
         main.removeCallbacks(refresh)
         main.postDelayed(refresh, STATUS_MS)
-        main.removeCallbacks(statusTick)
-        main.post(statusTick)
         main.removeCallbacks(watchdog)
         main.postDelayed(watchdog, WATCHDOG_MS)
         return START_STICKY
@@ -181,7 +193,7 @@ class LiveHapticsService : Service() {
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         wakeLock = null
         main.removeCallbacks(refresh)
-        main.removeCallbacks(statusTick)
+        scope.cancel()
         runCatching { projection?.stop() }
         projection = null
         status.value = Status()
@@ -205,6 +217,7 @@ class LiveHapticsService : Service() {
             return
         }
         if (!foreground) return
+        tune()
         val wanted = if (resting()) null else mode
         if (source?.mode != wanted) {
             source?.stop()
@@ -272,9 +285,14 @@ class LiveHapticsService : Service() {
         runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, built) }
     }
 
+    private fun tune() {
+        detector?.sensitivity = prefs.getInt(PREF_SENSITIVITY, 50) / 100f
+        strength = prefs.getInt("musicHapticsStrength", 100) / 100f
+    }
+
     private fun start(mode: Mode): Source {
-        val detector = LiveBeatDetector(prefs.getInt(PREF_SENSITIVITY, 50) / 100f)
-        val strength = prefs.getInt("musicHapticsStrength", 100) / 100f
+        val detector = LiveBeatDetector().also { this.detector = it }
+        tune()
         val onHit: (LiveBeatDetector.Hit) -> Unit = { hit ->
             hits++
             val pulse = if (hit.kind == LiveBeatDetector.Kind.Low) MusicPulse.Kick else MusicPulse.Snare

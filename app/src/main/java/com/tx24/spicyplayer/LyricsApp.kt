@@ -225,6 +225,7 @@ import com.tx24.spicyplayer.ui.nowplaying.besideArtists
 import com.tx24.spicyplayer.ui.settings.BackgroundType
 import com.tx24.spicyplayer.ui.settings.ReleaseYearPosition
 import com.tx24.spicyplayer.playback.TrackExtrasWanted
+import com.tx24.spicyplayer.playback.followsNearby
 import com.tx24.spicyplayer.ui.nowplaying.CanvasLookup
 import com.tx24.spicyplayer.ui.nowplaying.StageArtChoice
 import com.tx24.spicyplayer.ui.nowplaying.StagePicture
@@ -1848,6 +1849,7 @@ internal fun LyricsApp(
             },
             loop = viewModel.loop,
             canSeek = state.canSeek,
+            canRepeat = !followsNearby,
             actions = lineActions,
             backdrop = backdrop,
             onDismiss = { lyricsTools.held = null },

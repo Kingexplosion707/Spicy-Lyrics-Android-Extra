@@ -1052,9 +1052,11 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
 
     /**
      * Repeats the line sung over [line] until [stopRepeating], another song, or a move to somewhere
-     * else in this one. With [through], what repeats already grows to take the line in.
+     * else in this one. With [through], what repeats already grows to take the line in. Music
+     * playing in the room can't be sent back ([followsNearby]).
      */
     fun repeatLine(line: LongRange, through: Boolean = false) {
+        if (followsNearby) return
         val now = mutableState.value
         val lines = (now.lyrics as? LyricsState.Ready)?.lines ?: return
         val songEnd = if (now.durationMs > 0L) lyricPositionMs(now.durationMs, now.lyricDelayMs, now.songDelayMs, now.playerDelayMs) else 0L
