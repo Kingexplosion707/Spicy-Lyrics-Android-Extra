@@ -112,6 +112,7 @@ internal fun EdgeContent(settings: AppSettings) {
         )
     }
     SoundRow(settings, askSound)
+    EdgeSourceRows(settings)
     SettingsSection("Size") {
         EdgeSlider("Thickness", null, Icons.Rounded.LineWeight, settings.edgeThickness, EDGE_THICKNESS, 1, 4, "dp") { settings.edgeThickness = it }
         EdgeSlider("Glow", "The soft light round the line. 0 is a plain line.", Icons.Rounded.BlurOn, settings.edgeGlow, EDGE_GLOW, 10, 100, "%") { settings.edgeGlow = it }

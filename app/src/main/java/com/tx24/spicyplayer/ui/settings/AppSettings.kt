@@ -327,6 +327,10 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** It moves to the sound playing where Android shares it; else to the lyrics' timing. */
     var edgeSound by boolean("edgeSound", true)
 
+    /** Whose sound it follows, and how much later the laptop's shows, in ms (its Bluetooth speakers play late). */
+    var edgeSource by enum(com.tx24.spicyplayer.edge.EdgeSource.PREF, com.tx24.spicyplayer.edge.EdgeSource.Phone)
+    var edgeLaptopDelay by int(com.tx24.spicyplayer.edge.EdgeSource.PREF_DELAY, 0, EDGE_LAPTOP_DELAY)
+
     /** The screen edge visualizer's look, as set. */
     fun edgeLook() = com.tx24.spicyplayer.edge.EdgeLook(
         style = edgeStyle,
@@ -863,6 +867,7 @@ internal val EDGE_CORNER = 0..100
 internal val EDGE_GLOW = 0..200
 internal val EDGE_BRIGHTNESS = 10..100
 internal val EDGE_STRENGTH = 30..200
+internal val EDGE_LAPTOP_DELAY = 0..600
 
 /** The always-on display's layout. */
 enum class AodStyle(val label: String) {
