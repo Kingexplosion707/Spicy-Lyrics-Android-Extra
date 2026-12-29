@@ -48,6 +48,7 @@ class ShadeService : AccessibilityService() {
 
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            android.util.Log.i("HomeWay", "told ${intent.action} ${intent.getStringExtra("reason")}")
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> { controller?.closeNow(); refreshStrip() }
                 // Home or the recents gesture, or a call coming up.

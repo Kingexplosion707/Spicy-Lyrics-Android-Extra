@@ -171,6 +171,7 @@ internal class ShadeWindow(
                 val edge = it.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.mandatorySystemGestures()).bottom
                 edge > 0 && event.rawY >= it.bounds.bottom - edge
             }
+            if (event.actionMasked != MotionEvent.ACTION_MOVE) android.util.Log.i("HomeWay", "${event.actionMasked} at ${event.rawY} edge=$fromEdge " + windows.maximumWindowMetrics.let { "${it.bounds.bottom} ${it.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.mandatorySystemGestures())}" })
             val taken = super.dispatchTouchEvent(event)
             if (event.actionMasked == MotionEvent.ACTION_CANCEL && fromEdge) post { onLeave() }
             return taken
