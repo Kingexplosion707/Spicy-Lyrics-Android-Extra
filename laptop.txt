@@ -1,0 +1,7 @@
+  0.18 start
+ 10.01 taken by sdk_gphone64_x86_64 from /127.0.0.1:57384, code 782 522
+ 14.33 the phone agreed
+ 17.24 answered from /127.0.0.1:57384, wants 1
+ 79.80 wants 0
+ 86.05 wants 1
+170.00 end

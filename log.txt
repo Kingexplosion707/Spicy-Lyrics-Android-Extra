@@ -1,0 +1,82 @@
+Performing Streamed Install
+Success
+OK
+ipv4 udp:47873 => 47873
+OK
+Starting: Intent { cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.ProbeActivity }
+02:39:19.294 shot 1-phone-only
+tap This phone at 181 447
+02:39:24.724 shot 2-menu
+tap Spotifast on the laptop at 244 679
+02:39:29.930 shot 3-unpaired
+tap Pair at 141 766
+02:39:51.979 shot 4-looking
+tap TEST-LAPTOP at 223 717
+02:39:56.604 shot 5-compare
+tap Yes, the same at 217 717
+02:40:04.937 shot 6-paired
+tap OK at 135 1030
+02:40:08.549 shot 7-connected
+12-29 02:40:05.693   684  1011 D WifiLockManager: releaseLock: WifiLock{spicy:laptop-sound type=4 uid=1000 workSource=WorkSource{10216 com.behnoud.spicylyrics.debug}}
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, its current task has been brought to the front
+02:40:14.082 shot home-1
+02:40:20.580 shot home-2
+02:40:28.916 shot home-3
+02:40:36.407 shot home-4
+02:40:40.432 shot home-5
+02:40:47.274 shot home-6
+02:40:53.491 shot home-7
+02:40:59.000 shot home-8
+02:41:02 screen off
+12-29 02:40:05.693   684  1011 D WifiLockManager: releaseLock: WifiLock{spicy:laptop-sound type=4 uid=1000 workSource=WorkSource{10216 com.behnoud.spicylyrics.debug}}
+02:41:11 screen on
+02:41:22.166 shot back-1
+02:41:26.776 shot back-2
+02:41:31.514 shot back-3
+02:41:34.258 shot back-4
+02:41:38.794 shot back-5
+02:41:43.639 shot back-6
+cpu ticks (10 ms) in 10 s: 636
+02:42:35 the laptop is off
+02:42:42.299 shot off
+--------- beginning of main
+12-29 02:39:13.487  3569  3883 I Probe   : Off sounding=false
+12-29 02:39:27.157  3569  3904 I Probe   : NotPaired sounding=false
+12-29 02:39:58.428  3569  3904 I Probe   : Searching sounding=false
+12-29 02:40:01.447  3569  3884 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=true
+12-29 02:40:05.199  3569  3884 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=true
+12-29 02:40:05.695  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=false
+12-29 02:40:12.198  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=true
+12-29 02:40:33.187  3569  3884 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=true
+12-29 02:40:33.693  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=false
+12-29 02:40:41.130  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=true
+12-29 02:41:01.189  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=true
+12-29 02:41:01.690  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=false
+12-29 02:41:03.983  3569  3884 I Probe   : Off sounding=false
+12-29 02:41:10.245  3569  3904 I Probe   : Off sounding=true
+12-29 02:41:10.245  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=true
+12-29 02:41:29.187  3569  3884 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=true
+12-29 02:41:29.721  3569  3883 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=false
+12-29 02:41:36.195  3569  3883 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=true
+12-29 02:41:57.181  3569  3904 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=true
+12-29 02:41:57.703  3569  3883 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=false
+12-29 02:42:04.189  3569  3882 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=true
+12-29 02:42:25.192  3569  3882 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=true
+12-29 02:42:25.705  3569  3884 I Probe   : Connected(laptop=TEST-LAPTOP, state=Quiet) sounding=false
+12-29 02:42:32.188  3569  3882 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=true
+12-29 02:42:35.706  3569  3882 I Probe   : Connected(laptop=TEST-LAPTOP, state=Playing) sounding=false
+12-29 02:42:37.726  3569  3883 I Probe   : Searching sounding=false
+== crashes
+12-29 02:39:19.425  4045  4045 I AndroidRuntime: Using default boot image
+12-29 02:39:19.425  4045  4045 I AndroidRuntime: Leaving lock profiling enabled
+12-29 02:39:24.639  4183  4183 I AndroidRuntime: Using default boot image
+12-29 02:39:24.639  4183  4183 I AndroidRuntime: Leaving lock profiling enabled
+12-29 02:39:45.708  4759  4759 I AndroidRuntime: Using default boot image
+12-29 02:39:45.708  4759  4759 I AndroidRuntime: Leaving lock profiling enabled
+12-29 02:39:51.864  4835  4835 I AndroidRuntime: Using default boot image
+12-29 02:39:51.864  4835  4835 I AndroidRuntime: Leaving lock profiling enabled
+12-29 02:39:56.400  4864  4864 I AndroidRuntime: Using default boot image
+12-29 02:39:56.400  4864  4864 I AndroidRuntime: Leaving lock profiling enabled
+12-29 02:40:05.030  4911  4911 I AndroidRuntime: Using default boot image
+12-29 02:40:05.030  4911  4911 I AndroidRuntime: Leaving lock profiling enabled
