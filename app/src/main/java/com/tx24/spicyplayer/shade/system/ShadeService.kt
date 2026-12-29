@@ -225,7 +225,7 @@ class ShadeService : AccessibilityService() {
         if (running === this) running = null
         main.removeCallbacksAndMessages(null)
         if (controller != null) runCatching { unregisterReceiver(screen) }
-        strip?.hide()
+        strip?.end()
         strip = null
         controller?.destroy()
         controller = null
