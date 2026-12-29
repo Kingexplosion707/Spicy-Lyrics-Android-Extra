@@ -1,0 +1,23 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3165
+WaitTime: 3207
+12-29 01:08:14.258  3434  3434 I Demo    : on=true allowed=true running=true crashes=
+[01:08:15] == swipes
+[01:08:31] swipe 200 to 900 in 60 ms at 1749: still shown 0, on the phone 6 -> 5
+[01:08:43] swipe 200 to 900 in 120 ms at 1749: still shown 0, on the phone 6 -> 5
+[01:08:55] swipe 900 to 200 in 60 ms at 1749: still shown 0, on the phone 6 -> 5
+[01:09:07] swipe 900 to 200 in 200 ms at 1749: still shown 0, on the phone 6 -> 5
+[01:09:19] swipe 200 to 900 in 700 ms at 1749: still shown 0, on the phone 6 -> 5
+[01:09:32] swipe 900 to 200 in 900 ms at 1516: still shown 0, on the phone 6 -> 5
+[01:09:40] one that can't go: 540|817|1006x185|Spicy Lyrics Plus Debug. Stays put. Can't be cleared
+  tapped '627|2216|153x89|Undo'
+[01:09:45] undone: 540|1516|1006x185|Spicy Lyrics Plus Debug. Chat 2. Message 2
+2
+[01:10:02] all four gone: shown 2, on the phone 2
+taken away by Android: 0
+crashes: 0
+12-29 01:07:19.941 I/agvb    ( 1838): (REDACTED) #FCF: Demo mode check status : %s
+12-29 01:08:14.258 I/Demo    ( 3434): on=true allowed=true running=true crashes=
+cat: out/fake.txt: No such file or directory
