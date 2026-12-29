@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [mic, micalsa]
+        script: [tap, nearby]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
