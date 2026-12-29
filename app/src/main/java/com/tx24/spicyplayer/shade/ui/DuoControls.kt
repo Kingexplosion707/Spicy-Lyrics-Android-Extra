@@ -86,6 +86,8 @@ private enum class DuoPage(val label: String, val icon: ImageVector) {
     Controls("Controls", Icons.Rounded.GridView), Music("Music", Icons.Rounded.MusicNote), Connections("Connections", Icons.Rounded.Wifi)
 }
 
+private val ONE_PAGE = listOf(DuoPage.Controls)
+
 /** The corners of the larger pieces. */
 internal val DUO_CORNER = 38.dp
 
@@ -95,7 +97,7 @@ internal val DUO_CORNER = 38.dp
  */
 @Composable
 internal fun DuoControls(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
-    val pages = if (model.tune.duo.pages) DuoPage.entries else listOf(DuoPage.Controls)
+    val pages = if (model.tune.duo.pages) DuoPage.entries else ONE_PAGE
     val density = LocalDensity.current
     val flick = with(density) { 380.dp.toPx() }
     val pager = rememberDuoPager(pull, with(density) { 6.dp.toPx() }) { pages.size }

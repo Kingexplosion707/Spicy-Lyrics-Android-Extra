@@ -116,11 +116,7 @@ fun ShadeScreen(
 /** Everything on one panel (or its two pages), over the blurred screen. */
 @Composable
 private fun One(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
-    val look = LocalShadeLook.current
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) {
-        slots.backdrop(Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(look.scrim))
-    }
+    slots.backdrop(Modifier.fillMaxSize(), null) { (pull.progress * 1.35f).coerceIn(0f, 1f) }
     Box(
         Modifier.fillMaxSize().graphicsLayer {
             val p = pull.progress
@@ -171,13 +167,13 @@ private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
                     shape = SHEET
                 }.then(followed),
             ) {
-                Backdrop(model, slots, look)
+                slots.backdrop(Modifier.fillMaxSize(), veil(model), null)
                 DuoNotes(model, actions, slots, pull, insets, closing)
             }
         }
     }
     Kept(model.page == ShadePage.Controls) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) { Backdrop(model, slots, look) }
+        slots.backdrop(Modifier.fillMaxSize(), veil(model)) { (pull.progress * 1.35f).coerceIn(0f, 1f) }
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 val p = pull.progress
@@ -211,13 +207,8 @@ private fun Kept(shows: Boolean, content: @Composable BoxScope.() -> Unit) {
 
 private val SHEET = RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp)
 
-@Composable
-private fun Backdrop(model: ShadeModel, slots: ShadeSlots, look: ShadeLook) {
-    slots.backdrop(Modifier.fillMaxSize())
-    Box(Modifier.fillMaxSize().background(look.scrim))
-    // White words sit right on the song's picture here, whatever its colours.
-    if (model.musicBehind) Box(Modifier.fillMaxSize().background(MUSIC_VEIL))
-}
+/** With two panels, white words sit right on the song's picture, whatever its colours. */
+private fun veil(model: ShadeModel): Brush? = MUSIC_VEIL.takeIf { model.musicBehind }
 
 private val MUSIC_VEIL = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.30f), 0.45f to Color.Black.copy(alpha = 0.16f), 1f to Color.Black.copy(alpha = 0.26f))
 
