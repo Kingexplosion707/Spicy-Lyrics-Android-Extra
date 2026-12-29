@@ -30,6 +30,12 @@ Modified by Behnoud.
 - The Canvas behind the always-on display, and behind the lyrics screen with Canvas blur under 100%, is blurred at a quarter of the size and stretched back (`stretchedBlur`), as the wallpaper's already was. The always-on lyrics draw at most 60 frames a second.
 - The timeline, the floating window's song card and scrolling titles redraw as often as they visibly move instead of every frame, and the edge visualizer's line is one rounded rectangle to the GPU instead of a path of hundreds of points.
 
+### Music nearby (`nearby/`) (December 2026)
+- Live lyrics for the music playing in the room (Settings → Music nearby, the "Nearby lyrics" Quick Settings tile, or **Listen nearby** on the empty lyrics screen). Off until it's started; its notification shows it's listening and stops it.
+- The song's name comes from the Pixel's Now Playing (its notifications), from the phone's own recognizer asked straight away where Shizuku allows it, or from the songs heard before. None of them say where in the song the music is, so the app finds that itself: it matches what the microphone hears with the song's official audio, on the phone (`native/src/nearby.rs`), and checks again every 20 seconds or so.
+- It follows a skip or another song, holds when the music stops, and rests while the phone plays something itself or its screen is off. Where the place can't be found, a tap on the line being sung sets it. **Lyrics earlier** and **Lyrics later** nudge the timing.
+- What the microphone hears isn't saved or sent by the app; asking the phone's recognizer sends a few seconds to Google, as the Pixel's own search button does, and can be switched off.
+
 ### Control centre (`shade/`) (December 2026)
 - A panel in place of the phone's notification shade and quick settings, off until it's switched on (Settings → Control centre). It follows the finger down from the status bar, and also opens when the phone's own shade is opened another way.
 - Five styles, each light and dark: **Liquid glass** (clear slabs that bend what's behind them at their edges, drawn by a shader), **Material You** (the wallpaper's colours, shapes that change as they switch on), **Spicy** (lit by the song's cover), **Frost** and **Midnight**. Accent, clearness, corners, what shows behind the cards and how it opens are adjustable.
