@@ -157,7 +157,7 @@ class ShadeTest {
     }
 
     @Test fun `a pull follows the finger, and distance or a flick decides`() {
-        val g = PullGesture(slop = 20f, travel = 1000f, flick = 900f)
+        val g = PullGesture(slop = 20f, travelNow = { 1000f }, flick = 900f)
         g.down(500f, 10f)
         assertEquals(PullGesture.Kind.Waiting, g.move(502f, 22f, sideways = true))
         assertEquals(PullGesture.Kind.Pull, g.move(505f, 60f, sideways = true))
@@ -170,7 +170,7 @@ class ShadeTest {
     }
 
     @Test fun `a sideways swipe only counts when it does something`() {
-        val g = PullGesture(slop = 20f, travel = 1000f, flick = 900f)
+        val g = PullGesture(slop = 20f, travelNow = { 1000f }, flick = 900f)
         g.down(100f, 10f)
         assertEquals(PullGesture.Kind.Sideways, g.move(180f, 14f, sideways = true))
         g.down(100f, 10f)
@@ -212,5 +212,60 @@ class ShadeTest {
         assertFalse(k.windowCame("app.oneiro", "app.oneiro.MainActivity"))
         assertTrue(k.windowCame("com.android.phone", "com.android.phone.EmergencyDialer"))
         assertTrue(k.covered)
+    }
+
+    @Test fun `a look copied as text comes back the same, without the apps or saved looks`() {
+        val look = mapOf<String, Any>("shadeStyle" to "Frost", "shadeBlur" to 40, "shadeWide" to false, "shadeLine" to "Hi & bye = 100%?")
+        val text = ShadeLooks.encode(look + mapOf("shadePinned" to "com.example.chat", "shadeSaved1" to "x", "shadeOn" to true, "other" to 1))
+        assertEquals(look, ShadeLooks.decode("  $text\n"))
+        assertNull(ShadeLooks.decode("a shopping list"))
+        // Something else's key, or a value that isn't what it says, is left out.
+        assertEquals(mapOf<String, Any>("shadeDim" to 50), ShadeLooks.decode("SpicyControlCentre1?shadeOn=btrue&aodStyle=sX&shadeBlur=iabc&shadeWide=bmaybe&shadeDim=i50&shadeTint="))
+        assertEquals(emptyMap<String, Any>(), ShadeLooks.decode(ShadeLooks.encode(emptyMap())))
+    }
+
+    @Test fun `ready-made looks name choices that exist, and only change the look`() {
+        for (look in ShadeLooks.Ready) for ((key, value) in look.choices) {
+            assertTrue("${look.label}: $key", ShadeLooks.isLook(key))
+            val options: List<Enum<*>>? = when (key) {
+                "shadeStyle" -> ShadeStyle.entries
+                "shadeTheme" -> ShadeTheme.entries
+                "shadeBackdrop" -> ShadeBackdrop.entries
+                "shadeMotion" -> ShadeMotion.entries
+                "shadeGlow" -> ShadeGlow.entries
+                "shadeWeight" -> ShadeWeight.entries
+                "shadeClockWeight" -> ClockWeight.entries
+                "shadeTileShape" -> TileShape.entries
+                "shadeTileColour" -> TileColour.entries
+                "shadeCover" -> CoverShape.entries
+                "shadeSeek" -> SeekStyle.entries
+                "shadePlayerBack" -> PlayerBack.entries
+                "shadeNoteDensity" -> NoteDensity.entries
+                else -> null
+            }
+            if (options != null) assertTrue("${look.label}: $key = $value", options.any { it.name == value })
+            else assertTrue("${look.label}: $key = $value", value is Int || value is Boolean)
+        }
+    }
+
+    @Test fun `what's left out is stored, so something new shows`() {
+        assertEquals(emptySet<NoteBit>(), HiddenBits.parse("", NoteBit.entries))
+        assertEquals(setOf(NoteBit.App, NoteBit.Codes), HiddenBits.parse("Codes, App,Gone", NoteBit.entries))
+        assertEquals("App,Codes", HiddenBits.store(setOf(NoteBit.Codes, NoteBit.App)))
+    }
+
+    @Test fun `no sliders picked stays none, and nothing stored is the usual two`() {
+        assertEquals(SliderKind.Default, SliderKind.parse(""))
+        assertEquals(emptyList<SliderKind>(), SliderKind.parse(SliderKind.store(emptyList())))
+        assertEquals(listOf(SliderKind.Brightness, SliderKind.Alarm), SliderKind.parse(SliderKind.store(listOf(SliderKind.Alarm, SliderKind.Brightness))))
+    }
+
+    @Test fun `the finer choices start as the panel was designed`() {
+        val tune = ShadeTune()
+        assertTrue(HeaderBit.entries.all(tune::shows) && PlayerBit.entries.all(tune::shows) && NoteBit.entries.all(tune::shows))
+        assertEquals(SliderKind.Default, tune.sliders)
+        assertEquals(NoteSwipe.Clear, tune.swipeLeft)
+        assertEquals(QuietNotes.Shown, tune.quiet)
+        assertFalse(tune.private)
     }
 }

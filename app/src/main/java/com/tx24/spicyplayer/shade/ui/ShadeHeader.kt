@@ -79,7 +79,7 @@ private fun Clock(model: ShadeModel, actions: ShadeActions, side: Alignment.Hori
                 }
             }
         }
-        if (tune.line.isNotBlank()) Words(tune.line, size = 13.5.sp, color = look.inkSoft, lines = 2)
+        if (tune.line.isNotBlank()) Words(tune.line, size = 13.5.sp, color = look.inkSoft, lines = 2, centre = tune.clockCentre)
     }
 }
 

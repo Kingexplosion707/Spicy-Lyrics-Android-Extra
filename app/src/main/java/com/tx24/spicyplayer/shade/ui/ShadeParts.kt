@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -80,10 +81,11 @@ internal fun Words(
     color: Color = LocalShadeLook.current.ink,
     lines: Int = 1,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    centre: Boolean = false,
 ) {
     val look = LocalShadeLook.current
     Text(
-        text, modifier, color = color, fontSize = size * look.textScale, maxLines = lines,
+        text, modifier, color = color, textAlign = if (centre) TextAlign.Center else null, fontSize = size * look.textScale, maxLines = lines,
         fontWeight = if (look.heavier == 0) weight else FontWeight((weight.weight + look.heavier).coerceIn(100, 900)),
         overflow = TextOverflow.Ellipsis,
         style = TextStyle(lineHeight = if (lineHeight == TextUnit.Unspecified) lineHeight else lineHeight * look.textScale, letterSpacing = 0.sp, fontFamily = look.font),
