@@ -2,6 +2,7 @@ com/tx24/spicyplayer/LyricsApp.kt
 com/tx24/spicyplayer/analytics/UmamiEvent.kt
 com/tx24/spicyplayer/analytics/UsageReport.kt
 com/tx24/spicyplayer/analytics/UsageStats.kt
+com/tx24/spicyplayer/aod/AodArrivals.kt
 com/tx24/spicyplayer/aod/AodClock.kt
 com/tx24/spicyplayer/backup/SettingsBackup.kt
 com/tx24/spicyplayer/backup/SettingsBackupStore.kt

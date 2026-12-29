@@ -28,10 +28,10 @@ class EdgeShow(everHeard: Boolean = false) {
         sounding = on
     }
 
-    /** There was something to hear at [at]. */
-    fun heard(at: Long) {
+    /** There was something to hear at [at]: on this phone, or ([elsewhere]) on the laptop, which says nothing about what Android hands over. */
+    fun heard(at: Long, elsewhere: Boolean = false) {
         heardAt = maxOf(heardAt, at)
-        everHeard = true
+        if (!elsewhere) everHeard = true
     }
 
     /** The sound can't be heard, though something plays: the light moves by itself. [aloud]: Android says music is on and the volume is up. */

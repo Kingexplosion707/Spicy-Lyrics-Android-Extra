@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- To tell "you're offline" apart from sources failing when a lookup comes back empty. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The edge visualizer following a paired laptop (off until chosen): hearing the laptop's hello on the home network. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Listening to stay in sync (Settings → Scroll & Sync → Song changes, off until switched on):
          hearing what the phone itself plays needs both, and doesn't open the microphone. Only

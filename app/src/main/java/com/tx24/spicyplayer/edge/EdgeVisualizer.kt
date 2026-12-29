@@ -84,8 +84,8 @@ internal class PhoneScreen(val radii: FloatArray?, val camera: EdgeRect?) {
  * one of the [EdgeStyle]s. It fades out when the music stops and then draws nothing. Drawn only:
  * touches go through.
  *
- * It moves by the sound itself where Android lets the app hear it ([EdgeSound]), else by when the
- * lyrics' words start.
+ * It moves by the laptop's sound while that's followed and playing ([LaptopSound]), else by the
+ * phone's where Android lets the app hear it ([EdgeSound]), else by when the lyrics' words start.
  */
 @Composable
 internal fun EdgeVisualizer(
@@ -140,8 +140,10 @@ internal fun EdgeVisualizer(
             if (last != 0L && now - last < step) return@withFrameNanos
             val dt = if (last == 0L) 1f / maxFrameRate else ((now - last) / 1e9f).coerceIn(0.001f, 0.1f)
             last = now
-            val block = sound?.latest()
+            val laptop = if (preview) null else LaptopSound.latest()
+            val block = if (laptop == null) sound?.latest() else null
             when {
+                laptop != null -> stage.motion.take(laptop.bands, laptop.beats, dt)
                 !isPlaying -> stage.motion.rest(dt)
                 block == null -> stage.motion.follow(position(), times, dt)
                 else -> stage.motion.hear(block.samples, block.sampleRate, dt)

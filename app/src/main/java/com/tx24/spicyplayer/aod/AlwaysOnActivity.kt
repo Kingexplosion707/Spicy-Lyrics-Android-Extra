@@ -524,9 +524,10 @@ private fun AodEdge(live: LiveLyrics, settings: AppSettings) {
             drift = Random.nextInt(0, EDGE_DRIFT_PX + 1).toFloat()
         }
     }
+    val laptop = com.tx24.spicyplayer.edge.rememberLaptopSounding(androidx.compose.ui.platform.LocalContext.current)
     com.tx24.spicyplayer.edge.EdgeVisualizer(
         look = look,
-        playing = live.playing,
+        playing = live.playing || laptop,
         cover = live.track?.cover,
         wordTimes = com.tx24.spicyplayer.edge.rememberWordTimes(live.lyrics),
         positionMs = live::positionMs,

@@ -696,7 +696,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
-        SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 14)
+        SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 15)
         SettingsPage.Shade -> SettingsSkeleton(rows = 9)
         SettingsPage.ShadeLook -> SettingsSkeleton(rows = 7)
         SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 11)

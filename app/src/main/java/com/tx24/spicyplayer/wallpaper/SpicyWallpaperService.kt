@@ -160,6 +160,7 @@ class SpicyWallpaperService : WallpaperService() {
             session.onTrack = { onTrack(it) }
             session.onPlayingChanged = { playing -> onPlayingChanged(playing) }
             session.start()
+            if (!isPreview) scope.launch { com.tx24.spicyplayer.edge.LaptopSound.sounding.collect(::onLaptopSounding) }
             // Power saving can follow the phone's battery saver.
             ui.batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(app)
             batterySaverReceiver.register(app)
@@ -178,6 +179,7 @@ class SpicyWallpaperService : WallpaperService() {
 
         private val unlockStyleListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == PREF_UNLOCK_ANIMATION) ui.unlockStyle = readUnlockStyle()
+            if (key == PREF_EDGE) followLaptop()
         }
 
         private fun readUnlockStyle() = runCatching {
@@ -233,7 +235,7 @@ class SpicyWallpaperService : WallpaperService() {
         private fun syncHost() {
             val left = drawUntil - SystemClock.uptimeMillis()
             main.removeCallbacks(settleHost)
-            host?.setActive(visible && (session.isPlaying || left > 0L))
+            host?.setActive(visible && (session.isPlaying || ui.laptopSounding || left > 0L))
             if (visible && left > 0L) main.postDelayed(settleHost, left)
         }
 
@@ -245,6 +247,8 @@ class SpicyWallpaperService : WallpaperService() {
 
         override fun onDestroy() {
             if (visible && !isPreview) WallpaperPresence.engineVisible(false)
+            visible = false
+            followLaptop()
             main.removeCallbacks(drawRunnable)
             releaseHost()
             releaseVisuals()
@@ -261,6 +265,7 @@ class SpicyWallpaperService : WallpaperService() {
         override fun onVisibilityChanged(visible: Boolean) {
             if (visible != this.visible && !isPreview) WallpaperPresence.engineVisible(visible)
             this.visible = visible
+            followLaptop()
             ui.visible = visible
             // Shown again: the locked look if the lock screen is up, or the unlock it missed.
             if (!isPreview) {
@@ -345,6 +350,21 @@ class SpicyWallpaperService : WallpaperService() {
                 blurredBg = null
                 requestDraw()
             }
+        }
+
+        /** The edge visualizer can follow the laptop's sound: listened for only while it could show here. */
+        private fun followLaptop() {
+            if (!isPreview) com.tx24.spicyplayer.edge.LaptopSound.hold(app, this, visible && prefs.getBoolean(PREF_EDGE, false))
+        }
+
+        private fun onLaptopSounding(sounding: Boolean) {
+            val on = sounding && prefs.getBoolean(PREF_EDGE, false)
+            if (on == ui.laptopSounding) return
+            ui.laptopSounding = on
+            if (on) return syncHost()
+            // Fades out rather than freezing, as with the phone's own music.
+            if (!session.isPlaying) ui.stoppedAtMs = SystemClock.uptimeMillis()
+            drawFor(com.tx24.spicyplayer.edge.EDGE_FADE_OUT_MS + EDGE_FADE_SPARE_MS)
         }
 
         private fun onPlayingChanged(playing: Boolean) {

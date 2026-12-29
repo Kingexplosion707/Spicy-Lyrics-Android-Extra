@@ -41,12 +41,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * The screen edge visualizer over every app, moving to any sound the phone plays: music, videos,
- * games ([EdgeEverywhere]).
+ * games ([EdgeEverywhere]), or to a paired laptop's ([LaptopSound]).
  *
  * It does nothing at all until Android says some app has started playing ([playback]): no window,
  * no timer, no listening. Then it listens ([EdgeSound]), puts its windows up ([EdgeWindows]) once
@@ -76,6 +77,8 @@ class EdgeOverlayService : Service() {
     private var lastFrame = 0L
     /** Rises with each new size or way up, so the outline is worked out again. */
     private var screenKey = 0
+    /** Some app on this phone is playing. */
+    private var playersOn = false
     /** Android says music is on and the volume is up; looked up now and then. */
     private var aloud = false
     private var aloudAt = 0L
@@ -135,7 +138,7 @@ class EdgeOverlayService : Service() {
         override fun run() {
             if (drawing || aside() || !show.sounding) return
             val now = SystemClock.uptimeMillis()
-            hear()
+            if (hearLaptop() == null) hear()
             if (show.wanted(now, refused(), aloud(now))) startDrawing() else main.postDelayed(this, show.waitMs(now))
         }
     }
@@ -170,6 +173,7 @@ class EdgeOverlayService : Service() {
         onPlayers(audio.activePlaybackConfigurations)
         // The always-on display can close onto the home screen with nothing else said.
         scope.launch { snapshotFlow { AlwaysOnActivity.showing }.collect { update() } }
+        scope.launch { LaptopSound.sounding.drop(1).collect { onSounding() } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -191,6 +195,7 @@ class EdgeOverlayService : Service() {
         unregisterReceiver(screenReceiver)
         stopDrawing()
         EdgeEverywhere.covering.value = false
+        LaptopSound.hold(this, this, false)
         sound.close()
         session?.stop()
         scope.cancel()
@@ -207,7 +212,12 @@ class EdgeOverlayService : Service() {
 
     private fun onPlayers(configs: List<AudioPlaybackConfiguration>) {
         // Taps and key clicks aren't worth lighting up for.
-        show.sounding(configs.any { it.audioAttributes.usage != AudioAttributes.USAGE_ASSISTANCE_SONIFICATION }, SystemClock.uptimeMillis())
+        playersOn = configs.any { it.audioAttributes.usage != AudioAttributes.USAGE_ASSISTANCE_SONIFICATION }
+        onSounding()
+    }
+
+    private fun onSounding() {
+        show.sounding(playersOn || LaptopSound.sounding.value, SystemClock.uptimeMillis())
         update()
     }
 
@@ -262,6 +272,7 @@ class EdgeOverlayService : Service() {
         main.removeCallbacks(lockCheck)
         if (locked && screenOn && show.sounding) main.postDelayed(lockCheck, LOCK_CHECK_MS)
         EdgeEverywhere.covering.value = show.sounding && !aside()
+        LaptopSound.hold(this, this, !aside())
         if (aside()) {
             show.cut()
             stopDrawing()
@@ -270,9 +281,13 @@ class EdgeOverlayService : Service() {
         if (!drawing && show.sounding) main.post(listen)
     }
 
-    /** Takes in the sound as it is now, or null when there's nothing new to hear. */
+    /** The laptop's sound as it is now, when that's what it follows and it's playing. */
+    private fun hearLaptop(): LaptopLevels? =
+        LaptopSound.latest()?.also { show.heard(SystemClock.uptimeMillis(), elsewhere = true) }
+
+    /** Takes in this phone's sound as it is now, or null when there's nothing new to hear. */
     private fun hear(): EdgeSound.Block? {
-        if (!look.sound) return null
+        if (!look.sound || !playersOn) return null
         val block = sound.latest() ?: return null
         if (!show.everHeard) prefs.edit().putBoolean(PREF_HEARD, true).apply()
         show.heard(block.atMs)
@@ -308,8 +323,10 @@ class EdgeOverlayService : Service() {
         val dt = if (lastFrame == 0L) 1f / 60f else ((now - lastFrame) / 1e9f).coerceIn(0.001f, 0.1f)
         lastFrame = now
         val at = SystemClock.uptimeMillis()
-        val block = hear()
+        val laptop = hearLaptop()
+        val block = if (laptop == null) hear() else null
         when {
+            laptop != null -> stage.motion.take(laptop.bands, laptop.beats, dt)
             block != null -> stage.motion.hear(block.samples, block.sampleRate, dt)
             show.deaf(at, refused(), aloud(at)) -> stage.motion.follow(at % PULSE_ROUND_MS, PULSE, dt)
             else -> stage.motion.rest(dt)
