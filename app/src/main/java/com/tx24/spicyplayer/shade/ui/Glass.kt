@@ -3,12 +3,9 @@ package com.tx24.spicyplayer.shade.ui
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.neverEqualPolicy
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -16,26 +13,37 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.requireDensity
+import androidx.compose.ui.node.requireGraphicsContext
+import androidx.compose.ui.node.requireLayoutDirection
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toIntSize
 
 /**
  * What the glass bends: a small, softly blurred picture of what's behind the panel (the screen as
  * it was when the pull began, or the song's cover or Canvas), stretched over [width] by [height] px.
+ * [from] says which it is now; it's asked as the glass is drawn, so a new one shows by itself.
  */
 @Stable
-class GlassBack {
-    var picture by mutableStateOf<ImageBitmap?>(null)
+class GlassBack(private val from: () -> ImageBitmap? = { null }) {
+    val picture: ImageBitmap? get() = from()
     var width by mutableStateOf(1f)
     var height by mutableStateOf(1f)
-
-    /** Read as each piece is drawn, so they follow the panel while it's still coming down. */
-    var moving: () -> Float = { 1f }
 }
 
 val LocalGlassBack = staticCompositionLocalOf { GlassBack() }
@@ -127,12 +135,16 @@ half4 main(float2 p) {
 }
 """
 
-/** Draws glass pieces; null where the phone can't run [GLASS_SHADER], which then get [plainGlass]. */
+/**
+ * Draws glass pieces, one for the whole panel: a brush is good for the one drawing it's asked for,
+ * and the next piece's takes its place.
+ */
 interface GlassPainter {
-    fun brush(back: ImageBitmap, piece: GlassPiece, scaleX: Float, scaleY: Float): Brush?
+    fun brush(back: ImageBitmap, piece: GlassPiece, scaleX: Float, scaleY: Float): Brush
 }
 
-val LocalGlassPainter = staticCompositionLocalOf<() -> GlassPainter?> { { null } }
+/** Null where the phone can't run [GLASS_SHADER]: its pieces get [plainGlass]. */
+val LocalGlassPainter = staticCompositionLocalOf<GlassPainter?> { null }
 
 /** What a surface is, for how thick its glass is. */
 enum class Surface { Card, Tile, TileOn, Track }
@@ -163,34 +175,96 @@ private fun DrawScope.softGlow(color: Color, strength: Float, radius: Float) {
     }
 }
 
-private fun Modifier.glassSurface(look: ShadeLook, surface: Surface, radius: Dp, color: Color): Modifier = composed {
-    val back = LocalGlassBack.current
-    val makePainter = LocalGlassPainter.current
-    val painter = remember(makePainter) { makePainter() }
-    var placed by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
-    val moves = LocalGlassSheet.current
-    var onSheet by remember { mutableStateOf<Offset?>(null) }
-    onGloballyPositioned {
-        val sheet = moves?.at?.takeIf { s -> s.isAttached && it.isAttached }
-        if (sheet == null) { onSheet = null; placed = it } else onSheet = sheet.localPositionOf(it, Offset.Zero)
-    }.drawBehind {
-        val at = onSheet ?: run { back.moving(); placed?.takeIf { it.isAttached }?.positionInRoot() ?: Offset.Zero }
-        val r = radius.toPx().coerceAtMost(size.minDimension / 2f)
+/** Frosted glass looks the same wherever it is, so it's drawn once however the panel moves; the lens follows the picture under it. */
+private fun Modifier.glassSurface(look: ShadeLook, surface: Surface, radius: Dp, color: Color): Modifier =
+    if (look.lens) this then GlassElement(look, surface, radius, color)
+    else drawBehind { plainGlass(look, radius.toPx().coerceAtMost(size.minDimension / 2f), color) }
+
+private data class GlassElement(val look: ShadeLook, val surface: Surface, val radius: Dp, val color: Color) : ModifierNodeElement<GlassNode>() {
+    override fun create() = GlassNode(this)
+    override fun update(node: GlassNode) = node.become(this)
+    override fun InspectorInfo.inspectableProperties() { name = "glass" }
+}
+
+/**
+ * One piece of glass that bends what's behind it, under what its box holds. The lens lies in a
+ * layer of its own, and as the piece moves over the picture that layer alone is drawn again: the
+ * words and the glyphs on the glass stay as they were.
+ */
+private class GlassNode(private var glass: GlassElement) :
+    Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode, CompositionLocalConsumerModifierNode {
+    private var lens: GraphicsLayer? = null
+    /** What the lens was drawn from, how that's stretched, and how big the piece was; another of any and it's drawn again. */
+    private var drawnFrom: ImageBitmap? = null
+    private var stretch = Offset.Zero
+    private var drawnSize = IntSize.Zero
+    /** Where the piece lies on the picture. */
+    private var at = Offset.Zero
+
+    fun become(next: GlassElement) {
+        glass = next
+        drawnFrom = null
+    }
+
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        if (currentValueOf(LocalGlassPainter) == null) return
+        val sheet = currentValueOf(LocalGlassSheet)?.at?.takeIf { it.isAttached }
+        val now = sheet?.localPositionOf(coordinates, Offset.Zero) ?: coordinates.positionInRoot()
+        if (now == at) return
+        at = now
+        // It comes right before the frame is drawn: the lens is in its new place in that same frame.
+        if (drawnFrom != null) lens?.record(requireDensity(), requireLayoutDirection(), drawnSize, bent)
+    }
+
+    override fun ContentDrawScope.draw() {
+        val back = currentValueOf(LocalGlassBack)
         val picture = back.picture
-        val brush = if (picture == null || painter == null) null else {
+        if (picture == null || currentValueOf(LocalGlassPainter) == null) {
+            letGo()
+            plainGlass(glass.look, glass.radius.toPx().coerceAtMost(size.minDimension / 2f), glass.color)
+        } else {
+            val layer = lens ?: requireGraphicsContext().createGraphicsLayer().also { lens = it }
+            val whole = size.toIntSize()
+            val over = Offset(picture.width / back.width, picture.height / back.height)
+            if (picture !== drawnFrom || whole != drawnSize || over != stretch) {
+                drawnFrom = picture
+                stretch = over
+                drawnSize = whole
+                layer.record(this, layoutDirection, whole, bent)
+            }
+            drawLayer(layer)
+        }
+        drawContent()
+    }
+
+    /** Draws the lens where the piece now is; kept by the layer, which may ask for it again by itself. */
+    private val bent: DrawScope.() -> Unit = {
+        val painter = currentValueOf(LocalGlassPainter)
+        val picture = drawnFrom
+        if (painter != null && picture != null) {
+            val (look, surface, radius, color) = glass
             val bezel = (if (surface == Surface.Card) 22.dp else 16.dp).toPx().coerceAtMost(size.minDimension / 2.2f)
-            painter.brush(
-                picture,
-                GlassPiece(
-                    at = at, size = size, radius = r, bezel = bezel, bend = bezel * 1.5f * look.bend,
-                    tint = color, rim = look.edge, lift = if (look.dark) 1.08f else 1.04f,
-                    calm = if (look.dark) 0.44f else -0.62f,
+            drawRect(
+                painter.brush(
+                    picture,
+                    GlassPiece(
+                        at = at, size = size, radius = radius.toPx().coerceAtMost(size.minDimension / 2f), bezel = bezel, bend = bezel * 1.5f * look.bend,
+                        tint = color, rim = look.edge, lift = if (look.dark) 1.08f else 1.04f,
+                        calm = if (look.dark) 0.44f else -0.62f,
+                    ),
+                    scaleX = stretch.x, scaleY = stretch.y,
                 ),
-                scaleX = picture.width / back.width, scaleY = picture.height / back.height,
             )
         }
-        if (brush != null) drawRect(brush) else plainGlass(look, r, color)
     }
+
+    private fun letGo() {
+        lens?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
+        lens = null
+        drawnFrom = null
+    }
+
+    override fun onDetach() = letGo()
 }
 
 /** Glass without the lens: its tint, a sheen from the top and the lit edge. */

@@ -7,8 +7,8 @@ data class LookTune(
     /** How much of the accent is mixed into the cards. */
     val tint: Int = 0,
     val edge: Int = 100,
-    /** How far liquid glass bends what's behind its edges. */
-    val bend: Int = 100,
+    /** How far liquid glass bends what's behind its edges; at 0 it's plain frosted glass, the lightest to draw. */
+    val bend: Int = 0,
     val glow: ShadeGlow = ShadeGlow.Auto,
     val gap: Int = 100,
     val round: Int = 100,

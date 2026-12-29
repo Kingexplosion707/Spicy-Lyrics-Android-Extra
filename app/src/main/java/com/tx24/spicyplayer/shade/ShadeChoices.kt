@@ -2,7 +2,7 @@ package com.tx24.spicyplayer.shade
 
 /** What the control centre is made of: how its cards, tiles and sliders look. */
 enum class ShadeStyle(val label: String, val description: String) {
-    LiquidGlass("Liquid glass", "Clear, thick glass that bends what's behind it at its edges."),
+    LiquidGlass("Liquid glass", "Clear, thick glass with lit edges. Bend, under Look, has it bend what's behind it."),
     MaterialYou("Material You", "Your wallpaper's colours, solid shapes that change as they switch on."),
     Spicy("Spicy", "Lit by the song playing: its colours, its Canvas and a soft glow."),
     Frost("Frost", "Milky frosted panels with thin edges, light and calm."),

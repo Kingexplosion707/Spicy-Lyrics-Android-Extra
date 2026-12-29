@@ -643,7 +643,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shadeDim by int("shadeDim", 100, 0..200)
     var shadeTint by int("shadeTint", 0, 0..100)
     var shadeEdge by int("shadeEdge", 100, 0..200)
-    var shadeBend by int("shadeBend", 100, 0..200)
+    var shadeBend by int("shadeBend", 0, 0..200)
     var shadeGlow by enum("shadeGlow", com.tx24.spicyplayer.shade.ShadeGlow.Auto)
     var shadeGap by int("shadeGap", 100, 40..200)
     var shadeFont by enum("shadeFont", com.tx24.spicyplayer.shade.ShadeFont.Phone)

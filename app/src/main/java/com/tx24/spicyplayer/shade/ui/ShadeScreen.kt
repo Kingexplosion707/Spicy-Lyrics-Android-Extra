@@ -156,6 +156,8 @@ private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
     val look = LocalShadeLook.current
     val closing = closing(model, pull)
     val sheet = remember { GlassSheet() }
+    // Only the lens has to know where on the picture it lies.
+    val followed = if (look.lens) Modifier.onGloballyPositioned { sheet.at = it } else Modifier
     // Both stay put together, so whichever is pulled is there at once.
     Kept(model.page == ShadePage.Notes) {
         CompositionLocalProvider(LocalGlassSheet provides sheet) {
@@ -165,7 +167,7 @@ private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
                     translationY = -(1f - p) * size.height
                     clip = p < 1f
                     shape = SHEET
-                }.onGloballyPositioned { sheet.at = it },
+                }.then(followed),
             ) {
                 Backdrop(model, slots, look)
                 DuoNotes(model, actions, slots, pull, insets, closing)

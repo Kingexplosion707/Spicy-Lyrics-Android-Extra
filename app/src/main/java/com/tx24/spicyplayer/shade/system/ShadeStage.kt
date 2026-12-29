@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +43,8 @@ import java.util.Locale
 
 /** Draws the panel with the app's own moving parts in it: the Canvas, the animated cover and the lyrics. */
 internal class ShadeStage(private val controller: ShadeController, private val settings: AppSettings) {
-    private val glass = GlassBack().apply { moving = { controller.progress } }
+    private val glass = GlassBack { controller.backdrop.near }
+    private val painter by lazy { androidGlass() }
     private val today = SimpleDateFormat("EEE", Locale.getDefault())
     private val far = SimpleDateFormat("MMM d", Locale.getDefault())
 
@@ -65,10 +65,9 @@ internal class ShadeStage(private val controller: ShadeController, private val s
     @Composable
     fun Panel(shade: ShadeController) {
         LyricsFontSetup(settings)
-        SideEffect { glass.picture = shade.backdrop.near }
         CompositionLocalProvider(
             LocalGlassBack provides glass,
-            LocalGlassPainter provides ::androidGlass,
+            LocalGlassPainter provides painter,
             LocalTextStyle provides SpicyType.Body,
         ) {
             ShadeScreen(

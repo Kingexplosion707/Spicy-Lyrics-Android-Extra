@@ -11,7 +11,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asAndroidBitmap
 
-/** [GLASS_SHADER] run by Android's own runtime shaders; one for each piece of glass. */
+/**
+ * [GLASS_SHADER] run by Android's own runtime shaders. One is enough for every piece: what is
+ * drawn with it keeps the values it had right then.
+ */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private class AndroidGlass : GlassPainter {
     private val shader = RuntimeShader(GLASS_SHADER)
@@ -38,6 +41,6 @@ private class AndroidGlass : GlassPainter {
     }
 }
 
-/** A painter for one piece of glass, or null before Android 13 (or if the phone's driver won't take the shader). */
+/** A painter for the panel's glass, or null before Android 13 (or if the phone's driver won't take the shader). */
 internal fun androidGlass(): GlassPainter? =
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) null else runCatching { AndroidGlass() }.getOrNull()
