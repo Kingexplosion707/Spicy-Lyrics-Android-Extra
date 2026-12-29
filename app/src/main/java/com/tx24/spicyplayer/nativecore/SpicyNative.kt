@@ -7,11 +7,12 @@ import timber.log.Timber
  * The app's native library (Rust, in `native/`): the number crunching worth doing outside the
  * Java runtime. Every function here has a Kotlin twin giving the same results, so when the
  * library isn't in the APK or won't load (a build without Rust, an odd device), callers get
- * null or false and use the twin.
+ * null or false and use the twin. Only what the lyrics for music nearby need ([nearbyPeaks],
+ * [nearbyPlace]) has none: that option isn't offered without the library.
  */
 object SpicyNative {
     /** The library version these calls expect: `VERSION` in `native/src/lib.rs`. */
-    private const val EXPECTED_VERSION = 1
+    private const val EXPECTED_VERSION = 2
 
     @Volatile private var state: Boolean? = null
 
@@ -59,8 +60,21 @@ object SpicyNative {
         }
     }
 
+    /** The spectral peaks of [pcm] (mono, -1..1) at [sampleRate], packed for [nearbyPlace]; null when it couldn't. */
+    fun nearbyPeaks(pcm: FloatArray, sampleRate: Int): IntArray? =
+        if (!available) null else runCatching { peaksOf(pcm, sampleRate) }.getOrNull()
+
+    /**
+     * Where in a song (its [nearbyPeaks]) a recording (its own) began: the place in ms and its
+     * score, the best place elsewhere and its score, and the pairs compared; null with too little to say.
+     */
+    fun nearbyPlace(recording: IntArray, song: IntArray): FloatArray? =
+        if (!available) null else runCatching { placeOf(recording, song) }.getOrNull()
+
     // The library's functions, named as `native/src/lib.rs` exports them.
     @JvmStatic private external fun version(): Int
     @JvmStatic private external fun features(pcm: FloatArray, sampleRate: Int): FloatArray?
+    @JvmStatic private external fun peaksOf(pcm: FloatArray, sampleRate: Int): IntArray?
+    @JvmStatic private external fun placeOf(recording: IntArray, song: IntArray): FloatArray?
     @JvmStatic private external fun boxBlur(pixels: IntArray, width: Int, height: Int, radius: Int, iterations: Int): Boolean
 }

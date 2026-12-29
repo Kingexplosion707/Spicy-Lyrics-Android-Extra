@@ -50,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -196,11 +198,13 @@ internal fun FatSlider(
     val shown by animateFloatAsState(target, if (held != null) spring(stiffness = 3000f) else spring(stiffness = 300f), label = "slider")
     val change by rememberUpdatedState(onChange)
     val current by rememberUpdatedState(value)
+    var wide by remember { mutableStateOf(0) }
     val grown by animateDpAsState(if (held != null) height + 4.dp else height, spring(dampingRatio = 0.6f), label = "sliderHeight")
     Box(
         modifier
             .fillMaxWidth()
             .height(height)
+            .onSizeChanged { wide = it.width }
             .semantics {
                 contentDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
@@ -230,9 +234,8 @@ internal fun FatSlider(
                         held = start
                         haptic(ShadeHaptic.Tick)
                         var atEnd = start <= 0f || start >= 1f
-                        horizontalDrag(dragged.id) { move ->
-                            move.consume()
-                            val next = (start + (move.position.x - from) / size.width).coerceIn(0f, 1f)
+                        fun to(x: Float) {
+                            val next = (start + (x - from) / size.width).coerceIn(0f, 1f)
                             if ((next == 0f || next == 1f) && !atEnd) haptic(ShadeHaptic.Edge)
                             atEnd = next == 0f || next == 1f
                             if (next != last) {
@@ -241,6 +244,9 @@ internal fun FatSlider(
                                 change(next, false)
                             }
                         }
+                        val lifted = horizontalDrag(dragged.id) { move -> move.consume(); to(move.position.x) }
+                        // Where it left counts too: on a busy phone that can be well past the last move heard of.
+                        if (lifted) currentEvent.changes.firstOrNull { it.id == dragged.id }?.let { to(it.position.x) }
                         change(last, true)
                         held = null
                     }
@@ -252,7 +258,8 @@ internal fun FatSlider(
             Icon(glyph(shown), null, tint = under, modifier = Modifier.size(22.dp))
             if (percent) {
                 Gap(10.dp)
-                Words("${(target * 100).roundToInt()}%", size = 13.sp, weight = FontWeight.SemiBold, color = if (shown > 0.34f) look.fillInk else look.tileOffInk)
+                val middle = with(LocalDensity.current) { 64.dp.toPx() }
+                Words("${(target * 100).roundToInt()}%", size = 13.sp, weight = FontWeight.SemiBold, color = if (shown * wide > middle) look.fillInk else look.tileOffInk)
             }
             Spacer(Modifier.weight(1f))
             end?.invoke(this)
