@@ -13,10 +13,9 @@ data class EdgeRect(val left: Float, val top: Float, val right: Float, val botto
 }
 
 /**
- * The screen's edge as evenly spaced points: a rectangle with the phone's rounded corners, from
- * the middle of the bottom, up the left side, over the top and back down the right side. Each
- * point has its inward direction and how far in the visualizer may reach there before it meets
- * the camera ([cutout]).
+ * The screen's edge as points: a rectangle with the phone's rounded corners, from the middle of the
+ * bottom, up the left side, over the top and back down the right side. Each point has its inward
+ * direction and how far in the visualizer may reach there before it meets the camera ([cutout]).
  */
 class EdgeOutline(
     width: Float,
@@ -24,73 +23,114 @@ class EdgeOutline(
     inset: Float,
     /** Corner radii: top left, top right, bottom right, bottom left. */
     radii: FloatArray,
-    val count: Int,
+    /** How many points, evenly spaced; with [turns] about that many. */
+    points: Int,
     cutout: EdgeRect? = null,
     clearance: Float = 0f,
+    /** With this many steps round each corner at least, however tight, and a point at both its ends. */
+    turns: Int = 0,
+    /** Where the rectangle's own top left is. */
+    left: Float = 0f,
+    top: Float = 0f,
 ) {
-    val x = FloatArray(count)
-    val y = FloatArray(count)
+    val count: Int
+    val x: FloatArray
+    val y: FloatArray
     /** The direction into the screen. */
-    val inX = FloatArray(count)
-    val inY = FloatArray(count)
+    val inX: FloatArray
+    val inY: FloatArray
+    /** Where each point is on the way round, 0 to 1. */
+    val at: FloatArray
     /** The furthest in it may reach, in pixels. */
-    val room = FloatArray(count) { Float.MAX_VALUE }
+    val room: FloatArray
     /** The way round, in pixels. */
     val length: Float
-    /** The rectangle it runs along, and its corners' radius where all four are alike (else null). */
-    val bounds: EdgeRect
-    val radius: Float?
+
+    private val l = left + inset
+    private val t = top + inset
+    private val r = (left + width - inset).coerceAtLeast(l + 1f)
+    private val b = (top + height - inset).coerceAtLeast(t + 1f)
+    /** The rectangle it follows, and how far in its middle is. */
+    val bounds = EdgeRect(l, t, r, b)
+    val most = minOf(r - l, b - t) / 2f
+    // Drawn further in, a corner is that much tighter, so it stays even with the screen's.
+    private val tl = (radii[0] - inset).coerceIn(0f, most)
+    private val tr = (radii[1] - inset).coerceIn(0f, most)
+    private val br = (radii[2] - inset).coerceIn(0f, most)
+    private val bl = (radii[3] - inset).coerceIn(0f, most)
+    private val mid = (l + r) / 2f
 
     init {
-        val l = inset
-        val t = inset
-        val r = (width - inset).coerceAtLeast(l + 1f)
-        val b = (height - inset).coerceAtLeast(t + 1f)
-        val most = minOf(r - l, b - t) / 2f
-        // Drawn further in, a corner is that much tighter, so it stays even with the screen's.
-        val (tl, tr, br, bl) = radii.map { (it - inset).coerceIn(0f, most) }
-        bounds = EdgeRect(l, t, r, b)
-        radius = tl.takeIf { maxOf(tl, tr, br, bl) - minOf(tl, tr, br, bl) < 1f }
-        val quarter = (PI / 2).toFloat()
-        val mid = (l + r) / 2f
+        // The way round, piece by piece: every second one is a corner.
         val runs = floatArrayOf(
-            mid - (l + bl), bl * quarter, (b - bl) - (t + tl), tl * quarter,
-            (r - tr) - (l + tl), tr * quarter, (b - br) - (t + tr), br * quarter, (r - br) - mid,
+            mid - (l + bl), bl * QUARTER, (b - bl) - (t + tl), tl * QUARTER,
+            (r - tr) - (l + tl), tr * QUARTER, (b - br) - (t + tr), br * QUARTER, (r - br) - mid,
         )
         length = runs.sum()
-        for (i in 0 until count) {
-            var d = length * i / count
-            var run = 0
-            while (run < runs.lastIndex && d > runs[run]) {
-                d -= runs[run]
-                run++
+        val steps = IntArray(runs.size) { run ->
+            if (turns == 0) 0 else maxOf(if (run % 2 == 1) turns else 1, ceil(runs[run] * points / length).toInt())
+        }
+        count = if (turns == 0) points else steps.sum()
+        x = FloatArray(count)
+        y = FloatArray(count)
+        inX = FloatArray(count)
+        inY = FloatArray(count)
+        at = FloatArray(count)
+        room = FloatArray(count) { Float.MAX_VALUE }
+        if (turns == 0) {
+            for (i in 0 until count) {
+                var d = length * i / count
+                var run = 0
+                while (run < runs.lastIndex && d > runs[run]) {
+                    d -= runs[run]
+                    run++
+                }
+                at[i] = i.toFloat() / count
+                put(i, run, if (runs[run] > 0f) d / runs[run] else 0f, runs[run])
             }
-            when (run) {
-                0 -> put(i, mid - d, b, 0f, -1f)
-                1 -> corner(i, l + bl, b - bl, bl, quarter + d / bl)
-                2 -> put(i, l, b - bl - d, 1f, 0f)
-                3 -> corner(i, l + tl, t + tl, tl, 2 * quarter + d / tl)
-                4 -> put(i, l + tl + d, t, 0f, 1f)
-                5 -> corner(i, r - tr, t + tr, tr, 3 * quarter + d / tr)
-                6 -> put(i, r, t + tr + d, -1f, 0f)
-                7 -> corner(i, r - br, b - br, br, d / br)
-                else -> put(i, r - br - d, b, 0f, -1f)
+        } else {
+            var i = 0
+            var before = 0f
+            for (run in runs.indices) {
+                for (k in 0 until steps[run]) {
+                    val share = k.toFloat() / steps[run]
+                    at[i] = (before + runs[run] * share) / length
+                    put(i++, run, share, runs[run])
+                }
+                before += runs[run]
             }
         }
         if (cutout != null) for (i in 0 until count) room[i] = roomBefore(cutout, clearance, i)
     }
 
-    private fun put(i: Int, px: Float, py: Float, nx: Float, ny: Float) {
+    /** Point [i], [share] (0 to 1) of the way along piece [run], which is [long] pixels long. */
+    private fun put(i: Int, run: Int, share: Float, long: Float) {
+        val d = share * long
+        when (run) {
+            0 -> set(i, mid - d, b, 0f, -1f)
+            1 -> corner(i, l + bl, b - bl, bl, 1 + share)
+            2 -> set(i, l, b - bl - d, 1f, 0f)
+            3 -> corner(i, l + tl, t + tl, tl, 2 + share)
+            4 -> set(i, l + tl + d, t, 0f, 1f)
+            5 -> corner(i, r - tr, t + tr, tr, 3 + share)
+            6 -> set(i, r, t + tr + d, -1f, 0f)
+            7 -> corner(i, r - br, b - br, br, share)
+            else -> set(i, r - br - d, b, 0f, -1f)
+        }
+    }
+
+    private fun set(i: Int, px: Float, py: Float, nx: Float, ny: Float) {
         x[i] = px
         y[i] = py
         inX[i] = nx
         inY[i] = ny
     }
 
-    private fun corner(i: Int, cx: Float, cy: Float, radius: Float, angle: Float) {
-        val c = cos(angle)
-        val s = sin(angle)
-        put(i, cx + radius * c, cy + radius * s, -c, -s)
+    /** [quarters] of a turn round from three o'clock. */
+    private fun corner(i: Int, cx: Float, cy: Float, radius: Float, quarters: Float) {
+        val c = cos(quarters * QUARTER)
+        val s = sin(quarters * QUARTER)
+        set(i, cx + radius * c, cy + radius * s, -c, -s)
     }
 
     /** How far point [i] can go straight in before it is within [clearance] of [rect]. */
@@ -111,11 +151,10 @@ class EdgeOutline(
     }
 
     companion object {
-        /** Which part of the sound point [i] of [count] shows: 0 (bass) at the bottom to 1 at the top, the same on both sides. */
-        fun climb(i: Int, count: Int): Float {
-            val f = i.toFloat() / count
-            return if (f <= 0.5f) f * 2f else (1f - f) * 2f
-        }
+        private const val QUARTER = (PI / 2).toFloat()
+
+        /** Which part of the sound a place shows, [at] (0 to 1) of the way round: 0 (bass) at the bottom to 1 at the top, the same on both sides. */
+        fun climb(at: Float): Float = if (at <= 0.5f) at * 2f else (1f - at) * 2f
     }
 }
 

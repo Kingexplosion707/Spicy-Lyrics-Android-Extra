@@ -31,6 +31,7 @@ translation/SystemLanguageDetector.kt
 spotify/SpotifyPlayRoute.kt
 ui/settings/AlwaysOnSettings.kt
 aod/AodFingerprint.kt
+edge/EdgeMesh.kt
 edge/EdgeOverlayService.kt
 edge/EdgeSound.kt
 edge/EdgeWindows.kt

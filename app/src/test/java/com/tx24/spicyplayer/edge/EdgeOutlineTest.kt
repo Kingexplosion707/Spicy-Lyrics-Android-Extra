@@ -43,9 +43,9 @@ class EdgeOutlineTest {
         assertEquals(540f, o.x[0], 0.01f)
         assertEquals(2424f, o.y[0], 0.01f)
         assertTrue(o.x[100] < 540f)
-        assertEquals(0f, EdgeOutline.climb(0, 400), 0f)
-        assertEquals(1f, EdgeOutline.climb(200, 400), 0f)
-        assertEquals(EdgeOutline.climb(40, 400), EdgeOutline.climb(360, 400), 1e-5f)
+        assertEquals(0f, EdgeOutline.climb(o.at[0]), 0f)
+        assertEquals(1f, EdgeOutline.climb(o.at[200]), 0f)
+        assertEquals(EdgeOutline.climb(o.at[40]), EdgeOutline.climb(o.at[360]), 1e-5f)
     }
 
     @Test
@@ -72,11 +72,33 @@ class EdgeOutlineTest {
     }
 
     @Test
-    fun `it is one rounded rectangle where the corners are alike`() {
-        val alike = EdgeOutline(1080f, 2424f, 4f, FloatArray(4) { 120f }, 288)
-        assertEquals(116f, alike.radius!!, 0.01f)
-        assertEquals(EdgeRect(4f, 4f, 1076f, 2420f), alike.bounds)
-        assertEquals(null, EdgeOutline(1080f, 2424f, 4f, floatArrayOf(120f, 120f, 60f, 60f), 288).radius)
+    fun `with steps round the corners it has a point at both ends of each, however tight`() {
+        for (r in listOf(0f, 40f, 160f)) {
+            val o = EdgeOutline(1080f, 2424f, 4f, FloatArray(4) { r }, 288, turns = 12)
+            val radius = (r - 4f).coerceAtLeast(0f)
+            for ((cx, cy) in listOf(4f to 2420f, 4f to 4f, 1076f to 4f, 1076f to 2420f)) {
+                val onSide = (0 until o.count).filter { i ->
+                    val alongX = kotlin.math.abs(kotlin.math.abs(o.x[i] - cx) - radius) < 0.01f && o.y[i] == cy && o.inX[i] == 0f
+                    val alongY = kotlin.math.abs(kotlin.math.abs(o.y[i] - cy) - radius) < 0.01f && o.x[i] == cx && o.inY[i] == 0f
+                    alongX || alongY
+                }
+                assertTrue("no straight point where the corner at $cx, $cy of $r starts or ends", onSide.isNotEmpty())
+            }
+            // The way in turns by a little at a time, all the way round.
+            for (i in 0 until o.count) {
+                val next = (i + 1) % o.count
+                assertTrue(o.inX[i] * o.inX[next] + o.inY[i] * o.inY[next] > 0.98f)
+                if (i > 0) assertTrue(o.at[i] >= o.at[i - 1])
+            }
+        }
+    }
+
+    @Test
+    fun `it can go round a rectangle anywhere, as the camera`() {
+        val o = EdgeOutline(90f, 90f, 0f, FloatArray(4) { 45f }, 48, turns = 12, left = 495f, top = 40f)
+        assertEquals(EdgeRect(495f, 40f, 585f, 130f), o.bounds)
+        assertEquals(45f, o.most, 0f)
+        for (i in 0 until o.count) assertEquals(45f, hypot(o.x[i] - 540f, o.y[i] - 85f), 0.01f)
     }
 
     @Test fun `the strips hold all of the light and leave the middle free`() {

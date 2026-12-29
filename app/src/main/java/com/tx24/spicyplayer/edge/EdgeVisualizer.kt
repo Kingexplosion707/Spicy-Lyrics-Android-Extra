@@ -22,22 +22,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.center
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.isSpecified
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -46,7 +37,6 @@ import com.tx24.spicyplayer.lyrics.LyricsState
 import com.tx24.spicyplayer.overlay.songColor
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -182,6 +172,10 @@ internal fun EdgeVisualizer(
 internal class EdgeStage {
     val motion = EdgeMotion()
     private val clock = Clock()
+    private val line = EdgeMesh()
+    /** What's between the edge and the line, for the Wave. */
+    private val behind = EdgeMesh(glows = false)
+    private val ring = EdgeMesh()
 
     /** [dt] seconds pass, and the light moves on as [look] has it. */
     fun step(dt: Float, look: EdgeLook) {
@@ -203,11 +197,30 @@ internal class EdgeStage {
         val thick = look.thickness * dp
         val shape = clock.shape(size, look, dp, drift)
         val paint = EdgePaint(look, coverHue, clock.drifted)
-        drawEdge(look, shape, motion, clock, paint, thick, look.reach * dp, shown, only)
-        val camera = clock.phone.camera
-        if (look.cameraRing && camera != null) {
-            val grow = thick * (1f + motion.level * look.strength) + 2f * dp
-            glowRing(camera, grow, thick * 0.7f, look.glow, paint.at(0.5f), shown * lit(motion.level * look.strength))
+        when (look.style) {
+            EdgeStyle.Bars -> drawBars(look, shape, motion, paint, thick, look.reach * dp, shown, only)
+            EdgeStyle.Dots -> drawDots(look, shape, motion, paint, thick, shown, only)
+            else -> {
+                if (clock.toLay(shape, look, shown)) lay(line, behind, look, shape, motion, clock, paint, thick, look.reach * dp, shown)
+                if (look.style == EdgeStyle.Wave && look.glow > 0f) draw(behind, only)
+                draw(line, only)
+            }
+        }
+        val round = shape.ring ?: return
+        val level = motion.level * look.strength
+        val color = paint.at(0.5f)
+        ring.fit(round.count)
+        for (i in 0 until round.count) {
+            ring.put(round, i, color, shown * lit(level), thick * 0.7f, look.glow, into = -(thick * (1f + level) + 2f * dp))
+        }
+        ring.close()
+        draw(ring, only)
+    }
+
+    private fun DrawScope.draw(mesh: EdgeMesh, only: EdgeRect?) = drawIntoCanvas { canvas ->
+        val across = mesh.across
+        mesh.stretches(only) { row, long ->
+            canvas.nativeCanvas.drawBitmapMesh(WHITE, across - 1, long, mesh.places, row * across * 2, mesh.colors, row * across, null)
         }
     }
 }
@@ -244,34 +257,22 @@ private class Clock {
     private var phones = 0
     private var shape: EdgeShape? = null
 
-    /** What this frame is drawn with, kept while it's drawn in several windows. */
-    private var brush: Brush? = null
-    private var brushFor: Any? = null
-    private val inner = Path()
-    private val body = Path().apply { fillType = PathFillType.EvenOdd }
-    private var innerFor: Any? = null
+    // What the light was last laid out for.
+    private var laidShape: EdgeShape? = null
+    private var laidLook: EdgeLook? = null
+    private var laidShown = 0f
 
-    /** [make]'s brush, made once a frame for each outline. */
-    inline fun brush(o: EdgeShape, make: () -> Brush): Brush =
-        brush?.takeIf { brushFor === o } ?: make().also { brush = it; brushFor = o }
-
-    /** The same for the Wave's inner line, and what's between it and the edge. */
-    inline fun wave(o: EdgeShape, trace: Path.() -> Unit, draw: (inner: Path, body: Path) -> Unit) {
-        if (innerFor !== o) {
-            innerFor = o
-            inner.rewind()
-            inner.trace()
-            body.rewind()
-            body.fillType = PathFillType.EvenOdd
-            body.addPath(o.path)
-            body.addPath(inner)
-        }
-        draw(inner, body)
+    /** Whether the light has yet to be laid out for this: once a frame, however many windows it's drawn in. */
+    fun toLay(shape: EdgeShape, look: EdgeLook, shown: Float): Boolean {
+        if (laidShape === shape && laidLook === look && laidShown == shown) return false
+        laidShape = shape
+        laidLook = look
+        laidShown = shown
+        return true
     }
 
     fun advance(dt: Float, motion: EdgeMotion, drift: Float) {
-        brush = null
-        innerFor = null
+        laidShape = null
         seconds += dt
         drifted += dt * drift
         run = (run + dt * (0.09f + 0.3f * motion.level + 0.12f * motion.beat)) % 1f
@@ -299,31 +300,36 @@ private class Clock {
         val count = when (look.style) {
             EdgeStyle.Bars -> (around / ((look.thickness * 1.9f).coerceAtLeast(5f) * dp)).toInt().coerceIn(40, 260)
             EdgeStyle.Dots -> (around / ((look.thickness * 4.2f).coerceAtLeast(10f) * dp)).toInt().coerceIn(24, 220)
+            // The same all the way along, so only the corners take more than their ends.
+            EdgeStyle.Fade -> 1
+            // Its line bends all the way along.
+            EdgeStyle.Wave -> 2 * POINTS
             else -> POINTS
         }
-        val outline = EdgeOutline(size.width, size.height, inset, radii, count, phone.camera, CAMERA_CLEARANCE_DP * dp)
-        return EdgeShape(outline, size, look, inset, phones).also { shape = it }
+        val turns = if (look.style == EdgeStyle.Bars || look.style == EdgeStyle.Dots) 0 else TURNS
+        val outline = EdgeOutline(size.width, size.height, inset, radii, count, phone.camera, CAMERA_CLEARANCE_DP * dp, turns)
+        val ring = phone.camera?.takeIf { look.cameraRing }?.let { box ->
+            val w = box.right - box.left
+            val h = box.bottom - box.top
+            EdgeOutline(w, h, 0f, FloatArray(4) { minOf(w, h) / 2f }, 4 * TURNS, turns = TURNS, left = box.left, top = box.top)
+        }
+        return EdgeShape(outline, ring, size, look, inset, phones).also { shape = it }
     }
 }
 
-/** The outline, with what drawing it takes that stays the same from frame to frame. */
-private class EdgeShape(val outline: EdgeOutline, private val size: Size, look: EdgeLook, private val inset: Float, private val phones: Int) {
+/** The outline and the camera's ([ring]), with what drawing them takes that stays the same from frame to frame. */
+private class EdgeShape(
+    val outline: EdgeOutline, val ring: EdgeOutline?, private val size: Size, look: EdgeLook, private val inset: Float, private val phones: Int,
+) {
     private val style = look.style
     private val corner = look.corner
     private val thickness = look.thickness
     private val sides = look.sides
+    private val cameraRing = look.cameraRing
 
     /** How lit each point is ([EdgeSides.share]); null where all of them are whole. */
     private val shares: FloatArray? =
         if (sides == EdgeSides.All) null else FloatArray(outline.count) { sides.share(outline.inX[it], outline.inY[it]) }
-
-    val path by lazy(LazyThreadSafetyMode.NONE) {
-        Path().apply {
-            moveTo(outline.x[0], outline.y[0])
-            for (i in 1 until outline.count) lineTo(outline.x[i], outline.y[i])
-            close()
-        }
-    }
 
     /** How far each point is from the nearest corner, along the edge, in widths of the screen's shorter side. */
     val fromCorner by lazy(LazyThreadSafetyMode.NONE) {
@@ -331,65 +337,27 @@ private class EdgeShape(val outline: EdgeOutline, private val size: Size, look: 
         val corners = listOf(0f to 0f, size.width to 0f, size.width to size.height, 0f to size.height).map { (cx, cy) ->
             (0 until o.count).minBy { hypot(o.x[it] - cx, o.y[it] - cy) }
         }
-        val step = o.length / o.count / size.minDimension
-        FloatArray(o.count) { i -> corners.minOf { c -> abs(i - c).let { minOf(it, o.count - it) } } * step }
+        FloatArray(o.count) { i -> corners.minOf { c -> abs(o.at[i] - o.at[c]).let { minOf(it, 1f - it) } } * o.length / size.minDimension }
     }
 
-    /**
-     * The points that carry the colours, by the angle each has from the middle of the screen, and
-     * those angles (0 to 1 from three o'clock) with the seam at both ends.
-     */
-    private val stops: IntArray
-    private val turns: FloatArray
-    private val colors: IntArray
-
-    init {
-        val o = outline
-        val center = size.center
-        fun turn(i: Int): Float = (atan2(o.y[i] - center.y, o.x[i] - center.x) / (2f * PI.toFloat())).let { if (it < 0f) it + 1f else it }
-        val at = (0 until STOPS).mapTo(sortedSetOf()) { it * o.count / STOPS }
-        // Where a side's light ends, each point: the fade there is short.
-        shares?.let { s -> for (i in s.indices) if (s[i] != s[(i + 1) % s.size] || s[i] != s[(i + s.size - 1) % s.size]) at += i }
-        stops = at.sortedBy(::turn).toIntArray()
-        turns = FloatArray(stops.size + 2)
-        for (k in stops.indices) turns[k + 1] = turn(stops[k])
-        turns[turns.lastIndex] = 1f
-        colors = IntArray(turns.size)
-    }
+    /** How far in from the outline each point's light is, for the Wave. */
+    val far = FloatArray(outline.count)
 
     fun fits(size: Size, look: EdgeLook, inset: Float, phones: Int): Boolean =
         size == this.size && look.style == style && look.corner == corner && look.thickness == thickness && look.sides == sides &&
-            inset == this.inset && phones == this.phones
+            look.cameraRing == cameraRing && inset == this.inset && phones == this.phones
 
-    val whole: Boolean get() = shares == null
     fun share(i: Int): Float {
         val shares = shares ?: return 1f
         return shares[i]
     }
-
-    /** A sweep of colours round the screen's middle, each at the angle its place on the edge has from there. */
-    inline fun sweep(colorAt: (Int) -> Color): Brush {
-        var first = Color.Unspecified
-        var last = Color.Unspecified
-        for (k in stops.indices) {
-            last = colorAt(stops[k])
-            if (k == 0) first = last
-            colors[k + 1] = last.toArgb()
-        }
-        // Where the sweep starts and ends (three o'clock), the colour halfway between its neighbours.
-        val gap = turns[1] + 1f - turns[stops.size]
-        val seam = lerp(last, first, if (gap > 0f) (1f - turns[stops.size]) / gap else 0.5f).toArgb()
-        colors[0] = seam
-        colors[colors.lastIndex] = seam
-        return ShaderBrush(android.graphics.SweepGradient(size.center.x, size.center.y, colors, turns))
-    }
 }
 
-/** The colour at each place round the edge (0 to 1, the whole way round) at a moment. */
+/** The colour at each place round the edge (0 to 1, the whole way round) at a moment, as ARGB. */
 private class EdgePaint(look: EdgeLook, cover: FloatArray?, private val drifted: Double) {
     private val color = look.color
     /** The one colour picked, as it is. */
-    private val own = if (color == EdgeColor.Own) Color(look.own).copy(alpha = 1f) else Color.Unspecified
+    private val own = look.own or (0xFF shl 24)
     private val hue: Float
     private val saturation: Float
 
@@ -410,151 +378,131 @@ private class EdgePaint(look: EdgeLook, cover: FloatArray?, private val drifted:
         }
     }
 
-    private fun of(h: Double): Color {
-        val turned = h % 360
-        return Color.hsv((if (turned < 0) turned + 360 else turned).toFloat(), saturation, 1f)
-    }
-
     /** One colour for the whole edge, drifting. */
-    fun whole(): Color = when {
-        own.isSpecified -> own
-        color == EdgeColor.Rainbow -> of(drifted * 20)
-        else -> of(hue + 24 * sin(drifted * 0.35))
+    fun whole(): Int = when (color) {
+        EdgeColor.Own -> own
+        EdgeColor.Rainbow -> brightHue(drifted * 20, saturation)
+        else -> brightHue(hue + 24 * sin(drifted * 0.35), saturation)
     }
 
     /** The colour [at] (0 to 1 round the edge), all of it turning slowly. */
-    fun at(at: Float): Color {
+    fun at(at: Float): Int {
         val turned = at + drifted * 0.045
-        return when {
-            own.isSpecified -> own
-            color == EdgeColor.Rainbow -> of(turned * 360)
-            else -> of(hue + 62 * sin(turned * 2 * PI))
+        return when (color) {
+            EdgeColor.Own -> own
+            EdgeColor.Rainbow -> brightHue(turned * 360, saturation)
+            else -> brightHue(hue + 62 * sin(turned * 2 * PI), saturation)
         }
     }
 }
 
 private fun lit(level: Float) = (0.32f + 0.95f * level).coerceIn(0f, 1f)
 
-private fun DrawScope.drawEdge(
-    look: EdgeLook, shape: EdgeShape, motion: EdgeMotion, clock: Clock, paint: EdgePaint, thick: Float, reach: Float, shown: Float,
-    only: EdgeRect? = null,
+/** A line of one [width] along the outline itself, in the colours of [paint] and as bright at each point as [light] says. */
+private inline fun EdgeMesh.line(shape: EdgeShape, paint: EdgePaint, shown: Float, width: Float, glow: Float, light: (Int) -> Float) {
+    val o = shape.outline
+    for (i in 0 until o.count) put(o, i, paint.at(o.at[i]), shown * light(i) * shape.share(i), width, glow)
+}
+
+/** Lays one frame of the light along the outline, for the styles that are one line all the way round. */
+private fun lay(
+    mesh: EdgeMesh, behind: EdgeMesh, look: EdgeLook, shape: EdgeShape, motion: EdgeMotion, clock: Clock, paint: EdgePaint,
+    thick: Float, reach: Float, shown: Float,
 ) {
     val o = shape.outline
-    val level = (motion.level * look.strength).coerceIn(0f, 1.2f)
     val n = o.count
-    fun band(i: Int) = (motion.band(EdgeOutline.climb(i, n)) * look.strength).coerceIn(0f, 1.2f)
+    val level = (motion.level * look.strength).coerceIn(0f, 1.2f)
+    fun band(i: Int) = (motion.band(EdgeOutline.climb(o.at[i])) * look.strength).coerceIn(0f, 1.2f)
+    mesh.fit(n)
     when (look.style) {
-        EdgeStyle.Fade -> {
-            val color = paint.whole()
-            val brush = if (shape.whole) SolidColor(color) else clock.brush(shape) { shape.sweep { i -> color.copy(alpha = shape.share(i)) } }
-            glowEdge(shape, brush, thick * (0.7f + 0.9f * level), look.glow, shown * lit(level))
-        }
-        EdgeStyle.Spectrum -> {
-            val brush = clock.brush(shape) { shape.sweep { i -> paint.at(i.toFloat() / n).copy(alpha = lit(band(i)) * shape.share(i)) } }
-            glowEdge(shape, brush, thick * (0.75f + 0.7f * level), look.glow, shown)
-        }
-        EdgeStyle.Wave -> clock.wave(
-            shape,
-            trace = {
-                for (i in 0..n) {
-                    val k = i % n
-                    val ripple = 0.72f + 0.28f * sin(i * 2.0 * PI * 9 / n + clock.seconds * 2.2).toFloat()
-                    val far = minOf(thick * 0.5f + reach * band(k) * ripple * shape.share(k), o.room[k])
-                    val px = o.x[k] + o.inX[k] * far
-                    val py = o.y[k] + o.inY[k] * far
-                    if (i == 0) moveTo(px, py) else lineTo(px, py)
-                }
-                close()
-            },
-        ) { inner, body ->
-            val brush = clock.brush(shape) { shape.sweep { i -> paint.at(i.toFloat() / n).copy(alpha = shape.share(i)) } }
-            drawPath(body, brush, alpha = 0.3f * shown * look.glow.coerceAtMost(1.5f))
-            glowLine(inner, brush, thick * 0.8f, look.glow, shown * lit(level))
-        }
-        EdgeStyle.Bars -> for (i in 0 until n) {
-            val share = shape.share(i)
-            if (share == 0f || only != null && !only.near(o.x[i], o.y[i], reach * 1.2f + thick * 2f)) continue
-            val band = band(i)
-            val far = minOf(thick * 0.5f + reach * band * share, o.room[i])
-            val color = paint.at(i.toFloat() / n)
-            val from = Offset(o.x[i], o.y[i])
-            val to = Offset(o.x[i] + o.inX[i] * far, o.y[i] + o.inY[i] * far)
-            if (look.glow > 0f) drawLine(color, from, to, thick * 2.6f, StrokeCap.Round, alpha = 0.16f * shown * look.glow * share)
-            drawLine(color, from, to, thick, StrokeCap.Round, alpha = shown * lit(band) * share)
-        }
-        EdgeStyle.Dots -> for (i in 0 until n) {
-            val share = shape.share(i)
-            if (share == 0f || only != null && !only.near(o.x[i], o.y[i], thick * EDGE_DOT_MOST * EDGE_DOT_GLOW)) continue
-            val band = band(i)
-            val radius = thick * (DOT_REST + (EDGE_DOT_MOST - DOT_REST) * band.coerceAtMost(1f) * share)
-            val color = paint.at(i.toFloat() / n)
-            val at = Offset(o.x[i], o.y[i])
-            if (look.glow > 0f) drawCircle(color, radius * EDGE_DOT_GLOW, at, alpha = (0.16f * shown * look.glow * share).coerceAtMost(1f))
-            drawCircle(color, radius, at, alpha = shown * lit(band) * share)
+        EdgeStyle.Spectrum -> mesh.line(shape, paint, shown, thick * (0.75f + 0.7f * level), look.glow) { i -> lit(band(i)) }
+        EdgeStyle.Wave -> {
+            val far = shape.far
+            for (i in 0 until n) {
+                val ripple = 0.72f + 0.28f * sin(o.at[i] * 2.0 * PI * 9 + clock.seconds * 2.2).toFloat()
+                far[i] = minOf(thick * 0.5f + reach * band(i) * ripple * shape.share(i), o.room[i])
+            }
+            behind.fit(n)
+            val faint = 0.3f * shown * look.glow.coerceAtMost(1.5f)
+            // From where the line rests, which with no inset is the very edge of the screen.
+            val edge = -thick * 0.5f
+            for (i in 0 until n) {
+                val color = paint.at(o.at[i])
+                behind.put(o, i, color, faint * shape.share(i), far[i] - edge, 0f, into = (far[i] + edge) / 2f)
+                val before = if (i == 0) n - 1 else i - 1
+                val after = if (i == n - 1) 0 else i + 1
+                // Where it climbs, as wide across as where it runs along the edge.
+                val run = hypot(o.x[after] - o.x[before], o.y[after] - o.y[before])
+                val steep = if (run > 1f) hypot(1f, (far[after] - far[before]) / run).coerceAtMost(2f) else 1f
+                mesh.put(o, i, color, shown * lit(level) * shape.share(i), thick * 0.8f * steep, look.glow, into = far[i])
+            }
+            behind.close()
         }
         EdgeStyle.Corners -> {
             // How loud each end's corners are; the bottom ones have the beat too.
-            val bass = maxOf(motion.band(0.05f), motion.beat * 0.8f) * look.strength
-            val highs = motion.band(0.62f) * look.strength
-            val brush = clock.brush(shape) {
-                shape.sweep { i ->
-                    val loud = (if (o.y[i] > center.y) bass else highs).coerceIn(0f, 1.2f)
-                    val away = shape.fromCorner[i] / (0.12f + 0.5f * loud)
-                    paint.at(i.toFloat() / n).copy(alpha = lit(loud) * exp(-away * away) * shape.share(i))
-                }
+            val bass = (maxOf(motion.band(0.05f), motion.beat * 0.8f) * look.strength).coerceIn(0f, 1.2f)
+            val highs = (motion.band(0.62f) * look.strength).coerceIn(0f, 1.2f)
+            mesh.line(shape, paint, shown, thick * (0.9f + 0.8f * level), look.glow) { i ->
+                val loud = if (o.y[i] > (o.bounds.top + o.bounds.bottom) / 2f) bass else highs
+                val away = shape.fromCorner[i] / (0.12f + 0.5f * loud)
+                lit(loud) * exp(-away * away)
             }
-            glowEdge(shape, brush, thick * (0.9f + 0.8f * level), look.glow, shown)
         }
-        EdgeStyle.Chase -> {
-            // Each light's tail, by how far behind it a place is.
-            fun lightAt(i: Int): Float {
-                val behind = ((clock.run - i.toFloat() / n) * 2f % 1f + 1f) % 1f
-                return exp(-behind * 3.4f)
-            }
-            val brush = clock.brush(shape) { shape.sweep { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i) * shape.share(i)) } }
-            glowEdge(shape, brush, thick * (0.9f + 0.8f * level), look.glow, shown * (0.6f + 0.4f * level.coerceAtMost(1f)))
+        EdgeStyle.Chase -> mesh.line(shape, paint, shown, thick * (0.9f + 0.8f * level), look.glow) { i ->
+            // Each light's tail, by how far behind it a place is; right in front of it, it fades in.
+            val behind = ((clock.run - o.at[i]) * 2f % 1f + 1f) % 1f
+            val front = 1f - (1f - behind) / CHASE_FRONT
+            (0.6f + 0.4f * level.coerceAtMost(1f)) * maxOf(exp(-behind * 3.4f), if (front > 0f) front * front else 0f)
         }
         EdgeStyle.Beat -> {
             // The light's front runs from the bottom to the top in about half a second.
             val front = clock.sinceBeat * 2.1f
             val left = exp(-clock.sinceBeat * 1.7f)
-            fun lightAt(i: Int): Float {
-                val away = EdgeOutline.climb(i, n) - front
+            mesh.line(shape, paint, shown, thick * (0.8f + 1.1f * motion.beat), look.glow) { i ->
+                val away = EdgeOutline.climb(o.at[i]) - front
                 val burst = exp(-away * away * (if (away > 0f) 260f else 9f)) * left
-                return (0.1f + 0.2f * level + burst * look.strength).coerceIn(0f, 1f)
+                (0.1f + 0.2f * level + burst * look.strength).coerceIn(0f, 1f)
             }
-            val brush = clock.brush(shape) { shape.sweep { i -> paint.at(i.toFloat() / n).copy(alpha = lightAt(i) * shape.share(i)) } }
-            glowEdge(shape, brush, thick * (0.8f + 1.1f * motion.beat), look.glow, shown)
         }
+        else -> {
+            val color = paint.whole()
+            for (i in 0 until n) mesh.put(o, i, color, shown * lit(level) * shape.share(i), thick * (0.7f + 0.9f * level), look.glow)
+        }
+    }
+    mesh.close()
+}
+
+private fun DrawScope.drawBars(
+    look: EdgeLook, shape: EdgeShape, motion: EdgeMotion, paint: EdgePaint, thick: Float, reach: Float, shown: Float, only: EdgeRect?,
+) {
+    val o = shape.outline
+    for (i in 0 until o.count) {
+        val share = shape.share(i)
+        if (share == 0f || only != null && !only.near(o.x[i], o.y[i], reach * 1.2f + thick * 2f)) continue
+        val band = (motion.band(EdgeOutline.climb(o.at[i])) * look.strength).coerceIn(0f, 1.2f)
+        val far = minOf(thick * 0.5f + reach * band * share, o.room[i])
+        val color = Color(paint.at(o.at[i]))
+        val from = Offset(o.x[i], o.y[i])
+        val to = Offset(o.x[i] + o.inX[i] * far, o.y[i] + o.inY[i] * far)
+        if (look.glow > 0f) drawLine(color, from, to, thick * 2.6f, StrokeCap.Round, alpha = 0.16f * shown * look.glow * share)
+        drawLine(color, from, to, thick, StrokeCap.Round, alpha = shown * lit(band) * share)
     }
 }
 
-/** A line with its glow: wide faint strokes under a bright one. */
-private fun DrawScope.glowLine(path: Path, brush: Brush, width: Float, glow: Float, alpha: Float) =
-    glow(width, glow, alpha) { stroke, a -> drawPath(path, brush, a, Stroke(stroke, join = StrokeJoin.Round)) }
-
-/** The same right round the edge. As one rounded rectangle, where its corners are alike, which costs the GPU far less than the same shape as a path. */
-private fun DrawScope.glowEdge(shape: EdgeShape, brush: Brush, width: Float, glow: Float, alpha: Float) {
+private fun DrawScope.drawDots(
+    look: EdgeLook, shape: EdgeShape, motion: EdgeMotion, paint: EdgePaint, thick: Float, shown: Float, only: EdgeRect?,
+) {
     val o = shape.outline
-    val radius = o.radius ?: return glowLine(shape.path, brush, width, glow, alpha)
-    val at = Offset(o.bounds.left, o.bounds.top)
-    val size = Size(o.bounds.right - o.bounds.left, o.bounds.bottom - o.bounds.top)
-    glow(width, glow, alpha) { stroke, a -> drawRoundRect(brush, at, size, CornerRadius(radius), a, Stroke(stroke)) }
-}
-
-private inline fun glow(width: Float, glow: Float, alpha: Float, stroke: (width: Float, alpha: Float) -> Unit) {
-    if (glow > 0f) for (g in GLOW_WIDER.indices) stroke(width * (1f + GLOW_WIDER[g] * glow), (GLOW_FAINT[g] * alpha * glow).coerceIn(0f, 1f))
-    stroke(width, alpha.coerceIn(0f, 1f))
-}
-
-private fun DrawScope.glowRing(box: EdgeRect, grow: Float, width: Float, glow: Float, color: Color, alpha: Float) {
-    val w = box.right - box.left + grow * 2
-    val h = box.bottom - box.top + grow * 2
-    fun ring(stroke: Float, a: Float) = drawRoundRect(
-        color, Offset(box.left - grow, box.top - grow), Size(w, h), CornerRadius(minOf(w, h) / 2f), Stroke(stroke), a.coerceIn(0f, 1f),
-    )
-    if (glow > 0f) for (g in GLOW_WIDER.indices) ring(width * (1f + GLOW_WIDER[g] * glow), GLOW_FAINT[g] * alpha * glow)
-    ring(width, alpha)
+    for (i in 0 until o.count) {
+        val share = shape.share(i)
+        if (share == 0f || only != null && !only.near(o.x[i], o.y[i], thick * EDGE_DOT_MOST * EDGE_DOT_GLOW)) continue
+        val band = (motion.band(EdgeOutline.climb(o.at[i])) * look.strength).coerceIn(0f, 1.2f)
+        val radius = thick * (DOT_REST + (EDGE_DOT_MOST - DOT_REST) * band.coerceAtMost(1f) * share)
+        val color = Color(paint.at(o.at[i]))
+        val at = Offset(o.x[i], o.y[i])
+        if (look.glow > 0f) drawCircle(color, radius * EDGE_DOT_GLOW, at, alpha = (0.16f * shown * look.glow * share).coerceAtMost(1f))
+        drawCircle(color, radius, at, alpha = shown * lit(band) * share)
+    }
 }
 
 /** The cover's colour as hue, saturation and value. */
@@ -564,8 +512,13 @@ internal fun hueOf(cover: Bitmap): FloatArray =
 private const val FADE_IN_MS = 700
 /** How long it takes to fade once the music stops. */
 internal const val EDGE_FADE_OUT_MS = 900
-private const val POINTS = 288
-private const val STOPS = 72
+/** How many points a line all the way round has, about, and how many steps each corner has at least. */
+private const val POINTS = 144
+private const val TURNS = 12
+/** How far ahead of a chasing light its glow reaches, as a share of the way to the next one. */
+private const val CHASE_FRONT = 0.035f
+/** What the mesh colours: one white pixel. */
+private val WHITE by lazy { Bitmap.createBitmap(intArrayOf(-1), 1, 1, Bitmap.Config.ARGB_8888) }
 /** A dot's radius while its part of the sound is quiet, in thicknesses. */
 private const val DOT_REST = 0.45f
 private const val DEFAULT_HUE = 265f
@@ -573,6 +526,3 @@ private const val DEFAULT_HUE = 265f
 internal const val DEFAULT_CORNER_DP = 36f
 private const val CAMERA_CLEARANCE_DP = 5f
 private const val PREVIEW_WIDTH_DP = 300f
-/** The glow's strokes: how much wider than the line, and how faint. */
-private val GLOW_WIDER = floatArrayOf(EDGE_GLOW_WIDEST, 3.6f, 1.4f)
-private val GLOW_FAINT = floatArrayOf(0.07f, 0.13f, 0.26f)
