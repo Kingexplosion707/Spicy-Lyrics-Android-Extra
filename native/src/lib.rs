@@ -1,13 +1,15 @@
 //! Spicy Lyrics Plus's native library: the number crunching that is worth doing outside the
 //! Java runtime, called from `com.tx24.spicyplayer.nativecore.SpicyNative`. Each function has a
 //! Kotlin twin that gives the same results, used wherever this library isn't loaded; except
-//! [`nearby`], whose feature is only offered where the library is.
+//! [`nearby`], whose feature is only offered where the library is, and [`screen`], where
+//! Android's own copy and filter stand in.
 
 pub mod audio;
 pub mod blur;
 pub mod nearby;
+pub mod screen;
 
-use jni_sys::{jarray, jboolean, jclass, jfloat, jfloatArray, jint, jintArray, jsize, JNIEnv, JNI_FALSE, JNI_TRUE};
+use jni_sys::{jarray, jboolean, jclass, jfloat, jfloatArray, jint, jintArray, jobject, jsize, JNIEnv, JNI_FALSE, JNI_TRUE};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 
@@ -183,6 +185,45 @@ pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_p
     out
 }
 
+/// `SpicyNative.shrinkScreen(picture, width, height)`: what's in a `HardwareBuffer`, made that
+/// small ([`screen::shrink`]), or null when it can't be read here.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_shrinkScreen(
+    env: *mut JNIEnv,
+    _class: jclass,
+    picture: jobject,
+    width: jint,
+    height: jint,
+) -> jintArray {
+    if picture.is_null() || width <= 0 || height <= 0 {
+        return ptr::null_mut();
+    }
+    let read = catch_unwind(AssertUnwindSafe(|| small_screen(env, picture, width as usize, height as usize)));
+    let Ok(Some(small)) = read else {
+        return ptr::null_mut();
+    };
+    let Ok(size) = jsize::try_from(small.len()) else {
+        return ptr::null_mut();
+    };
+    let t = table(env);
+    let out = (t.NewIntArray.unwrap())(env, size);
+    if !out.is_null() {
+        (t.SetIntArrayRegion.unwrap())(env, out, 0, size, small.as_ptr() as *const jint);
+    }
+    out
+}
+
+#[cfg(target_os = "android")]
+unsafe fn small_screen(env: *mut JNIEnv, picture: jobject, width: usize, height: usize) -> Option<Vec<u32>> {
+    screen::buffer::small(env, picture, width, height)
+}
+
+/// Only a phone has such pictures.
+#[cfg(not(target_os = "android"))]
+unsafe fn small_screen(_env: *mut JNIEnv, _picture: jobject, _width: usize, _height: usize) -> Option<Vec<u32>> {
+    None
+}
+
 /// `SpicyNative.version()`: this library's version, to tell it loaded and which one.
 #[no_mangle]
 pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_version(_env: *mut JNIEnv, _class: jclass) -> jint {
@@ -191,4 +232,4 @@ pub unsafe extern "system" fn Java_com_tx24_spicyplayer_nativecore_SpicyNative_v
 
 /// Bumped whenever a function's results or arguments change, so the Kotlin side can refuse a
 /// stale library.
-pub const VERSION: jint = 2;
+pub const VERSION: jint = 3;

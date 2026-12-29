@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.shade.system
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AlarmManager
 import android.content.ClipData
 import android.content.ClipDescription
@@ -9,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
-import android.content.res.Configuration
 import android.database.ContentObserver
 import android.media.AudioManager
 import android.media.MediaRouter2
@@ -30,6 +30,7 @@ import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.getValue
@@ -76,7 +77,6 @@ import com.tx24.spicyplayer.shade.ui.ShadeInsets
 import com.tx24.spicyplayer.shade.ui.ShadeModel
 import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ui.ShadePull
-import com.tx24.spicyplayer.shade.ui.ShadeSheet
 import com.tx24.spicyplayer.shade.ui.VolumeFace
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import java.util.Date
@@ -86,6 +86,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -121,12 +122,22 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     /** Where the phone is asked things: each is a call to another process, too slow for a frame. */
     private val reader = Dispatchers.IO.limitedParallelism(1)
+    /** The same, in order and to the end, even once the service has stopped. */
+    private val asker = reader.asExecutor()
+    /** Where what a finger sets is handed over, ahead of all that's being read. */
+    private val setting = Dispatchers.IO.limitedParallelism(1)
+    private val setter = setting.asExecutor()
 
     private var motion: Job? = null
     private var ticker: Job? = null
     private var closing = false
-    /** A finger is on the strip, so the picture behind is being got ready. */
+    /** A finger is on the strip. */
     private var touching = false
+    /** Everything the panel shows has been read, or is being, for this opening; and when that began ([getReady]). */
+    private var ready = false
+    private var readyAt = 0L
+    /** When the panel last closed. */
+    private var goneAt = -PLAYER_REST_MS
 
     val isOpen: Boolean get() = window.shown && !closing
     val replaces: Boolean get() = settings.shadeReplace
@@ -145,7 +156,9 @@ internal class ShadeController(private val service: ShadeService, private val se
         if (key == null || !key.startsWith("shade")) return@OnSharedPreferenceChangeListener
         settings.reload()
         applySettings()
+        if (!window.shown) { main.removeCallbacks(rewarm); main.postDelayed(rewarm, REWARM_MS) }
     }
+    private val rewarm = Runnable { window.compose() }
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(settingsChanged)
@@ -230,13 +243,17 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     // ---- Pulling, opening, closing ---------------------------------------------------------------
 
-    /** Composes the panel out of sight, so the first pull is as quick as the rest. */
+    /** Puts the panel together out of sight, with all it has to show, so the first pull is as quick as the rest. */
     fun warmUp() {
         if (window.exists) return
+        board.warmUp()
+        readPhone()
+        readNotes()
+        askWhoListens()
         window.prepare()
     }
 
-    /** A finger landed on the strip, [across] of the way: whatever it turns out to be, the picture behind is started now. */
+    /** A finger landed on the strip, [across] of the way: whatever it turns out to be, all that a pull shows is got ready now, out of sight. */
     fun fingerDown(across: Float) {
         touching = true
         if (model.duo) {
@@ -246,24 +263,71 @@ internal class ShadeController(private val service: ShadeService, private val se
             if (!window.shown) turnTo(page)
         }
         if (window.shown) return
+        getReady()
+        window.ready()
+        afterFrame(follow)
+    }
+
+    /** Has the picture behind the cards made and everything on them read; the main thread only sets it going. */
+    private fun getReady() {
+        ready = true
+        readyAt = SystemClock.uptimeMillis()
         if (wantsSong) { main.removeCallbacks(restPlayer); startPlayer() }
-        if (backdropKind() == ShadeBackdrop.Blur) backdrop.takeScreen()
+        when (backdropKind()) {
+            ShadeBackdrop.Blur -> backdrop.takeScreen()
+            ShadeBackdrop.Plain -> backdrop.clear()
+            else -> backdrop.useCover(live.track?.cover)
+        }
         readPhone()
         board.refresh()
+        ShadeNoteFeed.onChanged = { main.post(notesSoon) }
+        readNotes()
+        askWhoListens()
+        restyle()
     }
+
+    /** The player takes the main thread a moment, so it waits its turn behind the first frame. */
+    private val follow = Runnable { if (touching && ready) { main.removeCallbacks(restPlayer); startPlayer() } }
+
+    private fun afterFrame(then: Runnable) { window.view?.postOnAnimation { main.post(then) } ?: main.post(then) }
 
     /** Which of the two panels comes: each has its own look and picture behind it. */
     private fun turnTo(page: ShadePage) {
         if (model.page == page) return
         model.page = page
+        ready = false
         restyle()
+    }
+
+    /**
+     * Whether an accessibility service besides this one is on: a screen reader, or anything else
+     * that may want to know what the panel says. This one counts as such for Android, so Compose
+     * would keep describing the whole panel, at every step of a scroll, to a service that never asks.
+     */
+    var heard by androidx.compose.runtime.mutableStateOf(true)
+        private set
+
+    private fun askWhoListens() {
+        scope.launch {
+            heard = withContext(reader) {
+                runCatching {
+                    service.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                        .any { it.resolveInfo?.serviceInfo?.packageName != service.packageName }
+                }.getOrDefault(true)
+            }
+        }
     }
 
     fun fingerLeft() {
         touching = false
         if (window.shown) return
+        window.rest()
+        ready = false
+        ShadeNoteFeed.onChanged = null
         backdrop.clear()
-        if (liveOn) { main.removeCallbacks(restPlayer); main.postDelayed(restPlayer, PLAYER_REST_MS) }
+        // Only a tap on the bar, long after the panel was last open, is no reason to keep following the player.
+        val again = SystemClock.uptimeMillis() - goneAt < PLAYER_REST_MS
+        if (liveOn) { main.removeCallbacks(restPlayer); main.postDelayed(restPlayer, if (again) PLAYER_REST_MS else TAP_REST_MS) }
     }
 
     fun pullStart(across: Float) {
@@ -286,7 +350,6 @@ internal class ShadeController(private val service: ShadeService, private val se
     fun open(page: ShadePage = ShadePage.Notes) {
         if (isOpen) return
         if (model.duo && !window.shown) turnTo(page)
-        if (!window.shown && backdropKind() == ShadeBackdrop.Blur && !touching) backdrop.takeScreen()
         appear()
         settleOpen(0f)
     }
@@ -294,29 +357,22 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun appear() {
         closing = false
         if (window.shown) return
+        if (!ready) getReady()
         main.removeCallbacks(restPlayer)
-        if (wantsSong) startPlayer()
         model.open = true
         window.show()
         // The rest waits its turn behind the first frame, so the panel is under the finger at once.
-        window.view?.postOnAnimation { main.post(arrive) } ?: main.post(arrive)
-        when (backdropKind()) {
-            ShadeBackdrop.Song, ShadeBackdrop.Canvas -> backdrop.useCover(live.track?.cover)
-            ShadeBackdrop.Plain -> backdrop.clear()
-            else -> Unit
-        }
-        restyle()
+        afterFrame(arrive)
     }
 
     private val arrive = Runnable { if (window.shown) arrived() }
 
-    /** Everything it shows, read and followed for as long as it's on screen. */
+    /** What it shows is followed for as long as it's on screen. */
     private fun arrived() {
         startPlayer()
-        readPhone()
-        readNotes()
+        // The finger may have rested on the strip a while.
+        if (SystemClock.uptimeMillis() - readyAt > FRESH_MS) readPhone()
         board.opened()
-        ShadeNoteFeed.onChanged = { main.post(notesSoon) }
         watchPhone(true)
         findCanvas()
         ticker = scope.launch {
@@ -377,6 +433,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         typing = false
         main.removeCallbacks(alone)
         closing = false
+        ready = false
+        goneAt = SystemClock.uptimeMillis()
         main.removeCallbacks(arrive)
         ticker?.cancel()
         ShadeNoteFeed.onChanged = null
@@ -475,10 +533,8 @@ internal class ShadeController(private val service: ShadeService, private val se
             }
             BarSwipe.Volume -> {
                 val a = audio ?: return
-                val most = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                if (start) swipeFrom = a.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / most
-                val next = ((swipeFrom + by * 1.2f * settings.shadeBarSwipeSpeed / 100f).coerceIn(0f, 1f) * most).roundToInt()
-                if (next != a.getStreamVolume(AudioManager.STREAM_MUSIC)) runCatching { a.setStreamVolume(AudioManager.STREAM_MUSIC, next, AudioManager.FLAG_SHOW_UI) }
+                if (start) swipeFrom = a.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                setVolume(AudioManager.STREAM_MUSIC, (swipeFrom + by * 1.2f * settings.shadeBarSwipeSpeed / 100f).coerceIn(0f, 1f), AudioManager.FLAG_SHOW_UI)
             }
             BarSwipe.Song -> if (done && kotlin.math.abs(by) > 0.16f) {
                 haptic(ShadeHaptic.Tap)
@@ -500,11 +556,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             BarTap.ControlCentre -> open(ShadePage.Controls)
             BarTap.PhonePanel -> service.openPhoneShade()
             BarTap.PowerMenu -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
-            BarTap.Flashlight -> {
-                board.opened()
-                // The torch says whether it's on a moment after it's asked.
-                main.postDelayed({ board.tap(TilePlace("Flashlight", com.tx24.spicyplayer.shade.tiles.TileSize.Small)); if (!window.shown) main.postDelayed({ if (!window.shown) board.closed() }, 500) }, 120)
-            }
+            BarTap.Flashlight -> board.toggleFlashlight()
             BarTap.Screenshot -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
         }
     }
@@ -514,7 +566,8 @@ internal class ShadeController(private val service: ShadeService, private val se
     private val restPlayer = Runnable { stopPlayer() }
 
     private fun startPlayer() {
-        if (liveOn) { songChanged(); return }
+        // Mostly read a moment ago, as the finger landed.
+        if (liveOn) { if (SystemClock.uptimeMillis() - songReadAt > FRESH_MS) songChanged(); return }
         liveOn = true
         live.onChange = ::songChanged
         live.start()
@@ -538,17 +591,18 @@ internal class ShadeController(private val service: ShadeService, private val se
         if (!window.shown) main.postDelayed(restPlayer, PLAYER_REST_MS)
     }
 
+    private var songReadAt = 0L
     private var songKey: String? = null
     private var coverOf: android.graphics.Bitmap? = null
 
     private fun songChanged() {
+        songReadAt = SystemClock.uptimeMillis()
         // One that's only paused can stay out of the way, but never goes from under a finger.
         val track = live.track?.takeIf { live.playing || settings.shadePaused || (window.shown && model.player != null) }
         if (track == null) {
             model.player = null
             model.canvasShowing = false
         } else {
-            val (players, at) = live.players
             val actions = live.actions
             val like = actions.firstOrNull { it.says(LIKE) }
             val mode = actions.firstOrNull { it.says(SHUFFLE) } ?: actions.firstOrNull { it.says(REPEAT) }
@@ -558,16 +612,16 @@ internal class ShadeController(private val service: ShadeService, private val se
                 hasLyrics = live.lyrics != null,
                 like = like?.let { PlayerButton(it.action, it.name.toString(), icon(it.icon)) },
                 mode = mode?.let { PlayerButton(it.action, it.name.toString(), icon(it.icon)) },
-                output = outputName(), players = players.coerceAtLeast(1), player = at.coerceAtLeast(0),
+                output = output, players = players, player = playerAt,
             )
-            model.queue = live.queue.take(QUEUE).map { QueueSong(it.queueId, it.description.title?.toString().orEmpty(), it.description.subtitle?.toString().orEmpty()) }.filter { it.title.isNotBlank() }
+            askAround()
         }
         if (track?.cover !== coverOf) {
             coverOf = track?.cover
             coverAccent = track?.cover?.let(ShadeColors::ofCover)
             model.songColour = coverAccent
             restyle()
-            if (window.shown && backdropKind().let { it == ShadeBackdrop.Song || it == ShadeBackdrop.Canvas }) backdrop.useCover(track?.cover)
+            if ((window.shown || ready) && backdropKind().let { it == ShadeBackdrop.Song || it == ShadeBackdrop.Canvas }) backdrop.useCover(track?.cover)
         }
         if (track?.key != songKey) {
             songKey = track?.key
@@ -581,16 +635,47 @@ internal class ShadeController(private val service: ShadeService, private val se
         return words.any { it in said }
     }
 
-    private val buttonIcons = HashMap<Pair<String?, Int>, androidx.compose.ui.graphics.ImageBitmap?>()
+    // Around the song, as last read: how many players there are and which one it is, and where the sound goes.
+    private var players = 1
+    private var playerAt = 0
+    private var output: String? = null
+    private val aroundReads = Newest(asker)
+
+    /** Reads those, and what the player has next: each asks other apps, so it's done behind what's shown, once for a burst of changes. */
+    private fun askAround() {
+        val ask = live.around()
+        aroundReads.send {
+            val around = ask()
+            val queue = around.queue.asSequence().map { QueueSong(it.queueId, it.description.title?.toString().orEmpty(), it.description.subtitle?.toString().orEmpty()) }
+                .take(QUEUE).filter { it.title.isNotBlank() }.toList()
+            val out = outputName()
+            main.post {
+                players = around.players.coerceAtLeast(1)
+                playerAt = around.player.coerceAtLeast(0)
+                output = out
+                model.player = model.player?.copy(players = players, player = playerAt, output = out)
+                if (model.player != null) model.queue = queue
+            }
+        }
+    }
+
+    /** The players' own pictures for their buttons, by app and id; one that isn't there yet, or can't be had, is null. */
+    private val buttonIcons = HashMap<Pair<String, Int>, androidx.compose.ui.graphics.ImageBitmap?>()
 
     private fun icon(id: Int): androidx.compose.ui.graphics.ImageBitmap? {
-        val player = live.playerPackage
-        return buttonIcons.getOrPut(player to id) {
-            runCatching {
-                val res = service.packageManager.getResourcesForApplication(player!!)
-                androidx.core.content.res.ResourcesCompat.getDrawable(res, id, null)?.toBitmap(72, 72)?.asImageBitmap()
-            }.getOrNull()
+        val which = (live.playerPackage ?: return null) to id
+        if (which !in buttonIcons) {
+            buttonIcons[which] = null
+            // Opening another app's resources takes a while the first time.
+            asker.execute {
+                val icon = runCatching {
+                    val res = service.packageManager.getResourcesForApplication(which.first)
+                    androidx.core.content.res.ResourcesCompat.getDrawable(res, id, null)?.toBitmap(72, 72)?.asImageBitmap()
+                }.getOrNull() ?: return@execute
+                main.post { buttonIcons[which] = icon; if (model.player != null) songChanged() }
+            }
         }
+        return buttonIcons[which]
     }
 
     /** The song's Canvas, once found; what draws it reads this. */
@@ -670,10 +755,13 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun readPhone() {
         scope.launch {
             model.header = withContext(reader) { headerNow() }
-            val sound = withContext(reader) { soundNow() }
+            val turn = volumeTurn
+            // Read behind whatever a finger has just set, so it's in there.
+            val sound = withContext(setting) { soundNow() }
             if (SystemClock.uptimeMillis() > brightnessHeldUntil) model.brightness = sound.brightness
             model.autoBrightness = sound.auto
-            if (sound.volumes.isNotEmpty()) { model.volumes = sound.volumes; model.volume = sound.volumes.first().level }
+            // Set again meanwhile: what was read is already old.
+            if (sound.volumes.isNotEmpty() && turn == volumeTurn) { model.volumes = sound.volumes; model.volume = sound.volumes.first().level }
         }
     }
 
@@ -742,16 +830,21 @@ internal class ShadeController(private val service: ShadeService, private val se
         model.brightness = level
         val stored = BrightnessCurve.level(level)
         if (stored == lastLevel && !done) return
-        if (board.canWriteSystem()) {
-            lastLevel = stored
-            runCatching { Settings.System.putInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS, stored) }
-        } else if (ShadeShell.ready) {
+        lastLevel = stored
+        brightnessTo.send {
+            if (board.canWriteSystem()) runCatching { Settings.System.putInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS, stored) }
             // A command for each step would trail the finger; the last one is what counts.
-            if (done) scope.launch { ShadeShell.run("settings", "put", "system", Settings.System.SCREEN_BRIGHTNESS, "$stored") }
-        } else if (done) {
-            board.askWriteSystem()
+            else if (done) {
+                if (ShadeShell.ready) scope.launch { ShadeShell.run("settings", "put", "system", Settings.System.SCREEN_BRIGHTNESS, "$stored") }
+                else main.post { board.askWriteSystem() }
+            }
         }
     }
+
+    private val brightnessTo = Newest(setter)
+    private val volumeTo = HashMap<Int, Newest>()
+    /** Goes up with every volume a finger sets. */
+    private var volumeTurn = 0
 
     override fun toggleAutoBrightness() {
         val on = !model.autoBrightness
@@ -770,24 +863,29 @@ internal class ShadeController(private val service: ShadeService, private val se
         setVolume(id, level)
     }
 
-    private fun setVolume(stream: Int, level: Float) {
+    private fun setVolume(stream: Int, level: Float, flags: Int = 0) {
         val a = audio ?: return
-        val next = (level * a.getStreamMaxVolume(stream)).roundToInt()
-        if (next != a.getStreamVolume(stream)) runCatching { a.setStreamVolume(stream, next, 0) }
+        volumeTurn++
+        volumeTo.getOrPut(stream) { Newest(setter) }.send {
+            val next = (level * a.getStreamMaxVolume(stream)).roundToInt()
+            if (next != a.getStreamVolume(stream)) runCatching { a.setStreamVolume(stream, next, flags) }
+        }
     }
 
     private val phoneChanged = object : ContentObserver(main) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             main.removeCallbacks(rereadPhone)
             main.postDelayed(rereadPhone, 60)
+            if (uri?.pathSegments?.firstOrNull() != "secure") return
             // A switch kept among Android's secure settings: some of those only the shell may read.
-            if (uri?.pathSegments?.firstOrNull() == "secure") board.changed()
+            board.changed()
+            if (uri.lastPathSegment == Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) askWhoListens()
         }
     }
     private val rereadPhone = Runnable { if (window.shown) { if (SystemClock.uptimeMillis() > brightnessHeldUntil) readPhone(); board.refresh() } }
 
     /** Settings changing while it's open (the volume keys, another app) show at once. */
-    private fun watchPhone(on: Boolean) {
+    private fun watchPhone(on: Boolean) = asker.execute {
         val resolver = service.contentResolver
         if (on) {
             resolver.registerContentObserver(Settings.System.CONTENT_URI, true, phoneChanged)
@@ -803,7 +901,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     /** Cleared for good a moment ago: kept out of the list while Android catches up. */
     private val cleared = HashMap<String, Long>()
     private var notesJob: Job? = null
-    private val notesSoon = Runnable { if (window.shown) readNotes() }
+    private val notesSoon = Runnable { if (window.shown || ready) readNotes() }
     var art: Map<String, ShadeNoteFeed.Art> = emptyMap()
         private set
 
@@ -811,8 +909,9 @@ internal class ShadeController(private val service: ShadeService, private val se
         notesJob?.cancel()
         notesJob = scope.launch {
             val withMedia = !model.shown(ShadePart.Player)
+            val before = art
             val read = withContext(Dispatchers.IO) {
-                ShadeNoteFeed.read(service, withMedia)?.also { (notes, _) ->
+                ShadeNoteFeed.read(service, withMedia, before)?.also { (notes, _) ->
                     notes.forEach { ShadeNoteFeed.appIcon(service, it.pkg); if (settings.shadeNoteTint) ShadeNoteFeed.appColour(service, it.pkg) }
                 }
             }
@@ -1023,7 +1122,12 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private companion object {
         const val TICK_MS = 1_500L
+        /** What was read this lately needs no reading again. */
+        const val FRESH_MS = 600L
+        /** Its settings have been left alone this long before the closed panel follows them. */
+        const val REWARM_MS = 800L
         const val PLAYER_REST_MS = 120_000L
+        const val TAP_REST_MS = 10_000L
         const val UNDO_MS = 4_000L
         const val SAY_MS = 3_200L
         const val CLOSE_AFTER_TILE_MS = 700L

@@ -15,7 +15,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +72,7 @@ private fun Clock(model: ShadeModel, actions: ShadeActions, side: Alignment.Hori
             if (tune.shows(HeaderBit.Date)) Words(face.date, Modifier.pressable("Open the calendar", shrink = 0.97f, onTap = actions::openCalendar), size = 14.sp, color = look.inkSoft)
             if (tune.shows(HeaderBit.Alarm)) face.alarm?.let {
                 Row(Modifier.pressable("Next alarm $it", onTap = actions::openClock), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Alarm, null, tint = look.inkSoft, modifier = Modifier.size(14.dp))
+                    Glyph(Icons.Rounded.Alarm, look.inkSoft, 14.dp)
                     Gap(3.dp)
                     Words(it, size = 13.sp, color = look.inkSoft)
                 }

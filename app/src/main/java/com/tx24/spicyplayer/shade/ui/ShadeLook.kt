@@ -66,16 +66,19 @@ data class ShadeLook(
     val tileRadiusOn: Dp = 28.dp,
     val sliderRadius: Dp = 28.dp,
     val gap: Dp = 10.dp,
-    /** How strong the glow is, and how far the glass bends, against what the style has. */
+    /** How strong the glow is, and how far the glass bends what's behind it (0 not at all, 1 as drawn by the lens itself). */
     val glowing: Float = 1f,
-    val bend: Float = 1f,
+    val bend: Float = 0f,
     /** The panel's letters: their size, how much heavier they are, and which they are (null for the phone's own). */
     val textScale: Float = 1f,
     val heavier: Int = 0,
     val font: FontFamily? = null,
     /** What's on is coloured by its kind ([kindColour]). */
     val byKind: Boolean = false,
-)
+) {
+    /** The glass shows and bends what's behind it, instead of being frosted. */
+    val lens: Boolean get() = glass && bend > 0f
+}
 
 val LocalShadeLook = staticCompositionLocalOf { shadeLook(ShadeStyle.LiquidGlass, dark = true, accent = Color(0xFF8AB4F8)) }
 

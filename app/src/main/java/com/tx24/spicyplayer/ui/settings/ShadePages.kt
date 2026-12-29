@@ -3,6 +3,7 @@ package com.tx24.spicyplayer.ui.settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Animation
@@ -227,7 +228,11 @@ internal fun ShadeLookContent(settings: AppSettings) {
         ShadeSlider("Clearness", "How see-through the cards are.", Icons.Rounded.InvertColors, settings.shadeClear, 0..100, 60, 5) { settings.shadeClear = it }
         ShadeSlider("Corners", "Rounder or squarer cards and tiles.", Icons.Rounded.RoundedCorner, settings.shadeRound, SHADE_ROUND, 100, 5) { settings.shadeRound = it }
         ShadeSlider("Edges", "How bright the line round each card is.", Icons.Rounded.BorderStyle, settings.shadeEdge, 0..200, 100, 10) { settings.shadeEdge = it }
-        if (settings.shadeStyle == ShadeStyle.LiquidGlass) ShadeSlider("Bend", "How far the glass bends what's behind its edges.", Icons.Rounded.WaterDrop, settings.shadeBend, 0..200, 100, 10) { settings.shadeBend = it }
+        // Two panels are always liquid glass.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && (settings.shadeDuo || settings.shadeStyle == ShadeStyle.LiquidGlass)) ShadeSlider(
+            "Bend", "What's behind the glass shows through it, bent at its edges like a real lens. Off is frosted glass, which is the lightest to draw.",
+            Icons.Rounded.WaterDrop, settings.shadeBend, 0..200, 0, 10, text = { if (it == 0) "Off" else "$it%" },
+        ) { settings.shadeBend = it }
     }
     SettingsSection("Behind the cards") {
         SettingRow(label = "Picture", description = settings.shadeBackdrop.description, icon = Icons.Rounded.Wallpaper) {
@@ -475,9 +480,11 @@ private fun PartChoice(shown: Boolean, canRise: Boolean, canFall: Boolean, onPic
 }
 
 @Composable
-private fun ShadeSlider(label: String, description: String, icon: ImageVector, value: Int, range: IntRange, default: Int, step: Int, unit: String? = "%", onChange: (Int) -> Unit) {
+private fun ShadeSlider(
+    label: String, description: String, icon: ImageVector, value: Int, range: IntRange, default: Int, step: Int, unit: String? = "%", text: ((Int) -> String)? = null, onChange: (Int) -> Unit,
+) {
     SettingRow(label = label, description = description, icon = icon, stacked = true) {
-        SpicyBipolarSlider(value = value, range = range, step = step, onValueChange = onChange, default = default, unit = unit)
+        SpicyBipolarSlider(value = value, range = range, step = step, onValueChange = onChange, default = default, unit = unit, valueText = text)
     }
 }
 

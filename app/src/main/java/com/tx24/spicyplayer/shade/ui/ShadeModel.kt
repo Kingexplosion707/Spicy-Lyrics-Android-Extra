@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
@@ -113,6 +114,7 @@ class ShadeModel {
     var autoBrightness by mutableStateOf(true)
     var volume by mutableStateOf(0.4f)
     var volumes by mutableStateOf<List<VolumeFace>>(emptyList())
+    fun volumeOf(stream: Int): Float = volumes.firstOrNull { it.id == stream }?.level ?: 0f
 
     var player by mutableStateOf<PlayerFace?>(null)
     /** The song's Canvas is running behind the player, which then goes dark with white ink. */
@@ -249,8 +251,8 @@ class ShadeSlots(
     val cover: @Composable (Modifier) -> Unit = {},
     /** The word-by-word lyrics; the text's scale against the lyrics screen's, and whether there's room for more than three lines or so. */
     val lyrics: @Composable (Modifier, Float, Boolean) -> Unit = { _, _, _ -> },
-    /** The song's picture blurred behind the whole panel. */
-    val backdrop: @Composable (Modifier) -> Unit = {},
+    /** What's behind the whole panel, with the look's shade over it and then the brush; the last says how much of it all shows, where it fades in. */
+    val backdrop: @Composable (Modifier, Brush?, (() -> Float)?) -> Unit = { _, _, _ -> },
     val positionMs: () -> Long = { 0L },
     val appIcon: (String) -> ImageBitmap? = { null },
     val noteIcon: (ShadeNote) -> ImageBitmap? = { null },

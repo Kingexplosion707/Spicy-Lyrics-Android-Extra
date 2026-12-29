@@ -33,6 +33,10 @@ internal class ShadeWindow(
     private var owner: ComposeWindowOwner? = null
     private var params: WindowManager.LayoutParams? = null
     private var typing = false
+    /** Drawn with nothing to see, for a pull that may come ([ready]). */
+    private var waiting = false
+    private val sleep = Runnable { if (!shown && !waiting) owner?.setActive(false) }
+    private val giveUp = Runnable { rest() }
 
     val exists: Boolean get() = root != null
     val view: View? get() = root
@@ -70,21 +74,58 @@ internal class ShadeWindow(
             root = frame
             owner = windowOwner
             params = p
-            // Awake just long enough to compose and lay out once.
-            windowOwner.setActive(true)
             windows.addView(frame, p)
-            frame.postDelayed({ if (!shown) owner?.setActive(false) }, COMPOSE_MS)
+            compose()
             true
         }.getOrElse { destroy(); false }
     }
 
-    /** Shows it for a pull, not yet taking touches or keys: the finger is still on the strip. */
+    /** Awake just long enough to put together what changed while nobody was looking, with nothing drawn. */
+    fun compose() {
+        val frame = root ?: return
+        if (shown || waiting) return
+        owner?.setActive(true)
+        frame.removeCallbacks(sleep)
+        frame.postDelayed(sleep, COMPOSE_MS)
+    }
+
+    /**
+     * Draws it with nothing to see, as a finger lands on the strip: the surface and everything on
+     * it are there by the time the finger has gone far enough to pull it down. Until then every
+     * touch goes to what's under it.
+     */
+    fun ready() {
+        val frame = root ?: return
+        if (shown || waiting) return
+        waiting = true
+        frame.removeCallbacks(sleep)
+        owner?.setActive(true)
+        frame.visibility = View.VISIBLE
+        // Should nobody say that the finger has gone.
+        frame.postDelayed(giveUp, WAIT_MS)
+    }
+
+    /** No pull came of it. */
+    fun rest() {
+        if (!waiting) return
+        waiting = false
+        val frame = root ?: return
+        frame.removeCallbacks(giveUp)
+        frame.visibility = View.INVISIBLE
+        frame.postDelayed(sleep, REST_MS)
+    }
+
+    /**
+     * Shows it for a pull, not yet taking touches or keys: the finger is still on the strip, which
+     * gets every further one too, so changing the window for them would only cost the first frame.
+     */
     fun show() {
         if (!prepare() || shown) return
         shown = true
+        waiting = false
+        root?.removeCallbacks(giveUp)
         owner?.setActive(true)
         root?.visibility = View.VISIBLE
-        flags(PULLED)
     }
 
     /** Fully open: takes touches, and the back gesture. */
@@ -100,7 +141,7 @@ internal class ShadeWindow(
         root?.visibility = View.INVISIBLE
         flags(HIDDEN)
         // A last frame for what the closing changed, then rest.
-        root?.postDelayed({ if (!shown) owner?.setActive(false) }, REST_MS)
+        root?.postDelayed(sleep, REST_MS)
     }
 
     /** Lets a reply bring up the keyboard; the window makes room for it, as the keyboard comes up under this one. */
@@ -140,6 +181,7 @@ internal class ShadeWindow(
         root = null
         params = null
         shown = false
+        waiting = false
         owner?.destroy()
         owner = null
         if (frame != null) runCatching { windows.removeView(frame) }
@@ -199,9 +241,10 @@ internal class ShadeWindow(
         const val BASE = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
         const val OPEN = BASE
-        const val PULLED = BASE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-        const val HIDDEN = PULLED or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        const val HIDDEN = BASE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         const val COMPOSE_MS = 1_200L
         const val REST_MS = 120L
+        const val WAIT_MS = 5_000L
     }
 }

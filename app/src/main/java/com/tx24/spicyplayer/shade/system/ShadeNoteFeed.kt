@@ -71,11 +71,15 @@ internal object ShadeNoteFeed {
     fun history(): List<ShadeNote> = synchronized(history) { history.toList() }
     fun forgetHistory() = synchronized(history) { history.clear(); opened.clear() }
 
-    /** The pictures of one notification: whose it is, and what's in it. */
-    class Art(val face: ImageBitmap?, val picture: ImageBitmap?)
+    /** The pictures of one notification, as posted at [atMs]: whose it is, and what's in it. */
+    class Art(val face: ImageBitmap?, val picture: ImageBitmap?, val atMs: Long)
 
-    /** Everything showing now, ready to sort; null without notification access. Off the main thread. */
-    fun read(context: Context, withMedia: Boolean): Pair<List<ShadeNote>, Map<String, Art>>? {
+    /**
+     * Everything showing now, ready to sort; null without notification access. The pictures of the
+     * ones that are still as they were [before] are kept: making them is most of the work. Off the
+     * main thread.
+     */
+    fun read(context: Context, withMedia: Boolean, before: Map<String, Art>): Pair<List<ShadeNote>, Map<String, Art>>? {
         val listener = service ?: return null
         val active = runCatching { listener.activeNotifications }.getOrNull() ?: return null
         val ranking = runCatching { listener.currentRanking }.getOrNull()
@@ -85,7 +89,11 @@ internal object ShadeNoteFeed {
             runCatching {
                 val rank = NotificationListenerService.Ranking()
                 val ranked = ranking?.getRanking(sbn.key, rank) == true
-                note(context, sbn, rank.takeIf { ranked }, hidden, withMedia)?.also { art[sbn.key] = art(context, sbn, rank.takeIf { ranked }, it) }
+                note(context, sbn, rank.takeIf { ranked }, hidden, withMedia)?.also { note ->
+                    // A person's own picture can turn up after what they wrote.
+                    val same = before[sbn.key]?.takeIf { it.atMs == sbn.postTime && (it.face != null || !note.conversation) }
+                    art[sbn.key] = same ?: art(context, sbn, rank.takeIf { ranked }, note)
+                }
             }.getOrNull()
         }
         return notes to art
@@ -155,7 +163,7 @@ internal object ShadeNoteFeed {
             }.getOrNull()
         } else null
         val picture = if (note.picture) picture(context, n) else null
-        return Art((large ?: person)?.asImageBitmap(), picture?.asImageBitmap())
+        return Art((large ?: person)?.asImageBitmap(), picture?.asImageBitmap(), sbn.postTime)
     }
 
     @Suppress("DEPRECATION")

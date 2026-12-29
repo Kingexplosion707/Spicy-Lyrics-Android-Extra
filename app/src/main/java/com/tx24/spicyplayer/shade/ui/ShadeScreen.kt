@@ -41,6 +41,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -106,7 +107,8 @@ fun ShadeScreen(
                 },
         ) {
             if (model.duo) Duo(model, actions, slots, pull, insets) else One(model, actions, slots, pull, insets)
-            Over(model, actions, insets)
+            // Got ready under the finger, before there's a pull, the panel has nothing to see: not even what last lay over it.
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (pull.progress > 0f) 1f else 0f }) { Over(model, actions, insets) }
         }
     }
 }
@@ -114,11 +116,7 @@ fun ShadeScreen(
 /** Everything on one panel (or its two pages), over the blurred screen. */
 @Composable
 private fun One(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
-    val look = LocalShadeLook.current
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) {
-        slots.backdrop(Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(look.scrim))
-    }
+    slots.backdrop(Modifier.fillMaxSize(), null) { (pull.progress * 1.35f).coerceIn(0f, 1f) }
     Box(
         Modifier.fillMaxSize().graphicsLayer {
             val p = pull.progress
@@ -156,6 +154,8 @@ private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
     val look = LocalShadeLook.current
     val closing = closing(model, pull)
     val sheet = remember { GlassSheet() }
+    // Only the lens has to know where on the picture it lies.
+    val followed = if (look.lens) Modifier.onGloballyPositioned { sheet.at = it } else Modifier
     // Both stay put together, so whichever is pulled is there at once.
     Kept(model.page == ShadePage.Notes) {
         CompositionLocalProvider(LocalGlassSheet provides sheet) {
@@ -165,15 +165,15 @@ private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
                     translationY = -(1f - p) * size.height
                     clip = p < 1f
                     shape = SHEET
-                }.onGloballyPositioned { sheet.at = it },
+                }.then(followed),
             ) {
-                Backdrop(model, slots, look)
+                slots.backdrop(Modifier.fillMaxSize(), veil(model), null)
                 DuoNotes(model, actions, slots, pull, insets, closing)
             }
         }
     }
     Kept(model.page == ShadePage.Controls) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pull.progress * 1.35f).coerceIn(0f, 1f) }) { Backdrop(model, slots, look) }
+        slots.backdrop(Modifier.fillMaxSize(), veil(model)) { (pull.progress * 1.35f).coerceIn(0f, 1f) }
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 val p = pull.progress
@@ -207,13 +207,8 @@ private fun Kept(shows: Boolean, content: @Composable BoxScope.() -> Unit) {
 
 private val SHEET = RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp)
 
-@Composable
-private fun Backdrop(model: ShadeModel, slots: ShadeSlots, look: ShadeLook) {
-    slots.backdrop(Modifier.fillMaxSize())
-    Box(Modifier.fillMaxSize().background(look.scrim))
-    // White words sit right on the song's picture here, whatever its colours.
-    if (model.musicBehind) Box(Modifier.fillMaxSize().background(MUSIC_VEIL))
-}
+/** With two panels, white words sit right on the song's picture, whatever its colours. */
+private fun veil(model: ShadeModel): Brush? = MUSIC_VEIL.takeIf { model.musicBehind }
 
 private val MUSIC_VEIL = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.30f), 0.45f to Color.Black.copy(alpha = 0.16f), 1f to Color.Black.copy(alpha = 0.26f))
 
@@ -240,8 +235,7 @@ private fun closing(model: ShadeModel, pull: ShadePull): NestedScrollConnection 
 private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
     val list = rememberLazyListState()
     val controls = rememberLazyListState()
-    // Each opening starts from the top.
-    LaunchedEffect(model.open) { if (model.open) { list.scrollToItem(0); controls.scrollToItem(0) } }
+    BackToTop(model, list, controls)
     LaunchedEffect(model.editing, model.page) { if (model.editing) { list.animateScrollToItem(0); controls.animateScrollToItem(0) } }
     val nested = closing(model, pull)
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -260,6 +254,16 @@ private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, p
                 side = if (beside) ShadePage.Controls else if (split) model.page else null, foot = !beside,
             )
             if (beside && !tune.swapped) Pane(model, actions, slots, pull, controls, padding, Modifier.weight(1f), header = false, side = ShadePage.Notes)
+        }
+    }
+}
+
+/** Each opening starts from the top: the lists go back there as the panel closes, out of sight, so there's nothing to do as it opens. */
+@Composable
+internal fun BackToTop(model: ShadeModel, vararg lists: LazyListState) {
+    LaunchedEffect(Unit) {
+        snapshotFlow { model.open }.collect {
+            for (list in lists) if (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0) list.scrollToItem(0)
         }
     }
 }

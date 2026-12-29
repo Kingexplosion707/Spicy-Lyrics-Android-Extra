@@ -37,7 +37,6 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -263,7 +262,7 @@ internal fun OutputChip(face: PlayerFace, actions: ShadeActions, ink: PlayerInk)
             .height(32.dp).background(ink.ink.copy(alpha = 0.14f), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Speaker, null, tint = ink.ink, modifier = Modifier.size(15.dp))
+        Glyph(Icons.Rounded.Speaker, ink.ink, 15.dp)
         if (face.output != null) {
             Gap(6.dp)
             Box(Modifier.padding(end = 1.dp)) { Words(face.output.take(16), size = 12.sp, weight = FontWeight.SemiBold, color = ink.ink) }
@@ -308,7 +307,7 @@ private fun SizeButton(model: ShadeModel, actions: ShadeActions, ink: PlayerInk)
 @Composable
 internal fun PlainButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color, size: Dp = 44.dp, glyph: Dp = 28.dp, onClick: () -> Unit) {
     Box(Modifier.pressable(label, shrink = 0.82f, onTap = onClick).size(size), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(glyph))
+        Glyph(icon, tint, glyph)
     }
 }
 
@@ -319,7 +318,7 @@ private fun ExtraButton(button: PlayerButton, fallback: androidx.compose.ui.grap
         contentAlignment = Alignment.Center,
     ) {
         if (button.icon != null) Image(button.icon, null, colorFilter = ColorFilter.tint(ink.ink), modifier = Modifier.size(24.dp))
-        else Icon(fallback, null, tint = ink.ink, modifier = Modifier.size(24.dp))
+        else Glyph(fallback, ink.ink, 24.dp)
     }
 }
 
@@ -335,7 +334,7 @@ internal fun PlayButton(face: PlayerFace, ink: PlayerInk, size: Dp, actions: Sha
         contentAlignment = Alignment.Center,
     ) {
         AnimatedContent(face.playing, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "playIcon") { playing ->
-            Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = ink.onButton, modifier = Modifier.size(size * 0.54f))
+            Glyph(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, ink.onButton, size * 0.54f)
         }
     }
 }

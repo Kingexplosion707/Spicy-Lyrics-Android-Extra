@@ -54,6 +54,7 @@ import com.tx24.spicyplayer.ui.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -92,9 +93,17 @@ internal class TileBoard(
     private val prefs = service.getSharedPreferences("ui", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
 
-    private var torchCamera: String? = null
-    private var torchOn = false
+    /** Where the phone is asked things, one at a time and in order: each is a call to another process, too slow for a frame. */
+    private val reader = Dispatchers.IO.limitedParallelism(1)
+    /** The same, for what has to happen even once the panel's own work has been called off. */
+    private val asker = reader.asExecutor()
+
+    /** The camera with the light, and how many strengths that has. */
+    @Volatile private var torchCamera: String? = null
+    @Volatile private var torchLevels = 1
+    @Volatile private var torchOn = false
     private var watchingTorch = false
+    private val strength = Newest(asker)
     private val torch = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
             if (cameraId == torchCamera && torchOn != enabled) { torchOn = enabled; refresh() }
@@ -113,13 +122,29 @@ internal class TileBoard(
     /** A switch just pressed shows its new state at once, until the phone's own has had time to follow. */
     private val expected = HashMap<TileId, Pair<Boolean, Long>>()
 
-    fun opened() {
-        if (!watchingTorch && cameras != null) runCatching {
-            if (torchCamera == null) torchCamera = cameras.cameraIdList.firstOrNull { cameras.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
-            cameras.registerTorchCallback(torch, main)
-            watchingTorch = true
+    /** Reads the tiles ahead of the first pull. */
+    fun warmUp() {
+        asker.execute(::findTorch)
+        refresh()
+    }
+
+    /** Which camera has the light, asked once: Android takes its time over that. */
+    private fun findTorch() {
+        if (torchCamera != null || cameras == null) return
+        runCatching {
+            val id = cameras.cameraIdList.firstOrNull { cameras.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) torchLevels = cameras.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+            torchCamera = id
         }
-        watch(true)
+    }
+
+    fun opened() {
+        following = true
+        asker.execute {
+            findTorch()
+            if (!watchingTorch) runCatching { cameras?.registerTorchCallback(torch, main); watchingTorch = true }
+            watch(true)
+        }
         main.removeCallbacks(rest)
         refresh()
         // Another app's tile that's placed needs its name and icon before the edit page has ever been opened.
@@ -150,8 +175,10 @@ internal class TileBoard(
 
     /** Everything a tile shows that the phone announces: what was switched elsewhere shows here at once. */
     private var watching = false
+    /** The panel is open. */
+    private var following = false
     private val announced = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) { changed() }
+        override fun onReceive(context: Context?, intent: Intent?) { if (following) changed() }
     }
     private val reread = Runnable { refresh(); askingAgain?.cancel(); askingAgain = scope.launch { askShell() } }
     private var askingAgain: Job? = null
@@ -165,7 +192,7 @@ internal class TileBoard(
     private fun watch(on: Boolean) {
         if (on == watching) return
         watching = on
-        if (!on) { main.removeCallbacks(reread); runCatching { service.unregisterReceiver(announced) }; return }
+        if (!on) { runCatching { service.unregisterReceiver(announced) }; return }
         val filter = IntentFilter().apply { ANNOUNCEMENTS.forEach(::addAction) }
         // Only the system may send these; some come from its Bluetooth and NFC parts, which count as other apps.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) service.registerReceiver(announced, filter, Context.RECEIVER_EXPORTED)
@@ -175,13 +202,17 @@ internal class TileBoard(
     private val rest = Runnable { ShadeShell.rest() }
 
     fun closed() {
-        watch(false)
+        following = false
+        main.removeCallbacks(reread)
         askingAgain?.cancel()
         // Another pull soon after finds the helper still there.
         main.removeCallbacks(rest)
         main.postDelayed(rest, REST_MS)
-        if (watchingTorch) runCatching { cameras?.unregisterTorchCallback(torch) }
-        watchingTorch = false
+        asker.execute {
+            watch(false)
+            if (watchingTorch) runCatching { cameras?.unregisterTorchCallback(torch) }
+            watchingTorch = false
+        }
         expected.clear()
     }
 
@@ -211,7 +242,6 @@ internal class TileBoard(
     private suspend fun isOn(id: TileId): Boolean = withContext(reader) { runCatching { read(id).on }.getOrDefault(false) }
 
     private var reading: Job? = null
-    private val reader = Dispatchers.IO.limitedParallelism(1)
 
     private fun show(read: List<Triple<TilePlace, TileId, TileFace>>) {
         val now = SystemClock.uptimeMillis()
@@ -396,7 +426,7 @@ internal class TileBoard(
             TileId.BatterySaver -> open(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
             TileId.KeepAwake -> model.sheet = ShadeSheet.KeepAwake
             TileId.SleepTimer -> model.sheet = ShadeSheet.SleepTimer
-            TileId.Flashlight -> if (flashlightLevels() > 1) { if (!torchOn) flashlight(true); model.sheet = ShadeSheet.Flashlight } else flashlight(!torchOn)
+            TileId.Flashlight -> if (torchLevels > 1) { if (!torchOn) flashlight(true); model.sheet = ShadeSheet.Flashlight } else flashlight(!torchOn)
             TileId.LyricsOverlay, TileId.LyricsAod, TileId.MotionLyrics, TileId.MusicHaptics, TileId.Romanize, TileId.EdgeLight, TileId.Nearby -> open(Intent(service, LyricsActivity::class.java))
             else -> tap(place)
         }
@@ -533,20 +563,25 @@ internal class TileBoard(
 
     private fun flashlight(on: Boolean) {
         val id = torchCamera ?: return
-        runCatching { cameras?.setTorchMode(id, on) }.onFailure { host.say("Another app is using the camera") }
+        asker.execute { runCatching { cameras?.setTorchMode(id, on) }.onFailure { main.post { host.say("Another app is using the camera") } } }
     }
 
-    private fun flashlightLevels(): Int {
-        val id = torchCamera ?: return 1
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return 1
-        return runCatching { cameras?.getCameraCharacteristics(id)?.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) }.getOrNull() ?: 1
+    /** Switches the light over with the panel closed, where nothing has said yet whether it's on. */
+    fun toggleFlashlight() = asker.execute {
+        findTorch()
+        val id = torchCamera ?: return@execute
+        // Android tells a new listener how the light stands straight away.
+        val asks = object : CameraManager.TorchCallback() {
+            override fun onTorchModeChanged(cameraId: String, enabled: Boolean) { if (cameraId == id) { cameras?.unregisterTorchCallback(this); flashlight(!enabled) } }
+            override fun onTorchModeUnavailable(cameraId: String) { if (cameraId == id) cameras?.unregisterTorchCallback(this) }
+        }
+        runCatching { cameras?.registerTorchCallback(asks, main) }
     }
 
     fun flashlightStrength(level: Float) {
         val id = torchCamera ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val most = flashlightLevels()
-        runCatching { cameras?.turnOnTorchWithStrengthLevel(id, (level * most).toInt().coerceIn(1, most)) }
+        strength.send { runCatching { cameras?.turnOnTorchWithStrengthLevel(id, (level * torchLevels).toInt().coerceIn(1, torchLevels)) } }
     }
 
     /** One of the app's own features, by its setting. */

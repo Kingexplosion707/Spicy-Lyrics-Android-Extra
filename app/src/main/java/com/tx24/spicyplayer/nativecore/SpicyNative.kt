@@ -8,11 +8,12 @@ import timber.log.Timber
  * Java runtime. Every function here has a Kotlin twin giving the same results, so when the
  * library isn't in the APK or won't load (a build without Rust, an odd device), callers get
  * null or false and use the twin. Only what the lyrics for music nearby need ([nearbyPeaks],
- * [nearbyPlace]) has none: that option isn't offered without the library.
+ * [nearbyPlace]) has none: that option isn't offered without the library. [smallScreen] reads what
+ * only a phone has; where it can't, Android's own copy and filter stand in.
  */
 object SpicyNative {
     /** The library version these calls expect: `VERSION` in `native/src/lib.rs`. */
-    private const val EXPECTED_VERSION = 2
+    private const val EXPECTED_VERSION = 3
 
     @Volatile private var state: Boolean? = null
 
@@ -71,10 +72,19 @@ object SpicyNative {
     fun nearbyPlace(recording: IntArray, song: IntArray): FloatArray? =
         if (!available) null else runCatching { placeOf(recording, song) }.getOrNull()
 
+    /**
+     * What's in [picture] (an `android.hardware.HardwareBuffer`, such as a screenshot) made [width]
+     * by [height], as `Bitmap.copyPixelsFromBuffer` takes it: read straight from its memory, where
+     * copying the bitmap would hold up the thread that draws. Null where it can't be read that way.
+     */
+    fun smallScreen(picture: Any, width: Int, height: Int): IntArray? =
+        if (!available) null else runCatching { shrinkScreen(picture, width, height) }.getOrNull()
+
     // The library's functions, named as `native/src/lib.rs` exports them.
     @JvmStatic private external fun version(): Int
     @JvmStatic private external fun features(pcm: FloatArray, sampleRate: Int): FloatArray?
     @JvmStatic private external fun peaksOf(pcm: FloatArray, sampleRate: Int): IntArray?
     @JvmStatic private external fun placeOf(recording: IntArray, song: IntArray): FloatArray?
+    @JvmStatic private external fun shrinkScreen(picture: Any, width: Int, height: Int): IntArray?
     @JvmStatic private external fun boxBlur(pixels: IntArray, width: Int, height: Int, radius: Int, iterations: Int): Boolean
 }

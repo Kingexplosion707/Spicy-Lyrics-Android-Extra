@@ -39,8 +39,8 @@ internal class ShadeStrip(
     private var params: WindowManager.LayoutParams? = null
     private var barShown = true
     private var passing = false
-    /** The window that has the focus while a finger is on the strip ([hold]). */
-    private var holder: View? = null
+    /** Keeps Android from taking the finger away once the pull is under way. */
+    private val touch = TouchHold(service)
 
     fun show() {
         if (view != null) return
@@ -67,10 +67,17 @@ internal class ShadeStrip(
     fun hide() {
         main.removeCallbacksAndMessages(null)
         passing = false
-        hold(false)
+        touch.hold(false)
+        if (view?.touched == true) controller.fingerLeft()
         view?.let { runCatching { windows.removeView(it) } }
         view = null
         params = null
+    }
+
+    /** For good. */
+    fun end() {
+        hide()
+        touch.end()
     }
 
     /** The phone's status bar came or went ([ShadeService] sees its window; a window over the bar is told nothing about it). */
@@ -104,32 +111,6 @@ internal class ShadeStrip(
         return f
     }
 
-    /**
-     * Keeps the touch while a finger is on the strip. Android takes a swipe down from the top away
-     * from any window but its status bar once it has gone 24 dp, unless the window with the focus
-     * asks for bars that only peek in. So one such window, a pixel nobody sees, has the focus
-     * meanwhile, and leaves the keyboard be. A window of its own rather than a change to the strip:
-     * adding one takes effect before this returns, and a flick is past 24 dp a frame later.
-     */
-    private fun hold(on: Boolean) {
-        if (on == (holder != null)) return
-        holder?.let { runCatching { windows.removeViewImmediate(it) } }
-        holder = null
-        if (!on) return
-        val pixel = View(service)
-        val p = WindowManager.LayoutParams(
-            1, 1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            title = "Spicy Lyrics status bar touch"
-            @Suppress("DEPRECATION")
-            systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-        }
-        runCatching { windows.addView(pixel, p); holder = pixel }
-    }
-
     private fun barHeight(): Int = controller.barHeight()
 
     /** Taps where the finger did, with the strip out of the way for that moment. */
@@ -159,6 +140,9 @@ internal class ShadeStrip(
         private val gesture = PullGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), { controller.travelPx }, 700f * density)
         private val double = DoubleTap(ViewConfiguration.getDoubleTapTimeout().toLong(), 60f * density)
         private var velocity: VelocityTracker? = null
+        /** A finger is on it that may yet pull. */
+        var touched = false
+            private set
         private var allowed = false
         private var longPressed = false
         private var startX = 0f
@@ -179,12 +163,13 @@ internal class ShadeStrip(
                 MotionEvent.ACTION_DOWN -> {
                     allowed = service.mayOpen()
                     longPressed = false
-                    if (allowed) hold(true)
+                    if (allowed) touch.hold(true)
                     startX = x
                     downAt = SystemClock.uptimeMillis()
                     velocity?.recycle()
                     velocity = VelocityTracker.obtain()
                     // First: which panel it is says how far the pull goes.
+                    touched = allowed
                     if (allowed) controller.fingerDown(gesture.across(x, controller.screenWidth.toFloat()))
                     gesture.down(x, y)
                     if (settings.shadeBarHold != BarTap.Off) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
@@ -200,8 +185,10 @@ internal class ShadeStrip(
                     val speed = gesture.speed(velocity?.yVelocity ?: 0f)
                     velocity?.recycle()
                     velocity = null
+                    touched = false
+                    val pulled = gesture.kind == PullGesture.Kind.Pull && allowed && !longPressed
                     when (gesture.kind) {
-                        PullGesture.Kind.Pull -> if (allowed && !longPressed) {
+                        PullGesture.Kind.Pull -> if (pulled) {
                             // Taken away while still going down, Android has given it to its own shade after
                             // all: the pull was meant, so it opens (and closes that one under it).
                             controller.pullEnd(if (up) gesture.opens(gesture.progress(y), speed) else speed >= 0f && service.mayOpen(), if (up) speed else 0f)
@@ -210,8 +197,8 @@ internal class ShadeStrip(
                         PullGesture.Kind.Waiting -> if (up && !longPressed && abs(x - startX) < 24f * density) tapped(x, y)
                         PullGesture.Kind.Ignored -> Unit
                     }
-                    if (gesture.kind != PullGesture.Kind.Pull) controller.fingerLeft()
-                    hold(false)
+                    if (!pulled) controller.fingerLeft()
+                    touch.hold(false)
                     return true
                 }
             }

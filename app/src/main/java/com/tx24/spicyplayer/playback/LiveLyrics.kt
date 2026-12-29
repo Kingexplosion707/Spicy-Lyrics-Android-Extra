@@ -78,10 +78,9 @@ internal class LiveLyrics(context: Context) {
     /** The player's own now-playing screen, where it offers one. */
     val sessionActivity: android.app.PendingIntent? get() = session.sessionActivity
 
-    /** What the player has next, and the players there are to change over to ([BackgroundSession]). */
-    val queue: List<android.media.session.MediaSession.QueueItem> get() = session.queue
+    /** What the player has next, and the players there are to change over to, asked off the main thread ([BackgroundSession.around]). */
+    fun around(): () -> BackgroundSession.Around = session.around()
     fun playQueueItem(id: Long) = session.playQueueItem(id)
-    val players: Pair<Int, Int> get() = session.players
     fun switchPlayer(by: Int) = session.switchPlayer(by)
     fun unpinPlayer() = session.unpinPlayer()
 

@@ -14,6 +14,9 @@ import android.os.SystemClock
 import com.tx24.spicyplayer.lyrics.LocalLyricsStore
 import com.tx24.spicyplayer.network.data.LyricsLookupRequest
 import com.tx24.spicyplayer.ui.nowplaying.MotionCovers
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 
 /**
  * Follows the playing song outside the lyrics screen, for the live wallpaper, the overlay, the
@@ -72,12 +75,18 @@ internal class BackgroundSession(context: Context) {
         shared.leave(this)
     }
 
-    /** The player's queue after the song playing, as it names them; tapping one plays it ([playQueueItem]). */
-    val queue: List<android.media.session.MediaSession.QueueItem> get() = core?.queue.orEmpty()
+    /** The players there are, which one is followed (-1 for none), and its queue after the song playing. */
+    class Around(val players: Int, val player: Int, val queue: List<MediaSession.QueueItem>)
+
+    /**
+     * Asks the players what's [Around] the song. Whom to ask is settled here; the asking is done by
+     * whoever runs the answer, off the main thread: each player sends its song, cover and all, and
+     * the followed one its whole queue.
+     */
+    fun around(): () -> Around = core?.around() ?: { Around(0, -1, emptyList()) }
+    /** Plays a song of the queue ([Around.queue]). */
     fun playQueueItem(id: Long) { core?.playQueueItem(id) }
 
-    /** The players there are, and which one is followed (-1 for none). */
-    val players: Pair<Int, Int> get() = core?.players ?: (0 to -1)
     /** Follows the player [by] places along instead, until it goes away or [unpinPlayer]. */
     fun switchPlayer(by: Int) { core?.switchPlayer(by) }
     /** Back to following whatever plays, unless the player picked by hand is playing. */
@@ -197,14 +206,25 @@ private class SessionCore(private val app: Context) {
     /** Picked by hand to be followed ([switchPlayer]), whatever else plays. */
     private var pinned: MediaSession.Token? = null
 
-    private fun followable(): List<MediaController> = PlayerFilter.followable(
-        observedSessions.values.filter { it.metadata != null }.sortedBy { it.packageName },
-    )
+    private fun followable(sessions: Collection<MediaController>): List<MediaController> =
+        PlayerFilter.followable(sessions.filter { it.metadata != null }.sortedBy { it.packageName })
 
-    val players: Pair<Int, Int> get() = followable().let { all -> all.size to all.indexOfFirst { it.sessionToken == controller?.sessionToken } }
+    fun around(): () -> BackgroundSession.Around {
+        val sessions = observedSessions.values.toList()
+        val followed = controller
+        return {
+            val all = followable(sessions)
+            val queue = followed?.let { runCatching { it.queue }.getOrNull() }.orEmpty()
+            val at = if (queue.isEmpty()) -1 else followed?.playbackState?.activeQueueItemId.let { id -> queue.indexOfFirst { it.queueId == id } }
+            BackgroundSession.Around(
+                players = all.size, player = all.indexOfFirst { it.sessionToken == followed?.sessionToken },
+                queue = if (at < 0) emptyList() else queue.drop(at + 1),
+            )
+        }
+    }
 
     fun switchPlayer(by: Int) {
-        val all = followable()
+        val all = followable(observedSessions.values)
         if (all.size < 2) return
         val at = all.indexOfFirst { it.sessionToken == controller?.sessionToken }
         pinned = all[Math.floorMod(at + by, all.size)].sessionToken
@@ -216,14 +236,6 @@ private class SessionCore(private val app: Context) {
         pinned = null
         refreshSessions()
     }
-
-    val queue: List<MediaSession.QueueItem>
-        get() {
-            val session = controller ?: return emptyList()
-            val all = runCatching { session.queue }.getOrNull().orEmpty()
-            val at = all.indexOfFirst { it.queueId == session.playbackState?.activeQueueItemId }
-            return if (at < 0) emptyList() else all.drop(at + 1)
-        }
 
     fun playQueueItem(id: Long) { controller?.transportControls?.skipToQueueItem(id) }
 
@@ -277,8 +289,8 @@ private class SessionCore(private val app: Context) {
     /**
      * The player's position, held back by every delay, as the lyrics screen reads it. Read every
      * frame by what draws the lyrics, so the delays are looked up again only when the song or
-     * player changes, or every [DELAYS_FRESH_MS]: finding the audio output asks the system, too
-     * slow to do on every frame.
+     * player changes, or every [DELAYS_FRESH_MS], and the audio output ([lookUpOutput]) by another
+     * thread.
      */
     fun positionMs(): Long {
         val now = SystemClock.elapsedRealtime()
@@ -288,11 +300,22 @@ private class SessionCore(private val app: Context) {
             delaysTrack = song
             delaysPlayer = player
             delaysAt = now
-            outputDelayMs = outputProfiles?.let { it.delayMs(it.currentRoute()) } ?: 0
+            lookUpOutput()
             songDelayMs = songDelays?.delayMs(song?.let { LocalLyricsStore.keyOf(it.title, it.artist) }) ?: 0
             playerDelayMs = playerDelays?.delayMs(player?.packageName) ?: 0
         }
         return lyricPositionMs(clock.positionAt(now), outputDelayMs, songDelayMs, playerDelayMs)
+    }
+
+    private val lookingUpOutput = AtomicBoolean()
+
+    /** Finds where the sound goes, and the delay set for it; until it's known, what was last known holds. */
+    private fun lookUpOutput() {
+        val profiles = outputProfiles ?: return
+        fun look() { outputDelayMs = profiles.delayMs(profiles.currentRoute()) }
+        if (!profiles.asksTheSystem) return look()
+        if (!lookingUpOutput.compareAndSet(false, true)) return
+        lookups.execute { try { look() } finally { lookingUpOutput.set(false) } }
     }
 
     fun playerPositionMs(): Long = clock.positionAt(SystemClock.elapsedRealtime())
@@ -368,6 +391,8 @@ private class SessionCore(private val app: Context) {
         outputProfiles = AudioOutputProfiles(app)
         songDelays = SongDelays(app)
         playerDelays = PlayerDelays(app)
+        // Known by the time there are lyrics to draw.
+        lookUpOutput()
         connect()
     }
 
@@ -702,5 +727,6 @@ private class SessionCore(private val app: Context) {
         private const val UPDATE_COALESCE_MS = 40L
         /** How long a looked-up delay is used before it's looked up again (a new output, a changed setting). */
         private const val DELAYS_FRESH_MS = 1_000L
+        private val lookups = Dispatchers.IO.asExecutor()
     }
 }

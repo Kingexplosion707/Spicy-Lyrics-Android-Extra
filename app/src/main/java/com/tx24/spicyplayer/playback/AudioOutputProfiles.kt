@@ -22,6 +22,12 @@ internal class AudioOutputProfiles(context: Context) {
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
 
+    /**
+     * Whether [currentRoute] asks the audio service, which takes a few calls and some milliseconds:
+     * too long for the thread that draws. Older Android has the answer at hand, on the main thread only.
+     */
+    val asksTheSystem: Boolean = Build.VERSION.SDK_INT >= 33
+
     fun currentRoute(): AudioOutputRoute {
         val routedDevices = if (Build.VERSION.SDK_INT >= 33) {
             runCatching { audioManager.getAudioDevicesForAttributes(mediaAttributes) }.getOrDefault(emptyList())
