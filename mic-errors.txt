@@ -1,0 +1,100 @@
+12-29 00:25:27.581 E/system_server(  691): No package ID 7f found for resource ID 0x7f080e45.
+12-29 00:25:27.581 E/system_server(  691): No package ID 7f found for resource ID 0x7f152534.
+12-29 00:25:27.581 E/system_server(  691): No package ID 7f found for resource ID 0x7f080e53.
+12-29 00:25:27.581 E/system_server(  691): No package ID 7f found for resource ID 0x7f152535.
+12-29 00:25:27.638 E/RoleControllerServiceImpl(  691): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET
+12-29 00:25:30.071 E/RoleControllerServiceImpl(  691): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-29 00:25:30.081 E/system_server(  691): No package ID 7f found for resource ID 0x7f080e45.
+12-29 00:25:30.081 E/system_server(  691): No package ID 7f found for resource ID 0x7f152534.
+12-29 00:25:30.081 E/system_server(  691): No package ID 7f found for resource ID 0x7f080e53.
+12-29 00:25:30.081 E/system_server(  691): No package ID 7f found for resource ID 0x7f152535.
+12-29 00:25:30.103 E/RoleControllerServiceImpl(  691): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET
+12-29 00:25:36.942 E/android.hardware.audio@7.1-impl.ranchu(  488): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-29 00:25:37.579 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:37.687 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:37.791 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:37.899 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.007 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.122 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.228 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.335 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.437 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.543 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.646 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.751 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.852 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:38.955 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.059 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.167 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.271 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.377 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.483 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.593 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.695 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.800 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:39.904 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.007 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.115 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.215 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.319 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.423 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.527 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.632 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.737 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.839 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:40.943 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:41.051 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:41.151 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:41.200 E/android.hardware.audio@7.1-impl.ranchu(  488): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-29 00:25:41.257 E/android.hardware.audio@7.1-impl.ranchu(  488): pcmRead:222 failure: -1
+12-29 00:25:45.696 E/rdv     ( 5681): onError
+12-29 00:25:45.696 E/rdv     ( 5681): afvv: errorCode: 65561, engine: 2
+12-29 00:25:45.696 E/rdv     ( 5681): 	at auki.a(PG:23)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at abhl.hv(PG:13)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at fyqd.e(PG:9)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at ahbi.d(PG:154)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at ahbi.iW(PG:26)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at abhm.c(PG:102)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at abhn.run(PG:1)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at aggv.run(PG:20)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at aght.run(PG:3)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at aght.run(PG:3)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at java.lang.Thread.run(Thread.java:1119)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at aggj.run(PG:42)
+12-29 00:25:45.696 E/rdv     ( 5681): Caused by: afvx: errorCode: 65586, engine: 2
+12-29 00:25:45.696 E/rdv     ( 5681): 	at abhl.hv(PG:6)
+12-29 00:25:45.696 E/rdv     ( 5681): 	... 14 more
+12-29 00:25:45.696 E/rdv     ( 5681): Caused by: afvt: errorCode: 401, engine: 2
+12-29 00:25:45.696 E/rdv     ( 5681): 	at rds.b(PG:30)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at abii.hJ(PG:11)
+12-29 00:25:45.696 E/rdv     ( 5681): 	at ahbi.d(PG:129)
+12-29 00:25:45.696 E/rdv     ( 5681): 	... 12 more
+12-29 00:25:46.831 E/oid.apps.photos( 5795): Not starting debugger since process cannot load the jdwp agent.
+12-29 00:25:47.022 E/ashmem  ( 5795): Pinning is deprecated since Android Q. Please use trim or other methods.
+12-29 00:25:48.026 E/RoleControllerServiceImpl(  691): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-29 00:25:48.034 E/SmsApplication( 1282): com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-29 00:25:48.056 E/SmsApplication( 1282): com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)
+12-29 00:25:48.074 E/RoleControllerServiceImpl(  691): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET
+12-29 00:25:50.693 E/HwcComposer(  550): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:25:50.693 E/HWComposer(  550): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:25:51.627 E/android.hardware.audio@7.1-impl.ranchu(  488): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-29 00:25:55.892 E/android.hardware.audio@7.1-impl.ranchu(  488): updateSinkMetadata:387 failure: Result::NOT_SUPPORTED
+12-29 00:25:59.260 E/HwcComposer(  550): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:25:59.261 E/HWComposer(  550): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:26:03.809 E/HwcComposer(  550): getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-29 00:26:03.809 E/HWComposer(  550): getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)
+12-29 00:26:06.803 E/FeatureFlagsImplExport( 5906): android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): Service was not found.
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.search.soundsearch.service.SoundSearchService}
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at android.app.ApplicationPackageManager.getServiceInfo(ApplicationPackageManager.java:650)
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at android.app.ApplicationPackageManager.getServiceInfo(ApplicationPackageManager.java:633)
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at com.android.server.musicrecognition.MusicRecognitionManagerPerUserService.ensureRemoteServiceLocked(MusicRecognitionManagerPerUserService.java:145)
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at com.android.server.musicrecognition.MusicRecognitionManagerPerUserService.beginRecognitionLocked(MusicRecognitionManagerPerUserService.java:167)
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at com.android.server.musicrecognition.MusicRecognitionManagerService$MusicRecognitionManagerStub.beginRecognition(MusicRecognitionManagerService.java:125)
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at android.media.musicrecognition.IMusicRecognitionManager$Stub.onTransact(IMusicRecognitionManager.java:96)
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+12-29 00:26:06.813 E/MusicRecognitionManagerPerUserService(  691): 	at android.os.Binder.execTransact(Binder.java:1365)

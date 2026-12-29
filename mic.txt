@@ -1,0 +1,73 @@
+Success
+Night mode: yes
+Success
+TotalTime: 8477
+WaitTime: 8495
+music/noise.raw: 1 file pushed, 0 skipped. 80.3 MB/s (3840000 bytes in 0.046s)
+music/plum-room.raw: 1 file pushed, 0 skipped. 136.8 MB/s (3842110 bytes in 0.027s)
+music/plum.ogg: 1 file pushed, 0 skipped. 173.9 MB/s (1553340 bytes in 0.009s)
+music/vibe-room.raw: 1 file pushed, 0 skipped. 196.6 MB/s (1972764 bytes in 0.010s)
+music/vibe.ogg: 1 file pushed, 0 skipped. 328.8 MB/s (1452719 bytes in 0.004s)
+1	room.monitor	module-null-sink.c	s16le 2ch 48000Hz	SUSPENDED
+[00:24:22] playing
+RecordActivityMonitor dump time: 12:25:52 AM
+riid 223; active? true
+  session:233 -- source client=VOICE_RECOGNITION, dev=1ch 16000Hz ENCODING_PCM_16BIT -- uid:10216 -- patch:32 -- pack:com.behnoud.spicylyrics.debug -- format client=1ch 16000Hz ENCODING_PCM_16BIT, dev=1ch 16000Hz ENCODING_PCM_16BIT -- silenced:false -- effects client=, dev=
+
+
+Events log: recording activity received by AudioService
+12-29 00:24:23:368 rec start riid:183 uid:10216 session:193 src:VOICE_RECOGNITION not silenced pack:com.behnoud.spicylyrics.debug
+12-29 00:24:25:777 rec stop riid:183 uid:10216 session:193 src:VOICE_RECOGNITION not silenced pack:com.behnoud.spicylyrics.debug
+12-29 00:24:51:956 rec start riid:191 uid:10216 session:201 src:VOICE_RECOGNITION not silenced pack:com.behnoud.spicylyrics.debug
+12-29 00:24:56:383 rec stop riid:191 uid:10216 session:201 src:VOICE_RECOGNITION not silenced pack:com.behnoud.spicylyrics.debug
+12-29 00:25:07:012 rec start riid:199 uid:10216 session:209 src:VOICE_RECOGNITION not silenced pack:com.behnoud.spicylyrics.debug
+12-29 00:25:11:272 rec stop riid:199 uid:10216 session:209 src:VOICE_RECOGNITION not silenced pack:com.behnoud.spicylyrics.debug
+12-29 00:25:21:932 rec update riid:207 uid:10216 session:217 src:VOICE_RECOGNITION not silenced pack:com.behnoud.spicylyrics.debug
+[00:25:53] settings page
+12-29 00:23:13.979 W/ActivityManager(  691): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-29 00:23:24.716 W/ActivityManager(  691): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-29 00:24:19.929 I/Demo    ( 2928): seed Dance of the Sugar Plum Fairy: pcm=2643264@22050 in 63231 ms, peaks=3721 in 1669 ms
+12-29 00:24:21.970 I/Demo    ( 2928): says: Off | 
+12-29 00:24:21.970 I/Demo    ( 2928): at 205719: null playing=false pos=0 truth=579 off=-579
+12-29 00:24:25.133 I/Demo    ( 2928): at 208881: null playing=false pos=0 truth=3741 off=-3741
+12-29 00:24:25.718 I/Demo    ( 2928): mic level=0.0 from=207338.91308 late=127.08692000000156
+12-29 00:24:25.820 I/Demo    ( 2928): mic opened=true
+12-29 00:24:27.967 I/Demo    ( 2928): at 211716: null playing=false pos=0 truth=6576 off=-6576
+12-29 00:24:45.264 I/Demo    ( 5105): says: Off | 
+12-29 00:24:45.264 I/Demo    ( 5105): at 229013: null playing=false pos=0 truth=106 off=-106
+12-29 00:24:49.227 I/Demo    ( 5105): says: Listening for music nearby | Finding out what's playing
+12-29 00:24:50.971 I/Demo    ( 5105): at 234720: null playing=false pos=0 truth=5813 off=-5813
+12-29 00:24:55.740 I/Demo    ( 5105): at 239489: null playing=false pos=0 truth=10582 off=-10582
+12-29 00:24:57.777 I/Demo    ( 5105): says: The microphone isn't available | Android or another app is keeping it. Trying again in a moment.
+12-29 00:25:00.054 I/Demo    ( 5105): at 243803: null playing=false pos=0 truth=14896 off=-14896
+12-29 00:25:02.846 I/Demo    ( 5105): at 246595: null playing=false pos=0 truth=17688 off=-17688
+12-29 00:25:06.208 I/Demo    ( 5105): at 249956: null playing=false pos=0 truth=21049 off=-21049
+12-29 00:25:06.853 I/Demo    ( 5105): says: Listening for music nearby | Finding out what's playing
+12-29 00:25:09.914 I/Demo    ( 5105): at 253663: null playing=false pos=0 truth=24756 off=-24756
+12-29 00:25:11.863 I/Demo    ( 5105): says: The microphone isn't available | Android or another app is keeping it. Trying again in a moment.
+12-29 00:25:13.449 I/Demo    ( 5105): at 257198: null playing=false pos=0 truth=28291 off=-28291
+12-29 00:25:16.005 I/Demo    ( 5105): at 259754: null playing=false pos=0 truth=30847 off=-30847
+12-29 00:25:19.312 I/Demo    ( 5105): at 263060: null playing=false pos=0 truth=34153 off=-34153
+12-29 00:25:23.321 I/Demo    ( 5105): says: Listening for music nearby | Finding out what's playing
+12-29 00:25:23.321 I/Demo    ( 5105): at 267070: null playing=false pos=0 truth=38163 off=-38163
+12-29 00:25:25.531 I/Demo    ( 5105): at 269280: null playing=false pos=0 truth=40373 off=-40373
+12-29 00:25:26.721 I/Demo    ( 5105): says: The microphone isn't available | Android or another app is keeping it. Trying again in a moment.
+12-29 00:25:29.109 I/Demo    ( 5105): at 272857: null playing=false pos=0 truth=43950 off=-43950
+12-29 00:25:31.405 I/Demo    ( 5105): at 275154: null playing=false pos=0 truth=46247 off=-46247
+12-29 00:25:34.731 I/Demo    ( 5105): at 278479: null playing=false pos=0 truth=49572 off=-49572
+12-29 00:25:37.476 I/Demo    ( 5105): says: Listening for music nearby | Finding out what's playing
+12-29 00:25:38.589 I/Demo    ( 5105): at 282338: null playing=false pos=0 truth=53431 off=-53431
+12-29 00:25:41.255 I/Demo    ( 5105): at 285004: null playing=false pos=0 truth=56097 off=-56097
+12-29 00:25:42.271 I/Demo    ( 5105): says: The microphone isn't available | Android or another app is keeping it. Trying again in a moment.
+12-29 00:25:44.993 I/Demo    ( 5105): at 288742: null playing=false pos=0 truth=59835 off=-59835
+12-29 00:25:47.936 I/Demo    ( 5105): at 291685: null playing=false pos=0 truth=62778 off=-62778
+12-29 00:25:50.706 I/Demo    ( 5105): at 294455: null playing=false pos=0 truth=65548 off=-65548
+12-29 00:25:52.965 I/Demo    ( 5105): says: Listening for music nearby | Finding out what's playing
+12-29 00:25:55.081 I/Demo    ( 5105): at 298830: null playing=false pos=0 truth=69923 off=-69923
+12-29 00:25:57.817 I/Demo    ( 5105): says: The microphone isn't available | Android or another app is keeping it. Trying again in a moment.
+12-29 00:25:59.938 I/Demo    ( 5105): at 303687: null playing=false pos=0 truth=74780 off=-74780
+12-29 00:26:02.425 I/Demo    ( 5105): at 306174: null playing=false pos=0 truth=77267 off=-77267
+12-29 00:26:04.720 I/Demo    ( 5105): at 308468: null playing=false pos=0 truth=79561 off=-79561
+[00:26:06] Android's own recognizer, asked as the shell
+error java.lang.NullPointerException: Attempt to invoke virtual method 'java.util.concurrent.CompletableFuture java.util.concurrent.CompletableFuture.thenAcceptAsync(java.util.function.Consumer, java.util.concurrent.Executor)' on a null object reference
+crashes: 0
