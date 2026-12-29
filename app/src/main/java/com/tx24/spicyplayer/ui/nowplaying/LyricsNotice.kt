@@ -38,12 +38,15 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import com.tx24.spicyplayer.haptics.withHaptic
 import com.tx24.spicyplayer.lyrics.LyricsState
 import com.tx24.spicyplayer.lyrics.NoticeKind
+import com.tx24.spicyplayer.nearby.NearbyService
 import com.tx24.spicyplayer.ui.components.LocalUiAnimations
 import com.tx24.spicyplayer.ui.settings.HELP_URL
 import com.tx24.spicyplayer.ui.settings.openUrl
@@ -88,6 +92,8 @@ internal class NoticeActions(
     val onLiveCaptions: (() -> Unit)? = null,
     /** Opens lyrics search, offered while nothing is playing; null where it can't open. */
     val onSearchLyrics: (() -> Unit)? = null,
+    /** Starts (true) or stops listening for the music nearby, offered while nothing is playing; null where it can't. */
+    val onNearby: ((Boolean) -> Unit)? = null,
 )
 
 /** [error]'s notice; compact (title and a short detail, no buttons) without [actions]. */
@@ -215,8 +221,17 @@ internal fun LyricsNotice(
                     // Nothing playing: a song's lyrics can be followed without a player.
                     val searchLyrics = actions?.onSearchLyrics
                     if (kind == null && searchLyrics != null) {
-                        Box(Modifier.padding(top = em * 1.6f)) {
+                        FlowRow(
+                            Modifier.padding(top = em * 1.6f),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, if (narrow) Alignment.Start else Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             NoticeButton("Search lyrics", Icons.Rounded.Search, searchLyrics, primary = true, bodySp)
+                            // Or the music in the room.
+                            actions.onNearby?.let { nearby ->
+                                val on = NearbyService.status.collectAsState().value.on
+                                NoticeButton(if (on) "Stop listening" else "Listen nearby", if (on) Icons.Rounded.Stop else Icons.Rounded.Hearing, { nearby(!on) }, primary = false, bodySp)
+                            }
                         }
                     }
                     if (kind != null && kind.report) {

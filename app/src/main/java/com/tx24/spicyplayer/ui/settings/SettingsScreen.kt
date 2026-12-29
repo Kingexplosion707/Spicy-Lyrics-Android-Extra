@@ -95,6 +95,7 @@ import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.draw.drawWithContent
@@ -141,6 +142,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tx24.spicyplayer.BuildConfig
 import com.tx24.spicyplayer.haptics.withHaptic
+import com.tx24.spicyplayer.nearby.NearbyService
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.PlayerUiState
 import com.tx24.spicyplayer.ui.components.GlassButton
@@ -179,6 +181,7 @@ internal enum class SettingsPage(
     val searchable: Boolean = true,
 ) {
     ThisSong("This song"),
+    Nearby("Music nearby"),
     Lyrics("Lyrics"),
     Fonts("Fonts", parent = Lyrics),
     MotionLyrics("Motion lyrics", parent = Lyrics),
@@ -570,6 +573,7 @@ private fun PageContent(
 ) {
     when (page) {
         SettingsPage.ThisSong -> ThisSongContent(state, viewModel, onOpenLyricsManager, onOpenSpotifySearch)
+        SettingsPage.Nearby -> NearbyContent(settings)
         SettingsPage.Lyrics -> LyricsContent(state, viewModel, settings)
         SettingsPage.Translation -> RomanizationTranslationContent(state, viewModel, settings)
         SettingsPage.ScrollSync -> ScrollSyncContent(state, viewModel, settings)
@@ -674,6 +678,7 @@ private fun PageSkeleton(page: SettingsPage) {
             SettingsSkeleton(rows = 1, cards = true)
             SettingsSkeleton(rows = 5)
         }
+        SettingsPage.Nearby -> SettingsSkeleton(rows = 5)
         SettingsPage.Lyrics -> SettingsSkeleton(rows = 9)
         SettingsPage.Translation -> SettingsSkeleton(rows = 6)
         SettingsPage.ScrollSync -> SettingsSkeleton(rows = 9)
@@ -709,6 +714,13 @@ private fun HomeGroups(state: PlayerUiState, settings: AppSettings, updater: Upd
     Column(Modifier.fillMaxWidth().outlinedCard()) {
         GroupRow(Icons.Rounded.MusicNote, SettingsPage.ThisSong.title, "${state.title} · ${songSummary(state)}") {
             onOpen(SettingsPage.ThisSong)
+        }
+        if (NearbyService.available) {
+            GroupDivider()
+            val nearby by NearbyService.status.collectAsState()
+            GroupRow(Icons.Rounded.Hearing, SettingsPage.Nearby.title, if (nearby.on) nearby.title else "Lyrics for songs playing around you") {
+                onOpen(SettingsPage.Nearby)
+            }
         }
     }
     Spacer(Modifier.height(SpicySpacing.S3))
