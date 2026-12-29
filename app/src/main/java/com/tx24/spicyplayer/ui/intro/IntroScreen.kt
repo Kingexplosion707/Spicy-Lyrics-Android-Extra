@@ -35,7 +35,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Pinch
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.TouchApp
@@ -396,7 +398,9 @@ private fun ColumnScope.GesturesStep(next: () -> Unit) {
         )
         Column(verticalArrangement = Arrangement.spacedBy(SpicySpacing.S5)) {
             Gesture(Icons.Rounded.TouchApp, "Tap a line", "Jumps the song to that line.")
+            Gesture(Icons.Rounded.Repeat, "Hold a line", "Repeats it, copies it, shares it, and more.")
             Gesture(Icons.Rounded.SwipeVertical, "Drag the lyrics", "Looks ahead or back through the song.")
+            Gesture(Icons.Rounded.Pinch, "Pinch the lyrics", "Makes them bigger or smaller.")
             Gesture(Icons.Rounded.Swipe, "Swipe the cover", "Skips to the next or previous song.")
             Gesture(Icons.Rounded.PlayCircle, "Double-tap the cover", "Plays or pauses.")
             Gesture(Icons.Rounded.Visibility, "Tap the screen", "Brings the controls back after they fade.")

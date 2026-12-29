@@ -2,8 +2,12 @@ package com.tx24.spicyplayer.playback
 
 import android.net.NetworkCapabilities
 import android.net.ConnectivityManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.tx24.spicyplayer.analytics.UsageCounter
 import com.tx24.spicyplayer.analytics.UsageStats
+import com.tx24.spicyplayer.lyrics.LyricsLoop
 import android.net.Uri
 import android.app.Application
 import android.content.Context
@@ -1023,14 +1027,64 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         seekTo(target)
     }
 
-    fun seekTo(targetMs: Long) = seekTo(targetMs, resync = false)
+    fun seekTo(targetMs: Long) {
+        mutableState.value.let { leaveLoop(lyricPositionMs(targetMs, it.lyricDelayMs, it.songDelayMs, it.playerDelayMs)) }
+        seekTo(targetMs, resync = false)
+    }
 
     /**
      * Seeks so the lyrics land on [lyricMs] (a tapped line's start). The lyrics run off the player
      * by every delay, so the player is sent to the lyric time with the delays put back.
      */
-    fun seekToLyricPosition(lyricMs: Long) = mutableState.value.let {
-        seekTo(playerPositionForLyricMs(lyricMs, it.lyricDelayMs, it.songDelayMs, it.playerDelayMs))
+    fun seekToLyricPosition(lyricMs: Long) {
+        leaveLoop(lyricMs)
+        seekLyricsTo(lyricMs)
+    }
+
+    private fun seekLyricsTo(lyricMs: Long) = mutableState.value.let {
+        seekTo(playerPositionForLyricMs(lyricMs, it.lyricDelayMs, it.songDelayMs, it.playerDelayMs), resync = false)
+    }
+
+    /** The part of the song that repeats, in the lyrics' time; null while none does. */
+    var loop by mutableStateOf<LyricsLoop?>(null)
+        private set
+    private var loopJob: Job? = null
+
+    /**
+     * Repeats the line sung over [line] until [stopRepeating], another song, or a move to somewhere
+     * else in this one. With [through], what repeats already grows to take the line in.
+     */
+    fun repeatLine(line: LongRange, through: Boolean = false) {
+        val now = mutableState.value
+        val lines = (now.lyrics as? LyricsState.Ready)?.lines ?: return
+        val songEnd = if (now.durationMs > 0L) lyricPositionMs(now.durationMs, now.lyricDelayMs, now.songDelayMs, now.playerDelayMs) else 0L
+        val one = LyricsLoop.of(line, lines, songEnd)
+        val wanted = loop?.takeIf { through }?.through(one) ?: one
+        loopJob?.cancel()
+        loop = wanted
+        if (!wanted.covers(currentLyricPositionMs())) seekLyricsTo(wanted.entryMs)
+        loopJob = viewModelScope.launch {
+            while (true) {
+                // Paused, the song goes nowhere: nothing to look at until it plays again.
+                if (!mutableState.value.isPlaying) state.first { it.isPlaying }
+                when (val step = wanted.next(currentLyricPositionMs())) {
+                    is LyricsLoop.Step.Wait -> delay(step.ms)
+                    LyricsLoop.Step.Repeat -> seekLyricsTo(wanted.entryMs)
+                    LyricsLoop.Step.Left -> break
+                }
+            }
+            loop = null
+        }
+    }
+
+    fun stopRepeating() {
+        loopJob?.cancel()
+        loop = null
+    }
+
+    /** Going to [lyricMs], outside the part that repeats, ends the repeating. */
+    private fun leaveLoop(lyricMs: Long) {
+        if (loop?.takes(lyricMs) == false) stopRepeating()
     }
 
     private fun seekTo(targetMs: Long, resync: Boolean) {
@@ -2202,6 +2256,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         held.clear()
         mainHandler.removeCallbacks(automixResync)
         transitionOffsetMs = 0L
+        stopRepeating()
         clearTranslation()
         controller?.unregisterCallback(controllerCallback)
         controller = null
@@ -2334,6 +2389,7 @@ class ExternalPlaybackViewModel(application: Application) : AndroidViewModel(app
         val duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         if (lyricsChanged) {
             lyricsKeyTaken = true
+            stopRepeating()
             clearTranslation()
             guessedDocument = null
             currentLyricsKey = lyricsKey

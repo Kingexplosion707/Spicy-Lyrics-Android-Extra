@@ -87,6 +87,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BedtimeOff
@@ -218,6 +219,18 @@ class PlaybackControlsState(
     val onChorus: (() -> Unit)? = null,
     /** Each time the chorus is sung, in ms, marked on the timeline. */
     val choruses: List<LongRange> = emptyList(),
+    /** The part of the song that repeats, in ms, marked on the timeline. */
+    val repeating: LongRange? = null,
+    /** Opens Find in lyrics; null hides the button. */
+    val onFind: (() -> Unit)? = null,
+    /** Skips by this many ms, back when below 0; null leaves the skip buttons beside play out. */
+    val onSkipBy: ((Long) -> Unit)? = null,
+    /** How far the skip buttons and the timeline's arrow keys go. */
+    val skipSeconds: Int = 10,
+    /** The timeline's right end counts down the time left, rather than giving the song's length. */
+    val timeLeft: Boolean = false,
+    /** Tapping that time switches between the two; null leaves it alone. */
+    val onToggleTimeLeft: (() -> Unit)? = null,
     /** Opens Music Assistant ([com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant]); null hides the button. */
     val onMusicAssistant: (() -> Unit)? = null,
 )
@@ -654,6 +667,11 @@ private fun floatingActions(
             Icon(if (controls.sleepTimerOn) Icons.Rounded.Bedtime else Icons.Rounded.BedtimeOff, null, Modifier.size(icon(22f)), tint = Color.White)
         })
     }
+    controls.onFind?.let { find ->
+        add(FloatingAction("Find in lyrics", keep = 13, find) { icon ->
+            Icon(Icons.Rounded.Search, null, Modifier.size(icon(22f)), tint = Color.White)
+        })
+    }
     controls.onChorus?.let { jump ->
         add(FloatingAction("Jump to the chorus", keep = 14, jump) { icon ->
             Icon(Icons.Rounded.Lyrics, null, Modifier.size(icon(22f)), tint = Color.White)
@@ -1002,13 +1020,16 @@ private fun PlaybackRow(
 ) {
     val sides = !dropEmptySides || shuffle?.icon != null || repeat?.icon != null
     val playWidth = skipWidth * (9.25f / 12f)
-    val sideWidth = skipWidth * (7f / 12f)
+    // Two more buttons share the row: the track skips make room, play keeps its size.
+    val skipBy = controls.onSkipBy?.takeIf { controls.canSeek }
+    val trackWidth = if (skipBy != null) skipWidth * 0.74f else skipWidth
+    val sideWidth = trackWidth * (7f / 12f)
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val slot = if (fillSlots) Modifier.weight(1f).height(TOUCH_SIZE) else null
+        val slot = if (fillSlots || skipBy != null) Modifier.weight(1f).height(TOUCH_SIZE) else null
         if (sides) SideAction(shuffle, controls, sideWidth, slot)
         val animate = LocalUiAnimations.current
         val scope = rememberCoroutineScope()
@@ -1030,9 +1051,15 @@ private fun PlaybackRow(
         val playPauseGlyph = remember { PlayPauseGlyph { pause } }
         val skip = rememberVectorPainter(SpicyIcons.TrackSkip)
         PressableGlyph(
-            if (animate) previousGlyph else skip, skipWidth, SpicyIcons.TrackSkip.aspect, "Previous", rotate = true, touch = slot,
+            if (animate) previousGlyph else skip, trackWidth, SpicyIcons.TrackSkip.aspect, "Previous", rotate = true, touch = slot,
             onClick = { if (animate) moveOn(previous); controls.onPrevious() },
         )
+        if (skipBy != null) {
+            PressableGlyph(
+                rememberSkipByGlyph(controls.skipSeconds, forward = false), trackWidth * SKIP_BY_WIDTH, 1f, "Skip back ${controls.skipSeconds} seconds", touch = slot,
+                onClick = { skipBy(-controls.skipSeconds * 1_000L) },
+            )
+        }
         val playIcon = if (controls.isPlaying) SpicyIcons.Pause else SpicyIcons.Play
         PressableGlyph(
             if (animate) playPauseGlyph else rememberVectorPainter(playIcon),
@@ -1042,8 +1069,14 @@ private fun PlaybackRow(
             touch = slot,
             onClick = controls.onPlayPause,
         )
+        if (skipBy != null) {
+            PressableGlyph(
+                rememberSkipByGlyph(controls.skipSeconds, forward = true), trackWidth * SKIP_BY_WIDTH, 1f, "Skip ahead ${controls.skipSeconds} seconds", touch = slot,
+                onClick = { skipBy(controls.skipSeconds * 1_000L) },
+            )
+        }
         PressableGlyph(
-            if (animate) nextGlyph else skip, skipWidth, SpicyIcons.TrackSkip.aspect, "Next", touch = slot,
+            if (animate) nextGlyph else skip, trackWidth, SpicyIcons.TrackSkip.aspect, "Next", touch = slot,
             onClick = { if (animate) moveOn(next); controls.onNext() },
         )
         if (sides) SideAction(repeat, controls, sideWidth, slot)
@@ -1065,6 +1098,8 @@ private fun coverSkipWidth(side: Dp, shuffle: SessionCustomAction?, repeat: Sess
 
 /** Big, like Apple Music's transport, which suits a thumb. */
 private val SKIP_WIDTH = 52.dp
+/** A skip by seconds against the track skips beside it: square, so a little narrower than they are. */
+private const val SKIP_BY_WIDTH = 0.86f
 /** How long a skip glyph takes to move on, and play to turn into pause. */
 private const val SKIP_MOVE_MS = 420
 private const val MORPH_MS = 260
@@ -1251,6 +1286,12 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
     // Read only where it is drawn, so the moving position redraws the bar without recomposing.
     fun shownMs() = dragFraction?.let { (it * durationUpdated).toLong() } ?: positionMs
     val elapsedText by remember { derivedStateOf { formatClock(shownMs()) } }
+    val endText by remember {
+        derivedStateOf {
+            val length = durationUpdated
+            if (current.timeLeft && length > 0L) "-" + formatClock((length - shownMs()).coerceAtLeast(0L)) else formatClock(length)
+        }
+    }
 
     val barHeight = beside?.barHeight ?: BAR_HEIGHT
     val barHeightDragging = beside?.barHeightDragging ?: BAR_HEIGHT_DRAGGING
@@ -1269,12 +1310,12 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
         Canvas(
             barModifier
                 .height(BAR_TOUCH_HEIGHT)
-                // A remote's or keyboard's left and right skip 10 s; up and down move on.
+                // A remote's or keyboard's left and right skip by seconds; up and down move on.
                 .focusRing(RoundedCornerShape(SpicyRadii.Sm))
                 .onKeyEvent { event ->
-                    val delta = when (event.key) {
-                        Key.DirectionLeft -> -KEY_SEEK_MS
-                        Key.DirectionRight -> KEY_SEEK_MS
+                    val delta = current.skipSeconds * 1_000L * when (event.key) {
+                        Key.DirectionLeft -> -1L
+                        Key.DirectionRight -> 1L
                         else -> return@onKeyEvent false
                     }
                     if (seekable && event.type == KeyEventType.KeyDown) {
@@ -1344,7 +1385,16 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
                     val to = size.width * (chorus.last.toFloat() / duration).coerceIn(0f, 1f)
                     if (to > from) drawRect(Color.White.copy(alpha = CHORUS_ALPHA), Offset(from, top), Size(to - from, barHeight))
                 }
+                // The part that repeats is stronger, with a notch at each end that shows over the fill too.
+                val loop = current.repeating?.takeIf { duration > 0L }
+                val loopFrom = size.width * ((loop?.first ?: 0L).toFloat() / duration.coerceAtLeast(1L)).coerceIn(0f, 1f)
+                val loopTo = size.width * ((loop?.last ?: 0L).toFloat() / duration.coerceAtLeast(1L)).coerceIn(0f, 1f)
+                if (loop != null) drawRect(Color.White.copy(alpha = LOOP_ALPHA), Offset(loopFrom, top), Size(loopTo - loopFrom, barHeight))
                 drawRect(Color.White, Offset(0f, top), Size(size.width * progress, barHeight))
+                if (loop != null) {
+                    val notch = 2.dp.toPx()
+                    for (x in floatArrayOf(loopFrom - notch, loopTo)) drawRect(Color.Black.copy(alpha = 0.55f), Offset(x, top), Size(notch, barHeight))
+                }
             }
         }
     }
@@ -1363,7 +1413,7 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
                         Modifier.weight(1f).padding(horizontal = 10.dp),
                     )
                 }
-                Text(formatClock(duration), style = TimeStyle, maxLines = 1)
+                Text(endText, style = TimeStyle, maxLines = 1, modifier = Modifier.togglesTimeLeft(controls.onToggleTimeLeft))
             }
         }
     } else {
@@ -1383,8 +1433,19 @@ private fun TimelineRow(controls: PlaybackControlsState, shown: () -> Float, mod
                         layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
                     },
             )
-            Text(formatClock(duration), style = beside.style, maxLines = 1, modifier = Modifier.widthIn(min = timeWidth))
+            Text(endText, style = beside.style, maxLines = 1, modifier = Modifier.widthIn(min = timeWidth).togglesTimeLeft(controls.onToggleTimeLeft))
         }
+    }
+}
+
+/** A tap on the timeline's right-hand time switches it between the song's length and the time left. */
+@Composable
+private fun Modifier.togglesTimeLeft(onToggle: (() -> Unit)?): Modifier {
+    if (onToggle == null) return this
+    val haptics = LocalHapticFeedback.current
+    return clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Switch between the length and the time left") {
+        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+        onToggle()
     }
 }
 
@@ -1392,8 +1453,9 @@ private const val HIDDEN_UPDATE_MS = 250L
 
 /** How often a timeline of a song [durationMs] long needs drawing to move smoothly: about four times for each pixel of a thousand. */
 internal fun timelineStepMs(durationMs: Long): Long = (durationMs / 4_000L).coerceIn(8L, 100L)
-/** How strongly the chorus shows on the timeline. */
+/** How strongly the chorus shows on the timeline, and the part that repeats. */
 private const val CHORUS_ALPHA = 0.24f
+private const val LOOP_ALPHA = 0.5f
 private val BAR_HEIGHT = 10.dp
 private val BAR_HEIGHT_DRAGGING = 14.dp
 private val BAR_TOUCH_HEIGHT = 32.dp
@@ -1425,6 +1487,3 @@ internal object SpicyIcons {
             .apply { paths.forEach { addPath(PathParser().parsePathString(it).toNodes(), fill = SolidColor(Color.White)) } }
             .build()
 }
-
-/** How far the timeline skips for a press of left or right. */
-private const val KEY_SEEK_MS = 10_000L

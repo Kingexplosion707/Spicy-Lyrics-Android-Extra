@@ -1,5 +1,12 @@
 package com.tx24.spicyplayer.ui.settings
 
+import androidx.compose.material.icons.rounded.AdsClick
+import androidx.compose.material.icons.rounded.Forward10
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Pinch
+import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TouchApp
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.media.AudioManager
@@ -370,16 +377,79 @@ internal fun SongLinkRows(state: PlayerUiState) {
     }
 }
 
-/** Controls: holding a line to copy it, and the volume in quick settings. */
+/** Controls: what touching the lyrics does. */
 @Composable
 internal fun LyricsGestureRows(settings: AppSettings) {
+    SettingRow(
+        label = "Hold a line",
+        description = "Its menu repeats the line, plays from it, copies, keeps or shares it.",
+        icon = Icons.Rounded.TouchApp,
+        searchDescription = "Holding a line of the lyrics copies it. Hold a line to copy.",
+    ) {
+        SpicySelect(
+            value = settings.holdLine.name,
+            options = HoldLine.entries.map { it.name },
+            labels = HoldLine.entries.map { it.label },
+            onChange = { settings.holdLine = HoldLine.valueOf(it) },
+        )
+    }
     ToggleRow(
-        label = "Hold a line to copy",
-        checked = settings.holdToCopy,
-        onCheckedChange = { settings.holdToCopy = it },
-        description = "Holding a line of the lyrics copies it.",
-        icon = Icons.Rounded.Notes,
+        label = "Tap a line to go there",
+        checked = settings.tapToSeek,
+        onCheckedChange = { settings.tapToSeek = it },
+        description = "Off, a tap on the lyrics only brings the controls back.",
+        icon = Icons.Rounded.AdsClick,
     )
+    ToggleRow(
+        label = "Pinch to resize",
+        checked = settings.pinchToResize,
+        onCheckedChange = { settings.pinchToResize = it },
+        description = "Two fingers on the lyrics make them bigger or smaller.",
+        icon = Icons.Rounded.Pinch,
+    )
+    ToggleRow(
+        label = "Double-tap to skip",
+        checked = settings.doubleTapSeek,
+        onCheckedChange = { settings.doubleTapSeek = it },
+        description = "Twice on the right half skips ahead, on the left half back. Single taps then answer a moment later.",
+        icon = Icons.Rounded.Forward10,
+    )
+}
+
+/** Controls: skipping by seconds, and the timeline. */
+@Composable
+internal fun SkipRows(settings: AppSettings) {
+    ToggleRow(
+        label = "Skip buttons",
+        checked = settings.skipButtons,
+        onCheckedChange = { settings.skipButtons = it },
+        description = "Skip back and ahead by seconds, beside the play button.",
+        icon = Icons.Rounded.Replay10,
+    )
+    SettingRow(
+        label = "Skip length",
+        description = "For the skip buttons, a double tap, and the arrow keys on the timeline.",
+        icon = Icons.Rounded.Timer,
+    ) {
+        SpicySelect(
+            value = settings.skipSeconds.toString(),
+            options = (SKIP_SECONDS + settings.skipSeconds).distinct().sorted().map { it.toString() },
+            labels = (SKIP_SECONDS + settings.skipSeconds).distinct().sorted().map { "$it seconds" },
+            onChange = { settings.skipSeconds = it.toInt() },
+        )
+    }
+    ToggleRow(
+        label = "Time left",
+        checked = settings.timeLeft,
+        onCheckedChange = { settings.timeLeft = it },
+        description = "The timeline counts down to the end instead of giving the song's length. Tapping that time switches too.",
+        icon = Icons.Rounded.HourglassBottom,
+    )
+}
+
+/** Controls: the volume in quick settings. */
+@Composable
+internal fun QuickVolumeToggle(settings: AppSettings) {
     ToggleRow(
         label = "Volume in quick settings",
         checked = settings.quickVolume,

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -92,6 +93,18 @@ class LyricsViewState {
     internal var scrollToActiveRequests by mutableIntStateOf(0)
         private set
 
+    /** A line to bring into view, by its place among the lead lines; taken up by the view. */
+    internal class LineRequest(val lead: Int)
+    internal var lineRequest by mutableStateOf<LineRequest?>(null)
+
+    /** The text size the lyrics on screen were laid out at: a new one shows once they've been measured for it. */
+    var shownSizeScale by mutableFloatStateOf(0f)
+        internal set
+
+    /** Where the lines stand, as a share of the width: 0 along the left edge, 0.5 centred, 1 along the right. */
+    var textSide by mutableFloatStateOf(0f)
+        internal set
+
     internal fun requestProfile(line: FooterLine) {
         profileRequest = line
     }
@@ -102,6 +115,11 @@ class LyricsViewState {
 
     fun scrollToActive() {
         scrollToActiveRequests++
+    }
+
+    /** Scrolls to the lead line numbered [lead] from 0, as if by hand: lyrics that follow the song take over again after a while. */
+    fun scrollToLine(lead: Int) {
+        lineRequest = LineRequest(lead)
     }
 }
 

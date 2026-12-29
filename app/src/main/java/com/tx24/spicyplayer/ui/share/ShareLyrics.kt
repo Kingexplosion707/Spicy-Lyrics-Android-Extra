@@ -48,6 +48,7 @@ import androidx.core.content.FileProvider
 import com.tx24.spicyplayer.quotes.SavedLinesStore
 import com.tx24.spicyplayer.lyrics.LyricsState
 import com.tx24.spicyplayer.lyrics.TimedLine
+import com.tx24.spicyplayer.lyrics.spicy.canvas.HeldLine
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
 import com.tx24.spicyplayer.ui.components.SpicyButtonStyle
@@ -82,13 +83,15 @@ internal fun ShareLyricsModal(
     positionMs: () -> Long,
     backdrop: HazeState?,
     onDismiss: () -> Unit,
+    /** The line to open on; null opens on the one being sung. */
+    startOn: HeldLine? = null,
 ) {
     // Kept through the closing animation.
     var shown by remember { mutableStateOf(lyrics) }
     if (visible && lyrics != null) shown = lyrics
     SpicyModal(visible = visible && shown != null, onDismissRequest = onDismiss, backdrop = backdrop, title = "Share lyrics") {
         val current = shown ?: return@SpicyModal
-        ShareLyricsBody(current, visible, title, artist, cover, positionMs, onDismiss)
+        ShareLyricsBody(current, visible, title, artist, cover, positionMs, onDismiss, startOn)
     }
 }
 
@@ -101,17 +104,18 @@ private fun ShareLyricsBody(
     cover: Bitmap?,
     positionMs: () -> Long,
     onDismiss: () -> Unit,
+    startOn: HeldLine?,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lines = remember(lyrics) { shareableLines(lyrics) }
     val picked = remember(lyrics) { mutableStateListOf<Int>() }
     val list = rememberLazyListState()
-    // Opening picks the line being sung (the first, for lyrics without timing) and shows it.
+    // Opening picks the line asked for, or the one being sung (the first, for lyrics without timing), and shows it.
     LaunchedEffect(lyrics, open) {
         if (!open || lines.isEmpty()) return@LaunchedEffect
-        val now = positionMs()
-        val at = if (lyrics.lyricsType == LyricsType.Static) 0
+        val now = startOn?.sung?.first ?: positionMs()
+        val at = if (lyrics.lyricsType == LyricsType.Static) lines.indexOfFirst { it.text == startOn?.text }.coerceAtLeast(0)
             else lines.indexOfLast { it.startMs <= now }.coerceAtLeast(0)
         picked.clear()
         picked += at

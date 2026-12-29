@@ -238,6 +238,16 @@ internal class ScrollManager(
         takeBackControl(targetIndex = null, y = animScrollY)
     }
 
+    /** Puts the view at [targetY], as if the user had scrolled it there. */
+    fun goTo(targetY: Float, totalContentHeight: Float) {
+        val y = targetY.coerceIn(bottomY(totalContentHeight), topY)
+        settle(y)
+        velocity = 0f
+        hideLineBlur = true
+        lastUserMoveMs = monotonicNowMs()
+        animScrollY = y
+    }
+
     /** The scroll-to-active button: auto-scroll takes over again and glides back to the line. */
     fun returnToActive() {
         takeBackControl(targetIndex = null, y = animScrollY)

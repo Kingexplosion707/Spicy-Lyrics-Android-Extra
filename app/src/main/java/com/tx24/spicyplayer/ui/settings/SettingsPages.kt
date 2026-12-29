@@ -1066,14 +1066,17 @@ internal fun NowPlayingContent(settings: AppSettings, viewModel: ExternalPlaybac
 
 @Composable
 internal fun ControlsContent(settings: AppSettings) {
-    ToggleRow(
-        label = "Timeline Outside Cover",
-        checked = settings.timelineOutsideCover,
-        onCheckedChange = { settings.timelineOutsideCover = it },
-        description = "In landscape, show the timeline under the cover, above the song, where it always stays.",
-        icon = Icons.Rounded.LinearScale,
-    )
     LyricsGestureRows(settings)
+    SettingsSection("Skipping and the Timeline") {
+        SkipRows(settings)
+        ToggleRow(
+            label = "Timeline Outside Cover",
+            checked = settings.timelineOutsideCover,
+            onCheckedChange = { settings.timelineOutsideCover = it },
+            description = "In landscape, show the timeline under the cover, above the song, where it always stays.",
+            icon = Icons.Rounded.LinearScale,
+        )
+    }
     SettingsSection("Floating Buttons") {
         ToggleRow(
             label = "Grouped view controls",
@@ -1185,6 +1188,13 @@ internal fun ControlsContent(settings: AppSettings) {
                 icon = Icons.Rounded.IosShare,
             )
             ToggleRow(
+                label = "Find in lyrics button",
+                checked = settings.findButton,
+                onCheckedChange = { settings.findButton = it },
+                description = "Look for words in the song's lyrics and go to their line.",
+                icon = Icons.Rounded.Search,
+            )
+            ToggleRow(
                 label = "Sleep timer button",
                 checked = settings.sleepTimerButton,
                 onCheckedChange = { settings.sleepTimerButton = it },
@@ -1199,6 +1209,7 @@ internal fun ControlsContent(settings: AppSettings) {
                 icon = Icons.Rounded.Lyrics,
             )
         }
+        QuickVolumeToggle(settings)
     }
 }
 

@@ -1,5 +1,11 @@
 package com.tx24.spicyplayer
 
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.TransformOrigin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.LifecycleEventObserver
 import android.content.pm.ActivityInfo
@@ -10,6 +16,24 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.tx24.spicyplayer.lyrics.NoticeKind
 import com.tx24.spicyplayer.lyrics.lyricsTint
 import com.tx24.spicyplayer.ui.share.ShareLyricsModal
+import com.tx24.spicyplayer.ui.lyrics.FindInLyricsModal
+import com.tx24.spicyplayer.ui.lyrics.LineActions
+import com.tx24.spicyplayer.ui.lyrics.LineMenuModal
+import com.tx24.spicyplayer.ui.lyrics.LyricsFlashText
+import com.tx24.spicyplayer.ui.lyrics.LyricsTools
+import com.tx24.spicyplayer.ui.lyrics.RepeatPill
+import com.tx24.spicyplayer.ui.lyrics.translationOf
+import com.tx24.spicyplayer.ui.settings.HoldLine
+import com.tx24.spicyplayer.ui.settings.LYRICS_SIZE_RANGE
+import com.tx24.spicyplayer.ui.settings.openUrl
+import com.tx24.spicyplayer.ui.settings.pinchedLyricsSize
+import com.tx24.spicyplayer.quotes.SavedLinesStore
+import com.tx24.spicyplayer.playback.playerPositionForLyricMs
+import com.tx24.spicyplayer.lyrics.LyricsLoop
+import com.tx24.spicyplayer.lyrics.SongLinks
+import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsGestures
+import com.tx24.spicyplayer.lyrics.spicy.canvas.pinchable
+import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.ui.sleep.SleepTimerModal
 import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.lyrics.rememberLyricsTint
@@ -590,6 +614,9 @@ internal fun LyricsApp(
     var showLyricsSearch by remember { mutableStateOf(false) }
     var showShareLyrics by remember { mutableStateOf(false) }
     var showSleepTimer by remember { mutableStateOf(false) }
+    // A held line's menu, Find in lyrics, and the text size under two fingers.
+    val lyricsTools = remember { LyricsTools() }
+    val toolScope = rememberCoroutineScope()
     // Over the lock screen the lyrics can be read and played without unlocking. Anything opened
     // over them asks to unlock first and opens once unlocked; whatever was open when the phone
     // locked is closed before the lock screen shows it. The always-on display shows over the
@@ -621,10 +648,56 @@ internal fun LyricsApp(
                 showLyricsSearch = false
                 showShareLyrics = false
                 showSleepTimer = false
+                lyricsTools.close()
             }
         }
         lockLifecycle.addObserver(observer)
         onDispose { lockLifecycle.removeObserver(observer) }
+    }
+    // Touching the lyrics (Settings → Controls).
+    val doubleTapSkips = settings.doubleTapSeek && state.canSeek
+    val lyricsGestures = remember(viewModel, whenUnlocked, settings.tapToSeek, settings.holdLine, doubleTapSkips) {
+        LyricsGestures(
+            tapToSeek = settings.tapToSeek,
+            onHoldLine = when (settings.holdLine) {
+                HoldLine.Menu -> { line -> whenUnlocked { lyricsTools.held = line } }
+                HoldLine.Copy -> { line -> copyLyrics(context, line.text) }
+                HoldLine.Nothing -> null
+            },
+            onDoubleTap = if (!doubleTapSkips) null else { forward ->
+                val seconds = settings.skipSeconds
+                viewModel.seekBy(if (forward) seconds * 1_000L else -seconds * 1_000L)
+                toolScope.launch { lyricsTools.flash.show(if (forward) "+$seconds s" else "−$seconds s", if (forward) 1f else -1f) }
+            },
+        )
+    }
+    val lineActions = remember(viewModel, context) {
+        LineActions(
+            onPlayFrom = { line ->
+                line.sung?.let { viewModel.seekToLyricPosition((it.first - ScrollConfig.SEEK_FADE_COMPENSATION_MS).coerceAtLeast(0L)) }
+                if (!viewModel.state.value.isPlaying) viewModel.playPause()
+                lyricsViewState.scrollToActive()
+            },
+            onRepeat = { line, through ->
+                line.sung?.let { viewModel.repeatLine(it, through) }
+                if (!viewModel.state.value.isPlaying) viewModel.playPause()
+                lyricsViewState.scrollToActive()
+            },
+            onStopRepeating = viewModel::stopRepeating,
+            onCopy = { copyLyrics(context, it) },
+            onSave = { line ->
+                val song = viewModel.state.value
+                toolScope.launch {
+                    val kept = withContext(Dispatchers.IO) { SavedLinesStore.add(context, listOf(line.text), song.title, song.artist) }
+                    android.widget.Toast.makeText(context, if (kept != null) "Saved to Saved lines" else "Couldn't save the line", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            },
+            onShare = { line ->
+                lyricsTools.sharing = line
+                showShareLyrics = true
+            },
+            onLookUp = { line -> openUrl(context, SongLinks.geniusLine(line.text, viewModel.state.value.artist)) },
+        )
     }
     val noticeActions = remember(viewModel, context, state.liveCaptions) {
         NoticeActions(
@@ -649,6 +722,7 @@ internal fun LyricsApp(
             showLyricsSearch = false
             showShareLyrics = false
             showSleepTimer = false
+            lyricsTools.close()
         }
     }
     CountUsage(
@@ -675,11 +749,11 @@ internal fun LyricsApp(
         (headerExpanded && !landscape && shownPortrait !is StagePicture.Canvas) || !settings.autoHideControls
     val idleMs = settings.controlsHideDelay.millis
     // A key (remote, keyboard, gamepad) counts as a touch; a screen over the lyrics counts as shown.
-    SideEffect { keyInput.controlsShown = { controlsVisible || showSettings || showQuickSettings || showSpotifySearch || showLyricsSearch } }
+    SideEffect { keyInput.controlsShown = { controlsVisible || showSettings || showQuickSettings || showSpotifySearch || showLyricsSearch || lyricsTools.open } }
     // While something is open over the lyrics screen, a remote's arrows stay in it: the screen
     // underneath takes no focus, and gives up what it had as the overlay opens.
     val overSettings = showSpotifySearch || showLyricsManager || showLyricsSearch
-    val overlayOpen = showSettings || showQuickSettings || overSettings || showShareLyrics || showSleepTimer ||
+    val overlayOpen = showSettings || showQuickSettings || overSettings || showShareLyrics || showSleepTimer || lyricsTools.open ||
         lyricsViewState.profileRequest != null || state.limitNotice != null
     // Whichever is on top: one opened from settings takes the focus from them too.
     val topOverlay = listOf(showSpotifySearch || showLyricsSearch, showLyricsManager, showQuickSettings, showSettings, overlayOpen).indexOf(true)
@@ -973,6 +1047,9 @@ internal fun LyricsApp(
                     tween(SpicyMotion.CONTROLS_FADE_MS),
                     label = "controlsBottom",
                 )
+                // Lyrics run on under the controls where those blur what's behind them. Without the blur
+                // (low performance mode, and before Android 12) they fade out above them instead.
+                val controlsBlur = backdrop != null && !lowPerformance
                 // A notice centres in the space they leave above them and the blurring part of
                 // their shade, so its buttons stay sharp. It sits in what the shade blurs.
                 val controlsClearPx = remember(controlsHeightPx, landscape, density) {
@@ -999,19 +1076,31 @@ internal fun LyricsApp(
                 // glass button would otherwise re-blur the whole page every frame, unseen.
                 val controlsGone by remember { derivedStateOf { controlsShown == 0f } }
                 val maContext = LocalContext.current
+                // The timeline runs on the player's clock, which the lyrics are ahead or behind of by the delays.
+                val onPlayerClock = { part: LongRange ->
+                    playerPositionForLyricMs(part.first, state.lyricDelayMs, state.songDelayMs, state.playerDelayMs)..
+                        playerPositionForLyricMs(part.last, state.lyricDelayMs, state.songDelayMs, state.playerDelayMs)
+                }
+                val chorusMarks = remember(choruses, state.lyricDelayMs, state.songDelayMs, state.playerDelayMs) { choruses.map(onPlayerClock) }
                 val playbackControls = PlaybackControlsState(
                     credit = lyricsViewState.shownFooter?.miniCredit()?.takeIf { pinnedFooter != PinnedFooterMode.Off },
-                    onShareLyrics = { whenUnlocked { showShareLyrics = true } }.takeIf { settings.shareButton && state.lyrics is LyricsState.Ready },
+                    onShareLyrics = { whenUnlocked { lyricsTools.sharing = null; showShareLyrics = true } }.takeIf { settings.shareButton && state.lyrics is LyricsState.Ready },
                     onSleepTimer = { showSleepTimer = true }.takeIf { settings.sleepTimerButton && state.sourcePackage != null },
                     sleepTimerOn = SleepTimerService.state.value != null,
                     // A moment before it, so its first word isn't clipped.
                     onChorus = {
-                        com.tx24.spicyplayer.lyrics.ChorusFinder.next(choruses, viewModel.currentPositionMs())?.let { chorus ->
-                            viewModel.seekTo((chorus.first - CHORUS_LEAD_MS).coerceAtLeast(0L))
+                        com.tx24.spicyplayer.lyrics.ChorusFinder.next(choruses, viewModel.currentLyricPositionMs())?.let { chorus ->
+                            viewModel.seekToLyricPosition((chorus.first - CHORUS_LEAD_MS).coerceAtLeast(0L))
                         }
                         Unit
                     }.takeIf { settings.chorusButton && choruses.isNotEmpty() && state.canSeek },
-                    choruses = if (settings.chorusButton && state.canSeek) choruses else emptyList(),
+                    choruses = if (settings.chorusButton && state.canSeek) chorusMarks else emptyList(),
+                    repeating = viewModel.loop?.let { onPlayerClock(it.startMs..it.endMs) },
+                    onFind = { whenUnlocked { lyricsTools.finding = true } }.takeIf { settings.findButton && state.lyrics is LyricsState.Ready },
+                    onSkipBy = viewModel::seekBy.takeIf { settings.skipButtons },
+                    skipSeconds = settings.skipSeconds,
+                    timeLeft = settings.timeLeft,
+                    onToggleTimeLeft = { settings.timeLeft = !settings.timeLeft },
                     onMusicAssistant = { com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.open(maContext) }
                         .takeIf { settings.musicAssistantButton && com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.supported() },
                     hideSettings = settingsPeeking,
@@ -1243,8 +1332,34 @@ internal fun LyricsApp(
                         } else {
                             60f * headerMetrics.lyricsScale * headerMetrics.density + controlsHeightPx / 2f
                         }
+                        val activeLineTopPx = headerMetrics.activeLineTopPx.takeUnless { lyricsFullPage || landscape }
+                        Box(
+                            Modifier.weight(1f).pinchable(
+                                enabled = settings.pinchToResize && state.lyrics is LyricsState.Ready && !headerExpanded,
+                                onPinch = { by ->
+                                    val from = settings.lyricsSize(landscape)
+                                    // Drawn as far as the size goes, and no further.
+                                    val stretch = by.coerceIn(LYRICS_SIZE_RANGE.first / from.toFloat(), LYRICS_SIZE_RANGE.last / from.toFloat())
+                                    lyricsTools.pinch(lyricsViewState.shownSizeScale, stretch)
+                                    lyricsTools.flash.hold("${pinchedLyricsSize(from, stretch)}%")
+                                },
+                                onEnd = {
+                                    val from = settings.lyricsSize(landscape)
+                                    val to = pinchedLyricsSize(from, lyricsTools.stretchAt(lyricsViewState.shownSizeScale))
+                                    settings.setLyricsSize(landscape, to)
+                                    toolScope.launch {
+                                        launch { lyricsTools.flash.show("$to%") }
+                                        // Stays stretched until the lyrics have been laid out at the new size.
+                                        val before = lyricsViewState.shownSizeScale
+                                        if (to != from) withTimeoutOrNull(PINCH_SETTLE_MS) { snapshotFlow { lyricsViewState.shownSizeScale }.first { it != before } }
+                                        lyricsTools.endPinch()
+                                    }
+                                },
+                            ),
+                        ) {
                         LyricsPanel(
                             lyrics = state.lyrics,
+                            gestures = lyricsGestures,
                             motionLyrics = settings.motionLyrics && settings.motionOnApp,
                             motionShade = settings.motionShade,
                             motionMerge = settings.motionMerge,
@@ -1263,7 +1378,7 @@ internal fun LyricsApp(
                             // Compact scrolling keeps the active line near the top; without the
                             // header, full-page scrolling centres it, 60px high, in the
                             // space above the controls (whether or not they are showing, so it holds still).
-                            activeLineTopPx = headerMetrics.activeLineTopPx.takeUnless { lyricsFullPage || landscape },
+                            activeLineTopPx = activeLineTopPx,
                             centredLiftPx = centredLiftPx,
                             noticeBottomPx = { noticeBottomPx },
                             viewState = lyricsViewState,
@@ -1271,14 +1386,23 @@ internal fun LyricsApp(
                             // credits go back to the end of the lyrics.
                             pinnedFooter = if (controlsVisible && bottomBar) PinnedFooterMode.Off else pinnedFooter,
                             maskBottomPx = {
+                                val controls = if (controlsBlur) 0f else controlsBottomPx
                                 val credits = if (pinnedHeightPx > 0) pinnedGapPx + pinnedHeightPx + pinnedClearPx else 0f
                                 val card = if (nextUpHeightPx > 0) pinnedGapPx + credits + nextUpHeightPx + nextUpClearPx else 0f
-                                maxOf(credits, card * nextUpActive)
+                                maxOf(controls, credits, card * nextUpActive)
                             },
                             config = renderConfig,
                             fontSizeScale = lyricsFontScale,
                             noticeActions = noticeActions,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.fillMaxSize().graphicsLayer {
+                                val stretch = lyricsTools.stretchAt(lyricsViewState.shownSizeScale)
+                                scaleX = stretch
+                                scaleY = stretch
+                                // Grows from where the line being sung stands, which is where it will be.
+                                val lineY = activeLineTopPx ?: (size.height / 2f - centredLiftPx)
+                                val side = lyricsViewState.textSide
+                                transformOrigin = TransformOrigin(0.06f + 0.88f * side, (lineY / size.height).coerceIn(0f, 1f))
+                            },
                             // Under the fully expanded big cover they're drawn at alpha 0.
                             visible = { expansion < 1f },
                             tint = rememberLyricsTint(settings, state.artwork),
@@ -1286,6 +1410,8 @@ internal fun LyricsApp(
                             songTransition = settings.lyricsSongTransition,
                             holdUntilFirstLine = settings.lyricsHoldUntilFirstLine,
                         )
+                        LyricsFlashText(lyricsTools.flash)
+                        }
                     }
                     // Ambient mode: the lyrics sink into the black under the song docked at the bottom,
                     // and rise out of it at the top.
@@ -1551,6 +1677,33 @@ internal fun LyricsApp(
                         modifier = Modifier.padding(belowTop).inLyricsBox(),
                     )
                 }
+                // Part of the song repeats: said for as long as it does, and stopped from here.
+                val loop = viewModel.loop
+                var lastLoop by remember { mutableStateOf<LyricsLoop?>(null) }
+                loop?.let { lastLoop = it }
+                val loopShown by animateFloatAsState(
+                    if (loop != null && !ambient && !headerExpanded && (!showSettings || settingsPeeking)) 1f else 0f,
+                    tween(220),
+                    label = "repeatPill",
+                )
+                if (loopShown > 0f) lastLoop?.let { repeated ->
+                    val lines = remember(repeated, readyLines) {
+                        readyLines.orEmpty().count { line -> line.role == LineRole.LEAD && line.words.firstOrNull()?.let { repeated.holds(it.startMs..it.endMs) } == true }
+                    }
+                    CompositionLocalProvider(LocalBackdrop provides backdrop?.takeUnless { lowPerformance }) {
+                        Box(Modifier.align(if (landscape) Alignment.BottomStart else Alignment.BottomCenter).padding(belowTop).inLyricsBox(), contentAlignment = Alignment.BottomCenter) {
+                            RepeatPill(
+                                lines = lines,
+                                onStop = viewModel::stopRepeating,
+                                modifier = Modifier.graphicsLayer {
+                                    alpha = loopShown
+                                    val below = maxOf(controlsBottomPx, if (pinnedHeightPx > 0) pinnedHeightPx + pinnedClearPx else 0f, nextUpHeightPx * nextUpActive)
+                                    translationY = -(pinnedGapPx + below + 12.dp.toPx())
+                                },
+                            )
+                        }
+                    }
+                }
                 // The touch that wakes ambient mode only wakes it: no seek, no button. It wakes it
                 // here too, since the page's own watcher lets some touches by.
                 if (ambient) {
@@ -1618,6 +1771,38 @@ internal fun LyricsApp(
             positionMs = viewModel::currentLyricPositionMs,
             backdrop = backdrop,
             onDismiss = { showShareLyrics = false },
+            startOn = lyricsTools.sharing,
+        )
+
+        LineMenuModal(
+            line = lyricsTools.held,
+            translation = { line ->
+                (state.lyrics as? LyricsState.Ready)?.lines?.let { translationOf(line, it, state.translation?.texts) }
+            },
+            loop = viewModel.loop,
+            canSeek = state.canSeek,
+            actions = lineActions,
+            backdrop = backdrop,
+            onDismiss = { lyricsTools.held = null },
+        )
+
+        FindInLyricsModal(
+            visible = lyricsTools.finding,
+            lyrics = state.lyrics as? LyricsState.Ready,
+            positionMs = viewModel::currentLyricPositionMs,
+            backdrop = backdrop,
+            onPick = { line ->
+                lyricsTools.finding = false
+                val timed = (state.lyrics as? LyricsState.Ready)?.lyricsType != LyricsType.Static
+                if (timed && state.canSeek) {
+                    viewModel.seekToLyricPosition((line.startMs - ScrollConfig.SEEK_FADE_COMPENSATION_MS).coerceAtLeast(0L))
+                    lyricsViewState.scrollToActive()
+                } else {
+                    // Nowhere to take the song: the lyrics move to the line instead.
+                    lyricsViewState.scrollToLine(line.lead)
+                }
+            },
+            onDismiss = { lyricsTools.finding = false },
         )
 
         QuickSettingsModal(
@@ -1907,6 +2092,8 @@ private val PINNED_FOOTER_GAP = 20.dp
 private const val NEXT_UP_TICK_MS = 500L
 /** The chorus button lands this long before the chorus, so its first word is heard whole. */
 private const val CHORUS_LEAD_MS = 400L
+/** How long lyrics stay stretched after a pinch, at most, while they're laid out at their new size. */
+private const val PINCH_SETTLE_MS = 1_500L
 /** The cover stage's side swap: out, then in, drifting this share of the screen's width. */
 private const val STAGE_SWAP_OUT_MS = 160
 private const val STAGE_SWAP_IN_MS = 420
@@ -2225,6 +2412,8 @@ private fun LyricsPanel(
     furigana: Boolean = false,
     /** Line-timed songs light word by word. */
     wordByWord: Boolean = false,
+    /** What touching the lyrics does. */
+    gestures: LyricsGestures = LyricsGestures(),
 ) {
     val transition = com.tx24.spicyplayer.lyrics.rememberSongTransition(
         lyrics, translation, songKey, currentTimeMs, songTransition, holdUntilFirstLine,
@@ -2252,6 +2441,8 @@ private fun LyricsPanel(
                 motionShade = motionShade,
                 furigana = furigana,
                 wordByWord = wordByWord,
+                // Another song's by now: nothing to go to or hold.
+                gestures = LyricsGestures(tapToSeek = false),
             )
         }
         LyricsPanelContent(
@@ -2274,6 +2465,7 @@ private fun LyricsPanel(
             motionShade = motionShade,
             furigana = furigana,
             wordByWord = wordByWord,
+            gestures = gestures,
         )
         AnimatedVisibility(
             visible = lyrics == LyricsState.Loading && outgoing == null,
@@ -2334,6 +2526,7 @@ private fun LyricsPanelContent(
     furigana: Boolean = false,
     /** Line-timed songs light word by word. */
     wordByWord: Boolean = false,
+    gestures: LyricsGestures = LyricsGestures(),
 ) {
     when (lyrics) {
         LyricsState.Idle -> LyricsNotice(
@@ -2388,7 +2581,6 @@ private fun LyricsPanelContent(
                     TranslationPresentation.forTimeline(originalLines, rendererLines, result, translationMode)
                 }
             }
-            val copyContext = LocalContext.current
             // Motion lyrics for word-synced songs, the whole song through, with Spicy's interlude
             // dots in the gaps (or, merged, Spicy's lyrics under it).
             val motionFits = com.tx24.spicyplayer.ivlyrics.motionLyricsFit(motionLyrics, furiganaLines, lyrics.lyricsType)
@@ -2400,7 +2592,7 @@ private fun LyricsPanelContent(
                     documentId = documentId,
                     currentTimeMs = currentTimeMs,
                     onSeekWord = if (dots) { _ -> } else onSeek,
-                    onLineLongPress = if (dots) null else { line -> copyHeldLine(copyContext, line) },
+                    gestures = if (dots) LyricsGestures(tapToSeek = false) else gestures,
                     romanize = romanize,
                     romanizationMode = romanizationMode,
                     translation = if (dots) null else presentation,
@@ -2471,9 +2663,9 @@ internal const val PIP_RATIO_SETTLE_MS = 600L
 /** How long to wait before asking again for a PiP shape the system refused. */
 internal const val PIP_RATIO_RETRY_MS = 5_000L
 
-/** Holding a line copies it (Settings → Controls → Hold a line to copy), unless that's off. */
-private fun copyHeldLine(context: android.content.Context, line: String) {
-    if (line.isBlank() || !context.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE).getBoolean("holdToCopy", true)) return
+/** Copies [line], a line of the lyrics (with its translation, or not). */
+private fun copyLyrics(context: android.content.Context, line: String) {
+    if (line.isBlank()) return
     val clipboard = context.getSystemService(android.content.ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Lyrics", line))
     // Android 13 and later confirm a copy themselves.

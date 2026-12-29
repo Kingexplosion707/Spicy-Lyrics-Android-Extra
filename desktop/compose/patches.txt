@@ -56,6 +56,8 @@
 +             Gesture(Icons.Rounded.TouchApp, "Click a line", "Jumps the song to that line.")
 -             Gesture(Icons.Rounded.SwipeVertical, "Drag the lyrics", "Looks ahead or back through the song.")
 +             Gesture(Icons.Rounded.SwipeVertical, "Scroll the lyrics", "Looks ahead or back through the song.")
+-             Gesture(Icons.Rounded.Pinch, "Pinch the lyrics", "Makes them bigger or smaller.")
++
 -             Gesture(Icons.Rounded.Swipe, "Swipe the cover", "Skips to the next or previous song.")
 +             Gesture(Icons.Rounded.Swipe, "Page Up / Page Down", "Skips to the previous or next song.")
 -             Gesture(Icons.Rounded.PlayCircle, "Double-tap the cover", "Plays or pauses.")

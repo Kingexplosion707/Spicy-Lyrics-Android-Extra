@@ -57,6 +57,7 @@ import com.tx24.spicyplayer.lyrics.spicy.animation.LineSweepGeometry
 import com.tx24.spicyplayer.lyrics.spicy.animation.LyricsAnimator
 import com.tx24.spicyplayer.lyrics.spicy.animation.BloomMotion
 import com.tx24.spicyplayer.lyrics.spicy.models.Line
+import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
 import com.tx24.spicyplayer.lyrics.spicy.models.FooterLine
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsFooter
@@ -90,8 +91,8 @@ fun LyricsView(
     currentTimeMs: () -> Long,
     onSeekWord: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    /** Holding a line hands over its text. */
-    onLineLongPress: ((String) -> Unit)? = null,
+    /** What a tap, a held finger and a double tap on the lyrics do. */
+    gestures: LyricsGestures = LyricsGestures(),
     fontSizeScale: Float = 1.0f,
     config: RenderConfig = RenderConfig.FULL,
     lyricsType: LyricsType = LyricsType.Syllable,
@@ -133,7 +134,7 @@ fun LyricsView(
     romanizationMode: RomanizationMode = RomanizationMode.Replace,
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val onLineLongPressUpdated by rememberUpdatedState(onLineLongPress)
+    val gesturesUpdated by rememberUpdatedState(gestures)
     // What is on screen: lines and their layouts, swapped together once new layouts are measured.
     // Until then the previous lyrics stay up, so a source switch mid-song (a better answer
     // arriving) replaces them in one frame instead of blanking the view while it measures.
@@ -305,6 +306,11 @@ fun LyricsView(
             // so they're ready without holding this one back.
             val measured = measure(romanize)
             measuredShown = ShownLyrics(documentId, measured.lines, measured.layouts, incomingType, incomingFooter, translation, measured.romanizationLines)
+            if (viewState != null) {
+                viewState.shownSizeScale = fontSizeScale
+                viewState.textSide = measured.layouts.firstOrNull { it.line.role == LineRole.LEAD }
+                    ?.let { if (it.isCentered) 0.5f else if (it.isRightAligned) 1f else 0f } ?: 0f
+            }
             val romanizable = lines.any { line -> line.words.any { it.romanizedText != null } }
             if (translation != null) measure(romanize, null)
             if (romanizable) measure(!romanize)
@@ -322,6 +328,15 @@ fun LyricsView(
         // Refined Credits stay dim until the last line has been sung.
         var footerDim by remember { mutableStateOf(1f) }
         var dynamicYOffsets by remember(shownId) { mutableStateOf(FloatArray(0)) }
+        // A line the screen asks to see (one found by its words).
+        if (viewState != null) LaunchedEffect(viewState.lineRequest) {
+            val wanted = viewState.lineRequest?.lead ?: return@LaunchedEffect
+            viewState.lineRequest = null
+            val index = lineLayouts.indices.filter { lineLayouts[it].line.role == LineRole.LEAD }.getOrNull(wanted) ?: return@LaunchedEffect
+            val layout = lineLayouts[index]
+            scrollManager.goTo(-(dynamicYOffsets.getOrElse(index) { layout.yOffset } + layout.height / 2f), contentHeightForDrag[0])
+            wake.trySend(Unit)
+        }
         var lastFrameTimeNanos by remember { mutableLongStateOf(0L) }
         val hostView = LocalView.current
         
@@ -686,18 +701,27 @@ fun LyricsView(
                         (if (bloomUpdated) ripple.offset(lineLayouts.size) else 0f),
                         position.x, footerSlot.startPx, footerSlot.startPx + footerSlot.widthPx, footerAlignEnd) != null
                 }
-                .pointerInput(isStatic, footerLayouts, shown, ripple) {
-                    detectTapGestures(onLongPress = { held ->
+                .pointerInput(isStatic, footerLayouts, shown, ripple, gestures.onDoubleTap != null) {
+                    detectTapGestures(onDoubleTap = if (gesturesUpdated.onDoubleTap == null) null else { twice ->
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        gesturesUpdated.onDoubleTap?.invoke(twice.x > size.width / 2f)
+                        scrollManager.onSeek()
+                        wake.trySend(Unit)
+                    }, onLongPress = hold@{ held ->
+                        val onHoldLine = gesturesUpdated.onHoldLine ?: return@hold
                         val heldY = held.y - (centerYUpdated + scrollManager.animScrollY)
                         for (i in lineLayouts.indices) {
                             val layout = lineLayouts[i]
                             if (layout.isInterlude || layout.isSongwriter) continue
                             val top = dynamicYOffsets.getOrElse(i) { layout.yOffset } + (if (bloomUpdated) ripple.offset(i) else 0f)
                             if (heldY < top || heldY > top + layout.height) continue
-                            val text = layout.line.words.joinToString("") { (if (it.isPartOfWord) "" else " ") + it.text }.trim()
+                            val text = layout.line.words.joinToString("") { (if (it.isPartOfWord) "" else " ") + it.text }
+                                .trim().replace(SPACES, " ")
                             if (text.isNotEmpty()) {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onLineLongPressUpdated?.invoke(text)
+                                // From the first sung word, which can come after the line's own start.
+                                val sung = if (isStatic) null else layout.line.words.first().startMs..maxOf(layout.line.endMs, layout.line.words.last().endMs)
+                                onHoldLine(HeldLine(text, sung))
                             }
                             break
                         }
@@ -714,7 +738,7 @@ fun LyricsView(
                         }
 
                         // Tapping a line seeks to it. Static lyrics are not seekable.
-                        if (isStatic) return@detectTapGestures
+                        if (isStatic || !gesturesUpdated.tapToSeek) return@detectTapGestures
 
                         for (i in lineLayouts.indices) {
                             val layout = lineLayouts[i]
@@ -856,6 +880,8 @@ private class PinnedMask(private val stops: LyricsMaskStops, private val fadePx:
         ).also { kept = it }
     }
 }
+
+private val SPACES = Regex("\\s+")
 
 /** Pinned credits: the lyrics fade out over this much just above them. */
 private const val PINNED_FADE_DP = 48f

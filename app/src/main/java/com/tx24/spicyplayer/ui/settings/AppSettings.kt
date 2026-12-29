@@ -1,5 +1,6 @@
 package com.tx24.spicyplayer.ui.settings
 
+import kotlin.math.roundToInt
 import com.tx24.spicyplayer.ui.background.LEGACY_BLUR_DP
 import android.content.SharedPreferences
 import android.os.Build
@@ -94,8 +95,13 @@ class AppSettings(private val prefs: SharedPreferences) {
      */
     var lyricsSizePortrait by int("lyricsSizePortrait", legacyLyricsSize(), LYRICS_SIZE_RANGE)
     var lyricsSizeLandscape by int("lyricsSizeLandscape", legacyLyricsSize(), LYRICS_SIZE_RANGE)
+    /** The lyrics' size in percent, for the way the screen is turned. */
+    fun lyricsSize(landscape: Boolean): Int = if (landscape) lyricsSizeLandscape else lyricsSizePortrait
+    fun setLyricsSize(landscape: Boolean, percent: Int) {
+        if (landscape) lyricsSizeLandscape = percent else lyricsSizePortrait = percent
+    }
     /** The lyrics' size as a scale, for the way the screen is turned. */
-    fun lyricsScale(landscape: Boolean): Float = (if (landscape) lyricsSizeLandscape else lyricsSizePortrait) / 100f
+    fun lyricsScale(landscape: Boolean): Float = lyricsSize(landscape) / 100f
     /** Sets both sizes to [preset]'s, as the intro's one choice does. */
     fun setLyricsSize(preset: LyricsSize) {
         lyricsSizePortrait = preset.percent
@@ -120,8 +126,24 @@ class AppSettings(private val prefs: SharedPreferences) {
     var otherLinesBrightness by int("otherLinesBrightness", 100, 40..190)
     /** [com.tx24.spicyplayer.overlay.OverlayColor.Custom]'s colour, as `#RRGGBB`. */
     var customLyricsColor by string("customLyricsColor", "#FFFFFF")
-    /** Holding a line copies it. */
-    var holdToCopy by boolean("holdToCopy", true)
+    /** What holding a line of the lyrics does; whoever had set the switch this used to be keeps what they chose. */
+    var holdLine by enum(
+        "holdLine",
+        read { if (prefs.contains("holdToCopy")) prefs.getBoolean("holdToCopy", true) else null }
+            .let { copies -> if (copies == null) HoldLine.Menu else if (copies) HoldLine.Copy else HoldLine.Nothing },
+    )
+    /** Tapping a line takes the song there. */
+    var tapToSeek by boolean("tapToSeek", true)
+    /** Double-tapping the lyrics' left or right half skips back or ahead by [skipSeconds]. */
+    var doubleTapSeek by boolean("doubleTapSeek", false)
+    /** Two fingers on the lyrics change their size. */
+    var pinchToResize by boolean("pinchToResize", true)
+    /** Skip back and Skip ahead beside the play button. */
+    var skipButtons by boolean("skipButtons", false)
+    /** How far the skip buttons, a double tap and the arrow keys go. */
+    var skipSeconds by int("skipSeconds", 10, 1..120)
+    /** The timeline counts down the time left instead of giving the song's length. */
+    var timeLeft by boolean("timeLeft", false)
     /** The media volume in quick settings. */
     var quickVolume by boolean("quickVolume", true)
     /** How much the background is darkened, in percent. */
@@ -171,6 +193,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shareButton by boolean("shareButton", true)
     /** The sleep timer's button among the floating buttons (or under More). */
     var sleepTimerButton by boolean("sleepTimerButton", true)
+    /** The Find in lyrics button among the floating buttons (or under More). */
+    var findButton by boolean("findButton", true)
     /** The button that jumps to the next chorus, found in the lyrics ([com.tx24.spicyplayer.lyrics.ChorusFinder]). */
     var chorusButton by boolean("chorusButton", true)
     /** Laying the phone on its screen pauses the music; turning it over plays it again ([com.tx24.spicyplayer.power.FlipToPause]). */
@@ -741,6 +765,16 @@ enum class PipWithoutLyrics(val label: String) {
 /** `AppSettings.pipCustomRatio`'s range: Android's 1:2.39 to 2.39:1, times 100. */
 val PIP_RATIO_RANGE = 42..239
 
+/** What holding a line of the lyrics does. */
+enum class HoldLine(val label: String) {
+    Menu("Open its menu"),
+    Copy("Copy it"),
+    Nothing("Nothing"),
+}
+
+/** The skips to choose from, in seconds. */
+val SKIP_SECONDS = listOf(5, 10, 15, 30, 60)
+
 /** How long the controls stay after the last touch before they fade. */
 enum class ControlsHideDelay(val label: String, val millis: Long) {
     Short("2 seconds", 2_000L),
@@ -828,6 +862,10 @@ enum class LyricsSize(val percent: Int, val label: String) {
 
 /** How far the lyrics' size goes either way, in percent of the default. */
 val LYRICS_SIZE_RANGE = 60..250
+
+/** The size, in percent, that lyrics at [from] get when two fingers stretch them to [by] times that: in the slider's steps of 5. */
+fun pinchedLyricsSize(from: Int, by: Float): Int =
+    ((from * by / 5f).roundToInt() * 5).coerceIn(LYRICS_SIZE_RANGE)
 
 /** The lyric delays, in the order quick settings lists them. */
 enum class DelayKind(val label: String) {

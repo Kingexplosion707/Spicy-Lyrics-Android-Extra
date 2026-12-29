@@ -40,6 +40,7 @@ com/tx24/spicyplayer/lyrics/spicy/canvas/LayoutModels.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LineWrapper.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricPaintPlan.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsFooterRows.kt
+com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsGestures.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsLayoutCalculator.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsLayoutMetrics.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsMask.kt
@@ -117,6 +118,9 @@ com/tx24/spicyplayer/ui/controls/KeyInput.kt
 com/tx24/spicyplayer/ui/controls/LyricsControls.kt
 com/tx24/spicyplayer/ui/controls/TransportGlyphs.kt
 com/tx24/spicyplayer/ui/intro/IntroScreen.kt
+com/tx24/spicyplayer/ui/lyrics/FindInLyrics.kt
+com/tx24/spicyplayer/ui/lyrics/LineMenu.kt
+com/tx24/spicyplayer/ui/lyrics/LyricsTools.kt
 com/tx24/spicyplayer/ui/lyricsmanager/LyricsManager.kt
 com/tx24/spicyplayer/ui/nowplaying/CompactHeaderMetrics.kt
 com/tx24/spicyplayer/ui/nowplaying/CompactNowPlayingHeader.kt
