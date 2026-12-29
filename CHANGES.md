@@ -30,6 +30,38 @@ Modified by Behnoud.
 - The Canvas behind the always-on display, and behind the lyrics screen with Canvas blur under 100%, is blurred at a quarter of the size and stretched back (`stretchedBlur`), as the wallpaper's already was. The always-on lyrics draw at most 60 frames a second.
 - The timeline, the floating window's song card and scrolling titles redraw as often as they visibly move instead of every frame, and the edge visualizer's line is one rounded rectangle to the GPU instead of a path of hundreds of points.
 
+- The lyrics screen works out and draws only the lines that change. A line at rest is handed over as it was, a word's fill is made anew only when it moved, credits below the screen aren't drawn, and with the blur off a resting word costs one drawing instead of two. The step that moves the lyrics takes about 2 to 13 times less time than before and makes 4 to 21 times less garbage (measured on a computer, not a phone), with the same picture.
+- Rendering lyrics again (a changed setting, a chosen file) and reading saved lyrics happen off the main thread. The up-next card, song transitions and motion lyrics no longer wake while the app is in the background. The player of an animated cover or Canvas is put together on its own thread, so a song change doesn't wait for it.
+- The listening stats add a line to a file for each song instead of writing the whole history again; the widget, and the window each time it comes to the front, read the one setting they need instead of all of them; the live haptics work out their status only while the settings page shows it.
+
+### Handling the lyrics (December 2026)
+- **Hold a line** for its menu: play from it, repeat it (or everything up to another line), copy it alone or with its translation, keep it in Saved lines, share it as a picture, or look it up on Genius. Settings → Lyrics → Gestures sets it back to copying, or to nothing (`ui/lyrics/LineMenu.kt`, `LyricsLoop` in `:core`).
+- **Find in lyrics** (under More): any words, in the lines, the romanization or the translation, whatever their accents, capitals and punctuation (`LyricsFind` in `:core`).
+- **Pinch** the lyrics to change their size, and **double-tap** a side to skip back or ahead. **Skip buttons** beside play, 5 to 60 seconds; the **time left** on the timeline, which also shows the part that repeats; tapping a line to go to it can be switched off.
+- **Words** (Settings → Lyrics): every word in small letters or capitals, strong language hidden as f••• or ••••, with words of one's own to hide, no commas and full stops at line ends, and a countdown beside the dots of an instrumental break. They count wherever the lyrics show (`LyricsWording` and `StrongLanguage` in `:core`).
+- **Keyboard keys**: Space or K plays and pauses, J and L skip, P and N change the song, C goes to the chorus, R repeats the line, T and A show the translation and romanization, + and − change the size, F or / finds words, Q and the comma open quick settings and Settings. Settings → Controls lists them while a keyboard is connected (`LyricsKey`).
+- **Holding the app's icon** offers Search lyrics, Music nearby, Saved lines and Listening stats (`AppShortcuts`).
+
+### More of what was there (December 2026)
+- **Your looks** (Settings → Lyrics): how the lyrics screen looks (lyrics, background, cover, layout) kept under a name, up to 40, to switch between, change, copy and paste as text, or take in turn with a new one for each song; a step back, and everything back to how it came (`ui/settings/OwnLooks.kt`).
+- **Background**: how fast the moving backgrounds flow (25 to 300%), how strong the colours are (0 to 200%, for the Canvas and animated cover too) and how far the default background swirls the cover's colours (`ui/background/BackgroundFeel.kt`).
+- **Share lyrics**: six looks (the cover blurred or as it is, its colours, one colour, black, white) in four shapes (post, square, story, wide), centred, with the translation, in your lyrics font, with or without the app's name, and saved to the gallery on Android 10 and later.
+- **Sleep timer**: after any length from 5 minutes to 8 hours, or after some songs; fading out for up to 5 minutes; waiting for the song to end; more time from its notification (`SleepCountdown` in `:core`).
+- **Listening stats**: time listened by day, week or month and by hour of the day, days in a row, new artists, the top 50 songs and artists by time or by plays, the top five shared as a picture, and a copy of the history to keep and bring back.
+- **Saved lines**: searched by line, song or artist, shared as a picture, and copied to a file and back.
+- **Lyrics Manager**: sorted, counted, searched by album too, and backed up as one .zip that it takes back. **Save lyrics as a file** has word-by-word and line-by-line .lrc, .srt, .ttml and plain text.
+- **Always-on display**: only while music plays, off after a while with nobody touching it, and off at night between two times (`aod/AodHours.kt`).
+
+### Fixed (December 2026)
+- The seam across the lyrics where the controls' shade starts. In low performance mode and before Android 12, lyrics ran under the controls; they fade out above them now.
+- Jump to the chorus and the chorus marks on the timeline ignored the lyrics' delays.
+- A song on repeat counted as one play and one ListenBrainz listen, anything over 20 minutes counted as 20, and a player that dropped its song for a moment made it two plays.
+- The sleep timer left the volume down when the music was paused while it faded.
+- Lyrics saved as .lrc on a phone set to Arabic or Persian had times no other app could read.
+- Changing the live haptics' sensitivity or strength did nothing until they were switched off and on.
+- With the controls hidden and a pop-up open, the first press of a remote's or gamepad's button was lost. Connecting a keyboard or gamepad closed whatever was open.
+- Windows app: the line just sung vanished until the next one started, and with the blur off every line but the one being sung was missing; a space typed in a search field paused the music, and holding Space or Page Down played and paused or skipped songs over and over.
+
 ### Music nearby (`nearby/`) (December 2026)
 - Live lyrics for the music playing in the room (Settings → Music nearby, the "Nearby lyrics" Quick Settings tile, or **Listen nearby** on the empty lyrics screen). Off until it's started; its notification shows it's listening and stops it.
 - The song's name comes from the Pixel's Now Playing (its notifications), from the phone's own recognizer asked straight away where Shizuku allows it, or from the songs heard before. None of them say where in the song the music is, so the app finds that itself: it matches what the microphone hears with the song's official audio, on the phone (`native/src/nearby.rs`), and checks again every 20 seconds or so.
