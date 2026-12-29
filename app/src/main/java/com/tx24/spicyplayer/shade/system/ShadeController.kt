@@ -110,7 +110,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     private var liveOn = false
     private val board = TileBoard(service, settings, model, scope, this)
     private val slots = ShadeStage(this, settings)
-    private val window = ShadeWindow(service, onBack = ::back) { slots.Panel(this) }
+    private val window = ShadeWindow(service, onBack = ::back, onLeave = ::close) { slots.Panel(this) }
 
     override var progress by mutableFloatStateOf(0f)
         private set

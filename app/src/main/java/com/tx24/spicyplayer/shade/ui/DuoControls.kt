@@ -367,7 +367,11 @@ internal fun TallSlider(
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val start = current
                         var last = start
-                        val dragged = awaitVerticalTouchSlopOrCancellation(down.id) { drag, _ -> drag.consume() } ?: return@awaitEachGesture
+                        val dragged = awaitVerticalTouchSlopOrCancellation(down.id) { drag, _ -> drag.consume() }
+                        if (dragged == null) {
+                            unheard(down, false)?.let { up -> change((start + (down.position.y - up.position.y) / size.height).coerceIn(0f, 1f), true) }
+                            return@awaitEachGesture
+                        }
                         val from = dragged.position.y
                         held = start
                         haptic(ShadeHaptic.Tick)

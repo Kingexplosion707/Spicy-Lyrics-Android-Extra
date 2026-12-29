@@ -231,7 +231,11 @@ internal fun FatSlider(
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val start = current
                         var last = start
-                        val dragged = awaitHorizontalTouchSlopOrCancellation(down.id) { drag, _ -> drag.consume() } ?: return@awaitEachGesture
+                        val dragged = awaitHorizontalTouchSlopOrCancellation(down.id) { drag, _ -> drag.consume() }
+                        if (dragged == null) {
+                            unheard(down, true)?.let { up -> change((start + (up.position.x - down.position.x) / size.width).coerceIn(0f, 1f), true) }
+                            return@awaitEachGesture
+                        }
                         val from = dragged.position.x
                         held = start
                         haptic(ShadeHaptic.Tick)

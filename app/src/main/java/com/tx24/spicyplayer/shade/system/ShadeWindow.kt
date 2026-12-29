@@ -5,6 +5,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
@@ -24,6 +25,7 @@ import com.tx24.spicyplayer.ui.ComposeWindowOwner
 internal class ShadeWindow(
     private val context: Context,
     private val onBack: () -> Unit,
+    private val onLeave: () -> Unit,
     private val content: @Composable () -> Unit,
 ) {
     private val windows = context.getSystemService(WindowManager::class.java)
@@ -158,6 +160,20 @@ internal class ShadeWindow(
                 dispatcher.unregisterOnBackInvokedCallback(old)
                 registered = null
             }
+        }
+
+        /** This finger came down on the edge that Android's own swipe home starts from. */
+        private var fromEdge = false
+
+        /** The swipe home takes the finger from here, and says so nowhere else when home is what's behind already. */
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) fromEdge = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && windows.maximumWindowMetrics.let {
+                val edge = it.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.mandatorySystemGestures()).bottom
+                edge > 0 && event.rawY >= it.bounds.bottom - edge
+            }
+            val taken = super.dispatchTouchEvent(event)
+            if (event.actionMasked == MotionEvent.ACTION_CANCEL && fromEdge) post { onLeave() }
+            return taken
         }
 
         override fun dispatchKeyEvent(event: KeyEvent): Boolean {
