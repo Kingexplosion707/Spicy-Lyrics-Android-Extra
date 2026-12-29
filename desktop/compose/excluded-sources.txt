@@ -18,6 +18,7 @@ haptics/heard/OfficialAudio.kt
 ui/nowplaying/MotionCover.kt
 ui/nowplaying/MotionCoverStream.kt
 ui/profile/ProfileModal.kt
+ui/share/PictureSaver.kt
 ui/settings/HapticsSettings.kt
 ui/settings/WallpaperSettings.kt
 ui/settings/StatusBarLyricsSettings.kt

@@ -157,6 +157,7 @@ com/tx24/spicyplayer/ui/settings/SongChangeSettings.kt
 com/tx24/spicyplayer/ui/settings/SourcePicker.kt
 com/tx24/spicyplayer/ui/settings/SystemBarsMode.kt
 com/tx24/spicyplayer/ui/settings/TranslationSettings.kt
+com/tx24/spicyplayer/ui/share/CardStyle.kt
 com/tx24/spicyplayer/ui/share/LyricsCard.kt
 com/tx24/spicyplayer/ui/share/ShareLyrics.kt
 com/tx24/spicyplayer/ui/sleep/SleepTimerModal.kt

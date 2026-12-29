@@ -3,6 +3,7 @@ package com.tx24.spicyplayer.ui.settings
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -79,6 +80,22 @@ object LyricsFontFile {
         } else {
             FontFamily(Font(file, FontWeight.Normal))
         }
+    }
+
+    /** The picked font at [weight] for the platform's own canvas, or null when the file has gone. */
+    fun typeface(context: Context, fileName: String, weight: Int): Typeface? =
+        if (fileName.isBlank()) null else typefaceOf(File(dir(context), fileName), weight)
+
+    /** [file] at [weight] (a static font as it is), or null when it has gone or can't be read. */
+    fun typefaceOf(file: File, weight: Int): Typeface? {
+        if (!file.isFile) return null
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isVariable(file)) {
+                Typeface.Builder(file).setFontVariationSettings("'wght' $weight").build()
+            } else {
+                Typeface.createFromFile(file)
+            }
+        }.getOrNull()
     }
 
     /** An OpenType/TrueType file (or collection) that Android loads as something of its own. */

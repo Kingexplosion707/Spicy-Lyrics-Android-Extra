@@ -1768,6 +1768,8 @@ internal fun LyricsApp(
             title = state.title,
             artist = state.artist,
             cover = state.artwork,
+            settings = settings,
+            translated = state.translation?.texts,
             positionMs = viewModel::currentLyricPositionMs,
             backdrop = backdrop,
             onDismiss = { showShareLyrics = false },

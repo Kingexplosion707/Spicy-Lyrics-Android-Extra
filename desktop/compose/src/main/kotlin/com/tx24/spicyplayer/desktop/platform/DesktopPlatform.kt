@@ -75,9 +75,27 @@ object DesktopPlatform {
         if (uri != null && (uri.startsWith("http") || uri.startsWith("mailto:") || uri.startsWith("file:"))) {
             runCatching { Desktop.getDesktop().browse(URI(uri)) }
         } else if (intent.action == Intent.ACTION_SEND) {
+            val picture = (intent.extras?.get(Intent.EXTRA_STREAM) as? android.net.Uri)?.takeIf { intent.type?.startsWith("image/") == true }
+            if (picture != null && copyPicture(java.io.File(picture.path ?: ""))) {
+                toast("Picture copied: paste it anywhere")
+                return
+            }
             intent.getStringExtra(Intent.EXTRA_TEXT)?.let { android.content.ClipboardManager().setPrimaryClip(android.content.ClipData.newPlainText("", it)); toast("Copied") }
         }
     }
+
+    /** Puts the picture in [file] on the clipboard, without its transparency, which Windows' can't hold. */
+    private fun copyPicture(file: java.io.File): Boolean = runCatching {
+        val read = javax.imageio.ImageIO.read(file)
+        val image = java.awt.image.BufferedImage(read.width, read.height, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        image.createGraphics().apply { drawImage(read, 0, 0, null) }.dispose()
+        java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(object : java.awt.datatransfer.Transferable {
+            override fun getTransferDataFlavors() = arrayOf(java.awt.datatransfer.DataFlavor.imageFlavor)
+            override fun isDataFlavorSupported(flavor: java.awt.datatransfer.DataFlavor) = flavor == java.awt.datatransfer.DataFlavor.imageFlavor
+            override fun getTransferData(flavor: java.awt.datatransfer.DataFlavor): Any =
+                if (isDataFlavorSupported(flavor)) image else throw java.awt.datatransfer.UnsupportedFlavorException(flavor)
+        }, null)
+    }.isSuccess
 
     private val receivers = CopyOnWriteArrayList<Pair<BroadcastReceiver, IntentFilter>>()
     fun register(r: BroadcastReceiver?, f: IntentFilter) { if (r != null) receivers += r to f }

@@ -73,6 +73,10 @@ object FontGallery {
     fun family(context: Context, id: String): FontFamily? =
         if (entry(id) == null) null else LyricsFontFile.familyOf(file(context, id))
 
+    /** The downloaded font at [weight] for the platform's own canvas, or null when it isn't there. */
+    fun typeface(context: Context, id: String, weight: Int): android.graphics.Typeface? =
+        if (entry(id) == null) null else LyricsFontFile.typefaceOf(file(context, id), weight)
+
     /** Downloads [entry]'s font; false when it couldn't be fetched or isn't a font Android reads. */
     suspend fun download(context: Context, entry: Entry): Boolean = withContext(Dispatchers.IO) {
         val target = file(context, entry.id)

@@ -21,6 +21,8 @@ import com.tx24.spicyplayer.ui.components.ChromeTheme
 import com.tx24.spicyplayer.ui.nowplaying.HeaderSize
 import com.tx24.spicyplayer.ui.nowplaying.StageArt
 import com.tx24.spicyplayer.ui.nowplaying.LoopKind
+import com.tx24.spicyplayer.ui.share.CardLook
+import com.tx24.spicyplayer.ui.share.CardShape
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty
@@ -190,6 +192,15 @@ class AppSettings(private val prefs: SharedPreferences) {
     var glow by boolean("glow", true)
     /** How strong the glow is, in percent: 100 is the desktop amount. The lyrics screen and wallpaper. */
     var glowStrength by int("glowStrength", 100, 50..300)
+    /** How the last card of lyrics shared looked, for the next one. */
+    var cardLook by enum("cardLook", CardLook.Blur)
+    var cardShape by enum("cardShape", CardShape.Post)
+    var cardCentered by boolean("cardCentered", false)
+    /** The lines' translation under them on a card, where they have one. */
+    var cardTranslation by boolean("cardTranslation", false)
+    /** The lyrics' own font on a card, when it isn't the default. */
+    var cardOwnFont by boolean("cardOwnFont", true)
+    var cardSigned by boolean("cardSigned", true)
     /** The Share lyrics button among the floating buttons (or under More). */
     var shareButton by boolean("shareButton", true)
     /** The sleep timer's button among the floating buttons (or under More). */
