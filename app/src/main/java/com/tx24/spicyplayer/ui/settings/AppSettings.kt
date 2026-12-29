@@ -626,6 +626,18 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** Seconds without a touch before it closes by itself; 0 never. */
     var shadeAutoClose by int("shadeAutoClose", 0, 0..60)
     var shadeBarSwipeSpeed by int("shadeBarSwipeSpeed", 100, 40..200)
+    /** Two panels of their own in liquid glass, controls and notifications from either side of the status bar ([com.tx24.spicyplayer.shade.DuoTune]). */
+    var shadeDuo by boolean("shadeDuo", false)
+    /** Where the status bar divides between them, percent from the left. */
+    var shadeDuoSplit by int("shadeDuoSplit", 50, 20..80)
+    var shadeDuoTiles by string("shadeDuoTiles", "")
+    var shadeDuoNotesMusic by boolean("shadeDuoNotesMusic", true)
+    var shadeDuoControlsMusic by boolean("shadeDuoControlsMusic", true)
+    var shadeDuoLyrics by boolean("shadeDuoLyrics", true)
+    var shadeDuoPlayer by boolean("shadeDuoPlayer", true)
+    var shadeDuoCorners by boolean("shadeDuoCorners", true)
+    var shadeDuoNames by boolean("shadeDuoNames", false)
+    var shadeDuoPages by boolean("shadeDuoPages", true)
     /** Whole looks kept by the user ([com.tx24.spicyplayer.shade.ShadeLooks.encode]). */
     var shadeSaved1 by string("shadeSaved1", "")
     var shadeSaved2 by string("shadeSaved2", "")

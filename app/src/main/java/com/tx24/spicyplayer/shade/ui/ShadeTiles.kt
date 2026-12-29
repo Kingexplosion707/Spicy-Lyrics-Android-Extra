@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
@@ -57,6 +59,7 @@ import com.tx24.spicyplayer.shade.tiles.TileCell
 import com.tx24.spicyplayer.shade.tiles.TileFace
 import com.tx24.spicyplayer.shade.tiles.TileGroup
 import com.tx24.spicyplayer.shade.tiles.TileId
+import com.tx24.spicyplayer.shade.tiles.DuoPiece
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.tiles.TileSize
@@ -65,23 +68,30 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
 
-/** The tiles on their grid; while [ShadeModel.editing] they're dragged about, resized and taken off. */
+/**
+ * The tiles on their grid; while [ShadeModel.editing] they're dragged about, resized and taken off.
+ * [places] and [onSave] are whose they are, [square] makes a small one as tall as it's wide, and
+ * [each] draws one.
+ */
 @Composable
-internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
+internal fun TileGrid(
+    model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier,
+    places: List<TilePlace> = model.tiles, onSave: (List<TilePlace>) -> Unit = actions::saveTiles,
+    columns: Int = model.columns, rows: Int = model.tune.tileRows, square: Boolean = false, gap: Dp = LocalShadeLook.current.gap,
+    each: @Composable (TilePlace, Modifier, Boolean) -> Unit = { place, m, on -> Tile(place, model, actions, m, enabled = on) },
+) {
     val look = LocalShadeLook.current
     // While editing, the order here is the one being dragged about; saved with every drop.
-    var tiles by remember(model.tiles) { mutableStateOf(model.tiles) }
+    var tiles by remember(places) { mutableStateOf(places) }
     var dragged by remember { mutableStateOf<String?>(null) }
     var drag by remember { mutableStateOf(Offset.Zero) }
     val map = remember { GridMap() }
     val scope = rememberCoroutineScope()
     val glides = remember { HashMap<String, Glide>() }
-    val columns = model.columns
     val tall = model.tune.tileHeight.dp
-    fun save(next: List<TilePlace>) { tiles = next; actions.saveTiles(next) }
+    fun save(next: List<TilePlace>) { tiles = next; onSave(next) }
 
     // Only the first rows until the rest are asked for; every one of them while editing.
-    val rows = model.tune.tileRows
     val shown = if (rows == 0 || model.editing || model.allTiles) tiles else remember(tiles, rows, columns) { firstRows(tiles, columns, rows) }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     Layout(
@@ -95,19 +105,20 @@ internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifi
                         modifier = Modifier.zIndex(if (lifted) 1f else 0f),
                         dragBy = { if (lifted) drag else Offset.Zero },
                         editing = model.editing,
+                        each = each,
                         onRemove = { save(tiles - place) },
-                        onResize = { save(tiles.map { if (it.id == place.id) it.copy(size = TileLayout.nextSize(it.size)) else it }) },
+                        onResize = { save(tiles.map { if (it.id == place.id) it.copy(size = TileLayout.nextSize(it)) else it }) },
                         dragModifier = if (!model.editing) Modifier else Modifier.pointerInput(place.id) {
                             detectDragGestures(
                                 onDragStart = { dragged = place.id; drag = Offset.Zero; actions.haptic(ShadeHaptic.Long) },
-                                onDragEnd = { dragged = null; drag = Offset.Zero; actions.saveTiles(tiles) },
-                                onDragCancel = { dragged = null; drag = Offset.Zero; tiles = model.tiles },
+                                onDragEnd = { dragged = null; drag = Offset.Zero; onSave(tiles) },
+                                onDragCancel = { dragged = null; drag = Offset.Zero; tiles = places },
                             ) { change, by ->
                                 change.consume()
                                 drag += by
                                 val at = (map.centres[place.id] ?: return@detectDragGestures) + drag
                                 val over = map.centres.filterKeys { it != place.id }.minByOrNull { (_, c) -> hypot(c.x - at.x, c.y - at.y) } ?: return@detectDragGestures
-                                val reach = tall.toPx() * 0.55f
+                                val reach = map.height * 0.55f
                                 if (hypot(over.value.x - at.x, over.value.y - at.y) < reach) {
                                     val from = tiles.indexOfFirst { it.id == place.id }
                                     val to = tiles.indexOfFirst { it.id == over.key }
@@ -128,9 +139,9 @@ internal fun TileGrid(model: ShadeModel, actions: ShadeActions, modifier: Modifi
             }
         },
     ) { measurables, constraints ->
-        val gap = look.gap.roundToPx()
+        val gap = gap.roundToPx()
         val cell = (constraints.maxWidth - gap * (columns - 1)) / columns
-        val height = tall.roundToPx()
+        val height = if (square) cell else tall.roundToPx()
         val cells = packTiles(shown.map { it.size }, columns)
         map.cell = cell; map.height = height; map.gap = gap
         val placeables = measurables.mapIndexed { i, m ->
@@ -199,7 +210,7 @@ private class Glide(private val scope: CoroutineScope) {
 @Composable
 private fun TileSlot(
     place: TilePlace, model: ShadeModel, actions: ShadeActions, lifted: Boolean, modifier: Modifier,
-    dragBy: () -> Offset, editing: Boolean, onRemove: () -> Unit, onResize: () -> Unit, dragModifier: Modifier,
+    dragBy: () -> Offset, editing: Boolean, each: @Composable (TilePlace, Modifier, Boolean) -> Unit, onRemove: () -> Unit, onResize: () -> Unit, dragModifier: Modifier,
 ) {
     val look = LocalShadeLook.current
     Box(
@@ -213,11 +224,11 @@ private fun TileSlot(
                 alpha = if (lifted) 0.92f else 1f
             },
     ) {
-        Tile(place, model, actions, Modifier.fillMaxSize(), enabled = !editing)
+        each(place, Modifier.fillMaxSize(), !editing)
         if (editing) {
             Box(Modifier.fillMaxSize().then(dragModifier))
             Badge(Icons.Rounded.Remove, "Remove ${tileLabel(place, model)}", Modifier.align(Alignment.TopStart).offset((-6).dp, (-6).dp), look, onRemove)
-            Badge(Icons.Rounded.OpenInFull, "Resize ${tileLabel(place, model)}", Modifier.align(Alignment.BottomEnd).offset(6.dp, 6.dp), look, onResize)
+            if (TileLayout.nextSize(place) != place.size) Badge(Icons.Rounded.OpenInFull, "Resize ${tileLabel(place, model)}", Modifier.align(Alignment.BottomEnd).offset(6.dp, 6.dp), look, onResize)
         }
     }
 }
@@ -235,11 +246,14 @@ private fun Badge(icon: androidx.compose.ui.graphics.vector.ImageVector, label: 
 }
 
 internal fun tileLabel(place: TilePlace, model: ShadeModel): String =
-    model.faces[place.id]?.label ?: place.own?.label ?: model.foreignTiles[place.id]?.label ?: "Tile"
+    model.faces[place.id]?.label ?: place.own?.label ?: DuoPiece.of(place.id)?.label ?: model.foreignTiles[place.id]?.label ?: "Tile"
 
 /** One tile: its glyph, and with room its name and what it's doing. Its shape and colour change as it's switched. */
 @Composable
-internal fun Tile(place: TilePlace, model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier, enabled: Boolean = true) {
+internal fun Tile(
+    place: TilePlace, model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier, enabled: Boolean = true,
+    names: Boolean = model.tileLabels, corner: Dp? = null,
+) {
     val look = LocalShadeLook.current
     val face = model.faces[place.id] ?: TileFace()
     val on = face.on && !face.missing
@@ -248,7 +262,7 @@ internal fun Tile(place: TilePlace, model: ShadeModel, actions: ShadeActions, mo
     val lit = kind?.first ?: look.tileOn
     val fill by animateColorAsState(if (on) lit else look.tileOff, spring(stiffness = Spring.StiffnessMediumLow), label = "tile")
     val ink by animateColorAsState((if (on) kind?.second ?: look.tileOnInk else look.tileOffInk).copy(alpha = if (face.missing) 0.4f else 1f), label = "tileInk")
-    val radius by animateDpAsState(if (on) look.tileRadiusOn else look.tileRadius, spring(dampingRatio = 0.6f, stiffness = 350f), label = "tileShape")
+    val radius by animateDpAsState(corner ?: if (on) look.tileRadiusOn else look.tileRadius, spring(dampingRatio = 0.6f, stiffness = 350f), label = "tileShape")
     val label = tileLabel(place, model)
     val box = modifier.pressable(
         label, enabled = enabled, role = Role.Switch, state = face.detail ?: if (on) "On" else "Off",
@@ -258,7 +272,7 @@ internal fun Tile(place: TilePlace, model: ShadeModel, actions: ShadeActions, mo
     when (place.size) {
         TileSize.Small -> Column(box, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             TileGlyph(place, model, on, ink, 24.dp * icon)
-            if (model.tileLabels) {
+            if (names) {
                 Spacer(Modifier.height(4.dp))
                 Words(shortLabel(label), Modifier.padding(horizontal = 4.dp), size = 10.5.sp, weight = FontWeight.Medium, color = ink.copy(alpha = ink.alpha * 0.86f))
             }
@@ -267,11 +281,11 @@ internal fun Tile(place: TilePlace, model: ShadeModel, actions: ShadeActions, mo
             TileGlyph(place, model, on, ink, 26.dp * icon)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Words(label, size = 14.sp, weight = FontWeight.SemiBold, color = ink)
+                Words(label, size = 14.sp, weight = FontWeight.SemiBold, color = ink, lines = if (corner == null) 1 else 2, lineHeight = 17.sp)
                 if (model.tune.tileDetail) Words(face.detail ?: if (on) "On" else "Off", size = 12.sp, weight = FontWeight.Normal, color = ink.copy(alpha = ink.alpha * 0.75f))
             }
         }
-        TileSize.Large -> Column(box.padding(16.dp)) {
+        else -> Column(box.padding(16.dp)) {
             TileGlyph(place, model, on, ink, 32.dp * icon)
             Spacer(Modifier.weight(1f))
             Words(label, size = 16.sp, weight = FontWeight.SemiBold, color = ink, lines = 2)
@@ -302,7 +316,7 @@ private fun shortLabel(label: String): String = when (label) {
 }
 
 @Composable
-private fun TileGlyph(place: TilePlace, model: ShadeModel, on: Boolean, ink: Color, size: Dp) {
+internal fun TileGlyph(place: TilePlace, model: ShadeModel, on: Boolean, ink: Color, size: Dp) {
     val own = place.own
     val foreign = model.foreignTiles[place.id]?.icon
     when {
@@ -314,12 +328,19 @@ private fun TileGlyph(place: TilePlace, model: ShadeModel, on: Boolean, ink: Col
 
 /** Under the grid while editing: every tile that isn't on it, by kind; a tap adds it. */
 @Composable
-internal fun TileStore(model: ShadeModel, actions: ShadeActions) {
+internal fun TileStore(
+    model: ShadeModel, actions: ShadeActions, places: List<TilePlace> = model.tiles, onSave: (List<TilePlace>) -> Unit = actions::saveTiles,
+    columns: Int = model.columns, pieces: List<DuoPiece> = emptyList(), round: Boolean = false,
+) {
     val look = LocalShadeLook.current
     LaunchedEffect(Unit) { actions.loadStore() }
-    val used = model.tiles.map { it.id }.toSet()
+    val used = places.map { it.id }.toSet()
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Words("Drag to move, tap the corner to resize. Tap one below to add it.", color = look.inkSoft, size = 13.sp, lines = 2)
+        val left = pieces.filter { it.place.id !in used }
+        if (left.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            left.forEach { piece -> Pill(piece.label, icon = Icons.Rounded.Add) { actions.haptic(ShadeHaptic.On); onSave(places + piece.place) } }
+        }
         TileGroup.entries.forEach { group ->
             val own = TileId.entries.filter { it.group == group && it.name !in used }.map { TilePlace(it.name, TileSize.Small) }
             val foreign = if (group == TileGroup.Apps) model.foreignTiles.values.filter { it.id !in used }.sortedBy { it.label }.map { TilePlace(it.id, TileSize.Small) } else emptyList()
@@ -327,14 +348,14 @@ internal fun TileStore(model: ShadeModel, actions: ShadeActions) {
             if (all.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Words(group.label, color = look.inkSoft, size = 13.sp, weight = FontWeight.SemiBold)
-                    all.chunked(model.columns).forEach { row ->
+                    all.chunked(columns).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(look.gap)) {
                             row.forEach { place ->
                                 Box(Modifier.weight(1f).height(model.tune.tileHeight.dp)) {
                                     val label = tileLabel(place, model)
                                     Column(
-                                        Modifier.fillMaxSize().pressable("Add $label") { actions.haptic(ShadeHaptic.On); actions.saveTiles(model.tiles + place) }
-                                            .shadeSurface(look, Surface.Tile, look.tileRadius, look.tileOff),
+                                        Modifier.fillMaxSize().pressable("Add $label") { actions.haptic(ShadeHaptic.On); onSave(places + place) }
+                                            .shadeSurface(look, Surface.Tile, if (round) 26.dp else look.tileRadius, look.tileOff),
                                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                                     ) {
                                         TileGlyph(place, model, true, look.tileOffInk, 22.dp)
@@ -342,11 +363,11 @@ internal fun TileStore(model: ShadeModel, actions: ShadeActions) {
                                         Words(shortLabel(label), Modifier.padding(horizontal = 4.dp), size = 10.5.sp, color = look.tileOffInk.copy(alpha = 0.86f))
                                     }
                                     Badge(Icons.Rounded.Add, "Add $label", Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp), look) {
-                                        actions.haptic(ShadeHaptic.On); actions.saveTiles(model.tiles + place)
+                                        actions.haptic(ShadeHaptic.On); onSave(places + place)
                                     }
                                 }
                             }
-                            repeat(model.columns - row.size) { Spacer(Modifier.weight(1f)) }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }

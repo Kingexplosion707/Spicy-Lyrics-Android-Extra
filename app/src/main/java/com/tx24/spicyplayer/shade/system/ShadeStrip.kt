@@ -186,8 +186,9 @@ internal class ShadeStrip(
                     downAt = SystemClock.uptimeMillis()
                     velocity?.recycle()
                     velocity = VelocityTracker.obtain()
+                    // First: which panel it is says how far the pull goes.
+                    if (allowed) controller.fingerDown(gesture.across(x, controller.screenWidth.toFloat()))
                     gesture.down(x, y)
-                    if (allowed) controller.fingerDown()
                     if (settings.shadeBarHold != BarTap.Off) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
                 }
                 MotionEvent.ACTION_MOVE -> moved(x, y)

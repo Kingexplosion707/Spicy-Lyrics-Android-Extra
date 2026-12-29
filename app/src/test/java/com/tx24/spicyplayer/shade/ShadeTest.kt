@@ -8,6 +8,8 @@ import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.system.Keepout
 import com.tx24.spicyplayer.shade.tiles.PhoneTiles
 import com.tx24.spicyplayer.shade.tiles.TileFace
+import com.tx24.spicyplayer.shade.tiles.DuoLayout
+import com.tx24.spicyplayer.shade.tiles.DuoPiece
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.tiles.TileSize
@@ -246,6 +248,35 @@ class ShadeTest {
             if (options != null) assertTrue("${look.label}: $key = $value", options.any { it.name == value })
             else assertTrue("${look.label}: $key = $value", value is Int || value is Boolean)
         }
+    }
+
+    @Test fun `the controls panel keeps its pieces and tiles, in the sizes each can have`() {
+        assertEquals(DuoLayout.Default, DuoLayout.parse(""))
+        assertEquals(DuoLayout.Default, DuoLayout.parse(TileLayout.store(DuoLayout.Default)))
+        // A piece in a size it doesn't come in, or one that isn't there, is dropped.
+        assertEquals(listOf(TilePlace("piece:Player", TileSize.Band), TilePlace("Hotspot", TileSize.Small)), DuoLayout.parse("piece:Volume:L,piece:Player:B,piece:Gone:L,Hotspot:S"))
+        for (piece in DuoPiece.entries) {
+            var place = piece.place
+            repeat(piece.sizes.size) { place = place.copy(size = TileLayout.nextSize(place)) }
+            assertEquals(piece.place, place)
+            assertTrue(piece.name, piece.sizes.all { it.width <= 4 })
+        }
+        assertEquals(TileSize.Small, TileLayout.nextSize(TilePlace("Hotspot", TileSize.Large)))
+    }
+
+    @Test fun `the controls panel leaves no holes as it comes, upright or sideways`() {
+        for (columns in listOf(4, 8)) {
+            val cells = packTiles(DuoLayout.Default.map { it.size }, columns)
+            val rows = cells.maxOf { it.row + it.height }
+            assertEquals("$columns across", columns * rows, cells.sumOf { it.width * it.height })
+        }
+    }
+
+    @Test fun `the phone is asked about every connection, placed or not`() {
+        val asked = DuoLayout.shown(emptyList()).mapNotNull { it.own }
+        assertTrue(asked.containsAll(DuoLayout.Connections))
+        assertEquals(asked.size, asked.toSet().size)
+        assertTrue(DuoLayout.shown(DuoLayout.Default).none { DuoPiece.of(it.id) != null })
     }
 
     @Test fun `what's left out is stored, so something new shows`() {

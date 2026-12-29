@@ -66,8 +66,26 @@ data class ShadeTune(
     /** What a notification says stays covered until it's tapped. */
     val private: Boolean = false,
     val openOut: Boolean = false,
+
+    val duo: DuoTune = DuoTune(),
 ) {
     fun shows(bit: HeaderBit) = bit !in headerHidden
     fun shows(bit: PlayerBit) = bit !in playerHidden
     fun shows(bit: NoteBit) = bit !in noteHidden
 }
+
+/** The choices of the two-panel layout: controls from one side of the status bar, notifications from the other. */
+data class DuoTune(
+    /** The live music wallpaper (the song's Canvas, else its moving cover) behind each panel. */
+    val notesMusic: Boolean = true,
+    val controlsMusic: Boolean = true,
+    /** Above the notifications: the lyrics being sung, and the player. */
+    val notesLyrics: Boolean = true,
+    val notesPlayer: Boolean = true,
+    /** The flashlight and the camera in the notification panel's lower corners. */
+    val corners: Boolean = true,
+    /** Names under the small round controls. */
+    val names: Boolean = false,
+    /** The music and connections pages under the controls. */
+    val pages: Boolean = true,
+)

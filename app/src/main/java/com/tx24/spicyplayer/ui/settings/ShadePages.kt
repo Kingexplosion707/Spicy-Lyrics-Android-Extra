@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Splitscreen
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwipeDown
 import androidx.compose.material.icons.rounded.TextFields
@@ -50,6 +51,7 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
+import androidx.compose.material.icons.rounded.VerticalSplit
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -106,10 +108,53 @@ import com.tx24.spicyplayer.ui.components.ToggleRow
 
 /** Control centre → any page: opens the panel here, to see a change at once. */
 @Composable
-internal fun LookNow() {
+internal fun LookNow(duo: Boolean = false) {
     var note by remember { mutableStateOf<String?>(null) }
     SettingRow(label = "Look at it now", description = note ?: "Opens it here, as a pull from the top does.", icon = Icons.Rounded.Dashboard) {
-        SpicyButton("Open", onClick = { note = if (ShadeService.show()) null else "It isn't running. Switch it on and allow it first." })
+        if (duo) SpicyButton("Notifications", onClick = { note = if (ShadeService.show()) null else "It isn't running. Switch it on and allow it first." })
+        if (duo) SpicyButton("Controls", onClick = { note = if (ShadeService.show(controls = true)) null else "It isn't running. Switch it on and allow it first." })
+        else SpicyButton("Open", onClick = { note = if (ShadeService.show()) null else "It isn't running. Switch it on and allow it first." })
+    }
+}
+
+/** The one switch between a single panel and two. */
+@Composable
+internal fun DuoSwitch(settings: AppSettings) {
+    ToggleRow(
+        label = "iPhone-style panels",
+        checked = settings.shadeDuo,
+        onCheckedChange = { settings.shadeDuo = it },
+        description = if (settings.shadeDuo) "Pull down on the ${if (settings.shadeSwapped) "left" else "right"} for controls, on the ${if (settings.shadeSwapped) "right" else "left"} for notifications." else "Two panels in liquid glass: controls when you pull down on the right, notifications on the left.",
+        searchDescription = "Two separate panels like iOS on an iPhone or Apple: a control centre from the right and a notification centre from the left, in liquid glass.",
+        icon = Icons.Rounded.Splitscreen,
+    )
+}
+
+/** Control centre → iPhone-style panels. */
+@Composable
+internal fun ShadeDuoContent(settings: AppSettings) {
+    DuoSwitch(settings)
+    if (!settings.shadeDuo) return
+    LookNow(duo = true)
+    SettingsSection("Which one comes") {
+        ShadeSlider("Dividing line", "How much of the status bar, from the left, belongs to the left panel.", Icons.Rounded.VerticalSplit, settings.shadeDuoSplit, 20..80, 50, 5) { settings.shadeDuoSplit = it }
+        ToggleRow("Swap the sides", settings.shadeSwapped, { settings.shadeSwapped = it }, description = "Controls on the left and notifications on the right.", icon = Icons.Rounded.SwapHoriz)
+    }
+    SettingsSection("Live music wallpaper") {
+        ToggleRow("Behind notifications", settings.shadeDuoNotesMusic, { settings.shadeDuoNotesMusic = it }, description = "The song's Canvas, or its moving cover, fills the panel while something plays. Off shows your screen, blurred.", icon = Icons.Rounded.Wallpaper)
+        ToggleRow("Behind controls", settings.shadeDuoControlsMusic, { settings.shadeDuoControlsMusic = it }, description = "The same, softly blurred. Both rest while the panels are closed and in Battery Saver.", icon = Icons.Rounded.Wallpaper)
+    }
+    SettingsSection("Notifications") {
+        ToggleRow("Live lyrics", settings.shadeDuoLyrics, { settings.shadeDuoLyrics = it }, description = "The line being sung, under the clock.", icon = Icons.Rounded.Notes)
+        ToggleRow("Player", settings.shadeDuoPlayer, { settings.shadeDuoPlayer = it }, description = "The song playing, above your notifications.", icon = Icons.Rounded.MusicNote)
+        ToggleRow("Flashlight and camera", settings.shadeDuoCorners, { settings.shadeDuoCorners = it }, description = "Two buttons in the lower corners.", icon = Icons.Rounded.TouchApp)
+    }
+    SettingsSection("Controls") {
+        ToggleRow("Names", settings.shadeDuoNames, { settings.shadeDuoNames = it }, description = "What each small round control is, under its icon.", icon = Icons.Rounded.Label)
+        ToggleRow("Music and connections pages", settings.shadeDuoPages, { settings.shadeDuoPages = it }, description = "Two more pages, a swipe up from the controls.", icon = Icons.Rounded.ViewAgenda)
+        SettingRow(label = "Move the controls", description = "Hold an empty spot on the controls, or tap the plus, to move, resize, add and remove them. This puts them back as they came.", icon = Icons.Rounded.RestartAlt) {
+            SpicyButton("Put back", enabled = settings.shadeDuoTiles.isNotEmpty(), onClick = { settings.shadeDuoTiles = "" })
+        }
     }
 }
 

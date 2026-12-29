@@ -8,6 +8,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsLayoutCalculator
+import com.tx24.spicyplayer.shade.DuoTune
 import com.tx24.spicyplayer.shade.HeaderBit
 import com.tx24.spicyplayer.shade.PlayerBit
 import com.tx24.spicyplayer.shade.NoteBit
@@ -21,6 +22,7 @@ import com.tx24.spicyplayer.shade.ShadeTune
 import com.tx24.spicyplayer.shade.SliderKind
 import com.tx24.spicyplayer.shade.ui.ShadeLook
 import com.tx24.spicyplayer.shade.ui.WallpaperColors
+import com.tx24.spicyplayer.shade.ui.overMusic
 import com.tx24.spicyplayer.shade.ui.shadeLook
 import com.tx24.spicyplayer.shade.ui.tuned
 import com.tx24.spicyplayer.ui.background.CoverColors
@@ -31,13 +33,14 @@ import com.tx24.spicyplayer.ui.settings.parseHexColor
 internal object ShadeColors {
     private val FALLBACK = Color(0xFF5B8CFF)
 
-    fun look(context: Context, settings: AppSettings, cover: Color?): ShadeLook {
-        val dark = when (settings.shadeTheme) {
+    fun look(context: Context, settings: AppSettings, cover: Color?, overMusic: Boolean = false): ShadeLook {
+        // White words over the song's own picture, whatever the phone's theme.
+        val dark = overMusic || when (settings.shadeTheme) {
             ShadeTheme.Dark -> true
             ShadeTheme.Light -> false
             ShadeTheme.Auto -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         }
-        val style = settings.shadeStyle
+        val style = if (settings.shadeDuo) ShadeStyle.LiquidGlass else settings.shadeStyle
         val source = settings.shadeAccent.takeIf { it != ShadeAccent.Auto } ?: if (style == ShadeStyle.Spicy) ShadeAccent.Song else ShadeAccent.Wallpaper
         val phone = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Color(context.getColor(android.R.color.system_accent1_500)) else FALLBACK
         val accent = when (source) {
@@ -46,7 +49,7 @@ internal object ShadeColors {
             else -> phone
         }
         val wallpaper = if (style == ShadeStyle.MaterialYou && source == ShadeAccent.Wallpaper && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) wallpaper(context, dark) else null
-        return shadeLook(style, dark, accent, wallpaper, round = settings.shadeRound / 100f, clear = settings.shadeClear / 100f).tuned(tune(settings), accent, font(settings.shadeFont))
+        return shadeLook(style, dark, accent, wallpaper, round = settings.shadeRound / 100f, clear = settings.shadeClear / 100f).tuned(tune(settings), accent, font(settings.shadeFont)).let { if (overMusic) it.overMusic() else it }
     }
 
     private fun tune(s: AppSettings) = LookTune(
@@ -73,6 +76,10 @@ internal object ShadeColors {
         density = s.shadeNoteDensity, noteLines = s.shadeNoteLines, noteIcon = s.shadeNoteIcon, noteTint = s.shadeNoteTint,
         noteHidden = HiddenBits.parse(s.shadeNoteHidden, NoteBit.entries), quiet = s.shadeQuietNotes, swipeLeft = s.shadeSwipeLeft, swipeRight = s.shadeSwipeRight,
         private = s.shadePrivate, openOut = s.shadeOpenOut,
+        duo = DuoTune(
+            notesMusic = s.shadeDuoNotesMusic, controlsMusic = s.shadeDuoControlsMusic, notesLyrics = s.shadeDuoLyrics, notesPlayer = s.shadeDuoPlayer,
+            corners = s.shadeDuoCorners, names = s.shadeDuoNames, pages = s.shadeDuoPages,
+        ),
     )
 
     /** The tones Android's own shade uses. */
