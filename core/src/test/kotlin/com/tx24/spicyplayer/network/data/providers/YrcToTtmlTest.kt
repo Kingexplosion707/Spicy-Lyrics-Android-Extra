@@ -26,6 +26,17 @@ class YrcToTtmlTest {
     }
 
     @Test
+    fun `words sung in brackets are kept`() {
+        val ttml = YrcToTtml.convert("[1000,1500](1000,300,0)Hello (1300,200,0)(hey (1500,500,0)you)(2000,500,0) now")!!
+
+        assertEquals(
+            listOf("1.000" to "1.300", "1.300" to "1.500", "1.500" to "2.000", "2.000" to "2.500"),
+            begins(ttml),
+        )
+        assertEquals("Hello (hey you) now", ttml.replace(Regex("<[^>]+>"), ""))
+    }
+
+    @Test
     fun `credit and rights lines are dropped`() {
         val ttml = YrcToTtml.convert(
             """

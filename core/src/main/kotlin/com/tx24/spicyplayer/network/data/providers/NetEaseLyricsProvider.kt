@@ -148,7 +148,8 @@ object YrcToTtml {
     private val rights = Regex("^[^:：]{0,20}版权[^:：]{0,8}[:：]")
     private const val RELATIVE_SLACK_MS = 1_000L
     private val line = Regex("^\\[(\\d+),(\\d+)](.*)$")
-    private val word = Regex("\\((\\d+),(\\d+),[^)]*\\)([^()]*)")
+    /** A stamp and its text, up to the next stamp: the text can have brackets of its own ("(hey)"). */
+    private val word = Regex("\\((\\d+),(\\d+),[^)]*\\)(.*?)(?=\\(\\d+,\\d+,|$)")
     fun convert(yrc: String): String? {
         val paragraphs = yrc.lineSequence().mapNotNull { raw ->
             val match = line.matchEntire(raw.trim()) ?: return@mapNotNull null
