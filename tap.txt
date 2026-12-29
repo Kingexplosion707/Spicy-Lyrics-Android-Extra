@@ -1,0 +1,44 @@
+Success
+Night mode: yes
+Success
+TotalTime: 8235
+WaitTime: 8354
+music/noise.raw: 1 file pushed, 0 skipped. 90.0 MB/s (3840000 bytes in 0.041s)
+[00:31:54] fresh
+[00:32:20] seek 50 s
+[00:32:32] seek 100 s
+[00:32:40] touch
+  Sessions Stack - have 1 sessions:
+    SpicyLyricsNearby com.behnoud.spicylyrics.debug/SpicyLyricsNearby/6 (userId=0)
+      ownerPid=2971, ownerUid=10216, userId=0
+      package=com.behnoud.spicylyrics.debug
+      launchIntent=PendingIntent{7863c6a: PendingIntentRecord{e8c355b com.behnoud.spicylyrics.debug startActivity}}
+      mediaButtonReceiver=null
+      active=true
+      flags=0
+      rating type=0
+      controllers: 2
+      state=PlaybackState {state=PLAYING(3), position=114100, buffered position=0, speed=1.0, updated=159790, actions=822, custom actions=[], active item id=-1, error=null}
+      audioAttrs=AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null
+      volumeType=LOCAL, controlType=ABSOLUTE, max=0, current=0, volumeControlId=null
+      metadata: size=6, description=Paper Lanterns, Velvet Harbour, null
+      queueTitle=null, size=0
+Audio playback (lastly played comes first)
+Media session config:
+  media_button_receiver_fgs_allowlist_duration_ms: [cur: 10000, def: 10000]
+  media_session_calback_fgs_allowlist_duration_ms: [cur: 10000, def: 10000]
+  media_session_callback_fgs_while_in_use_temp_allow_duration_ms: [cur: 10000, def: 10000]
+  media_session_temp_user_engaged_duration_ms: [cur: 600000, def: 600000]
+12-29 00:31:53.033 I/Demo    ( 2971): says: Off | 
+12-29 00:31:55.772 I/Demo    ( 2971): says: Listening for music nearby | Finding out what's playing
+12-29 00:32:07.477 I/Demo    ( 2971): says: Listening for music nearby | Waiting for Now Playing to recognize it.
+12-29 00:32:22.413 I/Demo    ( 2971): says: Paper Lanterns by Velvet Harbour | Lining the lyrics up with the music
+12-29 00:32:22.812 D/SpicySync( 2971): report com.behnoud.spicylyrics.debug state=2 pos=0 age=483ms speed=0.0 drift=0ms applied=0ms bias=0ms force=true snap=true relayed=false
+12-29 00:32:28.774 I/Demo    ( 2971): says: Paper Lanterns by Velvet Harbour | Couldn't find the place in the song. Tap the line you hear.
+12-29 00:32:34.651 D/SpicySync( 2971): report com.behnoud.spicylyrics.debug state=3 pos=101203 age=8ms speed=1.0 drift=101211ms applied=101211ms bias=0ms force=false snap=false relayed=false
+12-29 00:32:34.700 D/SpicySync( 2971): report com.behnoud.spicylyrics.debug state=3 pos=100000 age=1260ms speed=1.0 drift=0ms applied=0ms bias=0ms force=false snap=false relayed=false
+12-29 00:32:34.857 I/Demo    ( 2971): says: Paper Lanterns by Velvet Harbour | Running from the line you tapped. The microphone opens now and then to check it.
+12-29 00:32:37.778 D/SpicySync( 2971): report com.behnoud.spicylyrics.debug state=3 pos=104337 age=1ms speed=1.0 drift=0ms applied=0ms bias=0ms force=false snap=false relayed=false
+12-29 00:32:41.867 D/SpicySync( 2971): report com.behnoud.spicylyrics.debug state=3 pos=114100 age=737ms speed=1.0 drift=-739ms applied=-739ms bias=0ms force=true snap=false relayed=false
+12-29 00:32:42.571 D/SpicySync( 2971): report com.behnoud.spicylyrics.debug state=3 pos=115540 age=0ms speed=1.0 drift=0ms applied=0ms bias=0ms force=false snap=false relayed=false
+12-29 00:32:45.556 D/SpicySync( 2971): report com.behnoud.spicylyrics.debug state=3 pos=118525 age=1ms speed=1.0 drift=0ms applied=0ms bias=0ms force=false snap=false relayed=false
