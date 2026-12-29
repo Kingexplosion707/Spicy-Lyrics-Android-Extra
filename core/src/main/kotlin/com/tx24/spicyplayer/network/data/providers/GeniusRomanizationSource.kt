@@ -24,8 +24,9 @@ class GeniusRomanizationSource(private val pages: GeniusSongPages) {
             pages.linesAt(linked.get("url")?.asString.orEmpty(), strict = true)?.let { return it }
         }
         for (hit in pages.byLyrics(lines)) {
-            val page = if (pages.isRomanization(hit)) hit else pages.linkedRomanization(hit.get("id")?.asLong ?: continue) ?: continue
-            pages.linesAt(page.get("url")?.asString.orEmpty())?.let { return it }
+            val page = if (pages.isRomanization(hit)) hit
+            else pages.linkedRomanization(hit.get("id")?.asLong ?: continue, strict = true) ?: continue
+            pages.linesAt(page.get("url")?.asString.orEmpty(), strict = true)?.let { return it }
         }
         return null
     }

@@ -12,8 +12,16 @@ import com.tx24.spicyplayer.network.motion.MotionCoverFinder.Companion.tallVideo
 import com.tx24.spicyplayer.ui.nowplaying.leadArtist
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -152,6 +160,80 @@ class MotionCoverFinderTest {
         }
     }
 
+    /** Apple as far as one record goes, with [page] at its address; [before] says how each request is answered, or fails it. */
+    private class Apple(var page: String = ANIMATED, var before: (String) -> Int = { 200 }) {
+        var requests = 0
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            requests++
+            val url = chain.request().url.toString()
+            val body = when {
+                "itunes.apple.com/search" in url -> """{"results":[{"wrapperType":"collection","collectionName":"Midnights",
+                    "artistName":"Taylor Swift","collectionViewUrl":"https://music.apple.com/us/album/midnights/123?uo=4"}]}"""
+                url.endsWith("/album/midnights/123") -> page
+                else -> ""
+            }
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(before(url)).message("x")
+                .body(body.toResponseBody()).build()
+        }.build()
+    }
+
+    private suspend fun MotionCoverFinder.midnights() = find("Taylor Swift", "Midnights", "Anti-Hero")
+
+    @Test
+    fun `a search cut off by a lost connection isn't remembered as a miss`() = runBlocking {
+        val apple = Apple { throw IOException("offline") }
+        val finder = MotionCoverFinder(apple.client, memoFile = null)
+        assertNull(finder.midnights())
+        apple.before = { 200 }
+        assertEquals(STREAM, finder.midnights())
+    }
+
+    @Test
+    fun `a search given up for the next song isn't remembered as a miss`() = runBlocking {
+        val asked = CountDownLatch(1)
+        val skipped = CountDownLatch(1)
+        val apple = Apple { asked.countDown(); skipped.await(5, TimeUnit.SECONDS); 200 }
+        val finder = MotionCoverFinder(apple.client, memoFile = null)
+        val first = launch(Dispatchers.Default) { finder.midnights() }
+        asked.await(5, TimeUnit.SECONDS)
+        first.cancelAndJoin()
+        skipped.countDown()
+        assertEquals(STREAM, finder.midnights())
+    }
+
+    @Test
+    fun `being turned away isn't a miss either, but it's left alone for a moment`() = runBlocking {
+        var at = 0L
+        val apple = Apple { url -> if ("/album/" in url) 503 else 200 }
+        val finder = MotionCoverFinder(apple.client, memoFile = null, now = { at })
+        assertNull(finder.midnights())
+        // The wallpaper asks about the same song.
+        val asked = apple.requests
+        assertNull(finder.midnights())
+        assertEquals(asked, apple.requests)
+        apple.before = { 200 }
+        at += MotionCoverFinder.RETRY_MS
+        assertEquals(STREAM, finder.midnights())
+    }
+
+    @Test
+    fun `an album without an animation is asked about once a month`() = runBlocking {
+        var at = 0L
+        // One page has none, another is gone.
+        for (apple in listOf(Apple(page = "<img src=\"cover.jpg\">"), Apple { url -> if ("/album/" in url) 404 else 200 })) {
+            val finder = MotionCoverFinder(apple.client, memoFile = null, now = { at })
+            assertNull(finder.midnights())
+            val asked = apple.requests
+            at += MotionCoverFinder.RETRY_MS
+            assertNull(finder.midnights())
+            assertEquals(asked, apple.requests)
+            apple.page = ANIMATED
+            apple.before = { 200 }
+            at += MotionCoverFinder.MISS_TTL_MS
+            assertEquals(STREAM, finder.midnights())
+        }
+    }
+
     @Test
     fun `album ids and the ambient video come out of the pages`() {
         val search = """<a href="https://music.apple.com/us/album/from-zero/1766137049">
@@ -190,5 +272,10 @@ class MotionCoverFinderTest {
             assertNotNull("$artist – $album", url)
             assertTrue(url!!.endsWith(".m3u8"))
         }
+    }
+
+    private companion object {
+        const val STREAM = "https://x/P1_default.m3u8"
+        const val ANIMATED = "<amp-ambient-video src=\"$STREAM\">"
     }
 }

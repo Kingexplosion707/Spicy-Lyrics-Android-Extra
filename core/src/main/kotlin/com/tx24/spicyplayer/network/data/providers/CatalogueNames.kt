@@ -6,11 +6,14 @@ import com.tx24.spicyplayer.lyrics.spicy.romanization.JapaneseRomanizerProvider
 import com.tx24.spicyplayer.network.data.LyricsLookupRequest
 import com.tx24.spicyplayer.network.data.awaitResponse
 import com.tx24.spicyplayer.network.data.spotify.SpotifyTrackMatcher
+import java.io.IOException
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -88,7 +91,7 @@ object CatalogueTitles {
  * A song's title and artist as its home storefront writes them, where the player gave them
  * translated or romanised ("New Genesis" by Ado is 新時代 in Japan). Apple's track IDs are the
  * same in every storefront, so the song is found in the US one and looked up in the home ones.
- * Asked once per song, and only for names with no native script already.
+ * Asked once per song unless it failed, and only for names with no native script already.
  */
 class NativeNames(private val client: OkHttpClient, private val gson: Gson) {
     private val known = ConcurrentHashMap<String, CompletableDeferred<Pair<String, String>?>>()
@@ -98,7 +101,13 @@ class NativeNames(private val client: OkHttpClient, private val gson: Gson) {
         val key = "${request.title}\u0000${request.artist}\u0000${request.durationSeconds}"
         val mine = CompletableDeferred<Pair<String, String>?>()
         val pending = known.putIfAbsent(key, mine)
-        if (pending != null) return pending.await()
+        if (pending != null) return try {
+            pending.await()
+        } catch (_: CancellationException) {
+            // This lookup's own end goes on; the end of the one it waited for leaves it to ask.
+            currentCoroutineContext().ensureActive()
+            of(request)
+        }
         val got = try {
             lookUp(request)
         } catch (cancelled: CancellationException) {
@@ -106,6 +115,7 @@ class NativeNames(private val client: OkHttpClient, private val gson: Gson) {
             mine.cancel(cancelled)
             throw cancelled
         } catch (_: Exception) {
+            known.remove(key, mine)
             null
         }
         mine.complete(got)
@@ -135,7 +145,7 @@ class NativeNames(private val client: OkHttpClient, private val gson: Gson) {
 
     private suspend fun get(url: String): List<JsonObject> =
         client.newCall(Request.Builder().url(url).get().build()).awaitResponse().use { response ->
-            if (!response.isSuccessful) return emptyList()
+            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             gson.fromJson(response.body?.string(), JsonObject::class.java)?.getAsJsonArray("results")
                 ?.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }.orEmpty()
         }

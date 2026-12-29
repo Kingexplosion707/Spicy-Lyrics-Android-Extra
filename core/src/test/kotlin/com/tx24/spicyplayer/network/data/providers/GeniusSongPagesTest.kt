@@ -62,6 +62,17 @@ class GeniusSongPagesTest {
         assertNull(empty.find("夜に駆ける", "YOASOBI"))
     }
 
+    @Test fun `being turned away from the search by lines isn't taken for a song without a romanization`() = runBlocking {
+        val lines = listOf("沈むように溶けてゆくように", "二人だけの空が広がる夜に")
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            // Nothing under the title, and no answer about the lines.
+            val code = if (chain.request().url.queryParameter("q") in lines) 429 else 200
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("x")
+                .body("""{"response":{"sections":[]}}""".toResponseBody()).build()
+        }.build()
+        assertTrue(runCatching { GeniusRomanizationSource(GeniusSongPages(client, Gson())).find("夜に駆ける", "YOASOBI", lines) }.isFailure)
+    }
+
     /** A Genius answering searches with [hits] (title to primary artist) and artist records with [aliases]. */
     private fun searchingGenius(hits: List<Pair<String, String>>, aliases: List<String> = emptyList()) = OkHttpClient.Builder().addInterceptor { chain ->
         val url = chain.request().url.toString()
