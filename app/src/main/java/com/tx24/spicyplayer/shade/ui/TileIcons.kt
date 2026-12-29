@@ -35,6 +35,7 @@ internal fun TileId.icon(on: Boolean): ImageVector = when (this) {
     TileId.MusicHaptics -> Icons.Rounded.Vibration
     TileId.Romanize -> Icons.Rounded.Translate
     TileId.EdgeLight -> Icons.Rounded.GraphicEq
+    TileId.Nearby -> Icons.Rounded.Hearing
     TileId.SleepTimer -> Icons.Rounded.Snooze
     TileId.OpenLyrics -> Icons.Rounded.MusicNote
     TileId.Flashlight -> if (on) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff

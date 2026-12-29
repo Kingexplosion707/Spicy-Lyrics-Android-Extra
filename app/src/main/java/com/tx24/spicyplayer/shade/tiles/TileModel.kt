@@ -48,6 +48,7 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     MusicHaptics("Music haptics", TileGroup.Music),
     Romanize("Romanize", TileGroup.Music),
     EdgeLight("Edge visualizer", TileGroup.Music),
+    Nearby("Music nearby", TileGroup.Music),
     SleepTimer("Sleep timer", TileGroup.Music),
     OpenLyrics("Lyrics screen", TileGroup.Music),
 
