@@ -42,11 +42,19 @@ class SleepCountdown(
 
     private var last: Song? = null
     private var lastAtMs = 0L
+    /** When the song went away, while it may still come back. */
+    private var goneAtMs: Long? = null
 
     /** What to do at [nowMs], with [song] playing or paused (null for none). */
     fun look(nowMs: Long, song: Song?, playing: Boolean): Step {
         val before = last
         val sinceMs = nowMs - lastAtMs
+        if (timer.bySongs && song == null && before != null) {
+            // A player can drop its song for a moment, or between two: only one that stays away has ended.
+            val gone = goneAtMs ?: nowMs.also { goneAtMs = it }
+            if (nowMs - gone < GONE_MS) return Step.Wait(GONE_MS - (nowMs - gone))
+        }
+        goneAtMs = null
         val another = before != null && song != null && song.key != before.key
         // A player names a new song before it says where in it it is: the position is still the last one's.
         last = if (another) song.copy(positionMs = 0L) else song
@@ -91,6 +99,8 @@ class SleepCountdown(
         const val EARLY_MS = 1_200L
         /** How close to its end a repeating song must have come to count as ended. */
         const val AROUND_MS = 3_000L
+        /** How long a player can be without its song before the song counts as over. */
+        const val GONE_MS = 10_000L
         /** How long after a song starts its position can be trusted. */
         const val SETTLE_MS = 1_000L
         /** How long to wait while there's nothing to time: more songs to go, or a length not known yet. */

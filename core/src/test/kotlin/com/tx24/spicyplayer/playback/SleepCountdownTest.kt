@@ -103,6 +103,26 @@ class SleepCountdownTest {
     }
 
     @Test
+    fun `a song its player drops for a moment hasn't ended`() {
+        val countdown = after(1)
+        countdown.look(0L, song("a", 100_000L), playing = true)
+        assertTrue(countdown.look(25_000L, null, playing = false) is Step.Wait)
+        assertTrue(countdown.look(26_000L, song("a", 126_000L), playing = true) is Step.Wait)
+        assertEquals(1, countdown.timer.songs)
+        // Back with another song, the one waited for is over.
+        countdown.look(50_000L, null, playing = false)
+        assertEquals(Step.Pause, countdown.look(51_000L, song("b", 0L), playing = true))
+    }
+
+    @Test
+    fun `a player that goes away for good has ended its song`() {
+        val countdown = after(1)
+        countdown.look(0L, song("a", 100_000L), playing = true)
+        val wait = countdown.look(25_000L, null, playing = false) as Step.Wait
+        assertEquals(Step.Pause, countdown.look(25_000L + wait.ms, null, playing = false))
+    }
+
+    @Test
     fun `a song on repeat counts each time around, and not when it's sent back`() {
         val countdown = after(3)
         countdown.look(0L, song("a", 100_000L), playing = true)

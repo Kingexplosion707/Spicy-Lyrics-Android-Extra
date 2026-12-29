@@ -483,8 +483,9 @@ internal fun LyricsApp(
     val canvasBackground = settings.canvasBackground && !lowPerformance
     // Motion lyrics take their colours from the cover.
     LaunchedEffect(state.artwork) { com.tx24.spicyplayer.ivlyrics.MotionAccent.update(state.artwork) }
-    // Auto's theme follows the song's genre, looked up only while motion lyrics are on.
+    // The next of the user's own looks with each song, when they asked for that.
     LookPerSong(settings, "${state.title}\u0000${state.artist}".takeIf { state.sourcePackage != null })
+    // Auto's theme follows the song's genre, looked up only while motion lyrics are on.
     LaunchedEffect(state.title, state.artist, settings.motionLyrics) {
         com.tx24.spicyplayer.ivlyrics.MotionGenre.update(state.title, state.artist, settings.motionLyrics)
     }

@@ -35,7 +35,7 @@ Modified by Behnoud.
 - The listening stats add a line to a file for each song instead of writing the whole history again; the widget, and the window each time it comes to the front, read the one setting they need instead of all of them; the live haptics work out their status only while the settings page shows it.
 
 ### Handling the lyrics (December 2026)
-- **Hold a line** for its menu: play from it, repeat it (or everything up to another line), copy it alone or with its translation, keep it in Saved lines, share it as a picture, or look it up on Genius. Settings → Lyrics → Gestures sets it back to copying, or to nothing (`ui/lyrics/LineMenu.kt`, `LyricsLoop` in `:core`).
+- **Hold a line** for its menu: play from it, repeat it (or everything up to another line), copy it alone or with its translation, keep it in Saved lines, share it as a picture, or look it up on Genius. Settings → Controls sets it back to copying, or to nothing (`ui/lyrics/LineMenu.kt`, `LyricsLoop` in `:core`).
 - **Find in lyrics** (under More): any words, in the lines, the romanization or the translation, whatever their accents, capitals and punctuation (`LyricsFind` in `:core`).
 - **Pinch** the lyrics to change their size, and **double-tap** a side to skip back or ahead. **Skip buttons** beside play, 5 to 60 seconds; the **time left** on the timeline, which also shows the part that repeats; tapping a line to go to it can be switched off.
 - **Words** (Settings → Lyrics): every word in small letters or capitals, strong language hidden as f••• or ••••, with words of one's own to hide, no commas and full stops at line ends, and a countdown beside the dots of an instrumental break. They count wherever the lyrics show (`LyricsWording` and `StrongLanguage` in `:core`).
@@ -56,7 +56,7 @@ Modified by Behnoud.
 - The seam across the lyrics where the controls' shade starts. In low performance mode and before Android 12, lyrics ran under the controls; they fade out above them now.
 - Jump to the chorus and the chorus marks on the timeline ignored the lyrics' delays.
 - A song on repeat counted as one play and one ListenBrainz listen, anything over 20 minutes counted as 20, and a player that dropped its song for a moment made it two plays.
-- The sleep timer left the volume down when the music was paused while it faded.
+- The sleep timer left the volume down when the music was paused while it faded, and one waiting for the end of the song stopped the music as soon as the player dropped its song for a moment.
 - Lyrics saved as .lrc on a phone set to Arabic or Persian had times no other app could read.
 - Changing the live haptics' sensitivity or strength did nothing until they were switched off and on.
 - With the controls hidden and a pop-up open, the first press of a remote's or gamepad's button was lost. Connecting a keyboard or gamepad closed whatever was open.
