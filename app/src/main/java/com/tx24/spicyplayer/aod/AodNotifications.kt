@@ -40,13 +40,11 @@ internal object AodNotifications {
     val details = mutableStateOf<List<Detail>>(emptyList())
     /**
      * The notification that just came in, for the always-on display's arrival animation, and
-     * when it came: set when a notification is new, or one already there says something new.
+     * when it came ([AodArrivals]).
      */
     val arrival = mutableStateOf<Detail?>(null)
     val arrivalAt = mutableStateOf(0L)
-    /** Each notification shown and when it was last posted, to tell new ones from old. */
-    private val postedAt = HashMap<String, Long>()
-    private var primed = false
+    private val arrivals = AodArrivals()
 
     /** A face or fingerprint was given on the always-on display: what they say shows until it closes. */
     val revealed = mutableStateOf(false)
@@ -60,8 +58,8 @@ internal object AodNotifications {
         return prefs.getBoolean("ambientAsAod", false) && prefs.getBoolean(PREF, true)
     }
 
-    /** Rebuilds the list from what's showing now. */
-    fun update(context: Context, active: Array<StatusBarNotification>?) {
+    /** Rebuilds the list from what's showing now; [silent] says which Android shows without a sound or a pop-up. */
+    fun update(context: Context, active: Array<StatusBarNotification>?, silent: (StatusBarNotification) -> Boolean = { false }) {
         if (active == null || !wanted(context)) {
             entries.value = emptyList()
             details.value = emptyList()
@@ -73,12 +71,17 @@ internal object AodNotifications {
             .filter { sbn -> shows(sbn, own) }
             .sortedByDescending { it.postTime }
         val hideAll = !lockScreenShowsContent(context)
+        val notes = ArrayList<AodArrivals.Note>()
         val list = shown.take(MAX_DETAILS).mapNotNull { sbn ->
             val n = sbn.notification
             val icon = n.smallIcon ?: return@mapNotNull null
             val private = hideAll || n.visibility == Notification.VISIBILITY_PRIVATE
             // Locked, a private one shows its public version, if it gave one, else just its app.
             val locked = n.publicVersion?.extras
+            notes += AodArrivals.Note(
+                sbn.key, sbn.postTime, says = "${titleOf(n.extras)}\n${textOf(n.extras)}", silent = silent(sbn),
+                alertsOnce = n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
+            )
             Detail(
                 key = sbn.key,
                 packageName = sbn.packageName,
@@ -94,7 +97,10 @@ internal object AodNotifications {
             )
         }
         details.value = list
-        noticeArrivals(list)
+        arrivals.newest(notes)?.let {
+            arrival.value = list[it]
+            arrivalAt.value = android.os.SystemClock.uptimeMillis()
+        }
         val icons = shown
             .mapNotNull { sbn ->
                 if (!seen.add(sbn.packageName)) return@mapNotNull null
@@ -103,25 +109,6 @@ internal object AodNotifications {
             }
             .take(MAX_ICONS)
         entries.value = icons
-    }
-
-    /**
-     * Marks the newest notification that's new (or says something new) as [arrival]. The first
-     * look only learns what's there, so opening the always-on display doesn't count as arrivals.
-     */
-    private fun noticeArrivals(list: List<Detail>) {
-        var newest: Detail? = null
-        for (detail in list) {
-            val before = postedAt[detail.key]
-            if (primed && (before == null || detail.postTime > before) && (newest == null || detail.postTime > newest.postTime)) newest = detail
-        }
-        postedAt.clear()
-        list.forEach { postedAt[it.key] = it.postTime }
-        primed = true
-        newest?.let {
-            arrival.value = it
-            arrivalAt.value = android.os.SystemClock.uptimeMillis()
-        }
     }
 
     private fun shows(sbn: StatusBarNotification, own: String): Boolean {
