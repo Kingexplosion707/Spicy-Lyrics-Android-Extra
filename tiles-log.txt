@@ -1,0 +1,139 @@
+12-29 01:07:45.334 I/bimp    ( 1858): (REDACTED) #FCF: Demo mode check status : %s
+12-29 01:08:10.796 E/dex2oat64( 3295): hiddenapi: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo$AccessibilityAction;->ACTION_SET_EXTENDED_SELECTION:Landroid/view/accessibility/AccessibilityNodeInfo$AccessibilityAction; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/View;I)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;-><init>(Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/View;II)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;->getEnd()Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;-><init>(Landroid/view/accessibility/AccessibilityNodeInfo;I)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$Selection;->getStart()Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;->getNode()Landroid/view/accessibility/AccessibilityNodeInfo; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.797 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo$SelectionPosition;->getOffset()I (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.798 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSelection()Landroid/view/accessibility/AccessibilityNodeInfo$Selection; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.798 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:10.798 E/dex2oat64( 3295): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:08:52.692 I/ShadeLog( 3266): strip flags touchable=false
+12-29 01:08:52.694 I/ShadeLog( 3266): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 01:08:52.753 I/ShadeLog( 3266): look shade=false bar=false open=false 4:Spicy Lyrics status bar:1080x136@0
+12-29 01:08:53.325 I/ShadeLog( 3266): strip flags touchable=true
+12-29 01:08:53.327 I/ShadeLog( 3266): look shade=false bar=true open=false 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:55.284 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:55.480 I/Demo    ( 3266): on=true allowed=true running=true crashes=
+12-29 01:08:56.696 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:08:57.673 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10216
+12-29 01:08:57.680 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10216
+12-29 01:08:57.695 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10216
+12-29 01:08:57.732 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10216
+12-29 01:08:57.765 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10216
+12-29 01:08:58.660 I/ShadeLog( 3266): touch 0 800,30 Waiting
+12-29 01:08:59.043 I/ShadeLog( 3266): touch 1 800,1500 Waiting
+12-29 01:08:59.044 I/ShadeLog( 3266): appear
+12-29 01:08:59.061 I/ShadeLog( 3266): settleOpen
+12-29 01:09:01.137 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:01.837 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:02.118 E/icylyrics.debug( 3266): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSelection()Landroid/view/accessibility/AccessibilityNodeInfo$Selection; (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:09:02.123 E/icylyrics.debug( 3266): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:09:02.129 E/icylyrics.debug( 3266): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setSelection(Landroid/view/accessibility/AccessibilityNodeInfo$Selection;)V (runtime_flags=0, domain=platform, api=blocked) from /data/app/~~RQvCZLFiFFXF8CCFBMJRlA==/com.behnoud.spicylyrics.debug-3pe__N9H5p07zzcy7n5oeQ==/base.apk!classes20.dex (domain=app) using linking: denied
+12-29 01:09:04.269 I/ShadeLog( 3266): settleClosed
+12-29 01:09:05.798 I/ShadeLog( 3266): gone
+12-29 01:09:06.168 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:15.053 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10216
+12-29 01:09:15.054 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10216
+12-29 01:09:15.061 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10216
+12-29 01:09:15.062 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10216
+12-29 01:09:15.069 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10216
+12-29 01:09:15.992 I/ShadeLog( 3266): touch 0 800,30 Pull
+12-29 01:09:16.217 I/ShadeLog( 3266): touch 2 800,177 Waiting
+12-29 01:09:16.217 I/ShadeLog( 3266): appear
+12-29 01:09:17.296 I/ShadeLog( 3266): touch 2 800,1403 Pull
+12-29 01:09:17.316 I/ShadeLog( 3266): touch 1 800,1500 Pull
+12-29 01:09:17.320 I/ShadeLog( 3266): settleOpen
+12-29 01:09:17.836 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:18.800 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:28.421 I/ShadeLog( 3266): settleClosed
+12-29 01:09:28.871 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:29.014 I/ShadeLog( 3266): gone
+12-29 01:09:29.565 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:29.799 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10216
+12-29 01:09:29.803 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10216
+12-29 01:09:29.809 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10216
+12-29 01:09:29.819 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10216
+12-29 01:09:29.823 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10216
+12-29 01:09:30.600 I/ShadeLog( 3266): touch 0 800,30 Pull
+12-29 01:09:30.995 I/ShadeLog( 3266): touch 2 800,97 Waiting
+12-29 01:09:30.995 I/ShadeLog( 3266): appear
+12-29 01:09:31.787 I/ShadeLog( 3266): touch 1 800,1500 Pull
+12-29 01:09:31.797 I/ShadeLog( 3266): settleOpen
+12-29 01:09:31.816 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:32.485 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:33.292 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:42.236 I/ShadeLog( 3266): settleClosed
+12-29 01:09:42.887 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:43.389 I/ShadeLog( 3266): gone
+12-29 01:09:43.741 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:44.062 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10216
+12-29 01:09:44.063 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10216
+12-29 01:09:44.073 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10216
+12-29 01:09:44.121 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10216
+12-29 01:09:44.126 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10216
+12-29 01:09:45.103 I/ShadeLog( 3266): touch 0 800,30 Pull
+12-29 01:09:45.439 I/ShadeLog( 3266): touch 2 800,210 Waiting
+12-29 01:09:45.439 I/ShadeLog( 3266): appear
+12-29 01:09:46.176 I/ShadeLog( 3266): touch 1 800,1500 Pull
+12-29 01:09:46.177 I/ShadeLog( 3266): settleOpen
+12-29 01:09:46.471 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:46.888 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:47.472 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:58.028 I/ShadeLog( 3266): settleClosed
+12-29 01:09:58.609 I/ShadeLog( 3266): gone
+12-29 01:09:59.326 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:09:59.551 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10216
+12-29 01:09:59.571 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10216
+12-29 01:09:59.575 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10216
+12-29 01:09:59.586 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10216
+12-29 01:09:59.590 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10216
+12-29 01:10:00.575 I/ShadeLog( 3266): touch 0 800,30 Pull
+12-29 01:10:00.605 I/ShadeLog( 3266): touch 2 800,177 Waiting
+12-29 01:10:00.605 I/ShadeLog( 3266): appear
+12-29 01:10:01.878 I/ShadeLog( 3266): touch 2 800,261 Pull
+12-29 01:10:01.903 I/ShadeLog( 3266): touch 1 800,1500 Pull
+12-29 01:10:01.909 I/ShadeLog( 3266): settleOpen
+12-29 01:10:02.640 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:03.220 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:14.364 I/ShadeLog( 3266): settleClosed
+12-29 01:10:15.415 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:15.457 I/ShadeLog( 3266): gone
+12-29 01:10:15.950 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:16.169 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10216
+12-29 01:10:16.173 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10216
+12-29 01:10:16.174 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10216
+12-29 01:10:16.178 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10216
+12-29 01:10:16.179 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10216
+12-29 01:10:17.070 I/ShadeLog( 3266): touch 0 800,30 Pull
+12-29 01:10:17.813 I/ShadeLog( 3266): touch 2 800,160 Waiting
+12-29 01:10:17.813 I/ShadeLog( 3266): appear
+12-29 01:10:18.272 I/ShadeLog( 3266): touch 1 800,1500 Pull
+12-29 01:10:18.276 I/ShadeLog( 3266): settleOpen
+12-29 01:10:18.356 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:18.973 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:19.939 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:29.875 I/ShadeLog( 3266): settleClosed
+12-29 01:10:30.761 I/ShadeLog( 3266): gone
+12-29 01:10:30.773 I/ShadeLog( 3266): look shade=false bar=true open=false 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:31.565 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|101|null|10216
+12-29 01:10:31.566 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|102|null|10216
+12-29 01:10:31.580 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|103|null|10216
+12-29 01:10:31.582 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|104|null|10216
+12-29 01:10:31.587 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|99|null|10216
+12-29 01:10:32.432 I/ShadeLog( 3266): touch 0 800,30 Pull
+12-29 01:10:33.141 I/ShadeLog( 3266): touch 2 800,832 Waiting
+12-29 01:10:33.141 I/ShadeLog( 3266): appear
+12-29 01:10:33.156 I/ShadeLog( 3266): touch 1 800,1500 Pull
+12-29 01:10:33.161 I/ShadeLog( 3266): settleOpen
+12-29 01:10:33.549 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:33.663 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:34.656 I/ShadeLog( 3266): look shade=false bar=true open=true 4:Spicy Lyrics control centre:1080x2400@0, 4:Spicy Lyrics status bar:1080x136@0, 3:null:1080x136@0, 1:Home:1080x2400@0
+12-29 01:10:49.888 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|2|null|10216
+12-29 01:10:49.895 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|3|null|10216
+12-29 01:10:49.896 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|4|null|10216
+12-29 01:10:49.904 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|5|null|10216
+12-29 01:10:49.954 E/NotifAttentionHelper(  678): Muting recently noisy 0|com.behnoud.spicylyrics.debug|7|null|10216
