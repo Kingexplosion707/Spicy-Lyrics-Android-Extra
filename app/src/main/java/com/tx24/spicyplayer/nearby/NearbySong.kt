@@ -122,7 +122,8 @@ internal object NearbySong {
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, song.artist)
                 .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, song.artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
-                .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
+                // Left out while it isn't known: Android holds a position to the length it's told, 0 included.
+                .apply { if (durationMs > 0) putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs) }
                 .apply { cover?.let { putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) } }
                 .build(),
         )
