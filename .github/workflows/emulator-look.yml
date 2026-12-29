@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [looks]
+        script: [looks, swipes]
         image: ["system-images;android-36;google_apis;x86_64", "system-images;android-37.0;google_apis;x86_64"]
     steps:
       - uses: actions/checkout@v7
