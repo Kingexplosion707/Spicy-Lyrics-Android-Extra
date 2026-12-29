@@ -182,7 +182,7 @@ private fun Duo(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pul
                 translationY = -(1f - near) * 70.dp.toPx() + (p - near) * 160.dp.toPx()
                 alpha = (near * 1.5f - 0.15f).coerceIn(0f, 1f)
             },
-        ) { DuoControls(model, actions, slots, pull, insets, closing) }
+        ) { DuoControls(model, actions, slots, pull, insets) }
     }
 }
 
@@ -304,7 +304,7 @@ private fun Pane(
 }
 
 /** Fingers, not flings: a fling that reaches the end shouldn't close the panel. Named for both spellings of it. */
-private val Dragged = NestedScrollSource.Drag
+internal val Dragged = NestedScrollSource.Drag
 
 internal fun LazyListScope.notes(from: Int, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull): Int {
     var at = from
