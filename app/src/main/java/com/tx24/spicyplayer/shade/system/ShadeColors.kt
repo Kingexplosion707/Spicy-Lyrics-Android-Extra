@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsLayoutCalculator
 import com.tx24.spicyplayer.shade.HeaderBit
 import com.tx24.spicyplayer.shade.PlayerBit
 import com.tx24.spicyplayer.shade.NoteBit
@@ -25,7 +26,6 @@ import com.tx24.spicyplayer.shade.ui.tuned
 import com.tx24.spicyplayer.ui.background.CoverColors
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import com.tx24.spicyplayer.ui.settings.parseHexColor
-import com.tx24.spicyplayer.ui.theme.SpicyType
 
 /** Works out the control centre's colours from its settings, the wallpaper and the song's cover. */
 internal object ShadeColors {
@@ -56,7 +56,7 @@ internal object ShadeColors {
 
     private fun font(font: ShadeFont): FontFamily? = when (font) {
         ShadeFont.Phone -> null
-        ShadeFont.App -> SpicyType.Body.fontFamily
+        ShadeFont.App -> LyricsLayoutCalculator.spicyFontFamily
         ShadeFont.Serif -> FontFamily.Serif
         ShadeFont.Mono -> FontFamily.Monospace
     }

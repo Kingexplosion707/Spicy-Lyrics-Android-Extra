@@ -24,8 +24,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tx24.spicyplayer.lyrics.lyricsTint
+import com.tx24.spicyplayer.lyrics.spicy.RenderConfig
 import com.tx24.spicyplayer.playback.LiveLyrics
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.settings.RendererStyle
 import com.tx24.spicyplayer.wallpaper.LyricsFontSetup
 import com.tx24.spicyplayer.wallpaper.WallpaperLyrics
 
@@ -64,13 +66,20 @@ internal fun OverlayContent(
     val ink = remember(colorChoice, color) { com.tx24.spicyplayer.lyrics.LyricsInk(color, colorChoice.argbEnd?.let { Color(it) } ?: color) }
     LyricsFontSetup(settings)
     if (style == OverlayStyle.StatusBar) {
+        // The lyrics screen's renderer draws white, coloured after (Android 12 and later).
+        val words = remember(settingsVersion, color) {
+            settings.barWords(glow).takeIf { color == Color.White || android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S }
+        }
+        val tint = if (words != null) color else Color.White
         StatusBarLyrics(
-            live, visible, Modifier.fillMaxSize().lyricsTint(Color.White, brightness).graphicsLayer { alpha = lyricsAlpha }, color, glow, glowStrength,
+            live, visible, Modifier.fillMaxSize().lyricsTint(tint, brightness).graphicsLayer { alpha = lyricsAlpha },
+            if (words != null) Color.White else color, glow, glowStrength,
             textScale = settings.overlayBarSize / 100f,
             backing = settings.overlayBarBacking,
             translated = settings.overlayBarTranslation,
             motion = settings.overlayBarMotion,
             motionMs = settings.overlayBarMotionMs,
+            words = words,
             room = barSegments,
         )
         return
@@ -161,3 +170,21 @@ internal const val DEFAULT_BACKDROP_OPACITY = 45
 private const val BACKDROP_CORNER_DP = 24
 /** The line being sung sits a little above the middle, so the next line shows under it. */
 private const val FOCUS_FRACTION = 0.38f
+
+/**
+ * How the status bar's words move: the lyrics screen's own settings (its Spring or Bloom style,
+ * its word motion, how syllables join), as strong as Word effects says. Null with it at 0.
+ */
+internal fun AppSettings.barWords(glow: Boolean): RenderConfig? = if (overlayBarWords <= 0) null else RenderConfig(
+    bloom = rendererStyle == RendererStyle.Bloom,
+    wordMotionBoost = wordMotionBoost * overlayBarWords / 100f,
+    // The bar's own tones: over any wallpaper or app, words to come have to be readable.
+    gradientAlphaBright = 1f,
+    gradientAlphaDim = DIM_ALPHA,
+    opacityNotSung = 1f,
+    opacitySung = 1f,
+    distanceBlurEnabled = false,
+    glowEnabled = glow,
+    syllableMerge = syllableMerge,
+    syllablePace = syllablePace,
+)
