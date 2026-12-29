@@ -25,7 +25,10 @@ internal data class WordLayout(
     val charCount: Int = 0,
     /** A row piece's grow point across its width: 0 left, 1 right, 0.5 centre (a syllable grows from the side it joins). */
     val anchor: Float = 0.5f,
-)
+) {
+    /** This piece's fill as it was last drawn; no part of the layout itself. */
+    val fill = WipeFill()
+}
 
 /**
  * Internal data class representing the layout and position of a full line of lyrics.
@@ -63,7 +66,26 @@ internal data class LineLayout(
     val gluedToPrevious: List<Boolean>? = null,
     /** Centred in the lyrics column (Lyrics alignment), its rows centred too; never with [isRightAligned]. */
     val isCentered: Boolean = false,
+    /** An instrumental break's countdown, when it has one. */
+    val countdown: CountdownDigits? = null,
 )
+
+/** What a countdown is written with: 0 to 9, each taking the widest one's room so nothing shifts as it counts, and the colon. */
+internal class CountdownDigits(private val glyphs: List<TextLayoutResult>) {
+    private val digitWidth = glyphs.take(10).maxOf { it.size.width }.toFloat()
+
+    fun glyph(char: Char): TextLayoutResult = glyphs[if (char == ':') 10 else char - '0']
+    fun width(char: Char): Float = if (char == ':') glyphs[10].size.width.toFloat() else digitWidth
+    fun width(text: String): Float = text.fold(0f) { sum, char -> sum + width(char) }
+
+    companion object {
+        const val CHARS = "0123456789:"
+
+        /** "42", or "1:05" from a minute up. */
+        fun text(seconds: Int): String =
+            if (seconds < 60) seconds.toString() else "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+    }
+}
 
 /** Where a line that starts at [startX] grows and shrinks from: the edge it's aligned to, or its middle. */
 internal fun LineLayout.pivotX(startX: Float): Float = when {

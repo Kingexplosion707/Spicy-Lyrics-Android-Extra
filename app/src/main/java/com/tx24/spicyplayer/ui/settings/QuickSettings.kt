@@ -104,7 +104,7 @@ fun QuickSettingsModal(
         ) { shown ->
             Column(verticalArrangement = Arrangement.spacedBy(SpicySpacing.S3)) {
                 when (shown) {
-                    QuickScreen.Main -> MainScreen(state, viewModel, settings.quickDelays, ::open, settings.quickVolume, onSearchLyrics, settings.motionLyrics && settings.motionOnApp)
+                    QuickScreen.Main -> MainScreen(state, viewModel, settings, ::open, onSearchLyrics)
                     // Its own height: the list scrolls inside the pop-up's body.
                     QuickScreen.Queue -> QueueList(state, viewModel, onJumped = onDismiss, modifier = Modifier.height(QUEUE_HEIGHT))
                     QuickScreen.LyricsManager -> LyricsManagerContent(state, viewModel, settings, uploading, { uploading = it }, onDismiss)
@@ -119,13 +119,11 @@ fun QuickSettingsModal(
 private fun MainScreen(
     state: PlayerUiState,
     viewModel: ExternalPlaybackViewModel,
-    delays: Set<DelayKind>,
+    settings: AppSettings,
     open: (QuickScreen) -> Unit,
-    volume: Boolean,
     onSearchLyrics: (() -> Unit)?,
-    /** Motion lyrics may be showing: offers "Direct again" for them. */
-    motion: Boolean = false,
 ) {
+    val delays = settings.quickDelays
     // The screens this opens share one compact card, so the settings tuned right here keep the room.
     Column(Modifier.fillMaxWidth().outlinedCard()) {
         if (state.queue.isNotEmpty()) {
@@ -153,7 +151,8 @@ private fun MainScreen(
             GroupDivider()
             GroupRow(Icons.Rounded.Search, "Search lyrics", "Find a song by title and artist, with no player", onClick = onSearchLyrics)
         }
-        if (motion) {
+        // Motion lyrics may be showing.
+        if (settings.motionLyrics && settings.motionOnApp) {
             GroupDivider()
             GroupRow(
                 Icons.Rounded.Refresh,
@@ -164,7 +163,8 @@ private fun MainScreen(
         }
     }
     LyricsLanguageRow(state, viewModel)
-    if (volume) QuickVolumeRow()
+    OwnLookRow(settings)
+    if (settings.quickVolume) QuickVolumeRow()
     // Only the delays picked in Scroll & Sync, so the pop-up stays short.
     if (DelayKind.Song in delays) SongDelayRow(state, viewModel)
     if (DelayKind.Player in delays) PlayerDelayRow(state, viewModel)

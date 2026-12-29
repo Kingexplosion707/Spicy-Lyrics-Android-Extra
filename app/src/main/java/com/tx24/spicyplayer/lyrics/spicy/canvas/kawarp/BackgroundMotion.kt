@@ -187,8 +187,11 @@ class MotionClock {
         if (time.isFinite()) this.time = time
     }
 
-    /** Advances by [dtSeconds] at playback position [positionSeconds]; [track] is null with no analysis. */
-    fun step(dtSeconds: Float, positionSeconds: Float, playing: Boolean, track: TrackMotion?) {
+    /**
+     * Advances by [dtSeconds] at playback position [positionSeconds]; [track] is null with no
+     * analysis. [speed] is the setting's: the field flows that many times as fast.
+     */
+    fun step(dtSeconds: Float, positionSeconds: Float, playing: Boolean, track: TrackMotion?, speed: Float = 1f) {
         val t = BackgroundMotionTuning
         val dt = dtSeconds.coerceIn(0f, t.MAX_FRAME_STEP)
         play += ((if (playing) 1f else 0f) - play) * ease(dt, t.PLAY_EASE)
@@ -203,7 +206,7 @@ class MotionClock {
         val musicRate = t.RATE_QUIET + (t.RATE_LOUD - t.RATE_QUIET) * energy
         val playingRate = (t.RATE_UNANALYZED + (musicRate - t.RATE_UNANALYZED) * follow) * t.MOTION_INTENSITY
         rate = t.PAUSED_RATE + (playingRate - t.PAUSED_RATE) * play
-        time += dt * rate
+        time += dt * rate * speed
 
         scale = 1f + t.SCALE_PER_ENERGY * energy * t.MOTION_INTENSITY * play * follow
     }

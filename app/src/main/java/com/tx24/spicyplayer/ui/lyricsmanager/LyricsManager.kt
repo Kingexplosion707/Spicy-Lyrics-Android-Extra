@@ -59,6 +59,7 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.MusicNote
@@ -72,6 +73,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -106,7 +109,9 @@ import com.tx24.spicyplayer.ui.components.TrackListSkeleton
 import com.tx24.spicyplayer.lyrics.LrcConverter
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.PlayerUiState
+import com.tx24.spicyplayer.ui.components.SpicyButton
 import com.tx24.spicyplayer.ui.components.SpicyModal
+import com.tx24.spicyplayer.ui.components.SpicySelect
 import com.tx24.spicyplayer.ui.components.SpicyTextField
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import com.tx24.spicyplayer.ui.theme.SpicyColors
@@ -191,14 +196,14 @@ fun LyricsManagerContent(
                     onDone = { saved -> if (saved) onUploadingChange(false) else onClose() },
                 )
             } else {
-                LibraryScreen(state, viewModel, onUpload = { onUploadingChange(true) })
+                LibraryScreen(state, viewModel, settings, onUpload = { onUploadingChange(true) })
             }
         }
     }
 }
 
 @Composable
-private fun LibraryScreen(state: PlayerUiState, viewModel: ExternalPlaybackViewModel, onUpload: () -> Unit) {
+private fun LibraryScreen(state: PlayerUiState, viewModel: ExternalPlaybackViewModel, settings: AppSettings, onUpload: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
@@ -218,11 +223,12 @@ private fun LibraryScreen(state: PlayerUiState, viewModel: ExternalPlaybackViewM
         }
     }
 
-    val needle = query.trim().lowercase()
-    val shown = state.localLyrics
-        .filter { needle.isEmpty() || needle in it.title.lowercase() || needle in it.artist.lowercase() }
-        // The playing song goes first.
-        .sortedByDescending { it.key == state.localLyricsKey }
+    val order = settings.savedLyricsOrder
+    val listed = remember(state.localLyrics, query, order, state.localLyricsKey) {
+        LocalLyricsStore.listed(state.localLyrics, query, order, playing = state.localLyricsKey)
+    }
+    // Each row decodes a cover, so a long list comes in a page at a time.
+    var limit by remember(query, order) { mutableIntStateOf(PAGE) }
 
     SpicyTextField(
         query,
@@ -236,7 +242,22 @@ private fun LibraryScreen(state: PlayerUiState, viewModel: ExternalPlaybackViewM
         ToolbarButton(Icons.Rounded.FileUpload, "Upload TTML", ToolbarStyle.Primary, onUpload, Modifier.weight(1f))
     }
     FolderCard(state, viewModel)
-    if (shown.isEmpty()) {
+    if (state.localLyrics.size > 1) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (listed.size == state.localLyrics.size) "${listed.size} saved songs" else "${listed.size} of ${state.localLyrics.size} saved songs",
+                Modifier.weight(1f),
+                style = SpicyType.Footnote.copy(color = SpicyColors.TextTertiary),
+            )
+            SpicySelect(
+                value = order.name,
+                options = LocalLyricsStore.Order.entries.map { it.name },
+                labels = LocalLyricsStore.Order.entries.map { it.label },
+                onChange = { settings.savedLyricsOrder = LocalLyricsStore.Order.valueOf(it) },
+            )
+        }
+    }
+    if (listed.isEmpty()) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -244,7 +265,7 @@ private fun LibraryScreen(state: PlayerUiState, viewModel: ExternalPlaybackViewM
         ) {
             Icon(Icons.Rounded.ErrorOutline, null, tint = SpicyColors.TextSecondary, modifier = Modifier.size(40.dp))
             Text(
-                if (needle.isEmpty()) "No lyrics saved yet" else "No matching entries",
+                if (query.isBlank()) "No lyrics saved yet" else "No matching entries",
                 style = SpicyType.Body.copy(color = SpicyColors.TextSecondary),
             )
         }
@@ -253,18 +274,62 @@ private fun LibraryScreen(state: PlayerUiState, viewModel: ExternalPlaybackViewM
             Modifier.then(if (LocalUiAnimations.current) Modifier.animateContentSize(tween(SpicyMotion.MODAL_MS)) else Modifier),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            shown.forEach { entry ->
-                TrackRow(
-                    entry = entry,
-                    cover = viewModel.localLyricsCover(entry.key),
-                    playing = entry.key == state.localLyricsKey,
-                    onExport = {
-                        exporting = entry
-                        export.launch("${sanitizeFilename(entry.title)}.ttml")
-                    },
-                    onDelete = { viewModel.removeLocalLyrics(entry.key) },
-                )
+            listed.take(limit).forEach { entry ->
+                key(entry.key) {
+                    TrackRow(
+                        entry = entry,
+                        cover = viewModel.localLyricsCover(entry.key),
+                        playing = entry.key == state.localLyricsKey,
+                        onExport = {
+                            exporting = entry
+                            export.launch("${sanitizeFilename(entry.title)}.ttml")
+                        },
+                        onDelete = { viewModel.removeLocalLyrics(entry.key) },
+                    )
+                }
             }
+        }
+        if (listed.size > limit) {
+            SpicyButton("Show more", onClick = { limit += PAGE }, modifier = Modifier.fillMaxWidth())
+        }
+    }
+    ArchiveCard(state.localLyrics.size, viewModel)
+}
+
+/** All the saved songs as one .zip file ([com.tx24.spicyplayer.lyrics.LyricsArchive]): made here, and put back here. */
+@Composable
+private fun ArchiveCard(songs: Int, viewModel: ExternalPlaybackViewModel) {
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP_MIME)) { uri ->
+        if (uri != null) viewModel.saveLyricsArchive(uri)
+    }
+    val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.restoreLyricsArchive(uri)
+    }
+    val shape = RoundedCornerShape(SpicyRadii.Md)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(SpicyColors.TintBg)
+            .border(1.dp, SpicyColors.Hairline, shape)
+            .padding(horizontal = SpicySpacing.S3, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S3)) {
+            Icon(Icons.Rounded.FolderZip, null, tint = SpicyColors.TextSecondary, modifier = Modifier.size(22.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Back up saved lyrics", style = SpicyType.Body.copy(fontWeight = FontWeight.Medium))
+                Text("Every saved song in one .zip file, to keep or to move to another phone.", style = SpicyType.Caption.copy(color = SpicyColors.TextSecondary))
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2)) {
+            RowAction(Icons.Rounded.FileDownload, "Save every song to a file", label = "Save", enabled = songs > 0, onClick = {
+                save.launch("spicy-lyrics-plus-lyrics-${java.time.LocalDate.now()}.zip")
+            })
+            // Some file managers label a .zip as nothing in particular.
+            RowAction(Icons.Rounded.FileUpload, "Put songs back from a file", label = "Restore", onClick = {
+                restore.launch(arrayOf(ZIP_MIME, "application/x-zip-compressed", "application/octet-stream"))
+            })
         }
     }
 }
@@ -602,6 +667,7 @@ private fun RowAction(
     val pressed by interaction.collectIsPressedAsState()
     val shape = RoundedCornerShape(SpicyRadii.Sm)
     val tint = when {
+        !enabled -> SpicyColors.TextTertiary
         danger -> SpicyColors.StatusDanger.copy(alpha = 1f)
         pressed -> SpicyColors.TextPrimary
         else -> SpicyColors.TextSecondary
@@ -638,6 +704,10 @@ private fun displayName(context: android.content.Context, uri: Uri): String? =
 private fun sanitizeFilename(name: String): String = name.replace(Regex("[^a-zA-Z0-9_\\- .]"), "_").take(100)
 
 private const val TTML_MIME = "application/ttml+xml"
+private const val ZIP_MIME = "application/zip"
+
+/** How many saved songs show before "Show more". */
+private const val PAGE = 40
 
 /** How long a tapped toolbar button keeps its pressed look after the finger lifts. */
 private const val PRESS_HOLD_MS = 300L

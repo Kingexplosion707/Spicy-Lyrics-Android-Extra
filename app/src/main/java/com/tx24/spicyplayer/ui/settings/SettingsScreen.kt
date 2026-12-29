@@ -168,9 +168,11 @@ import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
-/** A settings page asked for from outside the app's screens (the control centre's own button). Main thread. */
+/** What's asked for from outside the app's screens (the control centre's own button, the app icon's shortcuts). Main thread. */
 internal object SettingsRequest {
     val page = mutableStateOf<SettingsPage?>(null)
+    /** The search for any song's lyrics. */
+    val lyricsSearch = mutableStateOf(false)
 }
 
 /** A page of settings; one with a [parent] opens from a group card on that page instead of the first page. */
@@ -185,6 +187,8 @@ internal enum class SettingsPage(
     Lyrics("Lyrics"),
     Fonts("Fonts", parent = Lyrics),
     MotionLyrics("Motion lyrics", parent = Lyrics),
+    Words("Words", parent = Lyrics),
+    Looks("Your looks", parent = Lyrics),
     Translation("Romanization & Translation"),
     ScrollSync("Scroll & Sync"),
     Background("Background"),
@@ -578,7 +582,7 @@ private fun PageContent(
     onOpenSpotifySearch: () -> Unit,
 ) {
     when (page) {
-        SettingsPage.ThisSong -> ThisSongContent(state, viewModel, onOpenLyricsManager, onOpenSpotifySearch)
+        SettingsPage.ThisSong -> ThisSongContent(state, viewModel, settings, onOpenLyricsManager, onOpenSpotifySearch)
         SettingsPage.Nearby -> NearbyContent(settings)
         SettingsPage.Lyrics -> LyricsContent(state, viewModel, settings)
         SettingsPage.Translation -> RomanizationTranslationContent(state, viewModel, settings)
@@ -593,6 +597,8 @@ private fun PageContent(
         SettingsPage.FloatingLyrics -> FloatingLyricsContent(settings)
         SettingsPage.Fonts -> FontGalleryContent(settings)
         SettingsPage.MotionLyrics -> MotionLyricsContent(settings)
+        SettingsPage.Words -> LyricsWordingContent(settings)
+        SettingsPage.Looks -> OwnLooksContent(settings)
         SettingsPage.Wallpaper -> WallpaperSection(settings, titled = false)
         SettingsPage.BatterySaver -> BatterySaverContent(settings)
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
@@ -609,7 +615,7 @@ private fun PageContent(
         SettingsPage.ShadeNotes -> ShadeNotesContent(settings)
         SettingsPage.ShadeGestures -> ShadeGesturesContent(settings)
         SettingsPage.Stats -> ListeningStatsContent(settings)
-        SettingsPage.SavedLines -> SavedLinesContent()
+        SettingsPage.SavedLines -> SavedLinesContent(settings)
         SettingsPage.Advanced -> AdvancedContent(state, viewModel, updater, settings)
         SettingsPage.Changelog -> ChangelogContent(updater)
     }
@@ -694,9 +700,9 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Lyrics -> SettingsSkeleton(rows = 9)
         SettingsPage.Translation -> SettingsSkeleton(rows = 6)
         SettingsPage.ScrollSync -> SettingsSkeleton(rows = 9)
-        SettingsPage.Background -> SettingsSkeleton(rows = 4)
+        SettingsPage.Background -> SettingsSkeleton(rows = 6)
         SettingsPage.NowPlaying -> SettingsSkeleton(rows = 6)
-        SettingsPage.Controls -> SettingsSkeleton(rows = 6)
+        SettingsPage.Controls -> SettingsSkeleton(rows = 10)
         SettingsPage.Theme -> SettingsSkeleton(rows = 4)
         SettingsPage.Sources -> SettingsSkeleton(rows = 10, cards = true)
         SettingsPage.MediaApps -> SettingsSkeleton(rows = 6)
@@ -704,10 +710,12 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.FloatingLyrics -> SettingsSkeleton(rows = 8)
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
+        SettingsPage.Words -> SettingsSkeleton(rows = 4)
+        SettingsPage.Looks -> SettingsSkeleton(rows = 6)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)
-        SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 15)
+        SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 18)
         SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 15)
         SettingsPage.Shade -> SettingsSkeleton(rows = 15)
         SettingsPage.ShadeLooks -> SettingsSkeleton(rows = 13)
@@ -814,7 +822,7 @@ private fun HomeGroups(state: PlayerUiState, settings: AppSettings, updater: Upd
             SettingsPage.Controls.title,
             listOf(
                 if (settings.autoHideControls) "Hide after ${settings.controlsHideDelay.label}" else "Always shown",
-                "${listOf(settings.playerButtons, settings.resyncButton, settings.expandButton, settings.quickSettingsButton, settings.rotateButton, settings.pipButton, settings.lyricsManagerButton, settings.queueButton, settings.sourceButton, settings.shareButton, settings.sleepTimerButton, settings.chorusButton).count { it }} of 12 extra buttons",
+                "${listOf(settings.playerButtons, settings.resyncButton, settings.expandButton, settings.quickSettingsButton, settings.rotateButton, settings.pipButton, settings.lyricsManagerButton, settings.queueButton, settings.sourceButton, settings.shareButton, settings.sleepTimerButton, settings.chorusButton, settings.findButton).count { it }} of 13 extra buttons",
             ).joinToString(),
         ) { onOpen(SettingsPage.Controls) }
         GroupDivider()
@@ -1092,10 +1100,10 @@ private fun EmptyOr(content: @Composable () -> Unit, empty: @Composable () -> Un
 internal fun Int.signed(): String = if (this > 0) "+$this" else toString()
 internal fun Long.signed(): String = if (this > 0) "+$this" else toString()
 
-/** Behind settings, the page dims to 45% black over a strong blur of the lyrics. */
 /** What the settings pages are over: the lyrics, blurred as [SettingsBackdrop]. Null without blur. */
 internal val LocalSettingsBackdrop = staticCompositionLocalOf<HazeState?> { null }
 
+/** Behind settings, the page dims to 45% black over a strong blur of the lyrics. */
 internal val SettingsBackdrop = HazeStyle(
     backgroundColor = Color.Black,
     tints = listOf(HazeTint(Color.Black.copy(alpha = 0.45f))),

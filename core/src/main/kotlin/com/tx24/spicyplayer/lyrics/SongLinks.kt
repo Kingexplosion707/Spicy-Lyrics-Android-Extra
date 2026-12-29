@@ -10,6 +10,9 @@ object SongLinks {
 
     fun genius(title: String, artist: String): String = "https://genius.com/search?q=" + query(title, artist)
 
+    /** Genius's search for a line's own words: its pages explain what lines mean. */
+    fun geniusLine(line: String, artist: String): String = "https://genius.com/search?q=" + query(line, artist)
+
     fun youtube(title: String, artist: String): String = "https://www.youtube.com/results?search_query=" + query(title, artist)
 
     /** What Share song sends: "Title – Artist", with the Spotify link under it when there is one. */

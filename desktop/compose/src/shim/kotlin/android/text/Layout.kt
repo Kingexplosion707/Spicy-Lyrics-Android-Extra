@@ -40,22 +40,29 @@ class StaticLayout private constructor(private val paragraph: Paragraph, overrid
         fun setBreakStrategy(s: Int) = this
         fun setHyphenationFrequency(f: Int) = this
         fun build(): StaticLayout {
-            val fonts = FontCollection().apply { setDefaultFontManager(FontMgr.default) }
-            val style = ParagraphStyle().apply {
-                alignment = when (align) { Layout.Alignment.ALIGN_CENTER -> org.jetbrains.skia.paragraph.Alignment.CENTER; Layout.Alignment.ALIGN_OPPOSITE -> org.jetbrains.skia.paragraph.Alignment.END; else -> org.jetbrains.skia.paragraph.Alignment.START }
-                if (maxLines != Int.MAX_VALUE) maxLinesCount = maxLines
-            }
             val ts = TextStyle().apply {
                 color = paint.color
                 fontSize = paint.textSize
                 height = spacingMult
                 paint.typeface?.skia?.let { typeface = it; fontFamilies = arrayOf(it.familyName); fontStyle = it.fontStyle }
             }
-            val p = ParagraphBuilder(style, fonts).pushStyle(ts).addText(text.toString()).build()
-            p.layout(width.toFloat())
-            return StaticLayout(p, width)
+            val style = ParagraphStyle().apply {
+                // Without it, no line is lower than one of Skia's default 14 px text.
+                textStyle = ts
+                alignment = when (align) { Layout.Alignment.ALIGN_CENTER -> org.jetbrains.skia.paragraph.Alignment.CENTER; Layout.Alignment.ALIGN_OPPOSITE -> org.jetbrains.skia.paragraph.Alignment.END; else -> org.jetbrains.skia.paragraph.Alignment.START }
+                if (maxLines != Int.MAX_VALUE) maxLinesCount = maxLines
+            }
+            // One at a time: the collection isn't made for more.
+            return synchronized(fonts) {
+                val p = ParagraphBuilder(style, fonts).pushStyle(ts).addText(text.toString()).build()
+                p.layout(width.toFloat())
+                StaticLayout(p, width)
+            }
         }
         companion object {
+            // Kept, with the shaped text and fallbacks it remembers: finding a size that fits lays the same text out many times.
+            private val fonts by lazy { FontCollection().apply { setDefaultFontManager(FontMgr.default) } }
+
             @JvmStatic fun obtain(text: CharSequence, start: Int, end: Int, paint: TextPaint, width: Int) = Builder(text.subSequence(start, end), paint, width)
         }
     }

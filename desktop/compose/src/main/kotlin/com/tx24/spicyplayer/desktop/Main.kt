@@ -45,6 +45,7 @@ import com.tx24.spicyplayer.desktop.saver.SaverWindows
 import com.tx24.spicyplayer.desktop.saver.ScreenSaver
 import com.tx24.spicyplayer.haptics.ProvideTouchHaptics
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
+import com.tx24.spicyplayer.playback.SleepCountdown
 import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.ui.components.LocalGroupedControls
 import com.tx24.spicyplayer.ui.components.LocalPopupPalette
@@ -88,9 +89,10 @@ fun main(args: Array<String>) {
     SleepTimerService.pause = {
         if (playback.state.value.isPlaying) playback.playPause()
     }
-    SleepTimerService.remainingMs = {
+    SleepTimerService.song = {
         val s = playback.state.value
-        if (s.durationMs > 0) s.durationMs - playback.currentPositionMs() else null
+        if (s.sourcePackage == null) null
+        else SleepCountdown.Song("${s.title}\n${s.artist}", playback.currentPositionMs(), s.durationMs) to s.isPlaying
     }
     val saverSettings = SaverSettings.shared
     val saver = ScreenSaver(saverSettings)

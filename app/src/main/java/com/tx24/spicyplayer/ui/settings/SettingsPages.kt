@@ -97,6 +97,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -202,6 +203,7 @@ import com.tx24.spicyplayer.ui.components.SpicyMultiSelect
 import com.tx24.spicyplayer.network.data.ProviderAttempt
 import com.tx24.spicyplayer.network.data.ProviderAttemptOutcome
 import com.tx24.spicyplayer.network.data.RemoteLyricsQuality
+import com.tx24.spicyplayer.playback.ClockDrift
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.LOCAL_SOURCE
 import com.tx24.spicyplayer.playback.UPLOADED_SOURCE
@@ -238,6 +240,7 @@ import com.tx24.spicyplayer.analytics.UsageStats
 internal fun ThisSongContent(
     state: PlayerUiState,
     viewModel: ExternalPlaybackViewModel,
+    settings: AppSettings,
     onOpenLyricsManager: () -> Unit,
     onOpenSpotifySearch: () -> Unit,
 ) {
@@ -290,7 +293,7 @@ internal fun ThisSongContent(
         SpicyButton("Retry", onClick = { viewModel.loadLyrics(force = true) })
     }
     SongDelayRow(state, viewModel)
-    LyricsExportRows(state, viewModel)
+    LyricsExportRows(state, viewModel, settings)
     SongLinkRows(state)
     SettingRow(
         label = "Lyrics Manager",
@@ -431,6 +434,7 @@ internal fun LyricsContent(state: PlayerUiState, viewModel: ExternalPlaybackView
             )
         }
         LyricsTypeRows(settings)
+        SubPageCard { SubPageRow(SettingsPage.Words, Icons.Rounded.TextFields, wordingSummary(settings)) }
     }
     MoreOptions("Merge syllables, duet padding, credits, blur, glow and colour") {
         SettingRow(
@@ -548,7 +552,7 @@ private fun LyricsFontRows(settings: AppSettings) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val imported = LyricsFontFile.import(context, uri)
+            val imported = LyricsFontFile.import(context, uri, keep = OwnLooks.files(settings.savedLooks))
             failed = imported == null
             if (imported != null) {
                 settings.customFontFile = imported.fileName
@@ -746,6 +750,7 @@ internal fun BackgroundContent(settings: AppSettings, viewModel: ExternalPlaybac
     }
     if (type == BackgroundType.Photo) BackgroundPhotoRow(settings)
     BackgroundDimRow(settings)
+    if (type != BackgroundType.Custom) BackgroundColoursRow(settings)
     // Each background keeps its own blur: they're measured differently and start from different looks.
     if (type != BackgroundType.Color && type != BackgroundType.Custom) {
         SettingRow(
@@ -828,7 +833,8 @@ internal fun BackgroundContent(settings: AppSettings, viewModel: ExternalPlaybac
             )
         }
     }
-    MoreOptions("Refined background, still background, moving with the music") {
+    MoreOptions(if (type.moving) "Speed, swirl, refined background, still background, moving with the music" else "Refined background") {
+        if (type.moving) BackgroundMotionRows(settings)
         ToggleRow(
             label = "Refined Background",
             checked = settings.refinedBackground,
@@ -1064,14 +1070,17 @@ internal fun NowPlayingContent(settings: AppSettings, viewModel: ExternalPlaybac
 
 @Composable
 internal fun ControlsContent(settings: AppSettings) {
-    ToggleRow(
-        label = "Timeline Outside Cover",
-        checked = settings.timelineOutsideCover,
-        onCheckedChange = { settings.timelineOutsideCover = it },
-        description = "In landscape, show the timeline under the cover, above the song, where it always stays.",
-        icon = Icons.Rounded.LinearScale,
-    )
     LyricsGestureRows(settings)
+    SettingsSection("Skipping and the Timeline") {
+        SkipRows(settings)
+        ToggleRow(
+            label = "Timeline Outside Cover",
+            checked = settings.timelineOutsideCover,
+            onCheckedChange = { settings.timelineOutsideCover = it },
+            description = "In landscape, show the timeline under the cover, above the song, where it always stays.",
+            icon = Icons.Rounded.LinearScale,
+        )
+    }
     SettingsSection("Floating Buttons") {
         ToggleRow(
             label = "Grouped view controls",
@@ -1110,6 +1119,7 @@ internal fun ControlsContent(settings: AppSettings) {
             icon = SpicyGlyphs.Queue,
         )
     }
+    KeyboardKeys()
     MoreOptions("Hiding the controls, and the resync, expand, quick settings, rotate and source buttons") {
         ToggleRow(
             label = "Hide controls",
@@ -1183,10 +1193,17 @@ internal fun ControlsContent(settings: AppSettings) {
                 icon = Icons.Rounded.IosShare,
             )
             ToggleRow(
+                label = "Find in lyrics button",
+                checked = settings.findButton,
+                onCheckedChange = { settings.findButton = it },
+                description = "Look for words in the song's lyrics and go to their line.",
+                icon = Icons.Rounded.Search,
+            )
+            ToggleRow(
                 label = "Sleep timer button",
                 checked = settings.sleepTimerButton,
                 onCheckedChange = { settings.sleepTimerButton = it },
-                description = "Pause the music after a while or at the end of the song, fading it out first.",
+                description = "Pause the music after a while, after a few songs or at the end of this one, fading it out first.",
                 icon = Icons.Rounded.Bedtime,
             )
             ToggleRow(
@@ -1197,6 +1214,7 @@ internal fun ControlsContent(settings: AppSettings) {
                 icon = Icons.Rounded.Lyrics,
             )
         }
+        QuickVolumeToggle(settings)
     }
 }
 
@@ -2064,7 +2082,7 @@ internal fun sessionLines(state: PlayerUiState): List<Pair<String, String>> = li
     state.detectedSpotifyId?.let { "Spotify ID" to it },
     if (state.canSeek) null else "Seeking" to "This player doesn't allow it",
     state.lastCommandLatencyMs?.let { "Command answered" to "in $it ms" },
-    state.clockDriftMs?.let { "Clock drift" to "${it.signed()} ms" },
+    ClockDrift.ms?.let { "Clock drift" to "${it.signed()} ms" },
 )
 
 /** Where the shown lyrics came from, or null while none are shown. */

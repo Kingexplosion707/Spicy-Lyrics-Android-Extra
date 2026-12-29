@@ -73,12 +73,14 @@ fun SpicySessionBackground(
     customColor: Color = Color.Black,
     /** [BackgroundType.Photo]'s picture, by its file name ([BackgroundPhoto]). */
     photo: String = "",
+    /** Speed, colour strength and swirl. */
+    feel: BackgroundFeel = BackgroundFeel(),
 ) {
     @Composable
     fun background(type: BackgroundType, modifier: Modifier, retired: Boolean) = BackgroundOfType(
         artwork, artworkUri, isPlaying, modifier, type, animate && !retired, blurDp, artistHeaderUrl,
         artistHeaderPending, motion, motionCoverUrl, onMotionCoverFailed, hasSession, refined, retired,
-        followMotionUrl, onFollowMotionFailed, motionCoverHeld, customColor, photo,
+        followMotionUrl, onFollowMotionFailed, motionCoverHeld, customColor, photo, feel,
     )
     if (!refined) {
         background(type, modifier, retired = false)
@@ -147,7 +149,9 @@ private fun BackgroundOfType(
     motionCoverHeld: Boolean,
     customColor: Color,
     photo: String,
+    feel: BackgroundFeel,
 ) {
+    val filter = remember(feel) { feel.filter() }
     when (type) {
         BackgroundType.Photo -> {
             val context = LocalContext.current
@@ -157,12 +161,12 @@ private fun BackgroundOfType(
                     BackgroundPhoto.load(context, photo, STILL_HEADER_PX)?.let(SessionArtwork::of)
                 }
             }
-            StillImageBackground(picture, blurDp, modifier, refined = refined, retired = retired)
+            StillImageBackground(picture, blurDp, modifier, refined = refined, retired = retired, filter = filter)
         }
         BackgroundType.Default, BackgroundType.Legacy -> {
             val softwareArtwork = rememberSessionArtwork(artwork, artworkUri, maxDimension = 256, hasSession = hasSession)?.bitmap
             if (type == BackgroundType.Legacy) {
-                LegacyBackground(coverArtBitmap = softwareArtwork, modifier = modifier, animate = animate, blurDp = blurDp)
+                LegacyBackground(coverArtBitmap = softwareArtwork, modifier = modifier, animate = animate, blurDp = blurDp, feel = feel)
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 KawarpBackground(
                     coverArtBitmap = softwareArtwork,
@@ -173,6 +177,7 @@ private fun BackgroundOfType(
                     motion = motion,
                     // Held still (or on its way out), it shows the cover.
                     videoFrames = rememberMotionFrames(followMotionUrl?.takeIf { animate }, onFollowMotionFailed),
+                    feel = feel,
                 )
             } else {
                 DynamicBackgroundView(
@@ -180,6 +185,7 @@ private fun BackgroundOfType(
                     modifier = modifier,
                     blurIntensity = blurDp,
                     animate = animate,
+                    feel = feel,
                 )
             }
         }
@@ -189,6 +195,7 @@ private fun BackgroundOfType(
                 modifier,
                 refined = refined,
                 retired = retired,
+                strength = feel.colours,
             )
         }
         BackgroundType.CoverArt -> {
@@ -198,8 +205,9 @@ private fun BackgroundOfType(
                     blurDp,
                     refined = refined,
                     retired = retired,
+                    filter = filter,
                 )
-                if (motionCoverUrl != null) MotionImageBackground(motionCoverUrl, blurDp, onMotionCoverFailed, refined = refined, held = motionCoverHeld)
+                if (motionCoverUrl != null) MotionImageBackground(motionCoverUrl, blurDp, onMotionCoverFailed, refined = refined, held = motionCoverHeld, colours = feel.colours)
             }
         }
         BackgroundType.Custom -> {
@@ -222,7 +230,7 @@ private fun BackgroundOfType(
                 artistHeaderUrl != null && loaded == null -> null
                 else -> loaded?.second ?: cover
             }
-            StillImageBackground(image, blurDp, modifier, refined = refined, retired = retired)
+            StillImageBackground(image, blurDp, modifier, refined = refined, retired = retired, filter = filter)
         }
     }
 }

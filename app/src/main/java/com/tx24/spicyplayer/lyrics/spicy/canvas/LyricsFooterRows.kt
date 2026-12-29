@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -92,6 +93,18 @@ class LyricsViewState {
     internal var scrollToActiveRequests by mutableIntStateOf(0)
         private set
 
+    /** A line to bring into view, by its place among the lead lines; taken up by the view. */
+    internal class LineRequest(val lead: Int)
+    internal var lineRequest by mutableStateOf<LineRequest?>(null)
+
+    /** The text size the lyrics on screen were laid out at: a new one shows once they've been measured for it. */
+    var shownSizeScale by mutableFloatStateOf(0f)
+        internal set
+
+    /** Where the lines stand, as a share of the width: 0 along the left edge, 0.5 centred, 1 along the right. */
+    var textSide by mutableFloatStateOf(0f)
+        internal set
+
     internal fun requestProfile(line: FooterLine) {
         profileRequest = line
     }
@@ -102,6 +115,11 @@ class LyricsViewState {
 
     fun scrollToActive() {
         scrollToActiveRequests++
+    }
+
+    /** Scrolls to the lead line numbered [lead] from 0, as if by hand: lyrics that follow the song take over again after a while. */
+    fun scrollToLine(lead: Int) {
+        lineRequest = LineRequest(lead)
     }
 }
 
@@ -377,7 +395,8 @@ internal fun footerRowTops(rows: List<FooterRow>, startY: Float): List<Float> {
 
 /**
  * Draws the rows from [startX], or, with [alignEnd], each flush against [endX] (the name, then
- * its avatar, ending at the slot's right edge).
+ * its avatar, ending at the slot's right edge). [tops] are moved down by [shiftY]; rows out of
+ * sight above or below are left out.
  */
 internal fun DrawScope.drawFooterRows(
     rows: List<FooterRow>,
@@ -387,8 +406,12 @@ internal fun DrawScope.drawFooterRows(
     alignEnd: Boolean,
     avatars: Map<String, ImageBitmap>,
     dim: Float = 1f,
+    shiftY: Float = 0f,
 ) {
-    rows.zip(tops).forEach { (row, y) ->
+    rows.forEachIndexed { index, row ->
+        val y = (tops.getOrNull(index) ?: return@forEachIndexed) + shiftY
+        // A little room either way: an avatar or an accent can reach past its row.
+        if (y + row.height * 1.5f < 0f || y - row.height * 0.5f > size.height) return@forEachIndexed
         val flow = row.flow
         if (flow != null) {
             val left = if (alignEnd) endX - flow.width else startX
@@ -407,7 +430,7 @@ internal fun DrawScope.drawFooterRows(
                     }
                 }
             }
-            return@forEach
+            return@forEachIndexed
         }
         val avatarWidth = if (row.line.avatarUrl != null) row.avatarGap + row.avatarSize else 0f
         val x = if (alignEnd) endX - row.text.size.width - avatarWidth else startX

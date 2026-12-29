@@ -114,12 +114,15 @@ data class RenderConfig(
      * swells and glows with the words above it, and a translation row sweeps with the line.
      */
     val animatedUnderRows: Boolean = false,
+    /** The time left beside the dots of an instrumental break of [COUNTDOWN_FROM_MS] or more. */
+    val breakCountdown: Boolean = false,
     val scroll: ScrollConfig = ScrollConfig(),
 ) {
     val isBloom: Boolean get() = bloom
     val isMinimal: Boolean get() = minimalLyricsMode
 
     companion object {
+        const val COUNTDOWN_FROM_MS = 5_000L
         val FULL = RenderConfig()
         val BLOOM = RenderConfig(bloom = true)
         val MINIMAL = RenderConfig(minimalLyricsMode = true)

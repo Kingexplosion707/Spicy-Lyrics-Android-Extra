@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.tx24.spicyplayer.BuildConfig
 import com.tx24.spicyplayer.analytics.UsageStats
+import com.tx24.spicyplayer.ui.background.BackgroundPhoto
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.settings.LyricsFontFile
+import com.tx24.spicyplayer.ui.settings.OwnLooks
 import com.tx24.spicyplayer.wallpaper.WallpaperIdlePicture
 import kotlin.reflect.KClass
 
@@ -36,12 +39,18 @@ class SettingsBackupStore(private val context: Context) {
             if (name == "ui" && restored["lyricsFont"] == "Custom" && prefs.getString("customFontFile", "").isNullOrEmpty()) {
                 restored.remove("lyricsFont")
             }
-            // Likewise a gallery font and the Your Photo background: downloaded and picked on each phone.
-            if (name == "ui" && restored["lyricsFont"] == "Gallery" && prefs.getString("galleryFont", "").isNullOrEmpty()) {
-                restored.remove("lyricsFont")
-            }
+            // Likewise the Your Photo background: picked on each phone.
             if (name == "ui" && restored["backgroundType"] == "Photo" && prefs.getString("backgroundPhoto", "").isNullOrEmpty()) {
                 restored.remove("backgroundType")
+            }
+            // A gallery font is downloaded again on another phone. An older backup doesn't say which
+            // one it was: this phone's own then, if it has one.
+            if (name == "ui" && restored["lyricsFont"] == "Gallery" && restored["galleryFont"] == null) {
+                val picked = prefs.getString("galleryFont", "")
+                if (picked.isNullOrEmpty()) restored.remove("lyricsFont") else restored["galleryFont"] = picked
+            }
+            (restored["savedLooks"] as? String)?.takeIf { name == "ui" }?.let { looks ->
+                restored["savedLooks"] = OwnLooks.restored(looks, { BackgroundPhoto.exists(context, it) }, { LyricsFontFile.exists(context, it) })
             }
             prefs.edit().apply {
                 prefs.all.keys.filter { it !in kept }.forEach(::remove)
@@ -106,7 +115,7 @@ class SettingsBackupStore(private val context: Context) {
             // Also this device's own: whether the app has its clock hidden, and the wallpaper
             // picture's version (the picture itself travels as a file in the backup).
             "ui" -> setOf(
-                "customFontFile", "customFontName", "galleryFont", "backgroundPhoto", UsageStats.KEY_ENABLED, UsageStats.KEY_ASKED, "introDone",
+                "customFontFile", "customFontName", "backgroundPhoto", UsageStats.KEY_ENABLED, UsageStats.KEY_ASKED, "introDone",
                 "overlayClockHiddenByUs", WallpaperIdlePicture.PREF_STAMP,
             )
             "translation" -> setOf("disclosed")

@@ -25,6 +25,10 @@ object ListenBrainz {
     fun listenAfterMs(durationMs: Long): Long =
         if (durationMs <= 0L) 240_000L else (durationMs / 2).coerceIn(30_000L, 240_000L)
 
+    /** How many listens [heardMs] of a song make: one more for every further length of it, as when it repeats. */
+    fun listensAfter(heardMs: Long, durationMs: Long): Int =
+        ListeningLog.listens(heardMs, durationMs, listenAfterMs(durationMs))
+
     /** The body for `submit-listens`: one listen as "single", several as "import". Null when [listens] is empty. */
     fun payload(listens: List<Listen>): String? {
         val valid = listens.filter { it.title.isNotBlank() && it.artist.isNotBlank() }.take(MAX_PER_REQUEST)

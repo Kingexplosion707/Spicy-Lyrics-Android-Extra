@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.lyrics.LocalLyricsStore
 import com.tx24.spicyplayer.lyrics.LyricsState
+import com.tx24.spicyplayer.lyrics.SongWording
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
 import com.tx24.spicyplayer.network.data.LyricsLookupRequest
 import com.tx24.spicyplayer.playback.AudioOutputProfiles
@@ -110,6 +111,8 @@ internal object NowPlayingHolder {
     private var artist = ""
     private var durationMs = 0L
     private var credit: String? = null
+    /** The song's lyrics with the words as the settings have them written, and the [leads] from those. */
+    private var wording: SongWording? = null
     private var leads: List<WidgetLines.Lead> = emptyList()
     private var synced = false
     /** Shown in place of lyrics while there are none. */
@@ -228,6 +231,10 @@ internal object NowPlayingHolder {
         readWants(app)
         scope = MainScope()
         lookup = BackgroundLyrics(app)
+        wording = SongWording(app.getSharedPreferences("ui", 0)) {
+            leads = wording?.lyrics?.let { WidgetLines.leads(it.lines) }.orEmpty()
+            show()
+        }.also { it.start() }
         outputProfiles = AudioOutputProfiles(app)
         songDelays = SongDelays(app)
         playerDelays = PlayerDelays(app)
@@ -278,6 +285,8 @@ internal object NowPlayingHolder {
         stickiness.reset()
         scope?.cancel()
         scope = null
+        wording?.stop()
+        wording = null
         sessionManager = null
         controller = null
         lookup = null
@@ -487,7 +496,8 @@ internal object NowPlayingHolder {
             is LyricsState.Ready -> {
                 lookupJob?.cancel()
                 screenOffLookup.clear()
-                leads = WidgetLines.leads(lyrics.lines)
+                wording?.take(lyrics)
+                leads = WidgetLines.leads((wording?.lyrics ?: lyrics).lines)
                 synced = lyrics.lyricsType != LyricsType.Static
                 credit = LyricsFooter(
                     provenance = LyricsProvenance(lyrics.source ?: lyrics.provider),
@@ -512,6 +522,7 @@ internal object NowPlayingHolder {
         durationMs = 0L
         credit = null
         lookedUpPlain = false
+        wording?.take(null)
         leads = emptyList()
         synced = false
         this.notice = notice
@@ -568,7 +579,8 @@ internal object NowPlayingHolder {
         val pixels = IntArray(SAMPLE_PX * SAMPLE_PX)
         small.getPixels(pixels, 0, SAMPLE_PX, 0, 0, SAMPLE_PX, SAMPLE_PX)
         colors = CoverColors.of(pixels)
-        backdrop = runCatching { KawarpSnapshot.render(readable) }.getOrNull()
+        val colours = context?.getSharedPreferences("ui", Context.MODE_PRIVATE)?.getInt("backgroundColours", 100) ?: 100
+        backdrop = runCatching { KawarpSnapshot.render(readable, colours / 100f) }.getOrNull()
         val thumb = Bitmap.createBitmap(COVER_PX, COVER_PX, Bitmap.Config.ARGB_8888)
         Canvas(thumb).apply {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)

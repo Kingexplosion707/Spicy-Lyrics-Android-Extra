@@ -413,6 +413,7 @@ internal fun WallpaperLyrics(
         animatedUnderRows = settings.animatedUnderRows && !reduced,
         syllableMerge = settings.syllableMerge,
         syllablePace = settings.syllablePace,
+        breakCountdown = settings.breakCountdown,
         distanceBlurEnabled = settings.distanceBlur && !settings.lowPerformance && !reduced,
         glowEnabled = (glow ?: settings.glow) && !settings.lowPerformance && !reduced,
         glowStrength = glowStrength ?: (settings.glowStrength / 100f),
@@ -660,7 +661,7 @@ internal fun LyricsFontSetup(settings: AppSettings) {
     val customFontFile = settings.customFontFile
     val galleryFont = settings.galleryFont
     // Ours again when the picked file has gone.
-    val fontFamily = remember(lyricsFont, customFontFile, galleryFont) {
+    val fontFamily = remember(lyricsFont, customFontFile, galleryFont, com.tx24.spicyplayer.ui.settings.FontGallery.arrivals) {
         when (lyricsFont) {
             LyricsFont.Default -> null
             LyricsFont.System -> FontFamily.Default

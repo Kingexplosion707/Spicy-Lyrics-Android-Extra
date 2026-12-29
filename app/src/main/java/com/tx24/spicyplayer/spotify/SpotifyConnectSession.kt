@@ -153,7 +153,9 @@ internal object SpotifyConnectSession {
     }.getOrDefault(false)
 
     private suspend fun fetch(app: Context): Fetch = withContext(Dispatchers.IO) {
-        val token = SpotifyAccount.accessToken(app) ?: return@withContext Fetch.Nothing
+        // Still signed in without a token: it couldn't be renewed just now. The song keeps going meanwhile.
+        val token = SpotifyAccount.accessToken(app)
+            ?: return@withContext if (SpotifyAccount.signedIn(app)) Fetch.Failed else Fetch.Nothing
         val request = Request.Builder().url("$API/me/player").header("Authorization", "Bearer $token").build()
         val sent = SystemClock.elapsedRealtime()
         runCatching {

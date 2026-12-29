@@ -104,15 +104,25 @@ class GeniusSongPages(
      * The songs Genius's lyric index finds for our own [lines], most found first: the way in for a
      * track whose names Genius files differently ("SIGN IS B" for サインはB). Asks with the
      * [LYRIC_ASKS] longest lines; a song needs two of them to find it (one alone can be a quote),
-     * and at most three are returned.
+     * and at most three are returned. Throws when none was found and Genius didn't answer about
+     * every line.
      */
     suspend fun byLyrics(lines: List<String>): List<JsonObject> {
         val asks = lines.map(String::trim).filter(String::isNotEmpty).distinct().sortedByDescending { it.length }.take(LYRIC_ASKS)
         if (asks.isEmpty()) return emptyList()
         val votes = LinkedHashMap<Long, Pair<JsonObject, Int>>()
+        var failure: Exception? = null
         for (line in asks) {
             val url = "https://genius.com/api/search/multi".toHttpUrl().newBuilder().addQueryParameter("q", line.take(100)).build()
-            val sections = runCatching { getJson(url.toString()) }.getOrNull()?.getAsJsonObject("response")?.getAsJsonArray("sections") ?: continue
+            val answer = try {
+                getJson(url.toString())
+            } catch (c: CancellationException) {
+                throw c
+            } catch (e: Exception) {
+                failure = e
+                continue
+            }
+            val sections = answer?.getAsJsonObject("response")?.getAsJsonArray("sections") ?: continue
             for (section in sections) {
                 val s = section.asJsonObject
                 if (s.str("type") != "lyric") continue
@@ -125,7 +135,9 @@ class GeniusSongPages(
             }
         }
         val need = minOf(2, asks.size)
-        return votes.values.filter { it.second >= need }.sortedByDescending { it.second }.take(3).map { it.first }
+        val found = votes.values.filter { it.second >= need }.sortedByDescending { it.second }.take(3).map { it.first }
+        if (found.isEmpty()) failure?.let { throw it }
+        return found
     }
 
     /**

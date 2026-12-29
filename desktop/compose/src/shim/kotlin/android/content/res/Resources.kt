@@ -38,8 +38,10 @@ class Configuration {
     var fontScale: Float = 1f
     var densityDpi: Int = 160
     var screenLayout: Int = SCREENLAYOUT_SIZE_LARGE
+    var keyboard: Int = KEYBOARD_QWERTY
     val locales: android.os.LocaleList get() = android.os.LocaleList.getDefault()
     companion object {
+        const val KEYBOARD_NOKEYS = 1; const val KEYBOARD_QWERTY = 2
         const val ORIENTATION_PORTRAIT = 1
         const val ORIENTATION_LANDSCAPE = 2
         const val UI_MODE_TYPE_MASK = 15

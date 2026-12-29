@@ -13,8 +13,8 @@ import kotlin.math.sin
  * and quiet passages alike.
  */
 class LiveBeatDetector(
-    /** 0..1: higher lets softer hits through. */
-    sensitivity: Float = 0.5f,
+    /** 0..1: higher lets softer hits through. Can change while it listens. */
+    @Volatile var sensitivity: Float = 0.5f,
 ) {
     enum class Kind { Low, High }
 
@@ -22,7 +22,7 @@ class LiveBeatDetector(
     class Hit(val kind: Kind, val strength: Float)
 
     /** How far over its floor (in log energy, about 2.7 times per step) a band must jump to hit. */
-    private val threshold = 1.8f - 1.2f * sensitivity.coerceIn(0f, 1f)
+    private val threshold get() = 1.8f - 1.2f * sensitivity.coerceIn(0f, 1f)
     private val low = Band(LOW_FROM_HZ, LOW_TO_HZ, refractoryMs = 110L)
     private val high = Band(HIGH_FROM_HZ, HIGH_TO_HZ, refractoryMs = 90L)
     private var re = FloatArray(0)
@@ -55,6 +55,7 @@ class LiveBeatDetector(
         }
         fft(re, im)
         val binHz = sampleRate.toFloat() / n
+        val threshold = threshold
         val lowHit = low.take(energy(low, binHz, n), atMs, threshold)
         val highHit = high.take(energy(high, binHz, n), atMs, threshold)
         return when {

@@ -269,7 +269,7 @@ internal class TileBoard(
         TileId.Romanize -> TileFace(prefs.getBoolean("romanize", false))
         TileId.EdgeLight -> TileFace(prefs.getBoolean(EdgeEverywhere.PREF, false))
         TileId.Nearby -> TileFace(NearbyService.status.value.on, missing = !NearbyService.available)
-        TileId.SleepTimer -> SleepTimerService.state.value.let { TileFace(it != null, detail = it?.let { t -> if (t.endOfSong) "End of song" else "${t.minutesLeft()} min left" }) }
+        TileId.SleepTimer -> SleepTimerService.state.value.let { TileFace(it != null, detail = it?.let { t -> if (t.bySongs) (if (t.songs == 1) "End of song" else "${t.songs} songs left") else "${t.minutesLeft(SystemClock.elapsedRealtime())} min left" }) }
         TileId.Flashlight -> TileFace(torchOn, missing = torchCamera == null)
         TileId.BatterySaver -> TileFace(service.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true)
         TileId.CameraAccess -> TileFace(!cameraBlocked, detail = if (cameraBlocked) "Blocked" else "Available")

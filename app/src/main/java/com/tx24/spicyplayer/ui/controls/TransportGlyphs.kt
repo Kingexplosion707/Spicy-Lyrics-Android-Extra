@@ -1,18 +1,30 @@
 package com.tx24.spicyplayer.ui.controls
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
+import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsLayoutCalculator
 
 /**
  * The skip glyph, two triangles, moving on like Apple Music's: at [progress] 0 to 1 the front
@@ -145,5 +157,59 @@ internal class PlayPauseGlyph(private val pause: () -> Float) : Painter() {
             arrayOf(Offset(0f, 0f), Offset(6.06f, 0f), Offset(6.06f, 20f), Offset(0f, 20f)),
             arrayOf(Offset(8.95f, 0f), Offset(15f, 0f), Offset(15f, 20f), Offset(8.95f, 20f)),
         )
+    }
+}
+
+/** The glyph for skipping by [seconds]: the number inside an arrow that turns the way the song goes. */
+@Composable
+internal fun rememberSkipByGlyph(seconds: Int, forward: Boolean): Painter {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(seconds, forward, density) {
+        val number = measurer.measure(
+            seconds.toString(),
+            TextStyle(fontFamily = LyricsLayoutCalculator.spicyFontFamily, fontWeight = FontWeight.Bold, fontSize = NUMBER_SIZE),
+        )
+        SkipByGlyph(number, with(density) { NUMBER_SIZE.toPx() }, forward)
+    }
+}
+
+/** Measured at this size and drawn to fit, so one measure does for every size of button. */
+private val NUMBER_SIZE = 32.sp
+
+private class SkipByGlyph(private val number: TextLayoutResult, private val numberPx: Float, private val forward: Boolean) : Painter() {
+    override val intrinsicSize = Size(FRAME, FRAME)
+
+    override fun DrawScope.onDraw() {
+        scale(size.width / FRAME, size.height / FRAME, pivot = Offset.Zero) {
+            val centre = Offset(FRAME / 2f, FRAME / 2f + 1f)
+            // Three quarters of a turn round to the top, where the arrow points on.
+            scale(if (forward) 1f else -1f, 1f, pivot = centre) {
+                drawArc(
+                    Color.White, startAngle = 0f, sweepAngle = 270f, useCenter = false,
+                    topLeft = centre - Offset(RADIUS, RADIUS), size = Size(RADIUS * 2f, RADIUS * 2f),
+                    style = Stroke(2f, cap = StrokeCap.Round),
+                )
+                drawPath(ARROW, Color.White)
+            }
+            // Three digits get a smaller size than one or two.
+            val fit = (if (number.layoutInput.text.length > 2) 6.4f else 8.6f) / numberPx
+            scale(fit, fit, pivot = centre) {
+                // Digits stand from the baseline to about 0.72 of their size above it.
+                drawText(number, Color.White, Offset(centre.x - number.size.width / 2f, centre.y - number.firstBaseline + numberPx * 0.36f))
+            }
+        }
+    }
+
+    private companion object {
+        const val FRAME = 24f
+        const val RADIUS = 9f
+        val ARROW: Path = Path().apply {
+            val top = FRAME / 2f + 1f - RADIUS
+            moveTo(FRAME / 2f, top - 3.6f)
+            lineTo(FRAME / 2f + 4.6f, top)
+            lineTo(FRAME / 2f, top + 3.6f)
+            close()
+        }
     }
 }

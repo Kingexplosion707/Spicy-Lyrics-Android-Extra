@@ -1,13 +1,23 @@
 package com.tx24.spicyplayer.ui.settings
 
+import androidx.compose.material.icons.rounded.AdsClick
+import androidx.compose.material.icons.rounded.Forward10
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Pinch
+import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TouchApp
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.media.AudioManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessLow
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Cyclone
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Height
@@ -15,10 +25,15 @@ import androidx.compose.material.icons.rounded.Notes
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Panorama
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerticalAlignCenter
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,8 +41,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import android.content.res.Configuration
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import com.tx24.spicyplayer.ui.components.Searchable
+import com.tx24.spicyplayer.ui.components.SettingsSection
+import com.tx24.spicyplayer.ui.controls.LyricsKey
+import com.tx24.spicyplayer.ui.theme.SpicyColors
+import com.tx24.spicyplayer.ui.theme.SpicyRadii
+import com.tx24.spicyplayer.ui.theme.SpicyType
+import com.tx24.spicyplayer.lyrics.LetterCase
 import com.tx24.spicyplayer.lyrics.LyricsExport
+import com.tx24.spicyplayer.lyrics.StrongWords
 import android.content.Intent
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.TravelExplore
@@ -44,10 +78,12 @@ import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SpicyBipolarSlider
 import com.tx24.spicyplayer.ui.components.SpicyButton
 import com.tx24.spicyplayer.ui.components.SpicySelect
+import com.tx24.spicyplayer.ui.components.SpicyTextField
 import com.tx24.spicyplayer.ui.components.ToggleRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.rounded.Bookmarks
 
 /** A look: several lyric settings set together, as a place to start from. */
 internal enum class LyricsLook(val label: String) {
@@ -100,6 +136,7 @@ internal enum class LyricsLook(val label: String) {
 /** Lyrics: a look to start from, above the settings it sets. */
 @Composable
 internal fun LyricsLookRow(settings: AppSettings) {
+    val own = remember(settings.savedLooks) { settings.ownLooks }
     SettingRow(
         label = "Look",
         description = "Sets the style, weight, spacing, alignment, glow and colour together. Change any of them afterwards.",
@@ -107,12 +144,19 @@ internal fun LyricsLookRow(settings: AppSettings) {
     ) {
         SpicySelect(
             value = LyricsLook.Choose.name,
-            options = LyricsLook.entries.map { it.name },
-            labels = LyricsLook.entries.map { it.label },
-            onChange = { LyricsLook.valueOf(it).apply(settings) },
+            options = LyricsLook.entries.map { it.name } + own.map { OWN_LOOK + it.name },
+            labels = LyricsLook.entries.map { it.label } + own.map { it.name },
+            onChange = { choice ->
+                val mine = own.firstOrNull { OWN_LOOK + it.name == choice }
+                if (mine != null) settings.applyLook(mine.choices) else LyricsLook.valueOf(choice).apply(settings)
+            },
         )
     }
+    SubPageCard { SubPageRow(SettingsPage.Looks, Icons.Rounded.Bookmarks, ownLooksSummary(settings)) }
 }
+
+/** Tells a look of the user's own from a ready-made one in the menu. */
+private const val OWN_LOOK = "own:"
 
 /** Lyrics → Text: how heavy the lines are, how far apart, and where they sit. */
 @Composable
@@ -150,6 +194,75 @@ internal fun LyricsTypeRows(settings: AppSettings) {
         onCheckedChange = { settings.lyricsCentered = it },
         description = "Lines sit in the middle instead of at the edge. A duet keeps its two sides.",
         icon = Icons.Rounded.VerticalAlignCenter,
+    )
+}
+
+/** What the Words page has set, for its row. */
+internal fun wordingSummary(settings: AppSettings): String = listOfNotNull(
+    settings.letterCase.takeIf { it != LetterCase.AsWritten }?.label,
+    "strong language hidden".takeIf { settings.strongWords != StrongWords.Shown },
+    "tidy line ends".takeIf { settings.tidyLineEnds },
+    "countdown in breaks".takeIf { settings.breakCountdown },
+).joinToString(" · ").ifEmpty { "Letter case, strong language, line ends and breaks" }.replaceFirstChar { it.uppercase() }
+
+/** Lyrics → Words: how the words are written, everywhere the lyrics show. */
+@Composable
+internal fun LyricsWordingContent(settings: AppSettings) {
+    SettingRow(
+        label = "Letter case",
+        description = "Every word in small letters or in capitals, everywhere the lyrics show.",
+        icon = Icons.Rounded.TextFields,
+        searchDescription = "Lowercase, uppercase, all caps, small letters, capitals.",
+    ) {
+        SpicySelect(
+            value = settings.letterCase.name,
+            options = LetterCase.entries.map { it.name },
+            labels = LetterCase.entries.map { it.label },
+            onChange = { settings.letterCase = LetterCase.valueOf(it) },
+        )
+    }
+    SettingRow(
+        label = "Strong language",
+        description = "Swear words as f••• or ••••. They're looked up in a list of common ones, so a rare one can slip through.",
+        icon = Icons.Rounded.VisibilityOff,
+        searchDescription = "Hide or censor explicit lyrics, profanity, swear words, curse words, bad language. Clean, family friendly.",
+    ) {
+        SpicySelect(
+            value = settings.strongWords.name,
+            options = StrongWords.entries.map { it.name },
+            labels = StrongWords.entries.map { it.label },
+            onChange = { settings.strongWords = StrongWords.valueOf(it) },
+        )
+    }
+    if (settings.strongWords != StrongWords.Shown) {
+        var words by remember(settings.hiddenWords) { mutableStateOf(settings.hiddenWords) }
+        SettingRow(
+            label = "More words to hide",
+            description = "Yours, with commas between them. End one with * to hide every word that starts with it.",
+            icon = Icons.Rounded.Edit,
+            stacked = true,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2)) {
+                SpicyTextField(words, { words = it }, placeholder = "damn, hell, drink*", modifier = Modifier.weight(1f))
+                SpicyButton("Use", onClick = { settings.hiddenWords = words.trim() }, enabled = words.trim() != settings.hiddenWords)
+            }
+        }
+    }
+    ToggleRow(
+        label = "Tidy line ends",
+        checked = settings.tidyLineEnds,
+        onCheckedChange = { settings.tidyLineEnds = it },
+        description = "Leaves out the commas and full stops at the ends of lines.",
+        icon = Icons.Rounded.AutoFixHigh,
+        searchDescription = "Remove punctuation at the end of a line.",
+    )
+    ToggleRow(
+        label = "Countdown in breaks",
+        checked = settings.breakCountdown,
+        onCheckedChange = { settings.breakCountdown = it },
+        description = "The time left beside the dots of an instrumental break, from five seconds up.",
+        icon = Icons.Rounded.Timer,
+        searchDescription = "Seconds until the next line, interlude, instrumental timer.",
     )
 }
 
@@ -248,7 +361,7 @@ internal fun BackgroundPhotoRow(settings: AppSettings) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val saved = withContext(Dispatchers.IO) { BackgroundPhoto.save(context, uri) }
+            val saved = withContext(Dispatchers.IO) { BackgroundPhoto.save(context, uri, keep = OwnLooks.files(settings.savedLooks)) }
             failed = saved == null
             if (saved != null) settings.backgroundPhoto = saved
         }
@@ -286,18 +399,83 @@ internal fun BackgroundDimRow(settings: AppSettings) {
     }
 }
 
+@Composable
+internal fun BackgroundColoursRow(settings: AppSettings) {
+    SettingRow(
+        label = "Background colours",
+        description = "How strong they are: grey at 0%, twice as strong at 200%.",
+        icon = Icons.Rounded.ColorLens,
+        stacked = true,
+    ) {
+        SpicyBipolarSlider(
+            value = settings.backgroundColours,
+            range = 0..200,
+            step = 5,
+            onValueChange = { settings.backgroundColours = it },
+            default = 100,
+            unit = "%",
+        )
+    }
+}
+
+/** How the moving backgrounds move: their speed, and how far the moving cover's colours swirl. */
+@Composable
+internal fun BackgroundMotionRows(settings: AppSettings) {
+    val held = settings.staticBackground || settings.lowPerformance
+    SettingRow(
+        label = "Background speed",
+        description = if (held) "Off while the background is held still." else "How fast the background moves.",
+        searchDescription = "How fast the background moves.",
+        icon = Icons.Rounded.Speed,
+        stacked = true,
+        enabled = !held,
+    ) {
+        SpicyBipolarSlider(
+            value = settings.backgroundSpeed,
+            range = 25..300,
+            step = 25,
+            onValueChange = { settings.backgroundSpeed = it },
+            default = 100,
+            unit = "%",
+            enabled = !held,
+        )
+    }
+    // The shader that swirls needs Android 13; before it the cover turns in circles instead.
+    if (settings.backgroundType == BackgroundType.Default && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        SettingRow(
+            label = "Background swirl",
+            description = "How far the cover's colours are carried around. At 0% they stay where they are.",
+            icon = Icons.Rounded.Cyclone,
+            stacked = true,
+        ) {
+            SpicyBipolarSlider(
+                value = settings.backgroundSwirl,
+                range = 0..200,
+                step = 10,
+                onValueChange = { settings.backgroundSwirl = it },
+                default = 100,
+                unit = "%",
+            )
+        }
+    }
+}
+
 /** This song: the lyrics as text on the clipboard, or as a file. */
 @Composable
-internal fun LyricsExportRows(state: PlayerUiState, viewModel: ExternalPlaybackViewModel) {
+internal fun LyricsExportRows(state: PlayerUiState, viewModel: ExternalPlaybackViewModel, settings: AppSettings) {
     val ready = state.lyrics as? LyricsState.Ready ?: return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // Lyrics with no timing can only be text.
+    val timed = ready.lyricsType != com.tx24.spicyplayer.lyrics.spicy.models.LyricsType.Static
+    val format = if (timed) settings.exportFormat else LyricsExport.Format.Text
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        val ttml = viewModel.shownTtml()
         scope.launch {
             val written = withContext(Dispatchers.IO) {
                 runCatching {
-                    val text = LyricsExport.lrc(ready.lines, ready.lyricsType, state.title, state.artist, state.album, state.durationMs)
+                    val text = LyricsExport.file(ready, format, state.title, state.artist, state.album, state.durationMs, ttml)!!
                     context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } != null
                 }.getOrDefault(false)
             }
@@ -317,10 +495,21 @@ internal fun LyricsExportRows(state: PlayerUiState, viewModel: ExternalPlaybackV
     }
     SettingRow(
         label = "Save lyrics as a file",
-        description = "An .lrc file with the timing, word by word where the lyrics have it.",
+        description = if (timed) format.description else "Just the words: these lyrics have no timing.",
+        searchDescription = "An .lrc file with the timing, word by word where the lyrics have it. Subtitles, TTML or plain text.",
         icon = Icons.Rounded.Save,
+        stacked = true,
     ) {
-        SpicyButton("Save", onClick = { save.launch(LyricsExport.fileName(state.title, state.artist)) })
+        Row(horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2), verticalAlignment = Alignment.CenterVertically) {
+            SpicySelect(
+                value = format.name,
+                options = LyricsExport.Format.entries.map { it.name },
+                labels = LyricsExport.Format.entries.map { it.label },
+                onChange = { settings.exportFormat = LyricsExport.Format.valueOf(it) },
+                unavailable = if (timed) emptySet() else LyricsExport.Format.entries.filter { it.timed }.mapTo(HashSet()) { it.name },
+            )
+            SpicyButton("Save", onClick = { save.launch(LyricsExport.fileName(state.title, state.artist, format.extension)) })
+        }
     }
 }
 
@@ -354,16 +543,102 @@ internal fun SongLinkRows(state: PlayerUiState) {
     }
 }
 
-/** Controls: holding a line to copy it, and the volume in quick settings. */
+/** Controls: what touching the lyrics does. */
 @Composable
 internal fun LyricsGestureRows(settings: AppSettings) {
+    SettingRow(
+        label = "Hold a line",
+        description = "Its menu repeats the line, plays from it, copies, keeps or shares it.",
+        icon = Icons.Rounded.TouchApp,
+        searchDescription = "Holding a line of the lyrics copies it. Hold a line to copy.",
+    ) {
+        SpicySelect(
+            value = settings.holdLine.name,
+            options = HoldLine.entries.map { it.name },
+            labels = HoldLine.entries.map { it.label },
+            onChange = { settings.holdLine = HoldLine.valueOf(it) },
+        )
+    }
     ToggleRow(
-        label = "Hold a line to copy",
-        checked = settings.holdToCopy,
-        onCheckedChange = { settings.holdToCopy = it },
-        description = "Holding a line of the lyrics copies it.",
-        icon = Icons.Rounded.Notes,
+        label = "Tap a line to go there",
+        checked = settings.tapToSeek,
+        onCheckedChange = { settings.tapToSeek = it },
+        description = "Off, a tap on the lyrics only brings the controls back.",
+        icon = Icons.Rounded.AdsClick,
     )
+    ToggleRow(
+        label = "Pinch to resize",
+        checked = settings.pinchToResize,
+        onCheckedChange = { settings.pinchToResize = it },
+        description = "Two fingers on the lyrics make them bigger or smaller.",
+        icon = Icons.Rounded.Pinch,
+    )
+    ToggleRow(
+        label = "Double-tap to skip",
+        checked = settings.doubleTapSeek,
+        onCheckedChange = { settings.doubleTapSeek = it },
+        description = "Twice on the right half skips ahead, on the left half back. Single taps then answer a moment later.",
+        icon = Icons.Rounded.Forward10,
+    )
+}
+
+/** Controls: what a keyboard's keys do ([LyricsKey]), where there is one. */
+@Composable
+internal fun KeyboardKeys() {
+    if (LocalConfiguration.current.keyboard != Configuration.KEYBOARD_QWERTY) return
+    SettingsSection("Keyboard") {
+        Searchable("Keyboard", "Keys", "Shortcuts", *LyricsKey.entries.map { it.label }.toTypedArray()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = SpicySpacing.S4, vertical = SpicySpacing.S2)) {
+                LyricsKey.entries.forEach { key ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = SpicySpacing.S1), verticalAlignment = Alignment.CenterVertically) {
+                        Text(key.label, Modifier.weight(1f), color = SpicyColors.TextSecondary, style = SpicyType.Body)
+                        Text(
+                            key.keys,
+                            Modifier.border(1.dp, SpicyColors.HairlineStrong, RoundedCornerShape(SpicyRadii.Sm)).padding(horizontal = SpicySpacing.S2, vertical = 2.dp),
+                            color = SpicyColors.TextPrimary,
+                            style = SpicyType.Caption,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Controls: skipping by seconds, and the timeline. */
+@Composable
+internal fun SkipRows(settings: AppSettings) {
+    ToggleRow(
+        label = "Skip buttons",
+        checked = settings.skipButtons,
+        onCheckedChange = { settings.skipButtons = it },
+        description = "Skip back and ahead by seconds, beside the play button.",
+        icon = Icons.Rounded.Replay10,
+    )
+    SettingRow(
+        label = "Skip length",
+        description = "For the skip buttons, a double tap, and the arrow keys on the timeline.",
+        icon = Icons.Rounded.Timer,
+    ) {
+        SpicySelect(
+            value = settings.skipSeconds.toString(),
+            options = (SKIP_SECONDS + settings.skipSeconds).distinct().sorted().map { it.toString() },
+            labels = (SKIP_SECONDS + settings.skipSeconds).distinct().sorted().map { "$it seconds" },
+            onChange = { settings.skipSeconds = it.toInt() },
+        )
+    }
+    ToggleRow(
+        label = "Time left",
+        checked = settings.timeLeft,
+        onCheckedChange = { settings.timeLeft = it },
+        description = "The timeline counts down to the end instead of giving the song's length. Tapping that time switches too.",
+        icon = Icons.Rounded.HourglassBottom,
+    )
+}
+
+/** Controls: the volume in quick settings. */
+@Composable
+internal fun QuickVolumeToggle(settings: AppSettings) {
     ToggleRow(
         label = "Volume in quick settings",
         checked = settings.quickVolume,

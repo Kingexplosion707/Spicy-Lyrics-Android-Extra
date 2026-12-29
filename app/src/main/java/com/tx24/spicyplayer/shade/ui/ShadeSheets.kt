@@ -71,11 +71,11 @@ internal fun SheetCard(sheet: ShadeSheet, model: ShadeModel, actions: ShadeActio
             ShadeSheet.Timer -> Minutes(listOf(1, 3, 5, 10, 15, 20, 30, 45, 60), actions) { actions.startTimer(it); model.sheet = null }
             ShadeSheet.KeepAwake -> {
                 Words("Keeps the screen on, then goes back to your own setting.", color = look.inkSoft, size = 13.sp, lines = 2)
-                Minutes(listOf(5, 10, 30, 60, 120), actions, forever = true) { actions.keepAwake(it); model.sheet = null }
+                Minutes(listOf(5, 10, 30, 60, 120), actions, zero = "Until I stop it") { actions.keepAwake(it); model.sheet = null }
             }
             ShadeSheet.SleepTimer -> {
                 Words("The music fades out when it ends.", color = look.inkSoft, size = 13.sp)
-                Minutes(listOf(5, 10, 15, 30, 45, 60, 90), actions) { actions.sleepTimer(it); model.sheet = null }
+                Minutes(listOf(5, 10, 15, 30, 45, 60, 90, 120), actions, zero = "This song") { actions.sleepTimer(it); model.sheet = null }
             }
             ShadeSheet.Queue -> Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                 if (model.queue.isEmpty()) Words("This player doesn't say what's next.", color = look.inkSoft, size = 14.sp)
@@ -116,9 +116,9 @@ internal fun volumeIcon(stream: Int): ImageVector = when (stream) {
 }
 
 @Composable
-private fun Minutes(choices: List<Int>, actions: ShadeActions, forever: Boolean = false, onPick: (Int) -> Unit) {
+private fun Minutes(choices: List<Int>, actions: ShadeActions, zero: String? = null, onPick: (Int) -> Unit) {
     val all = choices.map { it to if (it < 60) "$it min" else if (it % 60 == 0) "${it / 60} h" else "${it / 60} h ${it % 60}" } +
-        if (forever) listOf(0 to "Until I stop it") else emptyList()
+        listOfNotNull(zero?.let { 0 to it })
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         all.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

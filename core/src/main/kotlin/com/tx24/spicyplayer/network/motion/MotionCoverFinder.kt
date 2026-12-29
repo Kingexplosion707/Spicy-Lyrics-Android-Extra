@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.tx24.spicyplayer.network.data.awaitResponse
 import java.io.File
+import java.io.IOException
 import java.net.URLEncoder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +32,9 @@ import okhttp3.Request
  *
  * Answers are memoised in [memoFile], misses included, since a miss is what saves a search next
  * time. A miss is retried after [MISS_TTL_MS], in case the album has gained an animation, or
- * straight away when an older [MEMO_VERSION] of the search remembered it.
+ * straight away when an older [MEMO_VERSION] of the search remembered it. A search that couldn't
+ * finish is not a miss: one given up or without a connection isn't remembered, and one that
+ * Apple turned away is left alone for [RETRY_MS].
  */
 class MotionCoverFinder(
     private val client: OkHttpClient,
@@ -60,9 +63,11 @@ class MotionCoverFinder(
             search(artist, album, title)
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            // A network failure is not a miss: don't remember it.
-            return known?.takeIf { it.url.isNotEmpty() }
+        } catch (error: Exception) {
+            if (known != null && known.url.isNotEmpty()) return known
+            // A miss that's about to run out: several places ask about the same song at once.
+            if (error is TurnedAway) remember(key, MemoEntry("", "", now() - MISS_TTL_MS + RETRY_MS))
+            return null
         }
         // Remembered from before tall streams were read: the record keeps its square one.
         val entry = when {
@@ -70,11 +75,13 @@ class MotionCoverFinder(
             known != null && known.url.isNotEmpty() -> MemoEntry(known.url, "", known.at)
             else -> MemoEntry("", "", now())
         }
-        lock.withLock {
-            memo()[key] = entry
-            save()
-        }
+        remember(key, entry)
         return entry
+    }
+
+    private suspend fun remember(key: String, entry: MemoEntry) = lock.withLock {
+        memo()[key] = entry
+        save()
     }
 
     /** Drops a remembered stream that failed to play, so the next ask searches again. */
@@ -85,7 +92,10 @@ class MotionCoverFinder(
         }
     }
 
-    /** The record's square stream and, where it has one, its tall one. */
+    /**
+     * The record's square stream and, where it has one, its tall one; null when Apple has neither.
+     * Throws when it couldn't find out.
+     */
     private suspend fun search(artist: String, album: String, title: String): Pair<String, String?>? {
         val name = album.ifBlank { title }
         val single = album.isBlank() || loose(plain(album), plain(title))
@@ -97,54 +107,61 @@ class MotionCoverFinder(
 
         val song = "$artist $title".split(Regex("\\s+")).filter(String::isNotEmpty).joinToString(" ")
 
+        var turnedAway: TurnedAway? = null
+        /** [ask]'s answer, or null when it was turned away: what's asked next may still find the record. */
+        suspend fun <T : Any> orNull(ask: suspend () -> T?): T? = try {
+            ask()
+        } catch (error: TurnedAway) {
+            turnedAway = error
+            null
+        }
+
         // The Search API first, as it is quick. Its index runs years behind for some records
         // ("Linkin Park From Zero" never returns the 2024 album), so the web search follows,
         // also when none of the Search API's albums turned out to be animated.
         val stages = listOf<suspend () -> List<AlbumHit>>(
             {
-                val tracks = if (title.isNotBlank()) itunes(song, "song") else emptyList()
-                tracks + terms.flatMap { itunes(it, "album") }
+                val tracks = if (title.isNotBlank()) orNull { itunes(song, "song") } else null
+                tracks.orEmpty() + terms.flatMap { orNull { itunes(it, "album") }.orEmpty() }
             },
-            { terms.flatMap { webAlbums(it) } },
+            { terms.flatMap { orNull { webAlbums(it) }.orEmpty() } },
         )
         val tried = mutableSetOf<String>()
         for (stage in stages) {
             for (url in rankAlbums(stage(), artist, name)) {
                 if (!tried.add(albumId(url))) continue
-                val page = runCatching { get(url) }.getOrNull() ?: continue
+                val page = orNull { get(url) } ?: continue
                 ambientVideo(page)?.let { return it to tallVideo(page) }
             }
         }
+        turnedAway?.let { throw it }
         return null
     }
 
-    private suspend fun itunes(term: String, entity: String): List<AlbumHit> {
-        val body = runCatching {
-            get("https://itunes.apple.com/search?term=${encode(term)}&entity=$entity&limit=10")
-        }.getOrNull() ?: return emptyList()
-        return parseAlbums(body)
-    }
+    private suspend fun itunes(term: String, entity: String): List<AlbumHit> =
+        get("https://itunes.apple.com/search?term=${encode(term)}&entity=$entity&limit=10")?.let(::parseAlbums).orEmpty()
 
     /** The music.apple.com search page. It has no usable metadata, so its ids go through lookup. */
     private suspend fun webAlbums(term: String): List<AlbumHit> {
-        val html = runCatching { get("https://music.apple.com/us/search?term=${encode(term)}") }
-            .getOrNull() ?: return emptyList()
-        val ids = albumIds(html)
+        val ids = albumIds(get("https://music.apple.com/us/search?term=${encode(term)}").orEmpty())
         if (ids.isEmpty()) return emptyList()
-        val body = runCatching { get("https://itunes.apple.com/lookup?id=${ids.joinToString(",")}") }
-            .getOrNull() ?: return emptyList()
-        return parseAlbums(body)
+        return get("https://itunes.apple.com/lookup?id=${ids.joinToString(",")}")?.let(::parseAlbums).orEmpty()
     }
 
-    private suspend fun get(url: String): String {
+    /** Apple answered, but wouldn't say: too many questions, or trouble of its own. */
+    private class TurnedAway(code: Int) : IOException("HTTP $code")
+
+    /** The page at [url]; null when there isn't one. Throws when Apple couldn't say ([TurnedAway]) or couldn't be reached. */
+    private suspend fun get(url: String): String? {
         val request = Request.Builder()
             .url(url)
             .header("User-Agent", BROWSER_UA)
             .header("Accept-Language", "en-US,en;q=0.9")
             .build()
         client.newCall(request).awaitResponse().use { response ->
-            if (!response.isSuccessful) throw java.io.IOException("HTTP ${response.code}")
-            return withContext(Dispatchers.IO) { response.body.string() }
+            val code = response.code
+            if (code == 403 || code == 429 || code >= 500) throw TurnedAway(code)
+            return if (response.isSuccessful) withContext(Dispatchers.IO) { response.body.string() } else null
         }
     }
 
@@ -193,8 +210,11 @@ class MotionCoverFinder(
         /** How long a miss is trusted before the album is searched again. */
         const val MISS_TTL_MS = 30L * 24 * 60 * 60 * 1000
 
+        /** How long a search that Apple turned away is left alone. */
+        const val RETRY_MS = 10L * 60 * 1000
+
         /** Raised when the search improves, so misses an older one remembered are retried. */
-        const val MEMO_VERSION = 2
+        const val MEMO_VERSION = 3
         private const val VERSION_KEY = "_v"
 
         private const val BROWSER_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +

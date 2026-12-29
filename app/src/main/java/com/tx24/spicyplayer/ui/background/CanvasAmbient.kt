@@ -50,14 +50,22 @@ import kotlinx.coroutines.withContext
  * video fades in over the last one's, which stays until it's covered.
  */
 @Composable
-fun CanvasBackdrop(url: String, blur: Int, onFailed: () -> Unit, modifier: Modifier = Modifier, held: Boolean = false) {
+fun CanvasBackdrop(
+    url: String,
+    blur: Int,
+    onFailed: () -> Unit,
+    modifier: Modifier = Modifier,
+    held: Boolean = false,
+    /** How strong its colours are ([BackgroundFeel.colours]). */
+    colours: Float = 1f,
+) {
     if (blur >= 100) {
-        CanvasAmbient(url, onFailed, modifier, held)
+        CanvasAmbient(url, onFailed, modifier, held, colours)
         return
     }
     val share = blur.coerceIn(0, 100) / 100f
-    val paint = remember(share) {
-        val saturation = 1f + (AmbientImage.SATURATE - 1f) * share
+    val paint = remember(share, colours) {
+        val saturation = (1f + (AmbientImage.SATURATE - 1f) * share) * colours
         val grade = ColorMatrix().apply { setSaturation(saturation) }
         grade.postConcat(ColorMatrix().apply { setScale(AmbientImage.BRIGHTNESS, AmbientImage.BRIGHTNESS, AmbientImage.BRIGHTNESS, 1f) })
         Paint().apply { colorFilter = ColorMatrixColorFilter(grade) }
@@ -115,14 +123,14 @@ internal fun glowBlurRadiusPx(pageWidthPx: Int): Float {
  * keeps the last image up and samples nothing until it shows again.
  */
 @Composable
-fun CanvasAmbient(url: String, onFailed: () -> Unit, modifier: Modifier = Modifier, held: Boolean = false) {
+fun CanvasAmbient(url: String, onFailed: () -> Unit, modifier: Modifier = Modifier, held: Boolean = false, colours: Float = 1f) {
     val stream = rememberMotionCoverStream(url, onFailed, held)
     var pageSize by remember { mutableStateOf(IntSize.Zero) }
     var image by remember { mutableStateOf<ImageBitmap?>(null) }
     // Kept across songs, so the next canvas blends in over the last one's glow.
-    val ambient = remember(pageSize) {
+    val ambient = remember(pageSize, colours) {
         if (pageSize.width <= 0 || pageSize.height <= 0) null
-        else AmbientImage(AMBIENT_WIDTH, max(1, (AMBIENT_WIDTH.toFloat() * pageSize.height / pageSize.width).roundToInt()))
+        else AmbientImage(AMBIENT_WIDTH, max(1, (AMBIENT_WIDTH.toFloat() * pageSize.height / pageSize.width).roundToInt()), colours)
     }
     LaunchedEffect(stream, ambient) {
         if (ambient == null) return@LaunchedEffect
@@ -152,9 +160,10 @@ fun CanvasAmbient(url: String, onFailed: () -> Unit, modifier: Modifier = Modifi
  * The backdrop's small image, [width]×[height]: each frame is drawn in covering it at 1.3×,
  * blurred ([BLUR_RADIUS], three box passes for about a 5px Gaussian), saturated 2.5× and dimmed
  * to 0.65, the moving background's grade, so lyrics contrast is unchanged. After the first,
- * each frame blends in at [BLEND], which keeps the glow from flickering with fast cuts.
+ * each frame blends in at [BLEND], which keeps the glow from flickering with fast cuts. [colours]
+ * multiplies the saturation.
  */
-internal class AmbientImage(val width: Int, val height: Int) {
+internal class AmbientImage(val width: Int, val height: Int, private val colours: Float = 1f) {
     private val accumulated = FloatArray(width * height * 3)
     private val frame = FloatArray(width * height * 3)
     private val scratch = FloatArray(width * height * 3)
@@ -221,7 +230,7 @@ internal class AmbientImage(val width: Int, val height: Int) {
 
     /** CSS `saturate(2.5) brightness(0.65)`. */
     private fun grade(pixels: FloatArray) {
-        val s = SATURATE
+        val s = SATURATE * colours
         for (p in 0 until width * height) {
             val i = p * 3
             val r = pixels[i]; val g = pixels[i + 1]; val b = pixels[i + 2]

@@ -962,7 +962,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     override fun loadStore() { scope.launch { board.loadForeign() } }
     override fun flashlightStrength(level: Float) = board.flashlightStrength(level)
     override fun startTimer(minutes: Int) = board.startTimer(minutes)
-    override fun sleepTimer(minutes: Int) { SleepTimerService.start(service, minutes); main.postDelayed({ board.refresh() }, 300); say("The music stops in $minutes min") }
+    override fun sleepTimer(minutes: Int) { SleepTimerService.start(service, minutes); main.postDelayed({ board.refresh() }, 300); say(if (minutes == 0) "The music stops when this song ends" else "The music stops in $minutes min") }
 
     private var awakeUntil: Long? = null
     override val keepingAwake: Boolean get() = awakeUntil != null

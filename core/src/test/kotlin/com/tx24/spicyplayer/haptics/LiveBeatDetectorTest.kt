@@ -14,7 +14,7 @@ class LiveBeatDetectorTest {
     private val blockMs = block * 1000L / rate
 
     /** [seconds] of quiet noise with a kick (a decaying 60 Hz thump) every [everyMs], and optional hats. */
-    private fun render(seconds: Int, everyMs: Long, hats: Boolean = false, bass: Float = 0f, pad: Float = 0f): FloatArray {
+    private fun render(seconds: Int, everyMs: Long, hats: Boolean = false, bass: Float = 0f, pad: Float = 0f, kick: Float = 0.8f): FloatArray {
         val random = Random(7)
         val out = FloatArray(rate * seconds)
         for (i in out.indices) {
@@ -27,7 +27,7 @@ class LiveBeatDetectorTest {
             val sinceKick = (t % everyMs) / 1000.0
             // A kick: a thump that drops from 120 Hz to 50 Hz as it fades.
             val phase = 2 * PI * (50 * sinceKick + 70 * (1 - exp(-sinceKick * 30)) / 30)
-            s += (0.8 * exp(-sinceKick * 18) * sin(phase)).toFloat()
+            s += (kick * exp(-sinceKick * 18) * sin(phase)).toFloat()
             if (hats) {
                 val sinceHat = ((t + everyMs / 2) % everyMs) / 1000.0
                 s += ((random.nextFloat() - 0.5f) * 0.6f * exp(-sinceHat * 60)).toFloat()
@@ -37,11 +37,13 @@ class LiveBeatDetectorTest {
         return out
     }
 
-    private fun hits(audio: FloatArray, detector: LiveBeatDetector): List<Pair<Long, LiveBeatDetector.Kind>> {
+    /** The hits in [audio]; [before] runs ahead of each block with its time. */
+    private fun hits(audio: FloatArray, detector: LiveBeatDetector, before: (Long) -> Unit = {}): List<Pair<Long, LiveBeatDetector.Kind>> {
         val found = ArrayList<Pair<Long, LiveBeatDetector.Kind>>()
         var at = 0
         while (at + block <= audio.size) {
             val ms = (at + block) * 1000L / rate
+            before(ms)
             detector.frame(audio.copyOfRange(at, at + block), block, rate, ms)?.let { found += ms to it.kind }
             at += block / 2
         }
@@ -86,6 +88,21 @@ class LiveBeatDetectorTest {
         val found = hits(loud + quiet, LiveBeatDetector())
         val inQuiet = found.filter { it.first > 23_000L && it.second == LiveBeatDetector.Kind.Low }
         assertTrue("quiet lows ${inQuiet.size}", inQuiet.size >= 8)
+    }
+
+    @Test
+    fun `a sensitivity changed while it listens counts from the next block`() {
+        // Kicks that hardly stand out of the bass: felt with the sensitivity up, not with it down.
+        val soft = render(40, 500L, bass = 0.3f, kick = 0.02f)
+        fun halves(first: Float, then: Float): Pair<Int, Int> {
+            val detector = LiveBeatDetector(first)
+            val found = hits(soft, detector) { ms -> if (ms > 20_000L) detector.sensitivity = then }
+            return found.count { it.first <= 20_000L } to found.count { it.first > 20_000L }
+        }
+        val up = halves(first = 0f, then = 1f)
+        assertTrue("turned up $up", up.first <= 2 && up.second >= 10)
+        val down = halves(first = 1f, then = 0f)
+        assertTrue("turned down $down", down.first >= 10 && down.second <= 2)
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.tx24.spicyplayer.ui.settings
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -42,8 +43,8 @@ object LyricsFontFile {
 
     private fun dir(context: Context) = File(context.filesDir, "fonts")
 
-    /** Copies the font at [uri] in, or returns null when it isn't a font Android can read. */
-    suspend fun import(context: Context, uri: Uri): Imported? = withContext(Dispatchers.IO) {
+    /** Copies the font at [uri] in, or returns null when it isn't a font Android can read. Older ones go, but for those in [keep]. */
+    suspend fun import(context: Context, uri: Uri, keep: Set<String> = emptySet()): Imported? = withContext(Dispatchers.IO) {
         // A provider can refuse the query outright (a revoked grant, say); the copy below then fails too.
         val displayName = runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -58,10 +59,11 @@ object LyricsFontFile {
             file.delete()
             return@withContext null
         }
-        // Only the newest pick is kept.
-        dir.listFiles()?.filter { it != file }?.forEach { it.delete() }
+        dir.listFiles()?.filter { it != file && it.name !in keep }?.forEach { it.delete() }
         Imported(file.name, displayName.substringBeforeLast('.').ifBlank { displayName })
     }
+
+    fun exists(context: Context, fileName: String): Boolean = fileName.isNotBlank() && File(dir(context), fileName).isFile
 
     /** The picked font as a family, or null when the file has gone. */
     fun family(context: Context, fileName: String): FontFamily? {
@@ -79,6 +81,22 @@ object LyricsFontFile {
         } else {
             FontFamily(Font(file, FontWeight.Normal))
         }
+    }
+
+    /** The picked font at [weight] for the platform's own canvas, or null when the file has gone. */
+    fun typeface(context: Context, fileName: String, weight: Int): Typeface? =
+        if (fileName.isBlank()) null else typefaceOf(File(dir(context), fileName), weight)
+
+    /** [file] at [weight] (a static font as it is), or null when it has gone or can't be read. */
+    fun typefaceOf(file: File, weight: Int): Typeface? {
+        if (!file.isFile) return null
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isVariable(file)) {
+                Typeface.Builder(file).setFontVariationSettings("'wght' $weight").build()
+            } else {
+                Typeface.createFromFile(file)
+            }
+        }.getOrNull()
     }
 
     /** An OpenType/TrueType file (or collection) that Android loads as something of its own. */

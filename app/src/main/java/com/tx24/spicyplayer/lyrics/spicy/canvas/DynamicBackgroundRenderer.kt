@@ -57,9 +57,6 @@ class DynamicBackgroundRenderer {
     /** The source image URL/path that produced the current texture (for dedup). */
     private var currentSourceId: String? = null
 
-    /** Combined color matrix for saturate + brightness post-processing. */
-    private val colorMatrixFilter: ColorMatrixColorFilter
-
     /** Paint used for drawing the circles. */
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
@@ -69,10 +66,22 @@ class DynamicBackgroundRenderer {
     /** Reusable rect for bitmap destination. */
     private val dstRect = RectF()
 
+    /** How strong the colours are, as a multiple of [SATURATE]. */
+    var colours = 1f
+        set(value) {
+            if (value == field) return
+            field = value
+            paint.colorFilter = grade()
+        }
+
     init {
-        // Build a color matrix that combines saturate(2.5) and brightness(0.65).
+        paint.colorFilter = grade()
+    }
+
+    /** A color matrix that combines saturate(2.5) and brightness(0.65). */
+    private fun grade(): ColorMatrixColorFilter {
         val satMatrix = ColorMatrix()
-        satMatrix.setSaturation(SATURATE)
+        satMatrix.setSaturation(SATURATE * colours)
 
         val brightMatrix = ColorMatrix(floatArrayOf(
             BRIGHTNESS, 0f, 0f, 0f, 0f,
@@ -83,8 +92,7 @@ class DynamicBackgroundRenderer {
 
         // Combine: first saturate, then brightness
         brightMatrix.preConcat(satMatrix)
-        colorMatrixFilter = ColorMatrixColorFilter(brightMatrix)
-        paint.colorFilter = colorMatrixFilter
+        return ColorMatrixColorFilter(brightMatrix)
     }
 
     /**

@@ -14,8 +14,8 @@ import java.io.File
 internal object BackgroundPhoto {
     private fun dir(context: Context) = File(context.applicationContext.filesDir, "background-photo")
 
-    /** Keeps a copy of [uri]'s picture and returns its file name, or null when it isn't a picture. */
-    fun save(context: Context, uri: Uri): String? = runCatching {
+    /** Keeps a copy of [uri]'s picture and returns its file name, or null when it isn't a picture. Older ones go, but for those in [keep]. */
+    fun save(context: Context, uri: Uri, keep: Set<String> = emptySet()): String? = runCatching {
         val dir = dir(context).apply { mkdirs() }
         val file = File(dir, "photo-${System.currentTimeMillis()}")
         context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } } ?: return null
@@ -25,7 +25,7 @@ internal object BackgroundPhoto {
             file.delete()
             return null
         }
-        dir.listFiles()?.filter { it != file }?.forEach { it.delete() }
+        dir.listFiles()?.filter { it != file && it.name !in keep }?.forEach { it.delete() }
         file.name
     }.getOrNull()
 

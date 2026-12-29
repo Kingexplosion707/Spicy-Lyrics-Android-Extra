@@ -100,4 +100,12 @@ class ConnectPlaybackTest {
         assertEquals(120_000L, ConnectPolling.retryAfterMs("99999"))
         assertEquals(30_000L, ConnectPolling.retryAfterMs("30"))
     }
+
+    @Test fun `only an answer about the sign-in itself ends it`() {
+        assertTrue(ConnectSignIn.refused(400))
+        assertTrue(ConnectSignIn.refused(401))
+        assertTrue(ConnectSignIn.refused(403))
+        // Busy, slow or broken for the moment: the sign-in is as good as it was.
+        for (code in listOf(408, 429, 500, 502, 503)) assertFalse("$code", ConnectSignIn.refused(code))
+    }
 }

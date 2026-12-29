@@ -384,7 +384,10 @@ internal object MotionCovers {
     }
 
     fun acquire(context: Context, url: String): MotionCoverStream =
-        streams.getOrPut(url) { MotionCoverStream(url, player(context.applicationContext, url)) }.also { it.users++ }
+        streams.getOrPut(url) {
+            val app = context.applicationContext
+            MotionCoverStream(url) { player(app, url) }
+        }.also { it.users++ }
 
     /**
      * Lets go of [stream]; the last one out releases it a moment later, so a view handing over to
@@ -400,6 +403,7 @@ internal object MotionCovers {
         }
     }
 
+    /** A player looping [url], for the thread it's asked on ([playerHandler]). */
     private fun player(context: Context, url: String): ExoPlayer {
         val upstream = DefaultHttpDataSource.Factory().setUserAgent(BROWSER_UA).setTransferListener(CountedTransfers)
         val source = CacheDataSource.Factory()
@@ -409,12 +413,11 @@ internal object MotionCovers {
         // Apple's animated covers are HLS streams; a Spotify Canvas is a single MP4 file.
         val hls = isHls(url)
         val sources = if (hls) HlsMediaSource.Factory(source) else ProgressiveMediaSource.Factory(source)
-        val player = ExoPlayer.Builder(context)
+        return ExoPlayer.Builder(context)
             .setMediaSourceFactory(sources)
             .setLooper(playerHandler.looper)
             .build()
-        playerHandler.post {
-            player.apply {
+            .apply {
                 // The loop never asks the screen for its own frame rate.
                 videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
                 // Never asks for audio focus (the default), so the music app is left alone.
@@ -437,8 +440,6 @@ internal object MotionCovers {
                 // Started once a view of it is on screen ([MotionCoverStream.sync]).
                 playWhenReady = false
             }
-        }
-        return player
     }
 
     internal fun isHls(url: String) = url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)

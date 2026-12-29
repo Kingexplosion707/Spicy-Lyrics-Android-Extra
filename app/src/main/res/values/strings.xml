@@ -27,6 +27,13 @@
     <string name="sleep_timer_cancel">Turn off</string>
     <string name="sleep_timer_counting">Pausing the music in</string>
     <string name="sleep_timer_end_of_song">Pausing the music when this song ends</string>
+    <string name="sleep_timer_songs">Pausing the music after %1$d songs, this one included</string>
+    <string name="sleep_timer_more">10 more minutes</string>
+    <string name="sleep_timer_one_more">One more song</string>
+    <string name="shortcut_search">Search lyrics</string>
+    <string name="shortcut_nearby">Music nearby</string>
+    <string name="shortcut_saved">Saved lines</string>
+    <string name="shortcut_stats">Listening stats</string>
     <string name="tile_overlay">Lyrics overlay</string>
     <string name="tile_aod">Lyrics AOD</string>
     <string name="tile_motion">ivLyrics</string>

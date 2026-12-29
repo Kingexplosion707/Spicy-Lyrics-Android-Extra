@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tx24.spicyplayer.lyrics.LyricsState
+import com.tx24.spicyplayer.lyrics.SongWording
 import com.tx24.spicyplayer.translation.TranslationResult
 import com.tx24.spicyplayer.widget.BackgroundLyrics
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +20,8 @@ import kotlinx.coroutines.withContext
  * The song playing in another app and its lyrics, as the lyrics screen would show them, for what
  * shows the lyrics outside it (the overlay, the always-on display): the same sources in the same
  * order (Spicy Lyrics, its word-by-word timing, saved lyrics), romanized when Romanize is on and
- * translated as Translate automatically would ([BackgroundTranslation]).
+ * translated as Translate automatically would ([BackgroundTranslation]), with the words written as
+ * the settings have them ([SongWording]).
  *
  * Its fields are Compose state, read by the composables that draw them. Main thread only;
  * [start] and [stop] bracket its life.
@@ -32,6 +34,10 @@ internal class LiveLyrics(context: Context) {
     private val session = BackgroundSession(app)
     private val lookup = BackgroundLyrics(app)
     private val translations = BackgroundTranslation(app)
+    private val wording = SongWording(prefs) {
+        showWritten()
+        onChange()
+    }
     private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
     private var key: String? = null
@@ -94,6 +100,7 @@ internal class LiveLyrics(context: Context) {
             actions = session.customActions
             onChange()
         }
+        wording.start()
         session.start()
         playing = session.isPlaying
         actions = session.customActions
@@ -101,10 +108,16 @@ internal class LiveLyrics(context: Context) {
 
     fun stop() {
         main.removeCallbacksAndMessages(null)
+        wording.stop()
         session.stop()
         scope.cancel()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         key = null
+    }
+
+    private fun showWritten() {
+        lyrics = wording.lyrics
+        translation = wording.translation
     }
 
     private fun onTrack(next: BackgroundSession.Track?) {
@@ -117,8 +130,8 @@ internal class LiveLyrics(context: Context) {
         }
         key = next?.key
         job?.cancel()
-        lyrics = null
-        translation = null
+        wording.take(null)
+        showWritten()
         settled = false
         onChange()
         if (next == null) return
@@ -132,7 +145,8 @@ internal class LiveLyrics(context: Context) {
             }
             if (key != next.key) return@launch
             val found = result as? BackgroundLyrics.Result.Found
-            lyrics = found?.lyrics
+            wording.take(found?.lyrics)
+            showWritten()
             settled = true
             onChange()
             // The next songs in the queue, found and rendered while this one plays.
@@ -143,7 +157,9 @@ internal class LiveLyrics(context: Context) {
                     runCatching { lookup.humanTranslation(next.title, next.artist, target) }.getOrNull()
                 }
             }
-            if (key == next.key && lyrics === found.lyrics) translation = translated
+            if (key != next.key) return@launch
+            wording.take(translated, of = found.lyrics)
+            showWritten()
         }
     }
 

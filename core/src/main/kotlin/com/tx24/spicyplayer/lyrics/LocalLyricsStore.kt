@@ -23,6 +23,9 @@ class LocalLyricsStore(private val dir: File) {
         val savedAt: Long,
     )
 
+    /** How the Lyrics Manager orders its list. */
+    enum class Order(val label: String) { Newest("Newest first"), Title("By title"), Artist("By artist") }
+
     private val lock = Any()
 
     /** Every saved song, newest first. */
@@ -33,7 +36,10 @@ class LocalLyricsStore(private val dir: File) {
 
     fun raw(key: String): String? = runCatching { ttmlFile(key).readText() }.getOrNull()
 
-    fun contains(title: String, artist: String): Boolean = ttmlFile(keyOf(title, artist)).isFile
+    fun contains(title: String, artist: String): Boolean = has(keyOf(title, artist))
+
+    /** Whether a song is saved under [key]. */
+    fun has(key: String): Boolean = ttmlFile(key).isFile
 
     /**
      * Saves [ttml] for the song looked up as [lookupTitle] by [lookupArtist], replacing what it
@@ -60,6 +66,24 @@ class LocalLyricsStore(private val dir: File) {
         ttmlFile(key).delete()
         coverFile(key).delete()
         writeIndex(readIndex().filter { it.key != key })
+    }
+
+    /** Puts a song's lyrics back under the [key] they had elsewhere; [adopted] then lists it ([LyricsArchive]). */
+    internal fun adoptLyrics(key: String, ttml: ByteArray) = synchronized(lock) {
+        dir.mkdirs()
+        ttmlFile(key).writeBytes(ttml)
+    }
+
+    internal fun adoptCover(key: String, picture: ByteArray) = synchronized(lock) {
+        dir.mkdirs()
+        coverFile(key).writeBytes(picture)
+    }
+
+    /** Lists [songs], whose lyrics [adoptLyrics] has put in place. */
+    internal fun adopted(songs: Collection<Entry>) = synchronized(lock) {
+        if (songs.isEmpty()) return@synchronized
+        val keys = songs.mapTo(HashSet()) { it.key }
+        writeIndex(readIndex().filter { it.key !in keys } + songs)
     }
 
     /** Where the song's cover thumbnail goes; written by whoever has the picture. */
@@ -116,6 +140,24 @@ class LocalLyricsStore(private val dir: File) {
 
     companion object {
         private const val INDEX = "index.json"
+
+        /**
+         * [entries] (newest first) as the list shows them: the ones with [query] in their title,
+         * artist or album, in [order], the song [playing] now ahead of the rest.
+         */
+        fun listed(entries: List<Entry>, query: String, order: Order, playing: String?): List<Entry> {
+            val needle = query.trim()
+            fun Entry.fits() = needle.isEmpty() || title.contains(needle, true) || artist.contains(needle, true) || album.contains(needle, true)
+            val byName = Comparator<Entry> { a, b -> String.CASE_INSENSITIVE_ORDER.compare(a.title, b.title) }
+            val ordered = entries.filter { it.fits() }.let { found ->
+                when (order) {
+                    Order.Newest -> found
+                    Order.Title -> found.sortedWith(byName)
+                    Order.Artist -> found.sortedWith(Comparator<Entry> { a, b -> String.CASE_INSENSITIVE_ORDER.compare(a.artist, b.artist) }.then(byName))
+                }
+            }
+            return ordered.sortedByDescending { it.key == playing }
+        }
 
         fun keyOf(title: String, artist: String): String {
             val identity = listOf(title, artist).joinToString("\u001f") { it.trim().lowercase() }

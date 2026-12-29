@@ -16,24 +16,34 @@ enum class AppIcon(val label: String, private val alias: String, @DrawableRes va
     Purple("Purple", "com.tx24.spicyplayer.MainActivity", R.drawable.fallback_cover_purple),
     Pride("Pride", "com.tx24.spicyplayer.LauncherPride", R.drawable.fallback_cover_pride);
 
+    /** Its launcher entry. */
+    fun component(context: Context) = ComponentName(context.packageName, alias)
+
+    private fun isShown(context: Context): Boolean = when (context.packageManager.getComponentEnabledSetting(component(context))) {
+        PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> this == Purple
+        else -> false
+    }
+
     companion object {
+        /** The one in the launcher now, which only follows the setting once the app has been left. */
+        fun shown(context: Context): AppIcon = entries.firstOrNull { it.isShown(context) } ?: Purple
+
         /**
          * Shows [icon] in the launcher and hides the rest, touching only aliases that are wrong (a
          * restore can change the setting without coming through here). The new one goes on before
-         * the old goes off, so the app is never missing from the launcher.
+         * the old goes off, so the app is never missing from the launcher. True if any was wrong.
          */
-        fun apply(context: Context, icon: AppIcon) {
+        fun apply(context: Context, icon: AppIcon): Boolean {
             val pm = context.packageManager
-            fun set(entry: AppIcon, on: Boolean) {
-                val component = ComponentName(context.packageName, entry.alias)
+            fun set(entry: AppIcon, on: Boolean): Boolean {
                 val state = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                val current = pm.getComponentEnabledSetting(component)
-                val isOn = current == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
-                    (current == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && entry == Purple)
-                if (isOn != on) pm.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+                val wrong = entry.isShown(context) != on
+                if (wrong) pm.setComponentEnabledSetting(entry.component(context), state, PackageManager.DONT_KILL_APP)
+                return wrong
             }
-            set(icon, true)
-            entries.filter { it != icon }.forEach { set(it, false) }
+            val switched = set(icon, true)
+            return entries.filter { it != icon }.map { set(it, false) }.any { it } || switched
         }
     }
 }

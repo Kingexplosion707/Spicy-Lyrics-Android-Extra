@@ -56,6 +56,9 @@ internal class BackgroundSession(context: Context) {
     /** The player's position, held back by every delay, as the lyrics screen reads it. Any thread. */
     fun positionMs(): Long = core?.positionMs() ?: 0L
 
+    /** The player's position in the song as it is, without the lyrics' delays. */
+    fun playerPositionMs(): Long = core?.playerPositionMs() ?: 0L
+
     fun start() {
         if (core != null) return
         val shared = SessionCore.obtain(app)
@@ -291,6 +294,8 @@ private class SessionCore(private val app: Context) {
         }
         return lyricPositionMs(clock.positionAt(now), outputDelayMs, songDelayMs, playerDelayMs)
     }
+
+    fun playerPositionMs(): Long = clock.positionAt(SystemClock.elapsedRealtime())
 
     // The delays as last looked up, for whom and when (see positionMs).
     @Volatile private var delaysTrack: BackgroundSession.Track? = null
@@ -620,7 +625,6 @@ private class SessionCore(private val app: Context) {
         return true
     }
 
-    /** Takes the session's latest position report, as the widget does but without its corrections for seeks. */
     /** Reads the player again and puts the clock where it says, every couple of seconds while it plays. */
     private fun periodicResyncNow() {
         periodicResyncPosted = false
@@ -645,6 +649,7 @@ private class SessionCore(private val app: Context) {
         main.postDelayed(periodicResync, LyricClock.RESYNC_EVERY_MS)
     }
 
+    /** Takes the session's latest position report, as the widget does but without its corrections for seeks. */
     private fun report(session: MediaController, newSong: Boolean) {
         val now = SystemClock.elapsedRealtime()
         if (!hasHeldPlayback) {

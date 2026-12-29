@@ -67,6 +67,9 @@ internal fun bestSession(
  */
 internal val ownSession: MediaSession.Token? get() = SearchedSong.token ?: NearbySong.token
 
+/** Whether the song followed plays in the room: its lyrics can be moved, the music itself can't. */
+internal val followsNearby: Boolean get() = SearchedSong.token == null && NearbySong.token != null
+
 /** What lyrics are keyed on: title + artist only, because players fill metadata in across several updates. */
 internal fun MediaMetadata?.lyricsKey(): String? = this?.let {
     val title = (getString(MediaMetadata.METADATA_KEY_TITLE) ?: getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE))

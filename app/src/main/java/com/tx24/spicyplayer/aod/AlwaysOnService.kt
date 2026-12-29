@@ -8,10 +8,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -22,6 +25,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.R
 import com.tx24.spicyplayer.haptics.BatterySaverReceiver
+import com.tx24.spicyplayer.playback.IN_BETWEEN_STATES
+import com.tx24.spicyplayer.playback.PlayerFilter
+import com.tx24.spicyplayer.playback.SessionAccessService
 import com.tx24.spicyplayer.power.SaverRule
 
 /**
@@ -88,6 +94,7 @@ class AlwaysOnService : Service() {
         if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean(AlwaysOnActivity.PREF_ONLY_CHARGING, false) &&
             getSystemService(android.os.BatteryManager::class.java)?.isCharging != true
         ) return
+        if (!mayComeUp()) return
         // In a pocket or face down, it waits until the phone is out (Posture).
         if (com.tx24.spicyplayer.power.Posture.wantedByAlwaysOn(this)) waitForPosture()
         else main.postDelayed(launch, LAUNCH_DELAY_MS)
@@ -113,7 +120,7 @@ class AlwaysOnService : Service() {
                         s.known && !posture.hidesAlwaysOn(this@AlwaysOnService, s)
                     }
                     if (getSystemService(PowerManager::class.java)?.isInteractive != true &&
-                        !SaverRule.AlwaysOn.stopsNow(this@AlwaysOnService) && !inCall()
+                        !SaverRule.AlwaysOn.stopsNow(this@AlwaysOnService) && !inCall() && mayComeUp()
                     ) showDisplay()
                 }
             } finally {
@@ -169,6 +176,21 @@ class AlwaysOnService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /** By the hours it may be up, and the music playing where it's only for that ([AodHours]). */
+    private fun mayComeUp(): Boolean =
+        AodHours.from(getSharedPreferences("ui", MODE_PRIVATE)).comesUp(AodHours.minuteOfDay(), ::musicPlaying)
+
+    /** Whether a player the app follows plays; without access to them, whether the phone plays any music. */
+    private fun musicPlaying(): Boolean {
+        val sessions = runCatching {
+            getSystemService(MediaSessionManager::class.java).getActiveSessions(ComponentName(this, SessionAccessService::class.java))
+        }.getOrNull() ?: return getSystemService(AudioManager::class.java)?.isMusicActive == true
+        return PlayerFilter.followable(sessions).any {
+            val state = it.playbackState?.state
+            state == PlaybackState.STATE_PLAYING || state in IN_BETWEEN_STATES
+        }
+    }
 
     private fun inCall(): Boolean {
         val mode = getSystemService(AudioManager::class.java)?.mode

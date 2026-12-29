@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
@@ -168,6 +169,16 @@ class LyricsAnimator(
         /** CSS `ease`. */
         val CSS_EASE = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
         const val DOT_GROUP_EXPANSION_MS = 300
+
+        /**
+         * How near its goal a sung line's spring counts as arrived: a size or a lift by less than a
+         * tenth of a pixel, a glow far below the faintest one drawn. Per second it may still move
+         * [REST_SPEED] times as much.
+         */
+        const val REST_POSE = 0.0002f
+        const val REST_GLOW = 0.01f
+        const val REST_DOT = 0.001f
+        const val REST_SPEED = 5f
         const val DOT_GROUP_COLLAPSE_MS = 400
 
         fun spline(vararg points: Pair<Float, Float>) =
@@ -183,24 +194,36 @@ class LyricsAnimator(
         }
     }
 
+    // One tuning for each kind of spring, shared by all of that kind (see SpringTuning).
+    private val wordScaleTuning = SpringTuning(SCALE_FREQUENCY, SCALE_DAMPING)
+    private val wordYOffsetTuning = SpringTuning(Y_OFFSET_FREQUENCY, WORD_Y_OFFSET_DAMPING)
+    private val letterScaleTuning = SpringTuning(SCALE_FREQUENCY, LETTER_SCALE_DAMPING)
+    private val letterYOffsetTuning = SpringTuning(Y_OFFSET_FREQUENCY, LETTER_Y_OFFSET_DAMPING)
+    private val glowTuning = SpringTuning(GLOW_FREQUENCY, GLOW_DAMPING)
+    private val dotScaleTuning = SpringTuning(DOT_SCALE_FREQUENCY, DOT_SCALE_DAMPING)
+    private val dotYOffsetTuning = SpringTuning(DOT_Y_OFFSET_FREQUENCY, DOT_Y_OFFSET_DAMPING)
+    private val dotGlowTuning = SpringTuning(DOT_GLOW_FREQUENCY, DOT_GLOW_DAMPING)
+    private val dotOpacityTuning = SpringTuning(DOT_OPACITY_FREQUENCY, DOT_OPACITY_DAMPING)
+    private val lineGlowTuning = SpringTuning(LINE_GLOW_FREQUENCY, LINE_GLOW_DAMPING)
+
     /** Word/letter-group container springs, snapped to resting on creation (reference lazy-init). */
     private inner class WordSprings {
-        val scale = SpringSimulation(scaleSpline.at(0f), SCALE_FREQUENCY, SCALE_DAMPING)
-        val yOffset = SpringSimulation(yOffsetSpline.at(0f), Y_OFFSET_FREQUENCY, WORD_Y_OFFSET_DAMPING)
-        val glow = SpringSimulation(glowSpline.at(0f), GLOW_FREQUENCY, GLOW_DAMPING)
+        val scale = SpringSimulation(scaleSpline.at(0f), wordScaleTuning)
+        val yOffset = SpringSimulation(yOffsetSpline.at(0f), wordYOffsetTuning)
+        val glow = SpringSimulation(glowSpline.at(0f), glowTuning)
     }
 
     private inner class LetterSprings {
-        val scale = SpringSimulation(letterScaleSpline.at(0f), SCALE_FREQUENCY, LETTER_SCALE_DAMPING)
-        val yOffset = SpringSimulation(letterYOffsetSpline.at(0f), Y_OFFSET_FREQUENCY, LETTER_Y_OFFSET_DAMPING)
-        val glow = SpringSimulation(glowSpline.at(0f), GLOW_FREQUENCY, GLOW_DAMPING)
+        val scale = SpringSimulation(letterScaleSpline.at(0f), letterScaleTuning)
+        val yOffset = SpringSimulation(letterYOffsetSpline.at(0f), letterYOffsetTuning)
+        val glow = SpringSimulation(glowSpline.at(0f), glowTuning)
     }
 
     private inner class DotSprings {
-        val scale = SpringSimulation(dotScaleSpline.at(0f), DOT_SCALE_FREQUENCY, DOT_SCALE_DAMPING)
-        val yOffset = SpringSimulation(dotYOffsetSpline.at(0f), DOT_Y_OFFSET_FREQUENCY, DOT_Y_OFFSET_DAMPING)
-        val glow = SpringSimulation(dotGlowSpline.at(0f), DOT_GLOW_FREQUENCY, DOT_GLOW_DAMPING)
-        val opacity = SpringSimulation(dotOpacitySpline.at(0f), DOT_OPACITY_FREQUENCY, DOT_OPACITY_DAMPING)
+        val scale = SpringSimulation(dotScaleSpline.at(0f), dotScaleTuning)
+        val yOffset = SpringSimulation(dotYOffsetSpline.at(0f), dotYOffsetTuning)
+        val glow = SpringSimulation(dotGlowSpline.at(0f), dotGlowTuning)
+        val opacity = SpringSimulation(dotOpacitySpline.at(0f), dotOpacityTuning)
     }
 
     // ── Per-element animation state ─────────────────────────────────────────────────
@@ -233,6 +256,52 @@ class LyricsAnimator(
     private var cachedFor: List<Line>? = null
     private var cachedRomanizationFor: List<Line>? = null
 
+    /**
+     * A line as it was last worked out. Most of a song's lines rest at any moment, so once one has
+     * come out the same twice with nothing of its own still moving it is [still], and is handed
+     * over as it is until something it depends on changes.
+     */
+    private class HeldLine {
+        var state: LineAnimState? = null
+        /** The parts of the song's state it was worked out from (see [animate]). */
+        var inputs = -1
+        var still = false
+        /** It came to rest while settling as a sung line, which it leaves once the next line is sung. */
+        var settling = false
+        /** A sung Bloom line is only at rest from this time on: earlier, it is still settling. */
+        var from = Double.NEGATIVE_INFINITY
+    }
+
+    private var held: Array<HeldLine> = emptyArray()
+    /** The last frame's result, handed over again when no line changed. */
+    private var lastStates: List<LineAnimState>? = null
+    /** Every line of static lyrics is alike and never changes: made once. */
+    private var staticStates: List<LineAnimState>? = null
+    private var lastType: LyricsType? = null
+    /** Each line's state this frame; reused from frame to frame. */
+    private var stateOf: Array<ElementState> = emptyArray()
+    /** One of the line's own transitions (opacity, size, tone) or settling springs is still running. */
+    private var inTransition = false
+
+    private fun letGo() {
+        held = emptyArray()
+        lastStates = null
+    }
+
+    /** [anim]'s value now, noting whether it has reached [target] and come to rest there. */
+    private fun follow(anim: Animatable<Float, AnimationVector1D>, target: Float): Float {
+        val value = anim.value
+        if (value != target || anim.targetValue != target || anim.isRunning) inTransition = true
+        return value
+    }
+
+    /** Steps a spring of a sung line to its rest, noting whether it has got there. */
+    private fun SpringSimulation.toRest(deltaTime: Float, within: Float): Float {
+        val value = settle(deltaTime, within, within * REST_SPEED)
+        if (!atRest) inTransition = true
+        return value
+    }
+
     /** Blur is recomputed only when the active line index changes (reference Blurring_LastLine). */
     private var blurringLastLine: Int = -1
     private var blurAmounts = FloatArray(0)
@@ -254,6 +323,7 @@ class LyricsAnimator(
         popFadeAnims.clear()
         popLeads = null
         clearBloom()
+        letGo()
         blurringLastLine = -1
         blurAmounts = FloatArray(0)
     }
@@ -288,13 +358,13 @@ class LyricsAnimator(
 
         // Static lyrics have no timing: full-white, no animation (reference Static mode).
         if (lyricsType == LyricsType.Static) {
-            return lines.map {
-                LineAnimState(
-                    opacity = 1f, blur = 0f, scale = 1f, isActive = false,
-                    wordStates = emptyList(), isBackground = false, isSongwriter = false,
-                    state = ElementState.NotSung,
-                )
-            }
+            staticStates?.let { if (it.size == lines.size) return it }
+            val still = LineAnimState(
+                opacity = 1f, blur = 0f, scale = 1f, isActive = false,
+                wordStates = emptyList(), isBackground = false, isSongwriter = false,
+                state = ElementState.NotSung,
+            )
+            return List(lines.size) { still }.also { staticStates = it }
         }
 
         if (lines !== cachedFor || romanizationLines !== cachedRomanizationFor) {
@@ -311,6 +381,11 @@ class LyricsAnimator(
             popFadeAnims.clear()
             popLeads = null
             clearBloom()
+            letGo()
+        }
+        if (lyricsType != lastType) {
+            lastType = lyricsType
+            letGo()
         }
 
         val processedPosition = currentTimeMs.toDouble() -
@@ -318,17 +393,28 @@ class LyricsAnimator(
 
         if (blurAmounts.size != lines.size) blurAmounts = FloatArray(lines.size)
 
-        val states = lines.mapIndexed { i, line ->
-            val state = elementState(processedPosition, line.startMs, line.endMs)
-            if (state == ElementState.Active && i < earlySungBefore && processedPosition >= sungEnd(line)) ElementState.Sung else state
+        if (held.size != lines.size) held = Array(lines.size) { HeldLine() }
+        if (stateOf.size != lines.size) stateOf = Array(lines.size) { ElementState.NotSung }
+        val states = stateOf
+        // `.LyricsContent:not(:has(.line.Active)):not(:has(.line.NotSung))`: the song is over.
+        var allSung = true
+        var firstActive = -1
+        for (i in lines.indices) {
+            val line = lines[i]
+            var state = elementState(processedPosition, line.startMs, line.endMs)
+            if (state == ElementState.Active && i < earlySungBefore && processedPosition >= sungEnd(line)) state = ElementState.Sung
+            states[i] = state
+            if (state != ElementState.Sung) allSung = false
+            if (state == ElementState.Active && firstActive < 0) firstActive = i
         }
         // Minimal's `.LyricsContent:not(.HideLineBlur)` rules drop out while the user scrolls.
         val minimalLook = config.isMinimal && !suppressBlur
-        // `.LyricsContent:not(:has(.line.Active)):not(:has(.line.NotSung))`: the song is over.
-        val allSung = states.none { it != ElementState.Sung }
-        val firstActive = states.indexOf(ElementState.Active)
+        val previous = lastStates
+        // The new list, made only once a line comes out different from the last frame's.
+        var changed: ArrayList<LineAnimState>? = null
 
-        return lines.mapIndexed { lineIdx, line ->
+        for (lineIdx in lines.indices) {
+            val line = lines[lineIdx]
             val romanization = if (line.translationReplaces && lyricsType == LyricsType.Syllable) romanizationLines?.getOrNull(lineIdx) else null
             val lyricsType = if (line.translationReplaces || line.lineTimed && lyricsType == LyricsType.Syllable) LyricsType.Line else lyricsType
             val lineState = states[lineIdx]
@@ -340,20 +426,39 @@ class LyricsAnimator(
                 blurringLastLine = lineIdx
             }
 
+            // A sung line that ends while one above it is still being sung (overlapping lines,
+            // background vocals) stays on screen, dimmed, instead of fading out early.
+            val keptAfterActive = config.keepOverlappingLines && lineState == ElementState.Sung && !line.isInterlude &&
+                firstActive in 0 until lineIdx
+            val afterActive = keptAfterActive || !config.keepOverlappingLines && states.getOrNull(lineIdx - 1) == ElementState.Active
+            val blur = if (!config.distanceBlurEnabled || suppressBlur || isActive || minimalLook && keptAfterActive) 0f
+                else blurAmounts.getOrElse(lineIdx) { 0f }
+            // Whether the line's words settle on springs after it's sung (not a line lit as a whole,
+            // nor Bloom's, worked out from the time).
+            val springs = !config.isBloom && (line.isInterlude || lyricsType != LyricsType.Line)
+
+            val hold = held[lineIdx]
+            val inputs = lineState.ordinal or (if (keptAfterActive) 4 else 0) or (if (afterActive) 8 else 0) or
+                (if (minimalLook) 16 else 0) or (if (allSung) 32 else 0) or
+                (if (scrollTarget == lineIdx) 64 else 0) or (if (lineIdx < earlySungBefore) 128 else 0)
+            val finalizing = springs && lineState == ElementState.Sung && shouldFinalize(lines, lineIdx, processedPosition)
+            val rested = hold.state
+            if (hold.still && rested != null && hold.inputs == inputs && hold.settling == finalizing &&
+                rested.blur == blur && processedPosition >= hold.from
+            ) {
+                changed?.add(rested)
+                continue
+            }
+            inTransition = false
+
             // A line whose own words just finished can still be mid-settle (checkNextLine) while
             // a concurrent bg line — or the array-adjacency check — keeps it from freezing yet;
             // this only governs how long the scale/glow springs keep relaxing smoothly instead of
             // freezing abruptly. It must NOT keep the line's fill brighter than any other inactive
             // line — the renderer treats every non-active line's words identically regardless of
             // Sung/NotSung, so line opacity can go back to tracking lineState alone.
-            val stillFinalizing = lineState == ElementState.Sung &&
-                (shouldFinalize(lines, lineIdx, processedPosition) || !isSettled(cachedWordStates[lineIdx]) ||
-                    cachedRowStates[lineIdx]?.let { !isSettled(it) } == true)
-            // A sung line that ends while one above it is still being sung (overlapping lines,
-            // background vocals) stays on screen, dimmed, instead of fading out early.
-            val keptAfterActive = config.keepOverlappingLines && lineState == ElementState.Sung && !line.isInterlude &&
-                firstActive in 0 until lineIdx
-            val afterActive = keptAfterActive || !config.keepOverlappingLines && states.getOrNull(lineIdx - 1) == ElementState.Active
+            val stillFinalizing = finalizing || springs && lineState == ElementState.Sung &&
+                (!isSettled(cachedWordStates[lineIdx]) || cachedRowStates[lineIdx]?.let { !isSettled(it) } == true)
             val opacity = animateLineOpacity(lineIdx, line, lineState, isActive, lyricsType, minimalLook, allSung, afterActive)
             // Bloom: how lit the line's text is, for a sung line dimming back to rest and for a
             // line-synced line lighting up as a whole.
@@ -392,7 +497,7 @@ class LyricsAnimator(
                             lineGlow = 0f
                         } else {
                             val spring = lineGlowSprings.getOrPut(lineIdx) {
-                                SpringSimulation(lineGlowSpline.at(0f), LINE_GLOW_FREQUENCY, LINE_GLOW_DAMPING)
+                                SpringSimulation(lineGlowSpline.at(0f), lineGlowTuning)
                             }
                             spring.setGoal(lineGlowSpline.at(pct))
                             lineGlow = spring.step(deltaTime)
@@ -432,7 +537,7 @@ class LyricsAnimator(
                         states
                     }
                     stillFinalizing -> {
-                        // checkNextLine: keep settling toward final targets until the next line is Sung.
+                        // checkNextLine: settle onto the final targets, unless the next line is Sung first.
                         val states = if (line.isInterlude) {
                             animateInterludeDots(line, processedPosition, deltaTime, lineIdx, finalize = true)
                         } else {
@@ -461,7 +566,7 @@ class LyricsAnimator(
                         val pct = progress(processedPosition, line.startMs, line.endMs)
                         lineGradient = pct * 100f
                         val spring = lineGlowSprings.getOrPut(lineIdx) {
-                            SpringSimulation(lineGlowSpline.at(0f), LINE_GLOW_FREQUENCY, LINE_GLOW_DAMPING)
+                            SpringSimulation(lineGlowSpline.at(0f), lineGlowTuning)
                         }
                         spring.setGoal(lineGlowSpline.at(pct))
                         lineGlow = spring.step(deltaTime)
@@ -504,12 +609,9 @@ class LyricsAnimator(
                 } else rowHighlights.remove(lineIdx)
             }
 
-            val blur = if (!config.distanceBlurEnabled || suppressBlur || isActive || minimalLook && keptAfterActive) 0f
-                else blurAmounts.getOrElse(lineIdx) { 0f }
-
             val (presence, presenceGoal, presenceAlpha) = popPresence(lines, states, lineIdx, lyricsType)
             val folded = POP_FOLDED_SCALE
-            LineAnimState(
+            var next = LineAnimState(
                 opacity = opacity * presenceAlpha,
                 blur = blur,
                 scale = if (presence == 1f) lineScale else lineScale * (folded + (1f - folded) * presence),
@@ -517,6 +619,7 @@ class LyricsAnimator(
                 presenceGoal = presenceGoal,
                 groupScale = if (config.isBloom && line.isInterlude)
                     BloomMotion.dotGroup(processedPosition - line.startMs, line.duration, PRE_HIDDEN_DOT_LINE_MS).scale else 1f,
+                secondsLeft = if (config.breakCountdown && line.isInterlude) secondsLeft(line, processedPosition) else 0,
                 lit = lit,
                 rowLit = if (config.isBloom && config.animatedUnderRows && !line.isInterlude && !line.isSongwriter) bloomRowTone(lineIdx, isActive) else 0f,
                 isActive = isActive,
@@ -530,7 +633,32 @@ class LyricsAnimator(
                 suppressShadows = !config.glowEnabled,
                 state = lineState,
             )
+
+            val same = !isActive && hold.inputs == inputs && rested == next
+            if (same) next = rested!!
+            // Interludes breathe with the time under Bloom, and background vocals that pop out
+            // follow the lines around them: those are worked out every frame.
+            hold.still = same && !inTransition && !(config.isBloom && line.isInterlude) &&
+                !(config.backgroundPop && line.isBackground)
+            hold.settling = stillFinalizing
+            hold.from = Double.NEGATIVE_INFINITY
+            if (hold.still && config.isBloom && lineState == ElementState.Sung && lyricsType != LyricsType.Line && !line.isSongwriter) {
+                val restFrom = bloomFinal[lineIdx]?.first
+                val rowFrom = if (rowWordsCache[lineIdx].isNullOrEmpty()) restFrom else bloomFinal[lineIdx + ROW_KEY]?.first
+                if (restFrom == null || rowFrom == null) hold.still = false else hold.from = maxOf(restFrom, rowFrom)
+            }
+            hold.inputs = inputs
+            hold.state = next
+
+            if (changed == null && previous?.getOrNull(lineIdx) !== next) {
+                changed = ArrayList(lines.size)
+                for (i in 0 until lineIdx) changed.add(previous!![i])
+            }
+            changed?.add(next)
         }
+        val result = changed ?: previous ?: emptyList()
+        lastStates = result
+        return result
     }
 
     // ── Background Vocal Pop-Out ────────────────────────────────────────────────────
@@ -541,7 +669,9 @@ class LyricsAnimator(
     private var popLeads: IntArray? = null
 
     /** A background line's openness under Background Vocal Pop-Out, where it's heading, and its opacity for it. */
-    private data class PopPresence(val presence: Float, val goal: Float, val alpha: Float)
+    private data class PopPresence(val presence: Float, val goal: Float, val alpha: Float) {
+        companion object { val OPEN = PopPresence(1f, 1f, 1f) }
+    }
 
     /**
      * How far open a background line is under Background Vocal Pop-Out: closed (taking no room)
@@ -551,9 +681,9 @@ class LyricsAnimator(
      * out with its lead, as a sung line, before it folds. Folding, it's gone in a quick fade before
      * the rows below glide up over it. 1 for every other line, and whenever the option is off.
      */
-    private fun popPresence(lines: List<Line>, states: List<ElementState>, lineIdx: Int, lyricsType: LyricsType): PopPresence {
+    private fun popPresence(lines: List<Line>, states: Array<ElementState>, lineIdx: Int, lyricsType: LyricsType): PopPresence {
         val line = lines[lineIdx]
-        if (!config.backgroundPop || !line.isBackground || line.isInterlude || lyricsType == LyricsType.Static) return PopPresence(1f, 1f, 1f)
+        if (!config.backgroundPop || !line.isBackground || line.isInterlude || lyricsType == LyricsType.Static) return PopPresence.OPEN
         val leads = popLeads ?: IntArray(lines.size) { i ->
             val other = lines[i]
             if (!other.isBackground || other.groupId == null) -1
@@ -581,7 +711,7 @@ class LyricsAnimator(
     }
 
     /** Whether a line after [lineIdx]'s group is being sung, so the list has scrolled on past it. */
-    private fun movedOn(lines: List<Line>, states: List<ElementState>, lineIdx: Int): Boolean {
+    private fun movedOn(lines: List<Line>, states: Array<ElementState>, lineIdx: Int): Boolean {
         val group = lines[lineIdx].groupId
         for (j in states.indices.reversed()) {
             if (j <= lineIdx) return false
@@ -639,7 +769,7 @@ class LyricsAnimator(
             }
             coroutineScope.launch { animatable.animateTo(target, spec) }
         }
-        return animatable.value
+        return follow(animatable, target)
     }
 
     /**
@@ -665,8 +795,12 @@ class LyricsAnimator(
                 animatable.animateTo(target, tween(duration, easing = easing))
             }
         }
-        return animatable.value
+        return follow(animatable, target)
     }
+
+    /** Whole seconds until break [line] ends, rounded up; outside it, those of its nearer end. */
+    private fun secondsLeft(line: Line, position: Double): Int =
+        ceil((line.endMs - position.coerceIn(line.startMs.toDouble(), line.endMs.toDouble())) / 1000.0).toInt()
 
     /** Generic line-scale tween (Line-mode active-line 1.05, Minimal's shrink; CSS transitions). */
     private fun animateTweenScale(lineIdx: Int, target: Float): Float {
@@ -676,7 +810,7 @@ class LyricsAnimator(
                 else tween(LINE_TRANSITION_MS, easing = SCALE_EASING)
             coroutineScope.launch { animatable.animateTo(target, spec) }
         }
-        return animatable.value
+        return follow(animatable, target)
     }
 
     private fun applyBlur(lines: List<Line>, activeIndex: Int, processedPosition: Double) {
@@ -776,8 +910,8 @@ class LyricsAnimator(
     private val toneAnims = mutableMapOf<Int, Animatable<Float, AnimationVector1D>>()
     /** Bloom's animated rows: the tone of a line's whole-line rows (translation, plain romanization). */
     private val rowToneAnims = mutableMapOf<Int, Animatable<Float, AnimationVector1D>>()
-    /** Each line's word runs ([LetterSynthesizer.runStarts]), for the words list they were worked out from. */
-    private val runStartsCache = mutableMapOf<Int, Pair<List<Word>, IntArray>>()
+    /** Each line's (or its under-row's) strip, by the same keys as its springs. */
+    private val bloomStrips = mutableMapOf<Int, BloomStrip>()
     /** A sung line's words once they've come to rest, and from when: reused from then on. */
     private val bloomFinal = mutableMapOf<Int, Pair<Double, List<WordAnimState>>>()
     /** A line still to come is at rest, whatever the time: worked out once. */
@@ -786,7 +920,7 @@ class LyricsAnimator(
     private fun clearBloom() {
         toneAnims.clear()
         rowToneAnims.clear()
-        runStartsCache.clear()
+        bloomStrips.clear()
         bloomFinal.clear()
         bloomRest.clear()
     }
@@ -809,7 +943,7 @@ class LyricsAnimator(
                 }
             }
         }
-        return anim.value
+        return follow(anim, target)
     }
 
     /**
@@ -825,7 +959,7 @@ class LyricsAnimator(
                 else tween(BloomMotion.DIM_MS, delayMillis = BloomMotion.DIM_DELAY_MS, easing = BloomMotion.DIM_EASE)
             coroutineScope.launch { anim.animateTo(target, spec) }
         }
-        return anim.value
+        return follow(anim, target)
     }
 
     /**
@@ -852,7 +986,95 @@ class LyricsAnimator(
                 else tween(BloomMotion.SCALE_OUT_MS, BloomMotion.SCALE_OUT_DELAY_MS, BloomMotion.SCALE_EASE)
             coroutineScope.launch { anim.animateTo(target, spec) }
         }
-        return anim.value
+        return follow(anim, target)
+    }
+
+    /**
+     * A Bloom line laid end to end on one strip: everything its poses are worked out from that
+     * doesn't change with the time, kept for as long as its words and their measurements stand.
+     */
+    private class BloomStrip(val words: List<Word>, val geometry: LineSweepGeometry?) {
+        private val n = words.size
+        val fits = geometry != null && geometry.wordWidths.size == n && geometry.fontPx > 0f
+        val fontPx = geometry?.fontPx ?: 0f
+        val fade = if (fits) fontPx * BloomMotion.FADE_EM else 0f
+        val starts = LongArray(n) { words[it].startMs }
+        val ends = LongArray(n) { words[it].endMs }
+        val lastEnd = ends.maxOrNull() ?: 0L
+        val x = FloatArray(n)
+        val spans = arrayOfNulls<BloomMotion.Span>(n)
+        private val runStarts = LetterSynthesizer.runStarts(words)
+        /** Each held word's letters' own widths, where they were measured. */
+        val letterWidths: Array<FloatArray?> = Array(n) { i ->
+            geometry?.letterWidths?.getOrNull(i)?.takeIf { fits && it.size == words[i].letters.size }
+        }
+        /** Where each held word's letters begin among those of the whole word it belongs to. */
+        val letterOffsets = IntArray(n)
+        private val swells = arrayOfNulls<Swell>(n)
+        private val paces = arrayOfNulls<Pace>(n)
+
+        init {
+            if (fits) {
+                val g = geometry!!
+                // Each box holds the space after its word.
+                val box = FloatArray(n) { g.wordWidths[it] + if (it < n - 1 && !words[it + 1].isPartOfWord) g.gap else 0f }
+                var run = 0f
+                for (i in 0 until n) { x[i] = run; run += box[i] }
+                // The letters of the whole word each word belongs to.
+                val wordLetters = IntArray(n)
+                for (i in 0 until n) wordLetters[runStarts[i]] += g.letterCounts.getOrElse(i) { 0 }
+                var prev = -1
+                for (i in 0 until n) {
+                    if (box[i] <= 0f) continue
+                    val rowStart = prev < 0 || g.rows.getOrElse(i) { 0 } > g.rows.getOrElse(prev) { 0 }
+                    val rowEnd = i == n - 1 || g.rows.getOrElse(i + 1) { 0 } > g.rows.getOrElse(i) { 0 }
+                    spans[i] = BloomMotion.Span(x[i], box[i],
+                        BloomMotion.reach(wordLetters[runStarts[i]], isGroup(i), rowEnd), rowStart, rowEnd)
+                    prev = i
+                }
+            }
+        }
+
+        fun isGroup(i: Int) = words[i].isLetterGroup && words[i].letters.isNotEmpty()
+
+        /** The first word of the run that word [i] is sung in. */
+        fun firstOf(i: Int) = runStarts[i]
+
+        /** A word sung in several syllables swells as one, over all its letters. */
+        class Swell(val start: Long, val duration: Long, val letters: Int, val widthsEm: FloatArray)
+
+        fun swellOf(i: Int): Swell {
+            val first = runStarts[i]
+            swells[first]?.let { return it }
+            var last = first
+            while (last + 1 < n && runStarts[last + 1] == first) last++
+            val members = (first..last).filter(::isGroup)
+            var offset = 0
+            val widths = ArrayList<Float>()
+            for (m in members) {
+                letterOffsets[m] = offset
+                offset += words[m].letters.size
+                val w = letterWidths[m]
+                words[m].letters.indices.forEach { widths += if (w != null && fontPx > 0f) w[it] / fontPx else 0f }
+            }
+            val head = words[members.first()]
+            return Swell(head.letters.first().startMs, members.maxOf { words[it].endMs } - head.startMs, offset, widths.toFloatArray())
+                .also { swells[first] = it }
+        }
+
+        /** A merged word's letters: when each is sung and where it sits, for a light that crosses each in its own time. */
+        class Pace(val starts: LongArray, val ends: LongArray, val x: FloatArray, val widths: FloatArray)
+
+        fun paceOf(i: Int): Pace? {
+            paces[i]?.let { return it }
+            val word = words[i]
+            val widths = letterWidths[i]
+            if (word.syllables.size < 2 || !isGroup(i) || widths == null) return null
+            val x = FloatArray(widths.size)
+            for (j in 1 until widths.size) x[j] = x[j - 1] + widths[j - 1]
+            return Pace(LongArray(word.letters.size) { word.letters[it].startMs }, LongArray(word.letters.size) { word.letters[it].endMs }, x, widths)
+                .also { paces[i] = it }
+        }
     }
 
     /**
@@ -872,100 +1094,51 @@ class LyricsAnimator(
         if (t < endMs) bloomFinal.remove(key)
         else bloomFinal[key]?.let { (from, states) -> if (t >= from) return states }
         val geometry = geometryOf?.invoke(key)
-        val n = words.size
-        val fits = geometry != null && geometry.wordWidths.size == n && geometry.fontPx > 0f
-        val fontPx = geometry?.fontPx ?: 0f
-        val fade = if (fits) fontPx * BloomMotion.FADE_EM else 0f
-        val runStarts = runStartsCache[key]?.takeIf { it.first === words }?.second
-            ?: LetterSynthesizer.runStarts(words).also { runStartsCache[key] = words to it }
-        fun isGroup(i: Int) = words[i].isLetterGroup && words[i].letters.isNotEmpty()
-
-        // The words laid end to end on one strip, each box holding the space after it.
-        val x = FloatArray(n)
-        val spans = arrayOfNulls<BloomMotion.Span>(n)
-        if (fits) {
-            val g = geometry!!
-            val box = FloatArray(n) { g.wordWidths[it] + if (it < n - 1 && !words[it + 1].isPartOfWord) g.gap else 0f }
-            var run = 0f
-            for (i in 0 until n) { x[i] = run; run += box[i] }
-            // The letters of the whole word each word belongs to.
-            val wordLetters = IntArray(n)
-            for (i in 0 until n) wordLetters[runStarts[i]] += g.letterCounts.getOrElse(i) { 0 }
-            var prev = -1
-            for (i in 0 until n) {
-                if (box[i] <= 0f) continue
-                val rowStart = prev < 0 || g.rows.getOrElse(i) { 0 } > g.rows.getOrElse(prev) { 0 }
-                val rowEnd = i == n - 1 || g.rows.getOrElse(i + 1) { 0 } > g.rows.getOrElse(i) { 0 }
-                spans[i] = BloomMotion.Span(x[i], box[i],
-                    BloomMotion.reach(wordLetters[runStarts[i]], isGroup(i), rowEnd), rowStart, rowEnd)
-                prev = i
-            }
-        }
-        // A merged word's letters keep their syllables' pace: the light crosses each in its time.
-        fun letterX(i: Int): FloatArray? = geometry?.letterWidths?.getOrNull(i)?.takeIf { fits && it.size == words[i].letters.size }
-        val edges = if (!fits) DoubleArray(n) { Double.NEGATIVE_INFINITY } else BloomMotion.sweepEdges(
-            spans, LongArray(n) { words[it].startMs }, LongArray(n) { words[it].endMs }, fade, t,
-        ) { i ->
-            val word = words[i]
-            val widths = letterX(i)
-            if (!config.syllablePace || word.syllables.size < 2 || !isGroup(i) || widths == null) null
-            else {
-                val starts = FloatArray(widths.size)
-                for (j in 1 until widths.size) starts[j] = starts[j - 1] + widths[j - 1]
-                BloomMotion.pacedShare(LongArray(word.letters.size) { word.letters[it].startMs },
-                    LongArray(word.letters.size) { word.letters[it].endMs }, starts, widths, t)
-            }
+        val strip = bloomStrips[key]?.takeIf { it.words === words && it.geometry === geometry }
+            ?: BloomStrip(words, geometry).also { bloomStrips[key] = it }
+        val fits = strip.fits
+        val fade = strip.fade
+        val spans = strip.spans
+        val x = strip.x
+        val edges = if (!fits) null else BloomMotion.sweepEdges(spans, strip.starts, strip.ends, fade, t) { i ->
+            if (!config.syllablePace) null
+            else strip.paceOf(i)?.let { BloomMotion.pacedShare(it.starts, it.ends, it.x, it.widths, t) }
         }
 
         // Once the line ends its words settle back down.
         val ended = t >= endMs
         val liftLeft = if (ended) 1.0 - BloomMotion.lift(t - endMs) else 1.0
-        // A word sung in several syllables swells as one: worked out once over all its letters.
-        val flames = HashMap<Int, BloomMotion.Flame>()
-        val flameOffsets = IntArray(n)
+        // Worked out once for a word sung in several syllables, by the first of them.
+        var flames: Array<BloomMotion.Flame?>? = null
         fun flameOf(i: Int): BloomMotion.Flame {
-            val first = runStarts[i]
-            return flames.getOrPut(first) {
-                var last = first
-                while (last + 1 < n && runStarts[last + 1] == first) last++
-                val members = (first..last).filter(::isGroup)
-                var offset = 0
-                val widths = ArrayList<Float>()
-                for (m in members) {
-                    flameOffsets[m] = offset
-                    offset += words[m].letters.size
-                    val w = letterX(m)
-                    words[m].letters.indices.forEach { widths += if (w != null && fontPx > 0f) w[it] / fontPx else 0f }
-                }
-                val head = words[members.first()]
-                val start = head.letters.first().startMs
-                val end = members.maxOf { words[it].endMs }
-                BloomMotion.flame(t - start, end - head.startMs, offset, widths.toFloatArray())
-            }
+            val all = flames ?: arrayOfNulls<BloomMotion.Flame>(words.size).also { flames = it }
+            val first = strip.firstOf(i)
+            return all[first] ?: strip.swellOf(i).let { swell ->
+                BloomMotion.flame(t - swell.start, swell.duration, swell.letters, swell.widthsEm)
+            }.also { all[first] = it }
         }
 
-        var settled = ended && liftLeft == 0.0 && t >= (words.maxOfOrNull { it.endMs } ?: 0L) + BloomMotion.RUSH_MS
+        var settled = ended && liftLeft == 0.0 && t >= strip.lastEnd + BloomMotion.RUSH_MS
         var floatCap = 1.0
         val states = words.mapIndexed { i, word ->
             val state = elementState(t, word.startMs, word.endMs)
-            val swept = spans[i] != null
-            val width = if (fits) geometry!!.wordWidths[i] else 0f
-            val wordPos = if (swept) BloomMotion.gradientPosition(edges[i], x[i], width, fade)
+            val edge = if (edges != null) edges[i] else Double.NEGATIVE_INFINITY
+            val wordPos = if (spans[i] != null) BloomMotion.gradientPosition(edge, x[i], geometry!!.wordWidths[i], fade)
                 else -50f + 150f * progress(t, word.startMs, word.endMs)
-            if (!isGroup(i)) {
+            if (!strip.isGroup(i)) {
                 floatCap = minOf(floatCap, BloomMotion.lift(t - word.startMs))
                 return@mapIndexed WordAnimState(scale = 1f, yOffset = (-BloomMotion.LIFT_EM * floatCap * liftLeft).toFloat(),
                     glow = 0f, gradientPosition = wordPos, state = state)
             }
             val whole = flameOf(i)
-            val flame = whole.slice(flameOffsets[i], word.letters.size)
+            val flame = whole.slice(strip.letterOffsets[i], word.letters.size)
             if (whole.rest != 1) settled = false
-            val widths = letterX(i)
+            val widths = strip.letterWidths[i]
             var lx = 0f
             val letters = word.letters.mapIndexed { li, letter ->
                 // The line's edge where it can be measured; otherwise one letter after another.
                 val position = if (widths != null) {
-                    BloomMotion.gradientPosition(edges[i], x[i] + lx, widths[li], fade).also { lx += widths[li] }
+                    BloomMotion.gradientPosition(edge, x[i] + lx, widths[li], fade).also { lx += widths[li] }
                 } else -50f + 150f * progress(t, letter.startMs, letter.endMs)
                 LetterAnimState(
                     gradientPosition = position,
@@ -1081,7 +1254,7 @@ class LyricsAnimator(
         }
     }
 
-    /** The Sung-line settle pass (`checkNextLine`): step everything toward its final state. */
+    /** The Sung-line settle pass (`checkNextLine`): step everything to rest in its final state. */
     private fun finalizeWord(
         word: Word,
         deltaTime: Float,
@@ -1092,9 +1265,9 @@ class LyricsAnimator(
         springs.scale.setGoal(scaleSpline.at(1f))
         springs.yOffset.setGoal(yOffsetSpline.at(1f))
         springs.glow.setGoal(glowSpline.at(1f))
-        val currentScale = springs.scale.step(deltaTime)
-        val currentYOffset = springs.yOffset.step(deltaTime)
-        val currentGlow = springs.glow.step(deltaTime)
+        val currentScale = springs.scale.toRest(deltaTime, REST_POSE)
+        val currentYOffset = springs.yOffset.toRest(deltaTime, REST_POSE)
+        val currentGlow = springs.glow.toRest(deltaTime, REST_GLOW)
 
         val isLetterGroup = word.isLetterGroup && word.letters.isNotEmpty()
         val letterStates = if (isLetterGroup) {
@@ -1105,9 +1278,9 @@ class LyricsAnimator(
                 s.glow.setGoal(glowSpline.at(1f))
                 LetterAnimState(
                     gradientPosition = 100f,
-                    scale = s.scale.step(deltaTime),
-                    yOffset = s.yOffset.step(deltaTime),
-                    glow = s.glow.step(deltaTime),
+                    scale = s.scale.toRest(deltaTime, REST_POSE),
+                    yOffset = s.yOffset.toRest(deltaTime, REST_POSE),
+                    glow = s.glow.toRest(deltaTime, REST_GLOW),
                 )
             }
         } else emptyList()
@@ -1154,11 +1327,13 @@ class LyricsAnimator(
             springs.glow.setGoal(sample(dotGlowSpline))
             springs.opacity.setGoal(sample(dotOpacitySpline))
 
+            fun moved(spring: SpringSimulation) = if (finalize) spring.toRest(deltaTime, REST_DOT) else spring.step(deltaTime)
+
             WordAnimState(
-                scale = springs.scale.step(deltaTime),
-                yOffset = springs.yOffset.step(deltaTime),
-                glow = springs.opacity.step(deltaTime),   // 'glow' carries dot opacity for the base draw
-                dotGlow = springs.glow.step(deltaTime),
+                scale = moved(springs.scale),
+                yOffset = moved(springs.yOffset),
+                glow = moved(springs.opacity),   // 'glow' carries dot opacity for the base draw
+                dotGlow = moved(springs.glow),
                 gradientPosition = if (state == ElementState.Sung) 100f else 0f,
                 state = state,
             )

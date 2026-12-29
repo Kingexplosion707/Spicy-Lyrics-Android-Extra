@@ -200,4 +200,27 @@ class ScrollManagerTest {
         scroll.updateScroll(1f / 60f, height, 2, -700f, targetVisiblePx = 100f)
         assertEquals(-700f, scroll.animScrollY, 0.01f)
     }
+
+    @Test fun goingToALineHoldsThereLikeAScrollByHand() {
+        frames(0.5f, 0, -300f)
+        scroll.goTo(-2_000f, height)
+        assertEquals(-2_000f, scroll.animScrollY, 0.01f)
+        assertTrue(scroll.hideLineBlur)
+        frames(0.5f, 0, -300f, visible = 0f)
+        assertEquals(-2_000f, scroll.animScrollY, 0.01f)
+        // The button back to the song takes it back.
+        scroll.returnToActive()
+        frames(3f, 0, -300f, visible = 0f)
+        assertEquals(-300f, scroll.animScrollY, 0.5f)
+    }
+
+    @Test fun goingToALineStaysWithinTheLyrics() {
+        frames(0.1f, 0, -300f)
+        scroll.goTo(-50_000f, height)
+        assertEquals(-height, scroll.animScrollY, 0.01f)
+        // Lyrics shorter than a raised top have only the top to be at.
+        scroll.topY = -156f
+        scroll.goTo(-40f, 92f)
+        assertEquals(-156f, scroll.animScrollY, 0.01f)
+    }
 }

@@ -3,6 +3,7 @@ package com.tx24.spicyplayer.spotify
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
+import com.tx24.spicyplayer.network.data.spotify.ConnectSignIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -142,7 +143,7 @@ internal object SpotifyAccount {
             val json = runCatching { JSONObject(text) }.getOrNull() ?: JSONObject()
             if (!response.isSuccessful) {
                 val reason = json.optString("error_description").ifBlank { json.optString("error") }.ifBlank { "HTTP ${response.code}" }
-                if (response.code in 400..499) throw Refused("Spotify refused: $reason")
+                if (ConnectSignIn.refused(response.code)) throw Refused("Spotify refused: $reason")
                 throw IllegalStateException("Spotify answered: $reason")
             }
             return json

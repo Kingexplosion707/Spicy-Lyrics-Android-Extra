@@ -4,8 +4,10 @@ com/tx24/spicyplayer/analytics/UsageReport.kt
 com/tx24/spicyplayer/analytics/UsageStats.kt
 com/tx24/spicyplayer/aod/AodArrivals.kt
 com/tx24/spicyplayer/aod/AodClock.kt
+com/tx24/spicyplayer/aod/AodHours.kt
 com/tx24/spicyplayer/backup/SettingsBackup.kt
 com/tx24/spicyplayer/backup/SettingsBackupStore.kt
+com/tx24/spicyplayer/backup/SettingsLine.kt
 com/tx24/spicyplayer/edge/EdgeLook.kt
 com/tx24/spicyplayer/edge/EdgeMotion.kt
 com/tx24/spicyplayer/edge/EdgeOutline.kt
@@ -28,6 +30,7 @@ com/tx24/spicyplayer/lyrics/LyricsFolder.kt
 com/tx24/spicyplayer/lyrics/LyricsTint.kt
 com/tx24/spicyplayer/lyrics/NextLyricsBackend.kt
 com/tx24/spicyplayer/lyrics/SongTransition.kt
+com/tx24/spicyplayer/lyrics/SongWording.kt
 com/tx24/spicyplayer/lyrics/spicy/PlaybackClock.kt
 com/tx24/spicyplayer/lyrics/spicy/RenderConfig.kt
 com/tx24/spicyplayer/lyrics/spicy/animation/AnimationStates.kt
@@ -41,6 +44,7 @@ com/tx24/spicyplayer/lyrics/spicy/canvas/LayoutModels.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LineWrapper.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricPaintPlan.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsFooterRows.kt
+com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsGestures.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsLayoutCalculator.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsLayoutMetrics.kt
 com/tx24/spicyplayer/lyrics/spicy/canvas/LyricsMask.kt
@@ -93,6 +97,7 @@ com/tx24/spicyplayer/spotify/SpotifyAccount.kt
 com/tx24/spicyplayer/spotify/SpotifyConnectSession.kt
 com/tx24/spicyplayer/stats/ListeningTracker.kt
 com/tx24/spicyplayer/stats/Scrobbler.kt
+com/tx24/spicyplayer/ui/background/BackgroundFeel.kt
 com/tx24/spicyplayer/ui/background/BackgroundPhoto.kt
 com/tx24/spicyplayer/ui/background/CanvasAmbient.kt
 com/tx24/spicyplayer/ui/background/CoverColors.kt
@@ -120,6 +125,9 @@ com/tx24/spicyplayer/ui/controls/KeyInput.kt
 com/tx24/spicyplayer/ui/controls/LyricsControls.kt
 com/tx24/spicyplayer/ui/controls/TransportGlyphs.kt
 com/tx24/spicyplayer/ui/intro/IntroScreen.kt
+com/tx24/spicyplayer/ui/lyrics/FindInLyrics.kt
+com/tx24/spicyplayer/ui/lyrics/LineMenu.kt
+com/tx24/spicyplayer/ui/lyrics/LyricsTools.kt
 com/tx24/spicyplayer/ui/lyricsmanager/LyricsManager.kt
 com/tx24/spicyplayer/ui/nowplaying/CompactHeaderMetrics.kt
 com/tx24/spicyplayer/ui/nowplaying/CompactNowPlayingHeader.kt
@@ -143,9 +151,12 @@ com/tx24/spicyplayer/ui/settings/CustomSources.kt
 com/tx24/spicyplayer/ui/settings/DebugReport.kt
 com/tx24/spicyplayer/ui/settings/DelayCalibration.kt
 com/tx24/spicyplayer/ui/settings/FontGallery.kt
+com/tx24/spicyplayer/ui/settings/KeepACopy.kt
 com/tx24/spicyplayer/ui/settings/ListeningStatsSettings.kt
 com/tx24/spicyplayer/ui/settings/LookSettings.kt
 com/tx24/spicyplayer/ui/settings/LyricsFontFile.kt
+com/tx24/spicyplayer/ui/settings/OwnLooks.kt
+com/tx24/spicyplayer/ui/settings/OwnLooksSettings.kt
 com/tx24/spicyplayer/ui/settings/Queue.kt
 com/tx24/spicyplayer/ui/settings/QuickSettings.kt
 com/tx24/spicyplayer/ui/settings/RendererStyle.kt
@@ -154,8 +165,10 @@ com/tx24/spicyplayer/ui/settings/SettingsPages.kt
 com/tx24/spicyplayer/ui/settings/SettingsScreen.kt
 com/tx24/spicyplayer/ui/settings/SongChangeSettings.kt
 com/tx24/spicyplayer/ui/settings/SourcePicker.kt
+com/tx24/spicyplayer/ui/settings/StatsCharts.kt
 com/tx24/spicyplayer/ui/settings/SystemBarsMode.kt
 com/tx24/spicyplayer/ui/settings/TranslationSettings.kt
+com/tx24/spicyplayer/ui/share/CardStyle.kt
 com/tx24/spicyplayer/ui/share/LyricsCard.kt
 com/tx24/spicyplayer/ui/share/ShareLyrics.kt
 com/tx24/spicyplayer/ui/sleep/SleepTimerModal.kt

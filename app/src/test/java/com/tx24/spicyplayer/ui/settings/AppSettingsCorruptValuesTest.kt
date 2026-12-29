@@ -47,6 +47,21 @@ class AppSettingsCorruptValuesTest {
         assertEquals(250, AppSettings(Prefs(mapOf("lyricsSizeLandscape" to 900))).lyricsSizeLandscape)
     }
 
+    @Test fun holdingALineKeepsWhatTheOldSwitchWasSetTo() {
+        assertEquals(HoldLine.Menu, AppSettings(Prefs(emptyMap())).holdLine)
+        assertEquals(HoldLine.Copy, AppSettings(Prefs(mapOf("holdToCopy" to true))).holdLine)
+        assertEquals(HoldLine.Nothing, AppSettings(Prefs(mapOf("holdToCopy" to false))).holdLine)
+        // Once picked, the switch no longer counts.
+        assertEquals(HoldLine.Menu, AppSettings(Prefs(mapOf("holdToCopy" to false, "holdLine" to "Menu"))).holdLine)
+    }
+
+    @Test fun pinchingGoesInTheSlidersStepsAndStaysInItsRange() {
+        assertEquals(100, pinchedLyricsSize(100, 1.02f))
+        assertEquals(125, pinchedLyricsSize(100, 1.26f))
+        assertEquals(LYRICS_SIZE_RANGE.first, pinchedLyricsSize(100, 0.1f))
+        assertEquals(LYRICS_SIZE_RANGE.last, pinchedLyricsSize(200, 3f))
+    }
+
     @Test fun knowsWhatTypeEachSettingIsStoredAs() {
         val types = AppSettings(Prefs(emptyMap())).storedTypes
         assertEquals(Boolean::class, types["lowPerformance"])

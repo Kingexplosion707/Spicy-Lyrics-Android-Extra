@@ -1,5 +1,7 @@
 package com.tx24.spicyplayer.ui.settings
 
+import kotlin.math.roundToInt
+import com.tx24.spicyplayer.ui.background.BackgroundFeel
 import com.tx24.spicyplayer.ui.background.LEGACY_BLUR_DP
 import android.content.SharedPreferences
 import android.os.Build
@@ -8,18 +10,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tx24.spicyplayer.BuildConfig
 import com.tx24.spicyplayer.analytics.UsageStats
+import com.tx24.spicyplayer.aod.AodHours
 import com.tx24.spicyplayer.haptics.HapticBeatDetection
 import com.tx24.spicyplayer.haptics.HapticBeatEngine
 import com.tx24.spicyplayer.haptics.HapticBeatMode
 import com.tx24.spicyplayer.haptics.HapticBeatTiming
 import com.tx24.spicyplayer.haptics.MusicHapticsStyle
+import com.tx24.spicyplayer.lyrics.LetterCase
+import com.tx24.spicyplayer.lyrics.LyricsWording
+import com.tx24.spicyplayer.lyrics.PREF_HIDDEN_WORDS
+import com.tx24.spicyplayer.lyrics.PREF_LETTER_CASE
+import com.tx24.spicyplayer.lyrics.PREF_STRONG_WORDS
+import com.tx24.spicyplayer.lyrics.PREF_TIDY_ENDS
+import com.tx24.spicyplayer.lyrics.StrongWords
 import com.tx24.spicyplayer.lyrics.spicy.SyllableMerge
 import com.tx24.spicyplayer.lyrics.spicy.canvas.PinnedFooterMode
 import com.tx24.spicyplayer.nearby.NearbyService
+import com.tx24.spicyplayer.playback.SleepTimerService
+import com.tx24.spicyplayer.stats.ListeningLog
 import com.tx24.spicyplayer.ui.components.ChromeTheme
 import com.tx24.spicyplayer.ui.nowplaying.HeaderSize
 import com.tx24.spicyplayer.ui.nowplaying.StageArt
 import com.tx24.spicyplayer.ui.nowplaying.LoopKind
+import com.tx24.spicyplayer.ui.share.CardLook
+import com.tx24.spicyplayer.ui.share.CardShape
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty
@@ -95,8 +109,13 @@ class AppSettings(private val prefs: SharedPreferences) {
      */
     var lyricsSizePortrait by int("lyricsSizePortrait", legacyLyricsSize(), LYRICS_SIZE_RANGE)
     var lyricsSizeLandscape by int("lyricsSizeLandscape", legacyLyricsSize(), LYRICS_SIZE_RANGE)
+    /** The lyrics' size in percent, for the way the screen is turned. */
+    fun lyricsSize(landscape: Boolean): Int = if (landscape) lyricsSizeLandscape else lyricsSizePortrait
+    fun setLyricsSize(landscape: Boolean, percent: Int) {
+        if (landscape) lyricsSizeLandscape = percent else lyricsSizePortrait = percent
+    }
     /** The lyrics' size as a scale, for the way the screen is turned. */
-    fun lyricsScale(landscape: Boolean): Float = (if (landscape) lyricsSizeLandscape else lyricsSizePortrait) / 100f
+    fun lyricsScale(landscape: Boolean): Float = lyricsSize(landscape) / 100f
     /** Sets both sizes to [preset]'s, as the intro's one choice does. */
     fun setLyricsSize(preset: LyricsSize) {
         lyricsSizePortrait = preset.percent
@@ -119,10 +138,35 @@ class AppSettings(private val prefs: SharedPreferences) {
     var lyricsCentered by boolean("lyricsCentered", false)
     /** How bright the lines not being sung are, in percent of their usual brightness. */
     var otherLinesBrightness by int("otherLinesBrightness", 100, 40..190)
+    /** How the words are written wherever lyrics show ([LyricsWording]). */
+    var letterCase by enum(PREF_LETTER_CASE, LetterCase.AsWritten)
+    var strongWords by enum(PREF_STRONG_WORDS, StrongWords.Shown)
+    /** More words to hide with [strongWords], as the user wrote them. */
+    var hiddenWords by string(PREF_HIDDEN_WORDS, "")
+    var tidyLineEnds by boolean(PREF_TIDY_ENDS, false)
+    val wording: LyricsWording get() = LyricsWording(letterCase, strongWords, hiddenWords, tidyLineEnds)
+    /** The time left beside the dots of a long instrumental break. */
+    var breakCountdown by boolean("breakCountdown", false)
     /** [com.tx24.spicyplayer.overlay.OverlayColor.Custom]'s colour, as `#RRGGBB`. */
     var customLyricsColor by string("customLyricsColor", "#FFFFFF")
-    /** Holding a line copies it. */
-    var holdToCopy by boolean("holdToCopy", true)
+    /** What holding a line of the lyrics does; whoever had set the switch this used to be keeps what they chose. */
+    var holdLine by enum(
+        "holdLine",
+        read { if (prefs.contains("holdToCopy")) prefs.getBoolean("holdToCopy", true) else null }
+            .let { copies -> if (copies == null) HoldLine.Menu else if (copies) HoldLine.Copy else HoldLine.Nothing },
+    )
+    /** Tapping a line takes the song there. */
+    var tapToSeek by boolean("tapToSeek", true)
+    /** Double-tapping the lyrics' left or right half skips back or ahead by [skipSeconds]. */
+    var doubleTapSeek by boolean("doubleTapSeek", false)
+    /** Two fingers on the lyrics change their size. */
+    var pinchToResize by boolean("pinchToResize", true)
+    /** Skip back and Skip ahead beside the play button. */
+    var skipButtons by boolean("skipButtons", false)
+    /** How far the skip buttons, a double tap and the arrow keys go. */
+    var skipSeconds by int("skipSeconds", 10, 1..120)
+    /** The timeline counts down the time left instead of giving the song's length. */
+    var timeLeft by boolean("timeLeft", false)
     /** The media volume in quick settings. */
     var quickVolume by boolean("quickVolume", true)
     /** How much the background is darkened, in percent. */
@@ -168,10 +212,30 @@ class AppSettings(private val prefs: SharedPreferences) {
     var glow by boolean("glow", true)
     /** How strong the glow is, in percent: 100 is the desktop amount. The lyrics screen and wallpaper. */
     var glowStrength by int("glowStrength", 100, 50..300)
+    /** The days the listening stats show, and what puts a song on top there. */
+    internal var statsPeriod by enum("statsPeriod", StatsPeriod.Month)
+    var statsRank by enum("statsRank", ListeningLog.Rank.Time)
+    /** How the last card of lyrics shared looked, for the next one. */
+    var cardLook by enum("cardLook", CardLook.Blur)
+    var cardShape by enum("cardShape", CardShape.Post)
+    var cardCentered by boolean("cardCentered", false)
+    /** The lines' translation under them on a card, where they have one. */
+    var cardTranslation by boolean("cardTranslation", false)
+    /** The lyrics' own font on a card, when it isn't the default. */
+    var cardOwnFont by boolean("cardOwnFont", true)
+    var cardSigned by boolean("cardSigned", true)
     /** The Share lyrics button among the floating buttons (or under More). */
     var shareButton by boolean("shareButton", true)
     /** The sleep timer's button among the floating buttons (or under More). */
     var sleepTimerButton by boolean("sleepTimerButton", true)
+    /** The sleep timer's own length, in minutes, as last picked. */
+    var sleepMinutes by int("sleepMinutes", 120, SLEEP_MINUTES)
+    /** How long the music fades out before the sleep timer pauses it, in seconds; 0 for no fade. */
+    var sleepFade by int(SleepTimerService.PREF_FADE, SleepTimerService.DEFAULT_FADE_S, 0..600)
+    /** The song playing as the sleep timer runs out may still end. */
+    var sleepFinishSong by boolean(SleepTimerService.PREF_FINISH_SONG, false)
+    /** The Find in lyrics button among the floating buttons (or under More). */
+    var findButton by boolean("findButton", true)
     /** The button that jumps to the next chorus, found in the lyrics ([com.tx24.spicyplayer.lyrics.ChorusFinder]). */
     var chorusButton by boolean("chorusButton", true)
     /** Laying the phone on its screen pauses the music; turning it over plays it again ([com.tx24.spicyplayer.power.FlipToPause]). */
@@ -190,13 +254,17 @@ class AppSettings(private val prefs: SharedPreferences) {
         "backgroundType",
         if (read { prefs.getBoolean("legacyBackground", false) } == true) BackgroundType.Legacy else BackgroundType.Default,
     )
-    /** How much the image backgrounds ([BackgroundType.image]) are blurred, in dp (0..67). */
-    /** The still image backgrounds' blur, in dp. */
+    /** How much the still image backgrounds ([BackgroundType.image]) are blurred, in dp. */
     var backgroundBlur by int("backgroundBlur", 0, 0..MAX_BACKGROUND_BLUR)
     /** The moving cover's (Default) blur strength, in percent. */
     var dynamicBackgroundBlur by int("dynamicBackgroundBlur", DEFAULT_DYNAMIC_BLUR, 0..100)
     /** The Legacy background's blur, in dp. */
     var legacyBackgroundBlur by int("legacyBackgroundBlur", LEGACY_BLUR_DP, 0..MAX_BACKGROUND_BLUR)
+    /** How fast the background moves, how strong its colours are and how far they swirl, in percent of how it comes. */
+    var backgroundSpeed by int("backgroundSpeed", 100, 25..300)
+    var backgroundColours by int("backgroundColours", 100, 0..200)
+    var backgroundSwirl by int("backgroundSwirl", 100, 0..200)
+    val backgroundFeel: BackgroundFeel get() = BackgroundFeel(backgroundSpeed / 100f, backgroundColours / 100f, backgroundSwirl / 100f)
 
     /** [BackgroundType.Custom]'s colour, as `#RRGGBB`. */
     var backgroundColor by string("backgroundColor", "#000000")
@@ -368,6 +436,12 @@ class AppSettings(private val prefs: SharedPreferences) {
     var aodDoubleTap by boolean("aodDoubleTap", false)
     /** It only comes up while the phone is charging. */
     var aodOnlyCharging by boolean("aodOnlyCharging", false)
+    /** It comes up only with music, for this many minutes at a time (0: no end), and stays off in the night ([AodHours]). */
+    var aodOnlyMusic by boolean(AodHours.PREF_ONLY_MUSIC, false)
+    var aodOffAfter by int(AodHours.PREF_OFF_AFTER, 0, 0..AodHours.OFF_AFTER.last())
+    var aodNightOff by boolean(AodHours.PREF_NIGHT, false)
+    var aodNightFrom by int(AodHours.PREF_NIGHT_FROM, AodHours.NIGHT_FROM, 0 until AodHours.DAY_MINUTES)
+    var aodNightUntil by int(AodHours.PREF_NIGHT_UNTIL, AodHours.NIGHT_UNTIL, 0 until AodHours.DAY_MINUTES)
     /** The always-on display stays off in a pocket, face down, or flat on its back ([com.tx24.spicyplayer.power.Posture]). */
     var aodHideInPocket by boolean("aodHideInPocket", true)
     var aodHideFaceDown by boolean("aodHideFaceDown", true)
@@ -375,7 +449,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** No music haptics while the phone lies on its screen. */
     var hapticsQuietFaceDown by boolean("hapticsQuietFaceDown", true)
     /** Which of the phone's bars stay on screen. */
-    var systemBars by enum("systemBars", SystemBarsMode.HideBoth)
+    var systemBars by enum(SystemBarsMode.PREF, SystemBarsMode.HideBoth)
     /** Leaving the app with a song playing shrinks the lyrics into a small floating window. */
     var autoPip by boolean("autoPip", true)
     /** The floating window's shape; [pipCustomRatio] for [PipShape.Custom]. */
@@ -432,7 +506,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     var touchHaptics by boolean("touchHaptics", true)
     /** Vibrates along with the song's beats while the lyrics are on screen. */
     var musicHaptics by boolean("musicHaptics", false)
-    /** How strong the music haptics are, in percent of their own strength (25..400; over 100 layers heavier vibrations on). */
+    /** How strong the music haptics are, in percent of their own strength (25..200; over 100 layers heavier vibrations on). */
     var musicHapticsStrength by int("musicHapticsStrength", 100, 25..200)
     var musicHapticsStyle by enum("musicHapticsStyle", MusicHapticsStyle.Drums)
     /** The music haptics keep vibrating once the app is not in front (a foreground service). */
@@ -651,11 +725,32 @@ class AppSettings(private val prefs: SharedPreferences) {
     fun shadeChoices(): Map<String, Any> = prefs.all.filterKeys(com.tx24.spicyplayer.shade.ShadeLooks::belongs).mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
 
     /** Puts [choices] in place of the ones stored under the keys [replacing] says yes to; one of the wrong type is left out. */
-    fun applyShade(choices: Map<String, Any>, replacing: (String) -> Boolean = com.tx24.spicyplayer.shade.ShadeLooks::belongs) {
+    fun applyShade(choices: Map<String, Any>, replacing: (String) -> Boolean = com.tx24.spicyplayer.shade.ShadeLooks::belongs) =
+        putInPlace(choices, com.tx24.spicyplayer.shade.ShadeLooks::belongs) { com.tx24.spicyplayer.shade.ShadeLooks.belongs(it) && replacing(it) }
+
+    /** The user's own looks for the lyrics screen, as [OwnLooks.write] has them; [ownLooks] reads them. */
+    var savedLooks by string("savedLooks", "")
+    /** Each new song gets the next of them. */
+    var lookPerSong by boolean("lookPerSong", false)
+
+    internal val ownLooks: List<OwnLook> get() = OwnLooks.read(savedLooks).map { it.copy(choices = changes(it.choices)) }
+
+    /** What the lyrics screen's look changes from how it comes, by key, as [OwnLooks] keeps it. */
+    fun lookChoices(): Map<String, Any> = changes(prefs.all)
+
+    /** The [values] that are part of a look, fit their setting and aren't what it starts as anyway. */
+    private fun changes(values: Map<String, *>): Map<String, Any> = all.filter { it.key in OwnLooks.KEYS }.mapNotNull { one ->
+        values[one.key]?.takeIf { it != one.unset && it::class == types[one.key] }?.let { one.key to it }
+    }.toMap()
+
+    /** Puts a look on: everything it doesn't mention goes back to how it comes. */
+    fun applyLook(choices: Map<String, Any>) = putInPlace(choices, OwnLooks.KEYS::contains, OwnLooks::replaces)
+
+    private fun putInPlace(choices: Map<String, Any>, belongs: (String) -> Boolean, replacing: (String) -> Boolean) {
         val edit = prefs.edit()
-        prefs.all.keys.filter { com.tx24.spicyplayer.shade.ShadeLooks.belongs(it) && replacing(it) }.forEach(edit::remove)
+        prefs.all.keys.filter(replacing).forEach(edit::remove)
         choices.forEach { (key, value) ->
-            if (com.tx24.spicyplayer.shade.ShadeLooks.belongs(key) && types[key] == value::class) when (value) {
+            if (belongs(key) && types[key] == value::class) when (value) {
                 is Boolean -> edit.putBoolean(key, value)
                 is Int -> edit.putInt(key, value)
                 is String -> edit.putString(key, value)
@@ -707,6 +802,10 @@ class AppSettings(private val prefs: SharedPreferences) {
     var expandButton by boolean("expandButton", true)
     /** How the Lyrics Manager's last upload was applied; the upload screen reopens on it. */
     var ttmlUploadSaves by boolean("ttmlUploadSaves", true)
+    /** The Lyrics Manager's list, newest first or by name. */
+    var savedLyricsOrder by enum("savedLyricsOrder", com.tx24.spicyplayer.lyrics.LocalLyricsStore.Order.Newest)
+    /** What "Save lyrics as a file" writes. */
+    var exportFormat by enum("exportFormat", com.tx24.spicyplayer.lyrics.LyricsExport.Format.Words)
 
     /** How Settings and the pop-ups are dressed, and which launcher icon shows (`AppIcon.apply`). */
     var settingsTheme by enum("settingsTheme", ChromeTheme.Purple)
@@ -728,28 +827,29 @@ class AppSettings(private val prefs: SharedPreferences) {
     val wordMotionBoost get() = if (originalWordMotion) 1f else WORD_MOTION_BOOST
 
     private fun boolean(key: String, default: Boolean) =
-        setting(key, Boolean::class, { read { prefs.getBoolean(key, default) } ?: default }) { prefs.edit().putBoolean(key, it).apply() }
+        setting(key, Boolean::class, { read { prefs.getBoolean(key, default) } ?: default }, default) { prefs.edit().putBoolean(key, it).apply() }
 
     private fun string(key: String, default: String) =
-        setting(key, String::class, { read { prefs.getString(key, default) } ?: default }) { prefs.edit().putString(key, it).apply() }
+        setting(key, String::class, { read { prefs.getString(key, default) } ?: default }, default) { prefs.edit().putString(key, it).apply() }
 
     private fun int(key: String, default: Int, range: IntRange) =
-        setting(key, Int::class, { (read { prefs.getInt(key, default) } ?: default).coerceIn(range) }) {
+        setting(key, Int::class, { (read { prefs.getInt(key, default) } ?: default).coerceIn(range) }, default) {
             prefs.edit().putInt(key, it).apply()
         }
 
     private inline fun <reified E : Enum<E>> enum(key: String, default: E) =
-        setting(key, String::class, { runCatching { enumValueOf<E>(prefs.getString(key, null)!!) }.getOrDefault(default) }) {
+        setting(key, String::class, { runCatching { enumValueOf<E>(prefs.getString(key, null)!!) }.getOrDefault(default) }, default.name) {
             prefs.edit().putString(key, it.name).apply()
         }
 
     /** A value stored as another type (an old or hand-edited backup) reads as unset, not a crash. */
     private inline fun <T> read(get: () -> T): T? = try { get() } catch (_: ClassCastException) { null }
 
-    private fun <T> setting(key: String, type: KClass<*>, load: () -> T, save: (T) -> Unit) =
-        Setting(load, save).also { all += it; types[key] = type }
+    /** [unset]: the default as it would be stored, where there is one. */
+    private fun <T> setting(key: String, type: KClass<*>, load: () -> T, unset: Any? = null, save: (T) -> Unit) =
+        Setting(key, unset, load, save).also { all += it; types[key] = type }
 
-    private class Setting<T>(private val load: () -> T, private val save: (T) -> Unit) : ReadWriteProperty<Any?, T> {
+    private class Setting<T>(val key: String, val unset: Any?, private val load: () -> T, private val save: (T) -> Unit) : ReadWriteProperty<Any?, T> {
         private var value by mutableStateOf(load())
         fun reload() { value = load() }
         override fun getValue(thisRef: Any?, property: KProperty<*>): T = value
@@ -825,7 +925,6 @@ const val MAX_BACKGROUND_BLUR = 67
 /** The moving cover's blur by default: the reference's. */
 const val DEFAULT_DYNAMIC_BLUR = 60
 
-/** How long the controls stay after the last touch before they fade. */
 /** How lyrics without timing follow the song: not at all, or paced by when the song is quiet. */
 enum class StaticAutoScroll(val label: String) {
     Off("Off"),
@@ -851,6 +950,20 @@ enum class PipWithoutLyrics(val label: String) {
 /** `AppSettings.pipCustomRatio`'s range: Android's 1:2.39 to 2.39:1, times 100. */
 val PIP_RATIO_RANGE = 42..239
 
+/** What holding a line of the lyrics does. */
+enum class HoldLine(val label: String) {
+    Menu("Open its menu"),
+    Copy("Copy it"),
+    Nothing("Nothing"),
+}
+
+/** The skips to choose from, in seconds. */
+val SKIP_SECONDS = listOf(5, 10, 15, 30, 60)
+
+/** The lengths the sleep timer's own slider goes through, in minutes. */
+val SLEEP_MINUTES = 5..480
+
+/** How long the controls stay after the last touch before they fade. */
 enum class ControlsHideDelay(val label: String, val millis: Long) {
     Short("2 seconds", 2_000L),
     Default("3 seconds", 3_000L),
@@ -917,9 +1030,10 @@ enum class AmbientDelay(val label: String, val millis: Long) {
     FiveMinutes("5 minutes", 300_000L),
 }
 
-/** Where the song's release year shows beside the artists, if at all. */
+/** Which side of a wide screen the cover and its controls stand on. */
 enum class PanelSide { Left, Right }
 
+/** Where the song's release year shows beside the artists, if at all. */
 enum class ReleaseYearPosition(val label: String) { Off("Off"), Left("Left"), Right("Right") }
 
 /** Lyric text sizes to pick from in one step, against the default, which follows the screen width. */
@@ -939,6 +1053,12 @@ enum class LyricsSize(val percent: Int, val label: String) {
 
 /** How far the lyrics' size goes either way, in percent of the default. */
 val LYRICS_SIZE_RANGE = 60..250
+/** The steps the lyrics' size goes in, in percent. */
+const val LYRICS_SIZE_STEP = 5
+
+/** The size, in percent, that lyrics at [from] get when two fingers stretch them to [by] times that: in the slider's steps. */
+fun pinchedLyricsSize(from: Int, by: Float): Int =
+    ((from * by / LYRICS_SIZE_STEP).roundToInt() * LYRICS_SIZE_STEP).coerceIn(LYRICS_SIZE_RANGE)
 
 /** The lyric delays, in the order quick settings lists them. */
 enum class DelayKind(val label: String) {

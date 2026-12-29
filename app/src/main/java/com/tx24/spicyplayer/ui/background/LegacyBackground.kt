@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -57,6 +58,8 @@ fun LegacyBackground(
     animate: Boolean = true,
     /** The layers' CSS blur(), in dp. */
     blurDp: Int = LEGACY_BLUR_DP,
+    /** Speed and colour strength from the settings. */
+    feel: BackgroundFeel = BackgroundFeel(),
 ) {
     BoxWithConstraints(modifier.clipToBounds()) {
         val w = constraints.maxWidth
@@ -69,19 +72,24 @@ fun LegacyBackground(
             value = withContext(Dispatchers.Default) { buildLegacyLayers(cover, w, h, blurPx) }
         }
 
+        val latestFeel by rememberUpdatedState(feel)
         var progress by remember { mutableFloatStateOf(0f) }
         LaunchedEffect(animate) {
             if (!animate) {
                 progress = 0f
                 return@LaunchedEffect
             }
-            val start = withFrameNanos { it }
+            var last = withFrameNanos { it }
+            var elapsedMs = 0.0
             while (true) {
                 withFrameNanos { now ->
-                    progress = (((now - start) / 1_000_000L) % LEGACY_LOOP_MS).toFloat() / LEGACY_LOOP_MS
+                    elapsedMs = (elapsedMs + (now - last) / 1_000_000.0 * latestFeel.speed) % LEGACY_LOOP_MS
+                    last = now
+                    progress = (elapsedMs / LEGACY_LOOP_MS).toFloat()
                 }
             }
         }
+        val grade = remember(feel.colours) { legacyFilter(feel.colours) }
 
         Canvas(Modifier.matchParentSize()) {
             drawRect(Color.Black)
@@ -98,7 +106,7 @@ fun LegacyBackground(
                         image = layer.image,
                         dstOffset = IntOffset(layer.drawn.left, layer.drawn.top),
                         dstSize = IntSize(layer.drawn.width(), layer.drawn.height()),
-                        colorFilter = LegacyFilter,
+                        colorFilter = grade,
                         filterQuality = FilterQuality.Low,
                     )
                 }
@@ -227,10 +235,10 @@ private fun boxPass(src: FloatArray, dst: FloatArray, count: Int, length: Int, s
     }
 }
 
-/** `saturate(1.5) brightness(0.8)` as one colour matrix (the Filter Effects spec's saturate). */
-private val LegacyFilter = ColorFilter.colorMatrix(
+/** `saturate(1.5) brightness(0.8)` as one colour matrix (the Filter Effects spec's saturate), [colours] times as saturated. */
+private fun legacyFilter(colours: Float) = ColorFilter.colorMatrix(
     ColorMatrix().apply {
-        setToSaturation(1.5f)
+        setToSaturation(1.5f * colours)
         timesAssign(ColorMatrix().apply { setToScale(0.8f, 0.8f, 0.8f, 1f) })
     },
 )

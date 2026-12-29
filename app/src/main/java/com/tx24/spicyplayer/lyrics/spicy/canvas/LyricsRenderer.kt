@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
@@ -36,6 +37,7 @@ import com.tx24.spicyplayer.lyrics.spicy.animation.WordAnimState
  * @param fullWidth total width the gradient's percentages are relative to (whole word across
  *   rows, whole line, or — for a standalone letter — that letter's own width).
  * @param startXOffset this fragment's offset within [fullWidth].
+ * @param fill where this fragment's gradient is kept between frames (see [WipeFill]).
  */
 internal fun DrawScope.drawWipeText(
     layoutResult: TextLayoutResult,
@@ -51,6 +53,7 @@ internal fun DrawScope.drawWipeText(
     rtl: Boolean = false,
     gradientOffsetPercent: Float = 0f,
     fixedEdgePx: Float = 0f,
+    fill: WipeFill? = null,
 ) {
     val bright = Color.White.copy(alpha = brightAlpha.coerceIn(0f, 1f))
     val dim = Color.White.copy(alpha = dimAlpha.coerceIn(0f, 1f))
@@ -95,15 +98,41 @@ internal fun DrawScope.drawWipeText(
     // coordinates (the canvas is translated to topLeft before the shader is applied), so the
     // gradient must span [0, w] — NOT absolute canvas x. Using absolute coords shifts the
     // band off the glyphs entirely and the clamped shader floods the word with one color.
-    val brush = Brush.horizontalGradient(
-        0f to colorAt(0f),
-        s0 to colorAt(s0),
-        s1 to colorAt(s1),
-        1f to colorAt(1f),
-        startX = 0f,
-        endX = w,
-    )
+    val brush = (fill ?: WipeFill()).brush(w, s0, s1, colorAt(0f), colorAt(s0), colorAt(s1), colorAt(1f))
     drawGlowThenText(layoutResult, topLeft, shadow) { drawGradientText(layoutResult, brush, topLeft) }
+}
+
+/**
+ * The left-to-right gradient last drawn for one piece of text, kept with its layout. Most words of
+ * a line being sung are wholly dim or wholly lit, so theirs is the same from frame to frame: it is
+ * made anew only once it changes. Main thread.
+ */
+internal class WipeFill {
+    private var kept: Brush? = null
+    private var width = 0f
+    private var from = 0f
+    private var to = 0f
+    private var start = Color.Unspecified
+    private var atFrom = Color.Unspecified
+    private var atTo = Color.Unspecified
+    private var end = Color.Unspecified
+
+    fun brush(width: Float, from: Float, to: Float, start: Color, atFrom: Color, atTo: Color, end: Color): Brush {
+        kept?.let {
+            if (width == this.width && from == this.from && to == this.to &&
+                start == this.start && atFrom == this.atFrom && atTo == this.atTo && end == this.end
+            ) return it
+        }
+        this.width = width
+        this.from = from
+        this.to = to
+        this.start = start
+        this.atFrom = atFrom
+        this.atTo = atTo
+        this.end = end
+        return Brush.horizontalGradient(0f to start, from to atFrom, to to atTo, 1f to end, startX = 0f, endX = width)
+            .also { kept = it }
+    }
 }
 
 /**
@@ -114,10 +143,12 @@ internal fun DrawScope.drawWipeText(
  * with emoji draw their glyphs into a layer and keep only the brush where they cover (SrcIn).
  */
 private fun DrawScope.drawGradientText(layoutResult: TextLayoutResult, brush: Brush, topLeft: Offset) {
-    if (!layoutResult.layoutInput.text.text.hasEmoji()) {
-        drawText(layoutResult, brush = brush, shadow = Shadow.None, topLeft = topLeft)
-        return
-    }
+    if (layoutResult.layoutInput.text.text.hasEmoji()) drawSilhouette(layoutResult, brush, topLeft)
+    else drawText(layoutResult, brush = brush, shadow = Shadow.None, topLeft = topLeft)
+}
+
+/** Only the shape of the text, emoji included, filled with [brush] (in text-local coordinates). */
+private fun DrawScope.drawSilhouette(layoutResult: TextLayoutResult, brush: Brush, topLeft: Offset) {
     val w = layoutResult.size.width.toFloat()
     val h = layoutResult.size.height.toFloat()
     // Glyphs can reach past the layout box; the layer and fill cover that overhang.
@@ -249,15 +280,11 @@ internal fun DrawScope.drawVerticalWipeText(
 }
 
 /**
- * Shadow used for an inactive line's distance blur, or null if not blurred. The reference
- * paints inactive text as its own text-shadow (NotSung at the dim alpha, Sung at the bright
- * alpha) whose blur radius is the distance-based --BlurAmount.
+ * An inactive line's text. With distance blur on it, it's its own text-shadow, whose blur radius
+ * is the distance-based --BlurAmount (NotSung at the dim alpha, Sung at the bright alpha).
+ * Without any, it's the text itself: a shadow with no blur isn't drawn at all by Skia on a
+ * computer, and on a phone it costs a blur for nothing.
  */
-private fun inactiveShadow(plan: LyricPaintPlan.InactiveShadow, suppressBlur: Boolean, cssPx: Float): Shadow = Shadow(
-    color = Color.White.copy(alpha = plan.alpha),
-    blurRadius = if (suppressBlur) 0f else plan.blurRadius * cssPx,
-)
-
 private fun DrawScope.drawInactiveText(
     layoutResult: TextLayoutResult,
     xPos: Float,
@@ -266,18 +293,20 @@ private fun DrawScope.drawInactiveText(
     suppressBlur: Boolean,
     cssPx: Float,
 ) {
-    drawText(
-        textLayoutResult = layoutResult,
-        color = Color.Transparent,
-        shadow = inactiveShadow(plan, suppressBlur, cssPx),
-        topLeft = Offset(xPos, yPos),
-    )
+    val color = Color.White.copy(alpha = plan.alpha)
+    val blur = if (suppressBlur) 0f else plan.blurRadius * cssPx
+    val topLeft = Offset(xPos, yPos)
+    when {
+        blur > 0f -> drawText(layoutResult, color = Color.Transparent, shadow = Shadow(color, blurRadius = blur), topLeft = topLeft)
+        layoutResult.layoutInput.text.text.hasEmoji() -> drawSilhouette(layoutResult, SolidColor(color), topLeft)
+        else -> drawText(layoutResult, color = color, shadow = Shadow.None, topLeft = topLeft)
+    }
 }
 
 internal fun DrawScope.drawInterludeGroup(
     layout: LineLayout,
     lineAnim: LineAnimState,
-    lineStartX: Float,
+    startX: Float,
     scrollOffset: Float,
     dynamicY: Float,
     /** Bloom: the group swells, shrinks and fades itself out, so the line closing doesn't scale it. */
@@ -285,13 +314,20 @@ internal fun DrawScope.drawInterludeGroup(
 ) {
     // Widened past 1 (but not below 0 — a negative scale would mirror-flip the dots) so the
     // overshoot collapse curve (DOT_GROUP_COLLAPSE_EASING) stays visible.
-    val groupScale = ((if (ownScale) 1f else lineAnim.scale) * lineAnim.groupScale).coerceIn(0f, 1.3f)
+    val lineScale = if (ownScale) 1f else lineAnim.scale
+    val groupScale = (lineScale * lineAnim.groupScale).coerceIn(0f, 1.3f)
     if (groupScale < 0.01f) return
 
     val firstDot = layout.words.firstOrNull() ?: return
     val lastDot = layout.words.lastOrNull() ?: return
     val firstTextW = firstDot.textLayoutResult.size.width.toFloat()
     val lastTextW = lastDot.textLayoutResult.size.width.toFloat()
+
+    val countdown = layout.countdown?.takeIf { lineAnim.secondsLeft > 0 }
+    // Room for the break's longest count, so the dots stay put as it gets shorter.
+    val countdownRoom = countdown?.let { it.width(CountdownDigits.text(((layout.line.duration + 999L) / 1000L).toInt())) } ?: 0f
+    val countdownGap = COUNTDOWN_GAP_EM * textSizePx(firstDot.textLayoutResult) / DOT_SCALE
+    val lineStartX = if (countdown != null && layout.isCentered) startX - (countdownGap + countdownRoom) / 2f else startX
 
     val dotGroupCentreX = lineStartX + firstDot.relativeOffset.x + firstTextW / 2f +
         (lastDot.relativeOffset.x + lastTextW / 2f - firstDot.relativeOffset.x - firstTextW / 2f) / 2f
@@ -309,7 +345,7 @@ internal fun DrawScope.drawInterludeGroup(
         val dotPivotX = xPos + textW / 2f
         val dotPivotY = baseYPos + textH / 2f
         // The offset is in lyric font sizes; a dot is 1.3 of that.
-        val lyricSizePx = with(wLayout.textLayoutResult.layoutInput) { with(density) { style.fontSize.toPx() } } / 1.3f
+        val lyricSizePx = textSizePx(wLayout.textLayoutResult) / DOT_SCALE
         val dotYShift = dotAnim.yOffset * lyricSizePx
 
         // Dot halo driven by its own glow spring: blur 4 + 6·glow, opacity glow·0.9.
@@ -333,7 +369,39 @@ internal fun DrawScope.drawInterludeGroup(
             )
         }
     }
+
+    if (countdown == null) return
+    // It comes and goes with the dots, but holds still while they breathe.
+    val shown = lineAnim.wordStates.firstOrNull()?.glow ?: return
+    val alpha = (shown / COUNTDOWN_FULL_FROM_GLOW).coerceIn(0f, 1f) * COUNTDOWN_ALPHA * lineAnim.opacity
+    val text = CountdownDigits.text(lineAnim.secondsLeft)
+    val dotMiddle = dotGroupCentreY - firstDot.textLayoutResult.size.height / 2f + firstDot.textLayoutResult.firstBaseline -
+        DOT_MIDDLE_EM * textSizePx(firstDot.textLayoutResult)
+    var x = if (layout.isRightAligned) lineStartX - countdownGap - countdown.width(text)
+        else lineStartX + lastDot.relativeOffset.x + lastTextW + countdownGap
+    withTransform({ scale(lineScale.coerceIn(0f, 1.3f), lineScale.coerceIn(0f, 1.3f), Offset(dotGroupCentreX, dotGroupCentreY)) }) {
+        for (char in text) {
+            val glyph = countdown.glyph(char)
+            val cell = countdown.width(char)
+            drawText(
+                glyph, color = Color.White, alpha = alpha, shadow = Shadow.None,
+                topLeft = Offset(x + (cell - glyph.size.width) / 2f, dotMiddle + DIGIT_MIDDLE_EM * textSizePx(glyph) - glyph.firstBaseline),
+            )
+            x += cell
+        }
+    }
 }
+
+/** A break's dots against the lyrics' size, and its countdown, which sits a little off them and quieter. */
+internal const val DOT_SCALE = 1.3f
+internal const val COUNTDOWN_SCALE = 0.6f
+private const val COUNTDOWN_GAP_EM = 0.45f
+private const val COUNTDOWN_ALPHA = 0.6f
+/** The first dot's opacity from which the countdown is all there: about where Bloom's rests before it fills. */
+private const val COUNTDOWN_FULL_FROM_GLOW = 0.16f
+/** How far over the baseline the middle of the lyrics font's dot is, and of a digit in about any font. */
+private const val DOT_MIDDLE_EM = 0.275f
+private const val DIGIT_MIDDLE_EM = 0.353f
 
 /**
  * Where a syllable scales from, as a fraction of its width (reference Mixed.css): the first
@@ -392,6 +460,7 @@ internal fun DrawScope.drawStandardLine(
 ) {
     val rtl = layout.isRtl
     val sourceWords = layout.line.words
+    val paintPlan = lyricPaintPlan(lineAnim.state, lineAnim.isBackground, lineAnim.opacity, lineAnim.blur, config, lit = lineAnim.lit)
     layout.words.forEach { wLayout ->
         val wordAnim = lineAnim.wordStates.getOrNull(wLayout.sourceWordIndex) ?: return@forEach
         // As laid out: romaji spaced from its neighbour is a word of its own, grown from its centre.
@@ -405,8 +474,6 @@ internal fun DrawScope.drawStandardLine(
         val yPos = dynamicY + wLayout.relativeOffset.y
         val textWidth = wLayout.textLayoutResult.size.width.toFloat()
         val textHeight = wLayout.textLayoutResult.size.height.toFloat()
-
-        val paintPlan = lyricPaintPlan(lineAnim.state, lineAnim.isBackground, lineAnim.opacity, lineAnim.blur, config, lit = lineAnim.lit)
 
         when {
             wordAnim.isLetterGroup ->
@@ -511,6 +578,7 @@ private fun DrawScope.drawSyllabicLetterFragment(
             shadow = lShadow,
             rtl = rtl,
             fixedEdgePx = if (bloom) BloomMotion.FADE_EM * emPx else 0f,
+            fill = wLayout.fill,
         )
     }
 }
@@ -572,6 +640,7 @@ private fun DrawScope.drawStandardWord(
             shadow = shadow,
             rtl = rtl,
             fixedEdgePx = if (config.isBloom) BloomMotion.FADE_EM * textSizePx(wLayout.textLayoutResult) else 0f,
+            fill = wLayout.fill,
         )
     }
 }
@@ -639,6 +708,7 @@ internal fun DrawScope.drawLineModeLine(
                     dimAlpha = dim,
                     shadow = shadow,
                     rtl = true,
+                    fill = wLayout.fill,
                 )
             } else {
                 // Line-mode fills top→bottom across the line's full height (180deg on .line).
