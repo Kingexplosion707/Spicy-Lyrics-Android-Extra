@@ -1,0 +1,45 @@
+[02:34:50] == frames, the usual panel
+[02:35:19] == left and right
+[02:35:37] left: notifications=1 controls=0 one=0
+[02:35:52] notes: OURS_OPEN 0 crashes
+[02:36:04] right: notifications=0 controls=1 one=0
+[02:36:21] controls: OURS_OPEN 0 crashes
+[02:36:21] == frames, both panels
+[02:36:53] controls Total frames rendered: 18;50th percentile: 3200ms;90th percentile: 4200ms;Number Slow UI thread: 18;Number Slow issue draw commands: 18;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[02:37:23] notifications Total frames rendered: 16;50th percentile: 3400ms;90th percentile: 4950ms;Number Slow UI thread: 16;Number Slow issue draw commands: 16;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[02:37:23] == pages (without the videos, which this machine draws itself)
+[02:37:40] music page: 1
+[02:37:46] connections page: 2
+[02:37:49] past the last page: ours_closed
+[02:37:58] by the handle: OURS_OPEN
+[02:38:06] handle, notifications: ours_closed
+[02:38:15] the phone's own way home: OURS_OPEN
+[02:38:26] way home, notifications: OURS_OPEN
+[02:38:40] way home, one panel: OURS_OPEN
+[02:39:00] swipe 200 to 900 in 60 ms at 2059: still shown 0 OURS_OPEN
+[02:39:17] swipe 900 to 200 in 100 ms at 2059: still shown 0 OURS_OPEN
+[02:39:35] swipe 200 to 900 in 400 ms at 2059: still shown 0 OURS_OPEN
+[02:39:40] == sliders
+[02:39:51] brightness 102 -> 255 (180|1007|202x441|Brightness)
+[02:39:58] volume    streamVolume:5 ->    streamVolume:5
+[02:40:04] sliders: OURS_OPEN 0 crashes
+[02:40:04] == held
+[02:40:22] after a tap beside the sheet: ours_closed 0 crashes
+[02:40:22]   NOT THERE: |Connections
+[02:40:23] == switches through the shell
+[02:40:57] hotspot 0 167|1383|147x147|Hotspot / Turning on OURS_OPEN
+[02:41:11] hotspot 5 167|1383|147x147|Hotspot / Off OURS_OPEN
+[02:41:25] wifi 1 677|429|167x167|Wi-Fi / AndroidWifi OURS_OPEN
+[02:41:36] wifi 0 OURS_OPEN
+[02:41:39] == the dividing line and the sides
+[02:41:48] 40% with the line at 30: notifications=0 controls=1 one=0
+[02:42:01] left, swapped: notifications=0 controls=1 one=0
+[02:42:06] == one right after the other
+[02:42:17] right, while the left leaves: notifications=0 controls=0 one=0
+[02:42:20] == half way
+[02:42:38] let go at 200: notifications=1 controls=0 one=0
+[02:43:01] let go at 860: notifications=0 controls=1 one=0
+[02:43:05] == sideways
+[02:43:34] == settings
+[02:44:00] == back to one panel
+[02:44:07] notifications=0 controls=0 one=0

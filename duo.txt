@@ -1,0 +1,140 @@
+Success
+Night mode: yes
+Success
+TotalTime: 7143
+WaitTime: 7149
+[02:34:50] == frames, the usual panel
+Total frames rendered: 5;50th percentile: 2850ms;90th percentile: 4950ms;Number Slow UI thread: 5;Number Slow issue draw commands: 5;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[02:35:19] == left and right
+[02:35:37] left: notifications=1 controls=0 one=0
+540|214|249x91|Open the calendar / Tue, Dec 29
+540|395|459x270|Open the clock / 2:35
+540|755|954x347|Open the lyrics
+152|1065|147x147|Open Spicy Lyrics Plus Debug
+404|1044|288x49|Paper Lanterns
+376|1090|233x42|Velvet Harbour
+845|1066|96x126|Up next
+956|1066|126x126|Choose where the sound plays
+108|1197|59x35|1:48
+540|1197|752x95|Song position / 1:23
+971|1197|59x35|3:34
+137|1324|116x116|Like
+328|1324|137x137|Previous song
+540|1324|158x158|Pause
+752|1324|137x137|Next song
+943|1324|116x116|Shuffle
+492|1532|878x64|Notifications
+994|1532|126x126|Clear all
+94|1657|115x89|All
+94|1658|41x40|All
+257|1657|169x89|Now 1
+257|1658|95x40|Now 1
+466|1657|206x89|People 3
+466|1658|132x40|People 3
+673|1657|167x89|Mail 1
+673|1658|93x40|Mail 1
+875|1657|195x89|Social 1
+875|1658|121x40|Social 1
+1018|1657|49x89|Quiet 3
+1037|1658|12x40|Quiet 3
+181|1784|247x42|Happening now
+1004|1784|126x126|Clear Happening now
+540|1976|1006x233|Spicy Lyrics Plus Debug. Your order is on its way. Arriving in 12 minute
+376|1907|331x37|Spicy Lyrics Plus Debug
+554|1907|25x37| · 
+596|1907|58x37|now
+416|1949|410x47|Your order is on its way
+385|1994|349x43|Arriving in 12 minutes
+81|2186|47x42|People
+1004|2186|126x126|Clear People
+[02:35:52] notes: OURS_OPEN 0 crashes
+[02:36:04] right: notifications=0 controls=1 one=0
+299|529|441x441|Paper Lanterns, Velvet Harbour
+434|393|126x126|Choose where the sound plays
+250|556|258x44|Paper Lanterns
+227|593|212x30|Velvet Harbour
+175|671|124x126|Previous song
+298|671|123x126|Pause
+423|671|126x126|Next song
+777|529|441x441|Connections
+677|429|167x167|Wi-Fi / Connected
+877|429|167x167|Bluetooth / On
+678|629|168x168|Mobile data / T-Mobile
+877|629|168x168|Airplane mode / Off
+180|1007|202x441|83 percent.
+180|1007|202x441|Brightness
+419|1007|202x441|33 percent.
+419|1007|202x441|Media volume
+777|888|441x202|Off
+777|888|441x202|Do Not Disturb
+816|869|234x43|Do Not Disturb
+720|909|43x37|Off
+658|1127|202x202|Auto-rotate / On
+897|1127|202x202|Dark theme / On
+180|1366|202x202|Flashlight / Off
+419|1366|202x202|Timer / Open
+658|1366|202x202|Camera / Open
+897|1366|202x202|Scan QR code / Open
+538|1724|919x441|Lyrics
+180|2083|202x202|Lyrics overlay / Off
+419|2083|202x202|Music nearby / Off
+658|2083|202x202|Battery Saver / Off
+897|2083|202x202|Screenshot / Open
+118|207|126x126|Edit the controls
+432|208|126x126|Open the clock / 2:36
+600|207|180x53|Battery 100 percent
+551|208|82x40|100%
+962|207|126x126|Power
+1028|1096|103x84|Controls
+1040|1200|58x79|Music
+1040|1284|58x79|Connections
+540|2316|1080x168|Close
+[02:36:21] controls: OURS_OPEN 0 crashes
+[02:36:21] == frames, both panels
+[02:36:53] controls Total frames rendered: 18;50th percentile: 3200ms;90th percentile: 4200ms;Number Slow UI thread: 18;Number Slow issue draw commands: 18;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[02:37:23] notifications Total frames rendered: 16;50th percentile: 3400ms;90th percentile: 4950ms;Number Slow UI thread: 16;Number Slow issue draw commands: 16;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[02:37:23] == pages (without the videos, which this machine draws itself)
+Total frames rendered: 29;50th percentile: 1750ms;90th percentile: 4950ms;Number Slow UI thread: 29;Number Slow issue draw commands: 29;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[02:37:40] music page: 1
+[02:37:46] connections page: 2
+[02:37:49] past the last page: ours_closed
+[02:37:58] by the handle: OURS_OPEN
+[02:38:06] handle, notifications: ours_closed
+[02:38:15] the phone's own way home: OURS_OPEN
+[02:38:26] way home, notifications: OURS_OPEN
+[02:38:40] way home, one panel: OURS_OPEN
+[02:39:00] swipe 200 to 900 in 60 ms at 2059: still shown 0 OURS_OPEN
+[02:39:17] swipe 900 to 200 in 100 ms at 2059: still shown 0 OURS_OPEN
+[02:39:35] swipe 200 to 900 in 400 ms at 2059: still shown 0 OURS_OPEN
+[02:39:40] == sliders
+[02:39:51] brightness 102 -> 255 (180|1007|202x441|Brightness)
+[02:39:58] volume    streamVolume:5 ->    streamVolume:5
+[02:40:04] sliders: OURS_OPEN 0 crashes
+[02:40:04] == held
+  tapped '180|1007|202x441|Brightness'
+[02:40:22] after a tap beside the sheet: ours_closed 0 crashes
+[02:40:22]   NOT THERE: |Connections
+[02:40:23] == switches through the shell
+  tapped '777|529|441x441|Connections'
+  tapped '167|1383|147x147|Hotspot / Off'
+[02:40:57] hotspot 0 167|1383|147x147|Hotspot / Turning on OURS_OPEN
+  tapped '167|1383|147x147|Hotspot / On'
+[02:41:11] hotspot 5 167|1383|147x147|Hotspot / Off OURS_OPEN
+  tapped '677|429|167x167|Wi-Fi / Not connected'
+[02:41:25] wifi 1 677|429|167x167|Wi-Fi / AndroidWifi OURS_OPEN
+  tapped '677|429|167x167|Wi-Fi / AndroidWifi'
+[02:41:36] wifi 0 OURS_OPEN
+[02:41:39] == the dividing line and the sides
+[02:41:48] 40% with the line at 30: notifications=0 controls=1 one=0
+[02:42:01] left, swapped: notifications=0 controls=1 one=0
+[02:42:06] == one right after the other
+[02:42:17] right, while the left leaves: notifications=0 controls=0 one=0
+[02:42:20] == half way
+[02:42:38] let go at 200: notifications=1 controls=0 one=0
+[02:43:01] let go at 860: notifications=0 controls=1 one=0
+[02:43:05] == sideways
+[02:43:34] == settings
+[02:44:00] == back to one panel
+[02:44:07] notifications=0 controls=0 one=0
+taken away by Android: 0
+crashes: 0
