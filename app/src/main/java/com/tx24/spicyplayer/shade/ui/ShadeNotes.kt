@@ -12,9 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -270,16 +267,15 @@ private fun SwipeAway(enabled: Boolean, label: String, actions: ShadeActions, on
                 alpha = 1f - (abs(swipe.x) / swipe.width).coerceIn(0f, 1f) * 0.7f
             }
             .semantics { if (enabled) customActions = listOf(CustomAccessibilityAction(label) { onGone(); true }) }
-            .draggable(
-                rememberDraggableState { by ->
+            .sideways(
+                onStart = { swipe.grab() },
+                onMove = { by ->
                     // What can't be cleared gives a little and comes back.
                     swipe.by(if (may) by else by * 0.15f)
                     val over = may && swipe.past()
                     if (over != past) { past = over; actions.haptic(ShadeHaptic.Tick) }
                 },
-                Orientation.Horizontal,
-                onDragStarted = { swipe.grab() },
-                onDragStopped = { velocity -> past = false; swipe.letGo(velocity, may, flick) { gone() } },
+                onEnd = { velocity -> past = false; swipe.letGo(velocity, may, flick) { gone() } },
             ),
     ) { content() }
 }

@@ -6,6 +6,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import com.tx24.spicyplayer.lyrics.LocalLyricsStore
+import com.tx24.spicyplayer.nearby.NearbySong
 import com.tx24.spicyplayer.lyrics.LyricsFolder
 import com.tx24.spicyplayer.network.data.LyricsLookupRequest
 import com.tx24.spicyplayer.network.data.RemoteLyricsPayload
@@ -30,7 +31,7 @@ internal val IN_BETWEEN_STATES = setOf(
 )
 
 /**
- * The session to follow among [sessions] (leaving out the apps switched off, [PlayerFilter]): a searched song while it is up ([searched]), else the one followed now ([currentToken]) while [stickiness]
+ * The session to follow among [sessions] (leaving out the apps switched off, [PlayerFilter]): a searched song or one recognized nearby while it is up ([searched]), else the one followed now ([currentToken]) while [stickiness]
  * keeps it, else a playing local player over a playing remote mirror, else the one followed now,
  * else a local player, else any. The caller resets [stickiness] when the pick changes.
  */
@@ -39,8 +40,8 @@ internal fun bestSession(
     currentToken: MediaSession.Token?,
     stickiness: SessionStickiness,
     nowMs: Long,
-    /** A searched song's session ([SearchedSong]): while it is up it is followed, whatever plays. */
-    searched: MediaSession.Token? = SearchedSong.token,
+    /** The app's own session, while one is up: it is followed, whatever plays. */
+    searched: MediaSession.Token? = ownSession,
 ): MediaController? {
     searched?.let { token -> sessions.firstOrNull { it.sessionToken == token } }?.let { return it }
     // Apps switched off in Media apps are never followed.
@@ -59,6 +60,12 @@ internal fun bestSession(
             it.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL
         } ?: sessions.firstOrNull()
 }
+
+/**
+ * The app's own session to follow: a searched song's ([SearchedSong]), else the song recognized
+ * nearby ([NearbySong], which goes as soon as a player plays), else null.
+ */
+internal val ownSession: MediaSession.Token? get() = SearchedSong.token ?: NearbySong.token
 
 /** What lyrics are keyed on: title + artist only, because players fill metadata in across several updates. */
 internal fun MediaMetadata?.lyricsKey(): String? = this?.let {

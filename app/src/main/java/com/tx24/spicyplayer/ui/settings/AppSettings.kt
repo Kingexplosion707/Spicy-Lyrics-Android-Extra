@@ -15,6 +15,7 @@ import com.tx24.spicyplayer.haptics.HapticBeatTiming
 import com.tx24.spicyplayer.haptics.MusicHapticsStyle
 import com.tx24.spicyplayer.lyrics.spicy.SyllableMerge
 import com.tx24.spicyplayer.lyrics.spicy.canvas.PinnedFooterMode
+import com.tx24.spicyplayer.nearby.NearbyService
 import com.tx24.spicyplayer.ui.components.ChromeTheme
 import com.tx24.spicyplayer.ui.nowplaying.HeaderSize
 import com.tx24.spicyplayer.ui.nowplaying.StageArt
@@ -310,6 +311,10 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** Its line's thickness, how far in it swells and its gap from the edge, in dp. */
     var edgeThickness by int("edgeThickness", 4, EDGE_THICKNESS)
     var edgeReach by int("edgeReach", 24, EDGE_REACH)
+    /** How much later the lyrics for music nearby run than it's heard, in ms. */
+    var nearbyNudge by int(NearbyService.PREF_NUDGE, 0, NEARBY_NUDGE)
+    /** Ask the phone's own recognizer for the song nearby, where Shizuku allows it. */
+    var nearbyAsk by boolean(NearbyService.PREF_ASK, true)
     var edgeInset by int("edgeInset", 0, EDGE_INSET)
     /** The glow round it, its brightness and how strongly it moves, in percent. */
     var edgeGlow by int("edgeGlow", 100, EDGE_GLOW)
@@ -764,6 +769,7 @@ internal val SHADE_COLUMNS = 3..6
 internal val EDGE_THICKNESS = 1..20
 internal val EDGE_REACH = 6..96
 internal val EDGE_INSET = 0..32
+internal val NEARBY_NUDGE = -NearbyService.NUDGE_MOST_MS..NearbyService.NUDGE_MOST_MS
 internal val EDGE_CORNER = 0..100
 internal val EDGE_GLOW = 0..200
 internal val EDGE_BRIGHTNESS = 10..100

@@ -19,7 +19,7 @@ Windows / PowerShell (use `./gradlew` from Git Bash):
 .\gradlew.bat installDebug
 ```
 
-- `native/` is a Rust crate (the `spicy_native` JNI library: the haptics' song-audio analysis and the background blur). `buildRustLibs` builds it for each ABI into the APK when `cargo` and an NDK are present (CI requires them; elsewhere it's skipped with a warning), and `buildRustHost` runs its tests and builds it for the computer before the unit tests. Every native function has a Kotlin twin with the same results, and `NativeParityTest` compares them: change both together and bump `VERSION` in `native/src/lib.rs` with `EXPECTED_VERSION` in `nativecore/SpicyNative.kt`.
+- `native/` is a Rust crate (the `spicy_native` JNI library: the haptics' song-audio analysis, the background blur and the lyrics for music nearby). `buildRustLibs` builds it for each ABI into the APK when `cargo` and an NDK are present (CI requires them; elsewhere it's skipped with a warning), and `buildRustHost` runs its tests and builds it for the computer before the unit tests. Every native function has a Kotlin twin with the same results (`nearby.rs` alone has none: its option needs the library), and `NativeParityTest` compares them: change both together and bump `VERSION` in `native/src/lib.rs` with `EXPECTED_VERSION` in `nativecore/SpicyNative.kt`.
 - Unit tests are plain JVM JUnit4. Provider, parser, blend and clock tests live in `:core` (`:core:test`) and need no Android SDK; the rest are in `:app` (`testDebugUnitTest`), where `unitTests.isReturnDefaultValues = true` turns Android logging and clock calls into no-ops. XML parsing in tests uses kxml2.
 - The live-network tests skip themselves unless you opt in: `RUN_SPICY_LYRICS_PROVIDER_TEST=1` (also needs `SPICY_LYRICS_CLIENT_KEY` in the environment) and `RUN_AMLL_NETWORK_TEST=1`. `RUN_MOTION_COVER_TEST=1` checks that the Apple Music animated-cover lookup still works. `RUN_SPOTIFY_CANVAS_TEST=1` checks that the Spotify Canvas lookup service still answers. `RUN_ALL_SOURCES_TEST=1` asks every source for a few well-known songs and prints a table (run with `--info`); use it to check which APIs still work.
 - `SPICY_LYRICS_CLIENT_KEY` is read from a git-ignored root `.env` into `BuildConfig`. It must be a publishable `sl_pk_` key, never a secret `sl_sk_` key. Users can override it in Settings → Sources.
@@ -46,6 +46,7 @@ The UI is split across these places:
 - `MainActivity.kt` is the lyrics screen (class `LyricsActivity`; the name `MainActivity` is the default launcher alias, so pinned icons survive the icon choice).
 - `ui/nowplaying/` holds the header, and `ui/controls/` the controls.
 - `shade/` is the control centre in place of the phone's shade: `shade/ui` draws it from a plain model (no Android classes, so it can be rendered on a computer), `shade/system` is the accessibility service, windows, tiles and notifications behind it.
+- `nearby/` recognizes music playing in the room and publishes it as a session of the app's own, so every surface follows it.
 - `ui/settings/` holds settings.
 
 The design tokens and glass live in `ui/theme/SpicyTokens.kt` and `ui/components/` (`Spicy*` components). New chrome uses those, not Material defaults.
