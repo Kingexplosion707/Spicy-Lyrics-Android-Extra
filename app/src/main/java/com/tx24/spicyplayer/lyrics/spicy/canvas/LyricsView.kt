@@ -293,10 +293,12 @@ fun LyricsView(
                         0.75f,
                         romanizationMode,
                         animatedRows = letterConfig.takeIf { it.animatedUnderRows },
+                        breakCountdown = letterConfig.breakCountdown,
                     ) else LyricsLayoutCalculator.calculateLineLayouts(
                         display, canvasWidth, textMeasurer, density.density, incomingType, fontSizeScale, romanized, letterConfig.isBloom,
                         letterConfig.wideDuetPadding,
                         0.75f,
+                        letterConfig.breakCountdown,
                     ), romanizationLines = originals.takeIf {
                         presentation?.mode == TranslationMode.Replace && romanized && romanizationMode == RomanizationMode.UnderLine
                     })

@@ -97,6 +97,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -433,6 +434,7 @@ internal fun LyricsContent(state: PlayerUiState, viewModel: ExternalPlaybackView
             )
         }
         LyricsTypeRows(settings)
+        SubPageCard { SubPageRow(SettingsPage.Words, Icons.Rounded.TextFields, wordingSummary(settings)) }
     }
     MoreOptions("Merge syllables, duet padding, credits, blur, glow and colour") {
         SettingRow(

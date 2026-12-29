@@ -306,7 +306,7 @@ private fun DrawScope.drawInactiveText(
 internal fun DrawScope.drawInterludeGroup(
     layout: LineLayout,
     lineAnim: LineAnimState,
-    lineStartX: Float,
+    startX: Float,
     scrollOffset: Float,
     dynamicY: Float,
     /** Bloom: the group swells, shrinks and fades itself out, so the line closing doesn't scale it. */
@@ -314,13 +314,20 @@ internal fun DrawScope.drawInterludeGroup(
 ) {
     // Widened past 1 (but not below 0 — a negative scale would mirror-flip the dots) so the
     // overshoot collapse curve (DOT_GROUP_COLLAPSE_EASING) stays visible.
-    val groupScale = ((if (ownScale) 1f else lineAnim.scale) * lineAnim.groupScale).coerceIn(0f, 1.3f)
+    val lineScale = if (ownScale) 1f else lineAnim.scale
+    val groupScale = (lineScale * lineAnim.groupScale).coerceIn(0f, 1.3f)
     if (groupScale < 0.01f) return
 
     val firstDot = layout.words.firstOrNull() ?: return
     val lastDot = layout.words.lastOrNull() ?: return
     val firstTextW = firstDot.textLayoutResult.size.width.toFloat()
     val lastTextW = lastDot.textLayoutResult.size.width.toFloat()
+
+    val countdown = layout.countdown?.takeIf { lineAnim.secondsLeft > 0 }
+    // Room for the break's longest count, so the dots stay put as it gets shorter.
+    val countdownRoom = countdown?.let { it.width(CountdownDigits.text(((layout.line.duration + 999L) / 1000L).toInt())) } ?: 0f
+    val countdownGap = COUNTDOWN_GAP_EM * textSizePx(firstDot.textLayoutResult) / DOT_SCALE
+    val lineStartX = if (countdown != null && layout.isCentered) startX - (countdownGap + countdownRoom) / 2f else startX
 
     val dotGroupCentreX = lineStartX + firstDot.relativeOffset.x + firstTextW / 2f +
         (lastDot.relativeOffset.x + lastTextW / 2f - firstDot.relativeOffset.x - firstTextW / 2f) / 2f
@@ -338,7 +345,7 @@ internal fun DrawScope.drawInterludeGroup(
         val dotPivotX = xPos + textW / 2f
         val dotPivotY = baseYPos + textH / 2f
         // The offset is in lyric font sizes; a dot is 1.3 of that.
-        val lyricSizePx = with(wLayout.textLayoutResult.layoutInput) { with(density) { style.fontSize.toPx() } } / 1.3f
+        val lyricSizePx = textSizePx(wLayout.textLayoutResult) / DOT_SCALE
         val dotYShift = dotAnim.yOffset * lyricSizePx
 
         // Dot halo driven by its own glow spring: blur 4 + 6·glow, opacity glow·0.9.
@@ -362,7 +369,39 @@ internal fun DrawScope.drawInterludeGroup(
             )
         }
     }
+
+    if (countdown == null) return
+    // It comes and goes with the dots, but holds still while they breathe.
+    val shown = lineAnim.wordStates.firstOrNull()?.glow ?: return
+    val alpha = (shown / COUNTDOWN_FULL_FROM_GLOW).coerceIn(0f, 1f) * COUNTDOWN_ALPHA * lineAnim.opacity
+    val text = CountdownDigits.text(lineAnim.secondsLeft)
+    val dotMiddle = dotGroupCentreY - firstDot.textLayoutResult.size.height / 2f + firstDot.textLayoutResult.firstBaseline -
+        DOT_MIDDLE_EM * textSizePx(firstDot.textLayoutResult)
+    var x = if (layout.isRightAligned) lineStartX - countdownGap - countdown.width(text)
+        else lineStartX + lastDot.relativeOffset.x + lastTextW + countdownGap
+    withTransform({ scale(lineScale.coerceIn(0f, 1.3f), lineScale.coerceIn(0f, 1.3f), Offset(dotGroupCentreX, dotGroupCentreY)) }) {
+        for (char in text) {
+            val glyph = countdown.glyph(char)
+            val cell = countdown.width(char)
+            drawText(
+                glyph, color = Color.White, alpha = alpha, shadow = Shadow.None,
+                topLeft = Offset(x + (cell - glyph.size.width) / 2f, dotMiddle + DIGIT_MIDDLE_EM * textSizePx(glyph) - glyph.firstBaseline),
+            )
+            x += cell
+        }
+    }
 }
+
+/** A break's dots against the lyrics' size, and its countdown, which sits a little off them and quieter. */
+internal const val DOT_SCALE = 1.3f
+internal const val COUNTDOWN_SCALE = 0.6f
+private const val COUNTDOWN_GAP_EM = 0.45f
+private const val COUNTDOWN_ALPHA = 0.6f
+/** The first dot's opacity from which the countdown is all there: about where Bloom's rests before it fills. */
+private const val COUNTDOWN_FULL_FROM_GLOW = 0.16f
+/** How far over the baseline the middle of the lyrics font's dot is, and of a digit in about any font. */
+private const val DOT_MIDDLE_EM = 0.275f
+private const val DIGIT_MIDDLE_EM = 0.353f
 
 /**
  * Where a syllable scales from, as a fraction of its width (reference Mixed.css): the first

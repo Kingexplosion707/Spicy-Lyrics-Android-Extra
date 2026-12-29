@@ -21,7 +21,7 @@ import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.R
 import com.tx24.spicyplayer.haptics.BatterySaverReceiver
-import com.tx24.spicyplayer.lyrics.LyricsState
+import com.tx24.spicyplayer.lyrics.SongWording
 import com.tx24.spicyplayer.lyrics.TimedLine
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
@@ -52,7 +52,8 @@ class LyricsNotificationService : Service() {
     private lateinit var lookup: BackgroundLyrics
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private var lyrics: LyricsState.Ready? = null
+    /** The song's lyrics with the words as the settings have them written. */
+    private lateinit var wording: SongWording
     /** The lead lines, in time order: what the notification shows. */
     private var sung: List<TimedLine> = emptyList()
     private var trackKey: String? = null
@@ -84,6 +85,8 @@ class LyricsNotificationService : Service() {
     override fun onCreate() {
         super.onCreate()
         lookup = BackgroundLyrics(this)
+        wording = SongWording(getSharedPreferences("ui", MODE_PRIVATE)) { showWritten() }
+        wording.start()
         createChannel()
         session = BackgroundSession(this).apply {
             onTrack = { onSong(it) }
@@ -117,6 +120,7 @@ class LyricsNotificationService : Service() {
         runCatching { unregisterReceiver(screenReceiver) }
         batterySaver.unregister(this)
         getSharedPreferences("ui", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(saverSettings)
+        wording.stop()
         session.stop()
         scope.cancel()
         super.onDestroy()
@@ -130,7 +134,7 @@ class LyricsNotificationService : Service() {
             return
         }
         trackKey = track?.key
-        lyrics = null
+        wording.take(null)
         sung = emptyList()
         lookupJob?.cancel()
         refresh()
@@ -140,14 +144,17 @@ class LyricsNotificationService : Service() {
                 lookup.lookUpUntilAnswered(track.request, romanize = false, track.spotifyId) {}
             }
             if (trackKey != track.key) return@launch
-            val ready = (found as? BackgroundLyrics.Result.Found)?.lyrics
-            lyrics = ready
-            sung = ready?.takeIf { it.lyricsType != LyricsType.Static }?.lines.orEmpty()
-                .filter { it.role == LineRole.LEAD && !it.untimed && it.words.any { w -> w.text.isNotBlank() } }
-                .sortedBy { it.startMs }
-            shownLine = Int.MIN_VALUE
-            refresh()
+            wording.take((found as? BackgroundLyrics.Result.Found)?.lyrics)
+            showWritten()
         }
+    }
+
+    private fun showWritten() {
+        sung = wording.lyrics?.takeIf { it.lyricsType != LyricsType.Static }?.lines.orEmpty()
+            .filter { it.role == LineRole.LEAD && !it.untimed && it.words.any { w -> w.text.isNotBlank() } }
+            .sortedBy { it.startMs }
+        shownLine = Int.MIN_VALUE
+        refresh()
     }
 
     /** The lead line being sung now, its index, or -1 before the first / in a gap. */
@@ -225,7 +232,7 @@ class LyricsNotificationService : Service() {
         val track = session.track
         val text = when {
             track == null -> getString(R.string.lyrics_notification_nothing)
-            lyrics == null -> track.title
+            wording.lyrics == null -> track.title
             line >= 0 -> sung[line].words.joinToString("") { word ->
                 if (word.attached) word.text else " " + word.text
             }.trim().replace(Regex("\\s+"), " ")

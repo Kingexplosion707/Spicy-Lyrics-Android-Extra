@@ -413,6 +413,7 @@ internal fun WallpaperLyrics(
         animatedUnderRows = settings.animatedUnderRows && !reduced,
         syllableMerge = settings.syllableMerge,
         syllablePace = settings.syllablePace,
+        breakCountdown = settings.breakCountdown,
         distanceBlurEnabled = settings.distanceBlur && !settings.lowPerformance && !reduced,
         glowEnabled = (glow ?: settings.glow) && !settings.lowPerformance && !reduced,
         glowStrength = glowStrength ?: (settings.glowStrength / 100f),

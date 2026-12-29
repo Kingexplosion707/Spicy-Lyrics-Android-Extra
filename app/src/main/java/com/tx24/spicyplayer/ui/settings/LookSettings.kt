@@ -29,7 +29,11 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerticalAlignCenter
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,8 +42,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.tx24.spicyplayer.lyrics.LetterCase
 import com.tx24.spicyplayer.lyrics.LyricsExport
+import com.tx24.spicyplayer.lyrics.StrongWords
 import android.content.Intent
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.TravelExplore
@@ -56,6 +63,7 @@ import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SpicyBipolarSlider
 import com.tx24.spicyplayer.ui.components.SpicyButton
 import com.tx24.spicyplayer.ui.components.SpicySelect
+import com.tx24.spicyplayer.ui.components.SpicyTextField
 import com.tx24.spicyplayer.ui.components.ToggleRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -162,6 +170,75 @@ internal fun LyricsTypeRows(settings: AppSettings) {
         onCheckedChange = { settings.lyricsCentered = it },
         description = "Lines sit in the middle instead of at the edge. A duet keeps its two sides.",
         icon = Icons.Rounded.VerticalAlignCenter,
+    )
+}
+
+/** What the Words page has set, for its row. */
+internal fun wordingSummary(settings: AppSettings): String = listOfNotNull(
+    settings.letterCase.takeIf { it != LetterCase.AsWritten }?.label,
+    "strong language hidden".takeIf { settings.strongWords != StrongWords.Shown },
+    "tidy line ends".takeIf { settings.tidyLineEnds },
+    "countdown in breaks".takeIf { settings.breakCountdown },
+).joinToString(" · ").ifEmpty { "Letter case, strong language, line ends and breaks" }.replaceFirstChar { it.uppercase() }
+
+/** Lyrics → Words: how the words are written, everywhere the lyrics show. */
+@Composable
+internal fun LyricsWordingContent(settings: AppSettings) {
+    SettingRow(
+        label = "Letter case",
+        description = "Every word in small letters or in capitals, everywhere the lyrics show.",
+        icon = Icons.Rounded.TextFields,
+        searchDescription = "Lowercase, uppercase, all caps, small letters, capitals.",
+    ) {
+        SpicySelect(
+            value = settings.letterCase.name,
+            options = LetterCase.entries.map { it.name },
+            labels = LetterCase.entries.map { it.label },
+            onChange = { settings.letterCase = LetterCase.valueOf(it) },
+        )
+    }
+    SettingRow(
+        label = "Strong language",
+        description = "Swear words as f••• or ••••. They're looked up in a list of common ones, so a rare one can slip through.",
+        icon = Icons.Rounded.VisibilityOff,
+        searchDescription = "Hide or censor explicit lyrics, profanity, swear words, curse words, bad language. Clean, family friendly.",
+    ) {
+        SpicySelect(
+            value = settings.strongWords.name,
+            options = StrongWords.entries.map { it.name },
+            labels = StrongWords.entries.map { it.label },
+            onChange = { settings.strongWords = StrongWords.valueOf(it) },
+        )
+    }
+    if (settings.strongWords != StrongWords.Shown) {
+        var words by remember(settings.hiddenWords) { mutableStateOf(settings.hiddenWords) }
+        SettingRow(
+            label = "More words to hide",
+            description = "Yours, with commas between them. End one with * to hide every word that starts with it.",
+            icon = Icons.Rounded.Edit,
+            stacked = true,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S2)) {
+                SpicyTextField(words, { words = it }, placeholder = "damn, hell, drink*", modifier = Modifier.weight(1f))
+                SpicyButton("Use", onClick = { settings.hiddenWords = words.trim() }, enabled = words.trim() != settings.hiddenWords)
+            }
+        }
+    }
+    ToggleRow(
+        label = "Tidy line ends",
+        checked = settings.tidyLineEnds,
+        onCheckedChange = { settings.tidyLineEnds = it },
+        description = "Leaves out the commas and full stops at the ends of lines.",
+        icon = Icons.Rounded.AutoFixHigh,
+        searchDescription = "Remove punctuation at the end of a line.",
+    )
+    ToggleRow(
+        label = "Countdown in breaks",
+        checked = settings.breakCountdown,
+        onCheckedChange = { settings.breakCountdown = it },
+        description = "The time left beside the dots of an instrumental break, from five seconds up.",
+        icon = Icons.Rounded.Timer,
+        searchDescription = "Seconds until the next line, interlude, instrumental timer.",
     )
 }
 

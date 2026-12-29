@@ -15,6 +15,13 @@ import com.tx24.spicyplayer.haptics.HapticBeatEngine
 import com.tx24.spicyplayer.haptics.HapticBeatMode
 import com.tx24.spicyplayer.haptics.HapticBeatTiming
 import com.tx24.spicyplayer.haptics.MusicHapticsStyle
+import com.tx24.spicyplayer.lyrics.LetterCase
+import com.tx24.spicyplayer.lyrics.LyricsWording
+import com.tx24.spicyplayer.lyrics.PREF_HIDDEN_WORDS
+import com.tx24.spicyplayer.lyrics.PREF_LETTER_CASE
+import com.tx24.spicyplayer.lyrics.PREF_STRONG_WORDS
+import com.tx24.spicyplayer.lyrics.PREF_TIDY_ENDS
+import com.tx24.spicyplayer.lyrics.StrongWords
 import com.tx24.spicyplayer.lyrics.spicy.SyllableMerge
 import com.tx24.spicyplayer.lyrics.spicy.canvas.PinnedFooterMode
 import com.tx24.spicyplayer.nearby.NearbyService
@@ -130,6 +137,15 @@ class AppSettings(private val prefs: SharedPreferences) {
     var lyricsCentered by boolean("lyricsCentered", false)
     /** How bright the lines not being sung are, in percent of their usual brightness. */
     var otherLinesBrightness by int("otherLinesBrightness", 100, 40..190)
+    /** How the words are written wherever lyrics show ([LyricsWording]). */
+    var letterCase by enum(PREF_LETTER_CASE, LetterCase.AsWritten)
+    var strongWords by enum(PREF_STRONG_WORDS, StrongWords.Shown)
+    /** More words to hide with [strongWords], as the user wrote them. */
+    var hiddenWords by string(PREF_HIDDEN_WORDS, "")
+    var tidyLineEnds by boolean(PREF_TIDY_ENDS, false)
+    val wording: LyricsWording get() = LyricsWording(letterCase, strongWords, hiddenWords, tidyLineEnds)
+    /** The time left beside the dots of a long instrumental break. */
+    var breakCountdown by boolean("breakCountdown", false)
     /** [com.tx24.spicyplayer.overlay.OverlayColor.Custom]'s colour, as `#RRGGBB`. */
     var customLyricsColor by string("customLyricsColor", "#FFFFFF")
     /** What holding a line of the lyrics does; whoever had set the switch this used to be keeps what they chose. */

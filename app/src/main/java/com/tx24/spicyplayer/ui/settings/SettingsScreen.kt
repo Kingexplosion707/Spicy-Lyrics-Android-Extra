@@ -185,6 +185,7 @@ internal enum class SettingsPage(
     Lyrics("Lyrics"),
     Fonts("Fonts", parent = Lyrics),
     MotionLyrics("Motion lyrics", parent = Lyrics),
+    Words("Words", parent = Lyrics),
     Translation("Romanization & Translation"),
     ScrollSync("Scroll & Sync"),
     Background("Background"),
@@ -592,6 +593,7 @@ private fun PageContent(
         SettingsPage.FloatingLyrics -> FloatingLyricsContent(settings)
         SettingsPage.Fonts -> FontGalleryContent(settings)
         SettingsPage.MotionLyrics -> MotionLyricsContent(settings)
+        SettingsPage.Words -> LyricsWordingContent(settings)
         SettingsPage.Wallpaper -> WallpaperSection(settings, titled = false)
         SettingsPage.BatterySaver -> BatterySaverContent(settings)
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
@@ -702,6 +704,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.FloatingLyrics -> SettingsSkeleton(rows = 8)
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
+        SettingsPage.Words -> SettingsSkeleton(rows = 4)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)

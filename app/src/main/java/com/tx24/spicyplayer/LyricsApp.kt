@@ -13,6 +13,7 @@ import com.tx24.spicyplayer.ui.settings.SettingsPage
 import com.tx24.spicyplayer.ui.settings.StaticAutoScroll
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
+import com.tx24.spicyplayer.lyrics.LyricsWording
 import com.tx24.spicyplayer.lyrics.NoticeKind
 import com.tx24.spicyplayer.lyrics.lyricsTint
 import com.tx24.spicyplayer.ui.share.ShareLyricsModal
@@ -289,6 +290,14 @@ internal fun lookupSnapshot(state: PlayerUiState): Map<String, Any> = buildMap {
     put("custom_sources", state.customSources.size)
 }
 
+/** With its lyrics and translation as [wording] writes them, written once for each. */
+@Composable
+private fun PlayerUiState.written(wording: LyricsWording): PlayerUiState {
+    val lines = remember(lyrics, wording) { (lyrics as? LyricsState.Ready)?.let(wording::write) ?: lyrics }
+    val translated = remember(translation, wording) { translation?.let(wording::write) }
+    return if (wording.plain) this else copy(lyrics = lines, translation = translated)
+}
+
 /** Counts, for the usage report, what each song's lookup ended with and which pop-ups get opened. */
 @Composable
 private fun CountUsage(state: PlayerUiState, vararg opened: Pair<Boolean, String>) {
@@ -325,7 +334,10 @@ internal fun LyricsApp(
     onPipAllowed: (Boolean) -> Unit,
     keyInput: KeyInput = remember { KeyInput() },
 ) {
-    val state by viewModel.state.collectAsState()
+    val asCame by viewModel.state.collectAsState()
+    // Drawn, copied, shared and searched with the words as the user has them written (Settings →
+    // Lyrics → Words). The settings and the lyrics manager get them as they came.
+    val state = asCame.written(settings.wording)
     val context = LocalContext.current
     // The battery saver can turn on low performance mode too (Settings → Device → Battery saver).
     val batterySaver = com.tx24.spicyplayer.power.rememberBatterySaverOn()
@@ -584,6 +596,7 @@ internal fun LyricsApp(
         animatedUnderRows = settings.animatedUnderRows,
         syllableMerge = settings.syllableMerge,
         syllablePace = settings.syllablePace,
+        breakCountdown = settings.breakCountdown,
         distanceBlurEnabled = settings.distanceBlur && !lowPerformance,
         glowEnabled = settings.glow && !lowPerformance,
         glowStrength = settings.glowStrength / 100f,
@@ -1815,7 +1828,7 @@ internal fun LyricsApp(
 
         QuickSettingsModal(
             visible = showQuickSettings,
-            state = state,
+            state = asCame,
             viewModel = viewModel,
             settings = settings,
             backdrop = backdrop,
@@ -1854,7 +1867,7 @@ internal fun LyricsApp(
                 .focusGroup(),
         ) {
             SettingsScreen(
-                state = state,
+                state = asCame,
                 viewModel = viewModel,
                 updater = updater,
                 settings = settings,
@@ -1872,7 +1885,7 @@ internal fun LyricsApp(
         // Over settings, since it opens from there too.
         LyricsManagerModal(
             visible = showLyricsManager,
-            state = state,
+            state = asCame,
             viewModel = viewModel,
             settings = settings,
             backdrop = backdrop,
@@ -1882,7 +1895,7 @@ internal fun LyricsApp(
         // Over settings, since it opens from there too.
         SpotifySearchModal(
             visible = showSpotifySearch,
-            state = state,
+            state = asCame,
             viewModel = viewModel,
             backdrop = backdrop,
             onDismissRequest = { showSpotifySearch = false },

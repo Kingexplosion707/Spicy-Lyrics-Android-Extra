@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
@@ -618,6 +619,7 @@ class LyricsAnimator(
                 presenceGoal = presenceGoal,
                 groupScale = if (config.isBloom && line.isInterlude)
                     BloomMotion.dotGroup(processedPosition - line.startMs, line.duration, PRE_HIDDEN_DOT_LINE_MS).scale else 1f,
+                secondsLeft = if (config.breakCountdown && line.isInterlude) secondsLeft(line, processedPosition) else 0,
                 lit = lit,
                 rowLit = if (config.isBloom && config.animatedUnderRows && !line.isInterlude && !line.isSongwriter) bloomRowTone(lineIdx, isActive) else 0f,
                 isActive = isActive,
@@ -795,6 +797,10 @@ class LyricsAnimator(
         }
         return follow(animatable, target)
     }
+
+    /** Whole seconds until break [line] ends, rounded up; outside it, those of its nearer end. */
+    private fun secondsLeft(line: Line, position: Double): Int =
+        ceil((line.endMs - position.coerceIn(line.startMs.toDouble(), line.endMs.toDouble())) / 1000.0).toInt()
 
     /** Generic line-scale tween (Line-mode active-line 1.05, Minimal's shrink; CSS transitions). */
     private fun animateTweenScale(lineIdx: Int, target: Float): Float {

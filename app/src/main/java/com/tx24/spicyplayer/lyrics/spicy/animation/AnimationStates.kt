@@ -57,6 +57,8 @@ data class LineAnimState(
     val rowLit: Float = 0f,
     /** Interlude dots: the whole group's breathing, about its middle, on top of [scale]. */
     val groupScale: Float = 1f,
+    /** Interlude dots, with a countdown: the seconds left, rounded up; 0 for none. */
+    val secondsLeft: Int = 0,
     /**
      * Animated rows: the under-line romanization's words animated as words of their own, by
      * word of the line. Empty when the row isn't animated.

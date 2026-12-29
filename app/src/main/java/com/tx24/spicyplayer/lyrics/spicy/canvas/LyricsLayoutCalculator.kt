@@ -53,9 +53,10 @@ internal object LyricsLayoutCalculator {
         romanizationMode: RomanizationMode = RomanizationMode.Replace,
         /** Set when the rows under a line are animated: the render config their words' letters are split by. */
         animatedRows: RenderConfig? = null,
+        breakCountdown: Boolean = false,
     ): List<LineLayout> {
         val base = calculateLineLayouts(originals, canvasWidth, textMeasurer, density, lyricsType, fontSizeScale,
-            romanize && romanizationMode == RomanizationMode.Replace, bloom, wideDuet, backgroundScale)
+            romanize && romanizationMode == RomanizationMode.Replace, bloom, wideDuet, backgroundScale, breakCountdown)
         val metrics = LyricsLayoutMetrics(canvasWidth, density, lyricsType, fontSizeScale)
         val hasDuet = originals.any { it.oppositeAligned }
         var extraY = 0f
@@ -334,6 +335,8 @@ internal object LyricsLayoutCalculator {
         wideDuet: Boolean = true,
         /** Background vocals' size against the lead's. */
         backgroundScale: Float = 0.75f,
+        /** Longer instrumental breaks count down beside their dots ([RenderConfig.breakCountdown]). */
+        breakCountdown: Boolean = false,
     ): List<LineLayout> {
 
         val layouts = mutableListOf<LineLayout>()
@@ -344,6 +347,13 @@ internal object LyricsLayoutCalculator {
         val hasDuet = lines.any { it.oppositeAligned }
         val baseFontSize = metrics.baseFontSizeSp.sp
         val bgFontSize = baseFontSize * backgroundScale
+        val countdown by lazy(LazyThreadSafetyMode.NONE) {
+            val style = TextStyle(
+                fontFamily = fontFamilyFor("0"), fontSize = baseFontSize * COUNTDOWN_SCALE, fontWeight = leadWeight,
+                color = Color.White, textMotion = TextMotion.Animated,
+            )
+            CountdownDigits(CountdownDigits.CHARS.map { textMeasurer.measure(it.toString(), style) })
+        }
 
         for (line in lines) {
             val isInterlude = line.isInterlude
@@ -358,7 +368,7 @@ internal object LyricsLayoutCalculator {
             if (isInterlude) {
                 // Instrumental interludes are rendered as three dots.
                 // You can adjust the multiplier here to make the dots bigger or smaller:
-                val dotFontSize = baseFontSize * 1.3f // FIXED: dots=1.3x font
+                val dotFontSize = baseFontSize * DOT_SCALE
                 // Reference .dotGroup gap: clamp(0.005rem, 1.7cqw, 0.18rem), 1rem = 16dp.
                 // `--dot-gap`: clamp(0.005rem, 1.7cqw, 0.18rem); Bloom: clamp(0.0067rem, 1.76cqw, 0.32rem).
                 val dotGap = if (bloom) (canvasWidth * 0.0176f).coerceIn(0.0067f * 16f * density, 0.32f * 16f * density)
@@ -399,7 +409,8 @@ internal object LyricsLayoutCalculator {
 
                 val slot = metrics.contentSlot(hasDuet, nextLineIsRtl, nextLineAlignment, wideDuet)
                 layouts.add(LineLayout(line, dotLayouts, currentY, dotH, totalDotsW, totalDotsW, true, isBg,
-                    nextLineAlignment, false, nextLineIsRtl, dotsRightAligned, slot.startPx, slot.widthPx, isCentered = dotsCentered))
+                    nextLineAlignment, false, nextLineIsRtl, dotsRightAligned, slot.startPx, slot.widthPx, isCentered = dotsCentered,
+                    countdown = if (breakCountdown && line.duration >= RenderConfig.COUNTDOWN_FROM_MS) countdown else null))
                 currentY += 0f // Interludes collapse when not active.
                 continue
             }

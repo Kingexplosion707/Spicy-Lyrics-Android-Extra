@@ -28,6 +28,7 @@ com/tx24/spicyplayer/lyrics/LyricsFolder.kt
 com/tx24/spicyplayer/lyrics/LyricsTint.kt
 com/tx24/spicyplayer/lyrics/NextLyricsBackend.kt
 com/tx24/spicyplayer/lyrics/SongTransition.kt
+com/tx24/spicyplayer/lyrics/SongWording.kt
 com/tx24/spicyplayer/lyrics/spicy/PlaybackClock.kt
 com/tx24/spicyplayer/lyrics/spicy/RenderConfig.kt
 com/tx24/spicyplayer/lyrics/spicy/animation/AnimationStates.kt

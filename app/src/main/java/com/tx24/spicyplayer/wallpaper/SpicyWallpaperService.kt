@@ -22,6 +22,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.tx24.spicyplayer.lyrics.LyricsState
+import com.tx24.spicyplayer.lyrics.SongWording
 import com.tx24.spicyplayer.lyrics.TimedLine
 import com.tx24.spicyplayer.lyrics.TimedWord
 import com.tx24.spicyplayer.lyrics.WordTiming
@@ -81,6 +82,11 @@ class SpicyWallpaperService : WallpaperService() {
         private var surfaceHeight = 0
         private var currentKey: String? = null
         private var lyrics: LyricsState.Ready? = null
+        /** [lyrics] and [WallpaperUi]'s, written as the settings have them. */
+        private val wording = SongWording(prefs) {
+            showWritten()
+            requestDraw()
+        }
         private var lyricsNotice: String? = null
         private var cover: Bitmap? = null
         private var blurredBg: Bitmap? = null
@@ -170,6 +176,7 @@ class SpicyWallpaperService : WallpaperService() {
             if (!isPreview) unlock.start(keyguardLocked())
             ui.locked = unlock.locked
             prefs.registerOnSharedPreferenceChangeListener(unlockStyleListener)
+            wording.start()
             androidx.core.content.ContextCompat.registerReceiver(
                 app, lockReceiver,
                 android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF).apply { addAction(android.content.Intent.ACTION_USER_PRESENT) },
@@ -255,6 +262,7 @@ class SpicyWallpaperService : WallpaperService() {
             batterySaverReceiver.unregister(app)
             runCatching { app.unregisterReceiver(lockReceiver) }
             prefs.unregisterOnSharedPreferenceChangeListener(unlockStyleListener)
+            wording.stop()
             main.removeCallbacks(settleHost)
             main.removeCallbacks(lockCheck)
             session.stop()
@@ -328,10 +336,9 @@ class SpicyWallpaperService : WallpaperService() {
             if (newKey != currentKey) {
                 currentKey = newKey
                 lyricsJob?.cancel()
-                lyrics = null
+                wording.take(null)
+                showWritten()
                 lyricsNotice = null
-                ui.lyrics = null
-                ui.translation = null
                 ui.notice = null
                 ui.canvasUrl = null
                 ui.appleUrl = null
@@ -396,27 +403,13 @@ class SpicyWallpaperService : WallpaperService() {
                     }
                 }
                 if (currentKey != track.key) return@launch
-                when (result) {
-                    is BackgroundLyrics.Result.Found -> {
-                        // Lines timed only as a whole (LRC) get their words laid out one after
-                        // another, so each word lights as it is sung, not all at once over the
-                        // whole span to the next line. The words and their text are unchanged.
-                        val found = result.lyrics
-                        lyrics = found.copy(lines = WordTiming.spread(found.lines, found.lyricsType))
-                        lyricsNotice = null
-                    }
-                    BackgroundLyrics.Result.None -> {
-                        lyrics = null
-                        lyricsNotice = NO_LYRICS
-                    }
-                    BackgroundLyrics.Result.Failed -> {
-                        lyrics = null
-                        lyricsNotice = LOOKUP_FAILED
-                    }
+                wording.take((result as? BackgroundLyrics.Result.Found)?.lyrics)
+                showWritten()
+                lyricsNotice = when (result) {
+                    is BackgroundLyrics.Result.Found -> null
+                    BackgroundLyrics.Result.None -> NO_LYRICS
+                    BackgroundLyrics.Result.Failed -> LOOKUP_FAILED
                 }
-                // The Compose wallpaper draws them as the lyrics screen does, timings as they came.
-                ui.lyrics = (result as? BackgroundLyrics.Result.Found)?.lyrics
-                ui.translation = null
                 ui.notice = lyricsNotice
                 requestDraw()
                 // Translated as the lyrics screen would (Translate automatically), from its cache
@@ -427,9 +420,20 @@ class SpicyWallpaperService : WallpaperService() {
                             runCatching { lookup.humanTranslation(track.title, track.artist, target) }.getOrNull()
                         }
                     }
-                    if (currentKey == track.key && ui.lyrics === result.lyrics) ui.translation = translated
+                    if (currentKey != track.key) return@launch
+                    wording.take(translated, of = result.lyrics)
+                    ui.translation = wording.translation
                 }
             }
+        }
+
+        private fun showWritten() {
+            // Lines timed only as a whole (LRC) get their words laid out one after another, so each
+            // word lights as it is sung, not all at once over the whole span to the next line.
+            lyrics = wording.lyrics?.let { it.copy(lines = WordTiming.spread(it.lines, it.lyricsType)) }
+            // The Compose wallpaper draws them as the lyrics screen does, timings as they came.
+            ui.lyrics = wording.lyrics
+            ui.translation = wording.translation
         }
 
         /**
