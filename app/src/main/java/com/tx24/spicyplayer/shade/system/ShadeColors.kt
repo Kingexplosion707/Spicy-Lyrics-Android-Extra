@@ -33,14 +33,14 @@ import com.tx24.spicyplayer.ui.settings.parseHexColor
 internal object ShadeColors {
     private val FALLBACK = Color(0xFF5B8CFF)
 
-    fun look(context: Context, settings: AppSettings, cover: Color?, overMusic: Boolean = false): ShadeLook {
+    fun look(context: Context, settings: AppSettings, cover: Color?, overMusic: Boolean = false, glass: Boolean = settings.shadeDuo): ShadeLook {
         // White words over the song's own picture, whatever the phone's theme.
         val dark = overMusic || when (settings.shadeTheme) {
             ShadeTheme.Dark -> true
             ShadeTheme.Light -> false
             ShadeTheme.Auto -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         }
-        val style = if (settings.shadeDuo) ShadeStyle.LiquidGlass else settings.shadeStyle
+        val style = if (glass) ShadeStyle.LiquidGlass else settings.shadeStyle
         val source = settings.shadeAccent.takeIf { it != ShadeAccent.Auto } ?: if (style == ShadeStyle.Spicy) ShadeAccent.Song else ShadeAccent.Wallpaper
         val phone = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Color(context.getColor(android.R.color.system_accent1_500)) else FALLBACK
         val accent = when (source) {

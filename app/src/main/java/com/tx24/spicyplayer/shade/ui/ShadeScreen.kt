@@ -214,7 +214,7 @@ private val MUSIC_VEIL = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0
 
 /** Pushing up past the end of what scrolls closes the panel, and pulling back down takes that back. */
 @Composable
-private fun closing(model: ShadeModel, pull: ShadePull): NestedScrollConnection {
+internal fun closing(model: ShadeModel, pull: ShadePull): NestedScrollConnection {
     val now by rememberUpdatedState(pull)
     return remember {
         object : NestedScrollConnection {
@@ -381,7 +381,7 @@ internal fun Foot(model: ShadeModel, actions: ShadeActions, clear: Boolean = tru
 
 /** What opens over the panel: a sheet, the history, and the line at the bottom. */
 @Composable
-private fun Over(model: ShadeModel, actions: ShadeActions, insets: ShadeInsets) {
+internal fun Over(model: ShadeModel, actions: ShadeActions, insets: ShadeInsets) {
     val look = LocalShadeLook.current
     val dim = model.sheet != null
     AnimatedVisibility(dim, enter = fadeIn(), exit = fadeOut()) {

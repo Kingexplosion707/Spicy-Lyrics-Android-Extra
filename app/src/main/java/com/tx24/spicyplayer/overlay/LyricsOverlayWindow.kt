@@ -194,7 +194,7 @@ internal class LyricsOverlayWindow(
         val room = barRoom(
             screen = availableW,
             start = bar.startPx + px(settings.overlayBarStart),
-            endRoom = bar.endPx + px(settings.overlayBarEnd),
+            endRoom = bar.endPx + px(settings.overlayBarEnd.let { if (it == HideBar.END && PhoneBar.bare) HideBar.BARE_END else it }),
             cutoutLeft = cutout?.left,
             cutoutRight = cutout?.right,
             gap = px(CUTOUT_GAP_DP),

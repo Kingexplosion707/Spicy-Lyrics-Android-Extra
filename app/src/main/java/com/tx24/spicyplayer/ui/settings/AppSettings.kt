@@ -753,6 +753,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shadeDuoCorners by boolean("shadeDuoCorners", true)
     var shadeDuoNames by boolean("shadeDuoNames", false)
     var shadeDuoPages by boolean("shadeDuoPages", true)
+    /** The notifications of the two panels as the phone's lock screen, over Android's own ([com.tx24.spicyplayer.shade.lock.LockStand]). */
+    var lockPanel by boolean("lockPanel", false)
+    var lockPanelBack by enum("lockPanelBack", com.tx24.spicyplayer.shade.lock.LockBack.Auto)
+    var lockPanelNotes by boolean("lockPanelNotes", true)
+    var lockPanelCorners by boolean("lockPanelCorners", true)
     /** Whole looks kept by the user ([com.tx24.spicyplayer.shade.ShadeLooks.encode]). */
     var shadeSaved1 by string("shadeSaved1", "")
     var shadeSaved2 by string("shadeSaved2", "")
@@ -816,6 +821,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var islandBehaviour by string("islandBehaviour", "Always")
     /** Hide the status bar clock while the status bar lyrics show (needs Shizuku once). */
     var overlayHideClock by boolean("overlayHideClock", false)
+    /** Hide Android's own status bar, always or while the lyrics show in it (needs Shizuku running). */
+    internal var overlayHideBar by enum("overlayHideBar", com.tx24.spicyplayer.overlay.HideBar.Off)
     /** A floating button that opens the quick settings (the song's and the output's delay). */
     var quickSettingsButton by boolean("quickSettingsButton", true)
     /**

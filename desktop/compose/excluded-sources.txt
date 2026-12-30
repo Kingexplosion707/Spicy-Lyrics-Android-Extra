@@ -42,6 +42,7 @@ edge/EdgeWindows.kt
 edge/EdgeVisualizer.kt
 edge/LaptopSound.kt
 wallpaper/WallpaperEdge.kt
+overlay/PhoneBar.kt
 overlay/StatusBarClock.kt
 update/UpdateViewModel.kt
 flipper/FlipperService.kt

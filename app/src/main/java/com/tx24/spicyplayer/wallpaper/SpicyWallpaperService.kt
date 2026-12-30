@@ -33,6 +33,7 @@ import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.BackgroundSession
 import com.tx24.spicyplayer.playback.BackgroundTranslation
 import com.tx24.spicyplayer.shade.ShadeCover
+import com.tx24.spicyplayer.shade.lock.LockCovering
 import com.tx24.spicyplayer.ui.FramePace
 import com.tx24.spicyplayer.ui.nowplaying.MotionCoverStream
 import com.tx24.spicyplayer.ui.nowplaying.MotionCovers
@@ -174,6 +175,7 @@ class SpicyWallpaperService : WallpaperService() {
             session.onPlayingChanged = { playing -> onPlayingChanged(playing) }
             session.start()
             if (!isPreview) scope.launch { com.tx24.spicyplayer.edge.LaptopSound.sounding.collect(::onLaptopSounding) }
+            if (!isPreview) LockCovering.addListener(coveringChanged)
             // Power saving can follow the phone's battery saver.
             ui.batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(app)
             batterySaverReceiver.register(app)
@@ -277,6 +279,7 @@ class SpicyWallpaperService : WallpaperService() {
 
         override fun onDestroy() {
             ShadeCover.forget(onCover)
+            LockCovering.removeListener(coveringChanged)
             if (visible && !isPreview) WallpaperPresence.engineVisible(false)
             visible = false
             followLaptop()
@@ -294,7 +297,17 @@ class SpicyWallpaperService : WallpaperService() {
             super.onDestroy()
         }
 
+        /** What Android says; the lock panel can hide the wallpaper while Android has it as visible. */
+        private var asked = false
+        private val coveringChanged = { shows(asked && !LockCovering.on) }
+
         override fun onVisibilityChanged(visible: Boolean) {
+            asked = visible
+            shows(visible && (isPreview || !LockCovering.on))
+        }
+
+        private fun shows(visible: Boolean) {
+            if (visible == this.visible && visible == ui.visible && !visible) return
             if (visible != this.visible && !isPreview) WallpaperPresence.engineVisible(visible)
             this.visible = visible
             followLaptop()

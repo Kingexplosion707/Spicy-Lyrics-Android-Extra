@@ -210,6 +210,7 @@ internal enum class SettingsPage(
     ScreenEdge("Screen edge visualizer", parent = Device),
     ShadeLooks("Ready-made looks", parent = Shade),
     ShadeDuo("iPhone-style panels", parent = Shade),
+    ShadeLock("Lock screen", parent = Shade),
     ShadeLook("Look", parent = Shade),
     ShadeLayout("Layout", parent = Shade),
     ShadeTop("Top row", parent = Shade),
@@ -617,6 +618,7 @@ private fun PageContent(
         SettingsPage.Shade -> ShadeContent(settings)
         SettingsPage.ShadeLooks -> ShadeLooksContent(settings)
         SettingsPage.ShadeDuo -> ShadeDuoContent(settings)
+        SettingsPage.ShadeLock -> ShadeLockContent(settings)
         SettingsPage.ShadeLook -> ShadeLookContent(settings)
         SettingsPage.ShadeLayout -> ShadeLayoutContent(settings)
         SettingsPage.ShadeTop -> ShadeTopContent(settings)
@@ -733,6 +735,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Shade -> SettingsSkeleton(rows = 15)
         SettingsPage.ShadeLooks -> SettingsSkeleton(rows = 13)
         SettingsPage.ShadeDuo -> SettingsSkeleton(rows = 12)
+        SettingsPage.ShadeLock -> SettingsSkeleton(rows = 9)
         SettingsPage.ShadeLook -> SettingsSkeleton(rows = 15)
         SettingsPage.ShadeLayout -> SettingsSkeleton(rows = 12)
         SettingsPage.ShadeTop -> SettingsSkeleton(rows = 9)

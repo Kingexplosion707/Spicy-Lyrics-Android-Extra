@@ -13,6 +13,22 @@ internal enum class BarSide(val label: String) {
     }
 }
 
+/** When Android's own status bar (its clock, notification icons, signal and battery) is hidden, through Shizuku. */
+internal enum class HideBar(val label: String) {
+    Off("Never"),
+    Lyrics("While lyrics show"),
+    Always("Always");
+
+    fun hides(lyricsShown: Boolean): Boolean = this == Always || this == Lyrics && lyricsShown
+
+    companion object {
+        const val PREF = "overlayHideBar"
+        /** The room the lyrics leave on the right as it comes, dp: for the battery and signal, and without them. */
+        const val END = 88
+        const val BARE_END = 20
+    }
+}
+
 /** A stretch of the status bar the lyrics may draw in, px from the window's left edge. */
 internal data class BarSegment(val left: Int, val right: Int) {
     val width: Int get() = right - left

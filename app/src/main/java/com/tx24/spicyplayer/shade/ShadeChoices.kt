@@ -140,7 +140,17 @@ enum class NoteSwipe(val label: String) { Clear("Clear it"), Snooze("Snooze it")
 
 /** How long a swipe that snoozes puts a notification away for. */
 enum class SnoozeFor(val label: String, val minutes: Int) {
-    Quarter("15 minutes", 15), Half("Half an hour", 30), Hour("An hour", 60), TwoHours("2 hours", 120), FourHours("4 hours", 240), Day("A day", 24 * 60)
+    Quarter("15 minutes", 15), Half("Half an hour", 30), Hour("An hour", 60), TwoHours("2 hours", 120), FourHours("4 hours", 240), Day("A day", 24 * 60);
+
+    companion object {
+        /** When one put away for [minutes] is back, as the panels say it. */
+        fun told(minutes: Int): String = when {
+            minutes < 60 -> "Back in $minutes minutes"
+            minutes < 120 -> "Back in an hour"
+            minutes < 24 * 60 -> "Back in ${minutes / 60} hours"
+            else -> "Back tomorrow"
+        }
+    }
 }
 
 enum class HapticStrength(val label: String) { Light("Light"), Normal("Normal"), Strong("Strong") }
