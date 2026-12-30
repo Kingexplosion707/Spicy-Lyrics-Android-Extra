@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
@@ -348,6 +349,8 @@ internal class LockStand(private val service: ShadeService, private val settings
         if (looking) { lookAgain = true; return }
         looking = true
         val began = SystemClock.uptimeMillis()
+        // The PIN screen and Android's own panel come up only after a touch on the sensor, or once this is out of the way.
+        val may = facts.aside || began - since < SOON_MS
         asks.execute {
             val found = runCatching {
                 val locked = keyguard?.isKeyguardLocked == true
@@ -356,7 +359,7 @@ internal class LockStand(private val service: ShadeService, private val settings
                 val told = seen.map(::seen)
                 val covered = locked && (LockRules.covered(told) || seen.isEmpty() && service.keptOut || audio?.mode == AudioManager.MODE_RINGTONE)
                 coveredBy = if (covered) LockRules.coveredBy(told)?.name ?: "a call or another app's cover" else null
-                Triple(locked, covered, locked && lockScreenBusy(seen))
+                Triple(locked, covered, locked && lockScreenBusy(seen, may))
             }
             main.post {
                 looking = false
@@ -398,7 +401,7 @@ internal class LockStand(private val service: ShadeService, private val settings
                 AccessibilityWindowInfo.TYPE_SYSTEM -> LockRules.Kind.System
                 else -> LockRules.Kind.Other
             },
-            own = app && runCatching { w.root?.packageName == service.packageName }.getOrDefault(false),
+            own = app && LockRules.ours(title(w), ourTitles) { runCatching { w.root?.packageName == service.packageName }.getOrDefault(false) },
             focused = w.isFocused, large = large,
             lockScreen = !app && w.isFocused && large && isLockScreen(w),
         )
@@ -436,11 +439,22 @@ internal class LockStand(private val service: ShadeService, private val settings
         }
         return lockScreen.isIt(
             window = w.id,
-            title = w.title?.toString(),
+            title = title(w),
             root = { root?.takeIf { it.packageName == SYSTEM_UI }?.let(::name) },
             marks = { root?.let { it.packageName == SYSTEM_UI && LOCK_VIEWS.any { id -> it.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$id").isNotEmpty() } } == true },
             justOn = SystemClock.uptimeMillis() - since < JUST_ON_MS,
         )
+    }
+
+    private fun title(w: AccessibilityWindowInfo): String? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) w.title?.toString() else null
+
+    /** What this app's own screens are called. */
+    private val ourTitles: Set<String> by lazy {
+        val all = service.packageManager
+        runCatching {
+            val info = all.getPackageInfo(service.packageName, PackageManager.GET_ACTIVITIES)
+            info.activities.orEmpty().mapTo(mutableSetOf(service.applicationInfo.loadLabel(all).toString())) { it.loadLabel(all).toString() }
+        }.getOrDefault(emptySet())
     }
 
     /** What's in a window, with a good deal of what's below asked for in the same go. */
@@ -450,28 +464,29 @@ internal class LockStand(private val service: ShadeService, private val settings
 
     private fun name(node: AccessibilityNodeInfo): String? = node.viewIdResourceName?.substringAfterLast('/')
 
-    /** Whether Android's lock screen is asking for the PIN, or has its own panel down. */
-    private fun lockScreenBusy(all: List<AccessibilityWindowInfo>): Boolean {
+    /** Whether Android's lock screen is asking for the PIN, or has its own panel down. Looked into only when it [may]: that takes a while. */
+    private fun lockScreenBusy(all: List<AccessibilityWindowInfo>, may: Boolean): Boolean {
         val w = all.firstOrNull { it.id == lockScreen.id } ?: return false
+        if (w.id == sceneId && !may) return false
         val root = rootOf(w) ?: return false
-        if (BUSY_VIEWS.any { id -> root.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$id").any { it.isVisibleToUser } }) return true
-        return name(root) == SCENE_ROOT && LockRules.busy(names(root))
+        if (name(root) == SCENE_ROOT) { sceneId = w.id; return may && sceneBusy(root) }
+        return BUSY_VIEWS.any { id -> root.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$id").any { it.isVisibleToUser } }
     }
 
-    /** The names of what's to be seen in the lock screen Android draws itself. Its notifications aren't gone into. */
-    private fun names(root: AccessibilityNodeInfo): Set<String> {
-        val found = mutableSetOf<String>()
+    /** The lock screen's window, once it's known that Android draws all of it itself. */
+    private var sceneId = LockScreenWindow.NONE
+
+    private fun sceneBusy(root: AccessibilityNodeInfo): Boolean {
         val next = ArrayDeque(listOf(root))
         var asked = 0
-        while (next.isNotEmpty() && asked++ < NAMES_MOST) {
+        while (next.isNotEmpty() && asked++ < SCENE_MOST) {
             val node = next.removeFirst()
             if (node !== root && !node.isVisibleToUser) continue
             val name = name(node)
-            if (name != null) found += name
-            if (name in NOTES_VIEWS) continue
-            for (i in 0 until node.childCount) runCatching { node.getChild(i) }.getOrNull()?.let(next::add)
+            if (LockRules.busy(name)) return true
+            if (!LockRules.usual(name)) for (i in 0 until node.childCount) runCatching { node.getChild(i) }.getOrNull()?.let(next::add)
         }
-        return found
+        return false
     }
 
     private fun settle() {
@@ -1043,8 +1058,8 @@ internal class LockStand(private val service: ShadeService, private val settings
         private val BUSY_VIEWS = listOf("keyguard_security_container", "keyguard_bouncer_container", "bouncer_root", "pinEntry", "lockPatternView", "quick_settings_panel")
         /** All of a lock screen that Android draws with Compose is in this. */
         private const val SCENE_ROOT = "scene_window_root"
-        private val NOTES_VIEWS = setOf("notification_stack_scroller", "shared_notification_container")
-        private const val NAMES_MOST = 150
+        /** The PIN screen and quick settings are a few steps in. */
+        private const val SCENE_MOST = 60
         /** This soon after the screen came on, what has the focus is the lock screen. */
         private const val JUST_ON_MS = 1_500L
         private const val TAG = "LockPanel"

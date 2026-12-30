@@ -88,9 +88,19 @@ class LockPanelTest {
     }
 
     @Test fun `the PIN and quick settings are told by the names in the lock screen Android draws itself`() {
-        assertFalse(LockRules.busy(setOf("scene_window_root", "keyguard_root_view", "notification_stack_scroller")))
-        assertTrue(LockRules.busy(setOf("scene_window_root", "bouncer_root")))
-        assertTrue(LockRules.busy(setOf("scene_window_root", "quick_settings_panel")))
+        for (name in listOf(null, "scene_window_root", "element:lockscreen", "notification_stack_scroller", "device_entry_icon_view")) assertFalse(LockRules.busy(name))
+        for (name in listOf("element:BouncerContent", "pin_pad_grid", "quick_settings_panel", "shade_header_root")) assertTrue(LockRules.busy(name))
+        assertTrue(LockRules.usual("element:lockscreen"))
+        assertFalse(LockRules.usual("scene_window_root"))
+    }
+
+    @Test fun `a screen's title says whose it is without waiting for its app`() {
+        val ours = setOf("Spicy Lyrics Plus")
+        val never = { error("asked an app that's busy starting") }
+        assertFalse(LockRules.ours("Camera", ours, never))
+        assertTrue(LockRules.ours("Spicy Lyrics Plus", ours, never))
+        assertTrue(LockRules.ours(null, ours) { true })
+        assertFalse(LockRules.ours(" ", ours) { false })
     }
 
     private val chat = ShadeNote(

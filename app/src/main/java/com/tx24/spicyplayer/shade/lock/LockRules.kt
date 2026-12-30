@@ -75,14 +75,25 @@ object LockRules {
     /** What it was, for the log: which kind of window [covered] went by. */
     fun coveredBy(windows: List<Seen>): Kind? = windows.firstOrNull { covered(listOf(it)) }?.kind
 
-    /** On Android's lock screen, by the names of what's on it: it's asking for the PIN, or its own panel is down. */
-    fun busy(names: Set<String>): Boolean = names.any { it in BUSY }
+    /** On Android's lock screen, by the name of something seen on it: it's asking for the PIN, or its own panel is down. */
+    fun busy(name: String?): Boolean = name in BUSY
+
+    /** What needn't be gone into for that: the lock screen as it usually is, and the notifications. */
+    fun usual(name: String?): Boolean = name in USUAL
 
     /**
      * Names in the lock screen that Android draws with Compose (the "scene container", in the
      * Android 17 betas). They're no views, so they can't be looked up: only met on the way through.
      */
-    private val BUSY = setOf("bouncer_root", "bouncer_text_entry", "pin_pad_grid", "quick_settings_panel", "expanded_qs_scroll_view", "qs_footer_actions", "shade_header_root")
+    private val BUSY = setOf(
+        "element:BouncerContent", "bouncer_root", "bouncer_text_entry", "pinEntry", "pin_pad_grid",
+        "quick_settings_panel", "expanded_qs_scroll_view", "qs_footer_actions", "shade_header_root",
+    )
+    private val USUAL = setOf("element:lockscreen", "keyguard_root_view", "notification_stack_scroller", "shared_notification_container")
+
+    /** Whose an app's window is. Its [title] says so at once; the window itself, asked by [ask], answers only once its app isn't busy starting. */
+    fun ours(title: String?, titles: Set<String>, ask: () -> Boolean): Boolean =
+        if (title.isNullOrBlank() || titles.isEmpty()) ask() else title in titles
 }
 
 /**
