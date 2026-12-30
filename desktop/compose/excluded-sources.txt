@@ -9,6 +9,7 @@ playback/SessionAccessService.kt
 spotify/SpotifyLoginActivity.kt
 ui/ComposeWindowOwner.kt
 ui/FramePace.kt
+update/InstallProfile.kt
 update/UpdateInstallReceiver.kt
 update/UpdateNotification.kt
 haptics/BackgroundHapticsService.kt

@@ -1,4 +1,5 @@
 import java.io.ByteArrayOutputStream
+import java.util.zip.ZipFile
 import javax.inject.Inject
 
 plugins {
@@ -127,6 +128,27 @@ val buildRustHost = tasks.register<CargoBuild>("buildRustHost") {
     minSdk.set(23)
     required.set(rustRequired)
     sdkDir.set(sdkDirectory)
+}
+
+/**
+ * Ships the compiled profile (baseline-prof.txt and the libraries' own) where Android 15 and later
+ * look for one inside an app, so that every install and update is compiled there and then. Without
+ * it the app runs interpreted until some night on the charger, and every update starts that over.
+ * The build makes the file anyway, for the metadata an app store hands over with an app; this only
+ * puts it into the APK. For Android 9 to 14 the updater takes it from there (InstallProfile.kt).
+ */
+abstract class EmbedProfile : DefaultTask() {
+    /** The build's "dex metadata": a zip for each format, with the profile in it as "primary.prof". */
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val dexMetadata: DirectoryProperty
+    @get:OutputDirectory abstract val assets: DirectoryProperty
+
+    @TaskAction fun embed() {
+        val profile = dexMetadata.get().asFile.walk().filter { it.extension == "dm" }.firstNotNullOfOrNull { file ->
+            val inside = ZipFile(file).use { zip -> zip.getEntry("primary.prof")?.let { zip.getInputStream(it).readBytes() } }
+            inside?.takeIf { it.size > 8 && String(it, 0, 8, Charsets.ISO_8859_1) == "pro\u0000015\u0000" }
+        } ?: throw GradleException("No profile for Android 12 and later in ${dexMetadata.get().asFile}")
+        File(assets.get().asFile, "art-profile/baseline.prof").apply { parentFile.mkdirs() }.writeBytes(profile)
+    }
 }
 
 tasks.named("preBuild") { dependsOn(buildRustLibs) }
@@ -307,6 +329,20 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
+}
+
+// Every build but the debug one (whose compiled code Android ignores) brings its profile along.
+androidComponents {
+    onVariants { variant ->
+        if (variant.debuggable) return@onVariants
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        val embed = tasks.register<EmbedProfile>("embed${name}Profile") {
+            description = "Puts the $name build's compiled profile into its APK."
+            dependsOn("compile${name}ArtProfile")
+            dexMetadata.set(layout.buildDirectory.dir("intermediates/dex_metadata_directory/${variant.name}/compile${name}ArtProfile"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(embed, EmbedProfile::assets)
+    }
 }
 
 // CI debug builds: this release's version code times 10,000 plus the run number, so every

@@ -62,6 +62,8 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
     private val mutableState = MutableStateFlow(UpdateUiState())
     val state: StateFlow<UpdateUiState> = mutableState.asStateFlow()
     private var job: Job? = null
+    /** Android turned an install down: the next try goes without the extra file, in case that was why. */
+    @Volatile private var refused = false
     private val mutableChangelog = MutableStateFlow<ChangelogState>(ChangelogState.Idle)
     val changelog: StateFlow<ChangelogState> = mutableChangelog.asStateFlow()
 
@@ -70,6 +72,7 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
     init {
         viewModelScope.launch {
             UpdateInstallReceiver.results.collect { failure ->
+                if (failure != null) refused = true
                 val release = installingRelease()
                 mutableState.value = mutableState.value.copy(
                     status = if (failure == null) UpdateStatus.Available(release ?: return@collect)
@@ -252,10 +255,17 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         val installer = app.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             .apply { setAppPackageName(app.packageName) }
+        // Never worth losing an update over: without it Android compiles the app some night instead.
+        val profile = if (refused) null else runCatching { InstallProfile.beside(apk, Build.VERSION.SDK_INT) }
+            .onFailure { Log.w(TAG, "No profile to install with", it) }.getOrNull()
         val sessionId = installer.createSession(params)
         installer.openSession(sessionId).use { session ->
             session.openWrite("base.apk", 0, apk.length()).use { output ->
                 apk.inputStream().use { it.copyTo(output) }
+                session.fsync(output)
+            }
+            if (profile != null) session.openWrite(InstallProfile.NAME, 0, profile.size.toLong()).use { output ->
+                output.write(profile)
                 session.fsync(output)
             }
             // The installer fills in the result, so the intent must stay mutable.
