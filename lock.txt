@@ -1,0 +1,21 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4231
+WaitTime: 4340
+Pin set to '1234'
+[02:55:10] 7 this app's always-on display
+[02:55:22] always-on: PANEL_THERE   mCurrentFocus=Window{996f88c u0 NotificationShade} 12-30 02:55:17.422 I/LockLog ( 4814): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+12-30 02:55:17.903 I/LockLog ( 4814): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 02:55:18.088 I/LockLog ( 4814): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 02:55:18.106 I/LockLog ( 4814): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+[02:55:26] tapped away | PANEL_THERE   mCurrentFocus=Window{30898be u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:55:21.924 I/LockLog ( 4814): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+-rw-r--r-- 1 runner runner  470769 Dec 30 02:55 out/aod-sheet.png
+-rw-r--r-- 1 runner runner 1563348 Dec 30 02:55 out/aod.webm
+[02:55:36] always-on again | PANEL_THERE   mCurrentFocus=Window{996f88c u0 NotificationShade} | 12-30 02:55:32.153 I/LockLog ( 4814): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:55:39] off for real | PANEL_THERE   mCurrentFocus=Window{996f88c u0 NotificationShade} | 12-30 02:55:36.110 I/LockLog ( 4814): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:55:43] woken | PANEL_THERE   mCurrentFocus=Window{996f88c u0 NotificationShade} | 12-30 02:55:42.830 I/LockLog ( 4814): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:55:59] timed out to always-on | PANEL_THERE   mCurrentFocus=Window{20ac804 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:55:45.444 I/LockLog ( 4814): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:56:10] unlocked out of it | no_panel   mCurrentFocus=Window{996f88c u0 NotificationShade} | 12-30 02:56:04.994 I/LockLog ( 4814): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
