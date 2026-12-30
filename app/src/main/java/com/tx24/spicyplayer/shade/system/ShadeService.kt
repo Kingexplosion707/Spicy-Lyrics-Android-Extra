@@ -20,6 +20,7 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.content.ContextCompat
+import com.tx24.spicyplayer.overlay.PhoneBar
 import com.tx24.spicyplayer.overlay.StatusBarClock
 import com.tx24.spicyplayer.shade.Latch
 import com.tx24.spicyplayer.shade.ShadeGuard
@@ -36,15 +37,14 @@ import timber.log.Timber
  * lock screen, a pinned app, the Emergency screen and Oneiro's cover ([Keepout]).
  *
  * It changes nothing lasting in the phone's own shade: that's kept shut only during a pull
- * ([PhoneLatch]), and the moment this is off, or its process has gone, a pull reaches Android's again.
+ * ([PhoneBar]), and the moment this is off, or its process has gone, a pull reaches Android's again.
  */
 class ShadeService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
     private var controller: ShadeController? = null
     private var strip: ShadeStrip? = null
     private val keepout = Keepout()
-    /** Keeps the phone's own panel shut while a pull is ours, where Shizuku lets it. */
-    private var latch: PhoneLatch? = null
+    /** What the phone's own panel is kept shut for ([PhoneBar]). */
     private var latched = Latch()
 
     /** Opening the phone's own shade on request: it's left alone until it has been and gone. */
@@ -76,7 +76,7 @@ class ShadeService : AccessibilityService() {
         val settings = AppSettings(prefs)
         val panel = ShadeController(this, settings)
         controller = panel
-        latch = PhoneLatch(applicationContext)
+        PhoneBar.start(this)
         strip = ShadeStrip(this, settings, panel)
         ContextCompat.registerReceiver(
             this, screen,
@@ -214,7 +214,7 @@ class ShadeService : AccessibilityService() {
         main.postDelayed({
             // Only once Android has been told that it may open again.
             val open = { main.post { performGlobalAction(if (tiles) GLOBAL_ACTION_QUICK_SETTINGS else GLOBAL_ACTION_NOTIFICATIONS); checkLater() } }
-            latch?.free { open() } ?: open()
+            PhoneBar.freePanel { open() }
         }, AFTER_CLOSE_MS)
     }
 
@@ -223,7 +223,7 @@ class ShadeService : AccessibilityService() {
         latched = change(latched)
         val held = latched.held
         // A touch Android took for itself goes on for a moment, so it's freed a little later; at once where ours has no place.
-        latch?.hold(held, after = if (held || latched.theirs) 0 else LATCH_REST_MS)
+        PhoneBar.holdPanel(held, after = if (held || latched.theirs) 0 else LATCH_REST_MS)
     }
 
     /**
@@ -283,8 +283,7 @@ class ShadeService : AccessibilityService() {
         strip?.end()
         strip = null
         // Shizuku stopped while the phone's panel was held shut: this process ending is what frees it. The settings are on disk by then.
-        latch?.end(stuck = { Handler(Looper.getMainLooper()).postDelayed({ Process.killProcess(Process.myPid()) }, STUCK_MS) })
-        latch = null
+        if (controller != null) PhoneBar.freePanel(stuck = { Handler(Looper.getMainLooper()).postDelayed({ Process.killProcess(Process.myPid()) }, STUCK_MS) })
         latched = Latch()
         controller?.destroy()
         controller = null
