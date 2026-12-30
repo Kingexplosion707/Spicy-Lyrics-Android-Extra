@@ -1,0 +1,12 @@
+[03:06:22] 5 privacy
+[03:06:29] private ones said | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:06:25.076 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:06:39] none | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:06:25.076 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:06:52] back to hidden | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:06:25.076 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:06:53] 6 looks
+[03:07:00] Colours | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:06:25.076 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:07:09] Black | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:06:25.076 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:07:17] Picture | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:06:25.076 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:07:26] Auto | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:06:25.076 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:07:28] touches keep it on
+[03:07:57] 15 s of touches | PANEL_THERE   mCurrentFocus=Window{68c4baa u0 NotificationShade} | 12-30 03:07:34.308 I/LockLog ( 3025): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:08:24] and 25 s later:   mWakefulness=Asleep
