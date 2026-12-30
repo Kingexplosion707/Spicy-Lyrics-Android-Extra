@@ -23,6 +23,8 @@ internal enum class HideBar(val label: String) {
 
     companion object {
         const val PREF = "overlayHideBar"
+        /** Live updates go with it. */
+        const val LIVE_PREF = "overlayHideLive"
         /** The room the lyrics leave on the right as it comes, dp: for the battery and signal, and without them. */
         const val END = 88
         const val BARE_END = 20
