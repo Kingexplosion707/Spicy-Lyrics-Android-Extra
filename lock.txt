@@ -1,0 +1,145 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3889
+WaitTime: 3901
+Pin set to '1234'
+[01:53:31] 1 wake
+[01:53:35] off: --------- beginning of main
+12-30 01:53:32.541 I/LockLog ( 3185): Gone -> Gone LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, alwaysOn=false)
+12-30 01:53:32.629 I/LockLog ( 3185): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:53:39] woken | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:53:35.437 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+324|129|157x54|Open the calendar / Wed, Dec 30
+324|237|275x163|Open the clock / 1:53
+324|455|572x208|Open the lyrics
+91|417|88x88|Open Spicy Lyrics Plus Debug
+239|404|169x29|Paper Lanterns
+224|431|138x25|Velvet Harbour
+573|417|76x76|Choose where the sound plays
+64|495|35x21|1:00
+324|495|452x57|Song position / 0:57
+583|495|35x21|3:34
+81|571|75x75|Like
+196|572|82x82|Previous song
+324|571|95x95|Pause
+452|572|82x82|Next song
+566|571|75x75|Shuffle
+294|697|527x39|Notifications
+596|697|76x76|Clear all
+55|773|67x54|All
+55|773|23x24|All
+152|773|100x54|Now 1
+152|773|56x24|Now 1
+276|773|122x54|People 3
+276|773|78x24|People 3
+399|773|99x54|Mail 1
+399|773|55x24|Mail 1
+519|773|114x54|Social 1
+519|773|70x24|Social 1
+607|773|37x54|Quiet 3
+618|773|15x24|Quiet 3
+108|848|147x25|Happening now
+602|848|75x75|Clear Happening now
+324|963|604x138|Spicy Lyrics Plus Debug. Your order is on its way. Arriving in 12 minutes
+221|922|190x23|Spicy Lyrics Plus Debug
+322|922|13x23| · 
+345|922|33x23|now
+246|948|241x28|Your order is on its way
+229|974|207x25|Arriving in 12 minutes
+67|1086|64x25|People
+113|1087|11x24|3
+602|1086|75x75|Clear People
+324|1187|604x110|Spicy Lyrics Plus Debug. Harbour Bank. Your sign-in code is 482 913. Don't share it.
+221|1160|190x23|Spicy Lyrics Plus Debug
+322|1160|13x23| · 
+345|1160|33x23|now
+196|1186|141x28|Harbour Bank
+331|1212|411x25|Your sign-in code is 482 913. Don't share it.
+324|1325|604x110|Spicy Lyrics Plus Debug. Noor. Landed! See you at 6
+232|1298|168x23|Spicy Lyrics Plus Debug
+322|1298|13x23| · 
+345|1298|33x23|now
+162|1324|28x28|Noor
+226|1350|201x25|Landed! See you at 6
+324|1424|604x32|Spicy Lyrics Plus Debug. Sam. you still up for the game tonight?
+221|1432|190x15|Spicy Lyrics Plus Debug
+322|1432|13x15| · 
+345|1432|33x15|now
+586|1449|76x70|Show more
+105|1318|85x85|Flashlight / Off
+542|1318|85x85|Camera / Off
+324|1389|272x101|Unlock
+538|54|149x32|Battery 100 percent
+479|54|30x23|Full
+531|54|48x24|100%
+-rw-r--r-- 1 runner runner  652567 Dec 30 01:53 out/wake-sheet.png
+-rw-r--r-- 1 runner runner 1820248 Dec 30 01:53 out/wake.webm
+[01:53:52] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[01:53:57] let go | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:53:47.342 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:54:01] asking | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:53:58.389 I/LockLog ( 3185): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:04] cancelled | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:53:58.389 I/LockLog ( 3185): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:10] unlocked | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:53:58.389 I/LockLog ( 3185): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+showing=true
+[01:54:10] 3 a notification opened needs the PIN
+[01:54:16]   NOT THERE: Course schedule
+[01:54:16] asked for it | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:54:14.975 I/LockLog ( 3185): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:21] opened | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:54:14.975 I/LockLog ( 3185): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:22] 4 what comes over it
+[01:54:27] locked again | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:54:26.331 I/LockLog ( 3185): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:34] ringing | PANEL_THERE   mCurrentFocus=Window{5694cc u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 01:54:28.661 I/LockLog ( 3185): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, alwaysOn=false)
+[01:54:39] after the call | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:54:38.392 I/LockLog ( 3185): Shown -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:54:41]   NOT THERE: Camera
+[01:54:41] camera | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:54:38.392 I/LockLog ( 3185): Shown -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:54:46] after the camera | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:54:38.392 I/LockLog ( 3185): Shown -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:54:53] emergency dialer | PANEL_THERE   mCurrentFocus=Window{ade4bcd u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 01:54:47.922 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:54:57] after it | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:54:54.836 I/LockLog ( 3185): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:01] power menu | PANEL_THERE   mCurrentFocus=Window{aaac1d9 u0 GlobalActionsDialogLite} | 12-30 01:55:00.207 I/LockLog ( 3185): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, alwaysOn=false)
+[01:55:04] after it | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:01.744 I/LockLog ( 3185): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:17] timer ringing | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:14.001 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:24] after it | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:21.456 I/LockLog ( 3185): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:28] pull from the top | no_panel   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:27.414 I/LockLog ( 3185): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, alwaysOn=false)
+[01:55:32] after it | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:29.591 I/LockLog ( 3185): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:35] volume | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:29.591 I/LockLog ( 3185): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:40] 5 privacy
+[01:55:46] private ones said | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:42.975 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:53] none | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:49.593 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:54] 6 looks
+[01:56:01] Colours | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:55:57.670 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:08] Black | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:56:05.134 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:15] Picture | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:56:12.275 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:23] Auto | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:56:20.982 I/LockLog ( 3185): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:24] 7 this app's always-on display
+[01:56:36] always-on: no_panel   mCurrentFocus=Window{3a6806d u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} 12-30 01:56:31.962 I/LockLog ( 3185): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+12-30 01:56:32.655 I/LockLog ( 3185): Dark -> Gone LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=true)
+12-30 01:56:32.795 I/LockLog ( 3185): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+12-30 01:56:32.800 I/LockLog ( 3185): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:56:40] tapped away | no_panel   mCurrentFocus=Window{3a6806d u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:56:32.800 I/LockLog ( 3185): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+-rw-r--r-- 1 runner runner  947154 Dec 30 01:56 out/aod-sheet.png
+-rw-r--r-- 1 runner runner 2654330 Dec 30 01:56 out/aod.webm
+[01:56:49] always-on again | no_panel   mCurrentFocus=Window{3a6806d u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:56:44.961 I/LockLog ( 3185): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:56:53] off for real | no_panel   mCurrentFocus=Window{3a6806d u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:56:51.218 I/LockLog ( 3185): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:56:56] woken | no_panel   mCurrentFocus=Window{3a6806d u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:56:54.291 I/LockLog ( 3185): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:57:10] timed out to always-on | no_panel   mCurrentFocus=Window{3a6806d u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:56:54.291 I/LockLog ( 3185): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:57:20] unlocked out of it | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:57:16.308 I/LockLog ( 3185): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:57:22] 8 cost: screen off, then on and still, 20 s each
+[01:57:49] off: 2 ticks of 2000
+[01:58:15] on, playing: 1741 ticks; Total frames rendered: 161;50th percentile: 200ms;90th percentile: 300ms;Number Slow UI thread: 116;Number Slow issue draw commands: 161;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+  tapped '324|795|95x95|Pause'
+[01:58:42] on, paused: 1067 ticks; Total frames rendered: 266;50th percentile: 150ms;90th percentile: 150ms;Number Slow UI thread: 182;Number Slow issue draw commands: 266;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[01:58:42] 9 sideways and back
+[01:58:42] 10 a stuck main thread, then crashes
+[01:58:51] stuck: Android's own is back | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:58:50.138 I/LockLog ( 6744): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+12-30 01:58:48.668   664  1257 I ActivityManager: Process com.behnoud.spicylyrics.debug (pid 3185) has died: fg  BFGS
+--------- beginning of main
+12-30 01:59:03.270  6744  6744 I Demo    : lock=true running=true stand=true crashes=1798595928642
+[01:59:03] after a restart | PANEL_THERE   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:58:50.138 I/LockLog ( 6744): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+12-30 01:59:17.661  6837  6837 I Demo    : lock=false running=false stand=false crashes=1798595928642,1798595943635
+[01:59:18] after crashes | no_panel   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:58:50.138 I/LockLog ( 6744): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+null
+[01:59:21] Android's own PIN screen | no_panel   mCurrentFocus=Window{c8e45a5 u0 NotificationShade} | 12-30 01:58:50.138 I/LockLog ( 6744): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 1
+12-30 01:59:03.270 I/Demo    ( 6744): lock=true running=true stand=true crashes=1798595928642
+12-30 01:59:03.632 E/AndroidRuntime( 6744): java.lang.RuntimeException: Unable to start receiver com.tx24.spicyplayer.demo.DemoReceiver
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at com.tx24.spicyplayer.demo.DemoReceiver.onReceive(DemoReceiver.kt:46)
+12-30 01:59:17.661 I/Demo    ( 6837): lock=false running=false stand=false crashes=1798595928642,1798595943635

@@ -1,0 +1,20 @@
+12-30 01:59:03.270 I/Demo    ( 6744): lock=true running=true stand=true crashes=1798595928642
+12-30 01:59:03.632 E/AndroidRuntime( 6744): FATAL EXCEPTION: main
+12-30 01:59:03.632 E/AndroidRuntime( 6744): Process: com.behnoud.spicylyrics.debug, PID: 6744
+12-30 01:59:03.632 E/AndroidRuntime( 6744): java.lang.RuntimeException: Unable to start receiver com.tx24.spicyplayer.demo.DemoReceiver
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:5393)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.app.ActivityThread.-$$Nest$mhandleReceiver(ActivityThread.java:0)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2786)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.os.Looper.loopOnce(Looper.java:296)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.os.Looper.loop(Looper.java:397)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.app.ActivityThread.main(ActivityThread.java:9523)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:939)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): Caused by: java.lang.IllegalStateException: demo crash
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at com.tx24.spicyplayer.demo.DemoReceiver.onReceive(DemoReceiver.kt:46)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:5386)
+12-30 01:59:03.632 E/AndroidRuntime( 6744): 	... 10 more
+12-30 01:59:17.661 I/Demo    ( 6837): lock=false running=false stand=false crashes=1798595928642,1798595943635
