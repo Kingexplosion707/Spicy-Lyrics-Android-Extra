@@ -1,0 +1,97 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4437
+WaitTime: 4453
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:16:34] tap alone 1: strip off, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:16:39] tap alone 2: strip off, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:16:45] tap alone 3: strip on, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:16:49] tap alone 4: strip off, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:16:53] gap 0: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:00] gap 0.05: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:06] gap 0.15: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:13] gap 0.3: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:18] gap 0.6: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:24] gap 0: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:30] gap 0.05: before strip off, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:36] gap 0.15: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:43] gap 0.3: before strip off, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:49] gap 0.6: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:17:54] gap 0: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:18:00] gap 0.05: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:18:06] gap 0.15: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:18:12] gap 0.3: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[03:18:19] gap 0.6: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[03:18:24] no tap 1: OURS_OPEN, the phone's own 0
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[03:18:29] no tap 2: OURS_OPEN, the phone's own 0
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[03:18:35] no tap 3: OURS_OPEN, the phone's own 0
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[03:18:40] no tap 4: OURS_OPEN, the phone's own 0
