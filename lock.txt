@@ -1,0 +1,76 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4369
+WaitTime: 4371
+Pin set to '1234'
+[03:37:55] 1 wake
+[03:37:59] off: --------- beginning of main
+12-30 03:37:57.101 I/LockLog ( 3134): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:37:57.283 I/LockLog ( 3134): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:38:03] woken | PANEL_THERE   mCurrentFocus=Window{67afcd u0 NotificationShade} | 12-30 03:37:59.731 I/LockLog ( 3134): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+324|129|157x54|Open the calendar / Wed, Dec 30
+324|237|275x163|Open the clock / 3:38
+324|455|572x208|Open the lyrics
+91|641|88x88|Open Spicy Lyrics Plus Debug
+239|628|169x29|Paper Lanterns
+224|655|138x25|Velvet Harbour
+573|641|76x76|Choose where the sound plays
+64|719|35x21|1:03
+324|719|452x57|Song position / 1:00
+583|719|35x21|3:34
+81|795|75x75|Like
+196|796|82x82|Previous song
+324|795|95x95|Pause
+452|796|82x82|Next song
+566|795|75x75|Shuffle
+294|921|527x39|Notifications
+596|921|76x76|Clear all
+55|997|67x54|All
+55|997|23x24|All
+152|997|100x54|Now 1
+152|997|56x24|Now 1
+276|997|122x54|People 3
+276|997|78x24|People 3
+399|997|99x54|Mail 1
+399|997|55x24|Mail 1
+519|997|114x54|Social 1
+519|997|70x24|Social 1
+607|997|37x54|Quiet 3
+618|997|15x24|Quiet 3
+108|1072|147x25|Happening now
+602|1072|75x75|Clear Happening now
+324|1187|604x138|Spicy Lyrics Plus Debug. Your order is on its way. Arriving in 12 minutes
+221|1146|190x23|Spicy Lyrics Plus Debug
+322|1146|13x23| · 
+345|1146|33x23|now
+246|1172|241x28|Your order is on its way
+229|1198|207x25|Arriving in 12 minutes
+49|1310|28x25|People
+602|1310|75x75|Clear People
+324|1398|604x84|Spicy Lyrics Plus Debug. Harbour Bank. Your sign-in code is 482 913. Don't share it.
+221|1384|190x23|Spicy Lyrics Plus Debug
+322|1384|13x23| · 
+345|1384|33x23|now
+196|1410|141x28|Harbour Bank
+331|1432|411x16|Your sign-in code is 482 913. Don't share it.
+105|1318|85x85|Flashlight / Off
+542|1318|85x85|Camera / Off
+324|1351|272x177|Unlock
+538|54|149x32|Battery 100 percent
+479|54|30x23|Full
+531|54|48x24|100%
+-rw-r--r-- 1 runner runner  650401 Dec 30 03:38 out/wake-sheet.png
+-rw-r--r-- 1 runner runner 1647957 Dec 30 03:38 out/wake.webm
+[03:38:16] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[03:38:19] let go | PANEL_THERE   mCurrentFocus=Window{67afcd u0 NotificationShade} | 12-30 03:37:59.731 I/LockLog ( 3134): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:38:24] asking | PANEL_THERE   mCurrentFocus=Window{67afcd u0 NotificationShade} | 12-30 03:38:22.341 I/LockLog ( 3134): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:38:27] cancelled | PANEL_THERE   mCurrentFocus=Window{67afcd u0 NotificationShade} | 12-30 03:38:24.714 I/LockLog ( 3134): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:38:37] unlocked | PANEL_THERE   mCurrentFocus=Window{638e328 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:38:34.782 I/LockLog ( 3134): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+showing=false
+[03:38:38] 3 a notification opened needs the PIN
+  tapped '324|1187|604x138|Spicy Lyrics Plus Debug. Your order is on its way. Arriving in 12 minutes'
+[03:38:47] asked for it | PANEL_THERE   mCurrentFocus=Window{67afcd u0 NotificationShade} | 12-30 03:38:46.016 I/LockLog ( 3134): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:38:52] opened | PANEL_THERE   mCurrentFocus=Window{a1351e2 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity} | 12-30 03:38:48.207 I/LockLog ( 3134): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
