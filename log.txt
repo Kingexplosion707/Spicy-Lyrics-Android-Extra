@@ -1,0 +1,13 @@
+[02:11:21] Android's own always-on display, where the emulator can be talked into one
+[02:12:09] dozing: PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} 12-30 02:12:02.614 I/LockLog ( 6254): Gone -> Gone LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 02:12:02.748 I/LockLog ( 6254): Gone -> Gone LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 02:12:02.924 I/LockLog ( 6254): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:12:11] a notification: PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} 12-30 02:12:02.748 I/LockLog ( 6254): Gone -> Gone LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 02:12:02.924 I/LockLog ( 6254): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:12:22] woken from it | PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} | 12-30 02:12:16.805 I/LockLog ( 6254): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:12:30] dozing again | PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} | 12-30 02:12:26.064 I/LockLog ( 6254): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:12:36] woken by wakeup | PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} | 12-30 02:12:31.904 I/LockLog ( 6254): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:12:37] a fingerprint
+[02:14:16] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} | 12-30 02:14:12.523 I/LockLog ( 6254): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:14:20] after the right finger | PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} | 12-30 02:14:12.523 I/LockLog ( 6254): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:14:32] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{1d27b9a u0 NotificationShade} | 12-30 02:14:25.941 I/LockLog ( 6254): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
