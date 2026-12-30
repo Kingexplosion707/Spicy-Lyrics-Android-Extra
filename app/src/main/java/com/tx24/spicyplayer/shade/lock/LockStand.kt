@@ -410,7 +410,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         val root by lazy(LazyThreadSafetyMode.NONE) { rootOf(w) }
         return lockScreen.isIt(
             window = w.id,
-            title = w.title?.toString(),
+            title = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) w.title?.toString() else null,
             root = { root?.takeIf { it.packageName == SYSTEM_UI }?.let(::name) },
             marks = { root?.let { it.packageName == SYSTEM_UI && LOCK_VIEWS.any { id -> it.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$id").isNotEmpty() } } == true },
             justOn = SystemClock.uptimeMillis() - since < JUST_ON_MS,
