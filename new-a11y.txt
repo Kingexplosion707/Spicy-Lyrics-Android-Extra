@@ -1,0 +1,9 @@
+    SupportWindowMagnification=true
+    WindowMagnificationConnectionState=DISCONNECTED
+     Bound services:{Service[label=Spicy Lyrics control centre, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOWS_CHANGED], notificationTimeout=40, requestA11yBtn=false, isA11yTool=false]}
+     Active Window Id = 3
+     Focused Window Id = 3
+     Accessibility Focused Window Id = -1
+A11yWindow[AccessibilityWindowInfo[title=NotificationShade, displayId=0, id=3, taskId=-1, type=TYPE_SYSTEM, layer=0, region=SkRegion((0,0,648,1440)), bounds=Rect(0, 0 - 648, 1440), focused=true, active=true, pictureInPicture=false, transitionTime=167290, hasParent=false, hasControllingWindow=false, isAnchored=false, hasChildren=false, hasControlledWindows=false]]
+WindowInfo[WindowInfo[title=NotificationShade, displayId=0, taskId=-1, type=2040, layer=0, token=android.os.BinderProxy@cf7f6ee, region=SkRegion((0,0,648,1440)), verifiedTransparentRegion=SkRegion(), bounds=Rect(0, 0 - 648, 1440), parent=null, attachedTo=null, focused=true, children=null, attachedBy=null, accessibility anchor=9223372034707292159, pictureInPicture=false, watchOutsideTouch=true, mTr
+Window attributes:[{0=AccessibilityWindowAttributes{mAccessibilityWindowTitle=Home, mLocales=[en_US], mExcludedRegion=SkRegion()}, 1=AccessibilityWindowAttributes{mAccessibilityWindowTitle=Navigation bar, mLocales=[en_US], mExcludedRegion=SkRegion()}, 2=AccessibilityWindowAttributes{mAccessibilityWindowTitle=null, mLocales=[en_US], mExcludedRegion=SkRegion()}, 3=AccessibilityWindowAttributes{mAcce

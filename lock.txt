@@ -1,0 +1,66 @@
+Success
+Night mode: yes
+Success
+TotalTime: 5377
+WaitTime: 5384
+google/sdk_gphone16k_x86_64/emu64xa16k:DEV/DP21.261204.009/17239458:userdebug/dev-keys
+     SceneContainerFlag enabled:true
+        com.android.systemui.scene.ui.view.SceneWindowRootView{1b208e7 I.E...... ......ID 0,0-1080,2400 #7f0a07ad app:id
+Pin set to '1234'
+[17:59:36] old: wake
+  mCurrentFocus=Window{ce4d78f u0 NotificationShade}
+[17:59:44] old: by the always-on display
+[18:00:06] old: a pull from the top
+[18:00:17] old: the PIN
+17:59:37.380 I/LockLog ( 3477): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:59:37.540 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:59:39.491 I/LockLog ( 3477): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+17:59:40.710 I/LockLog ( 3477): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+17:59:44.637 I/LockLog ( 3477): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:59:44.755 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:59:45.788 I/LockLog ( 3477): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+17:59:47.053 I/LockLog ( 3477): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+17:59:51.869 I/LockLog ( 3477): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:59:51.989 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:59:52.431 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+17:59:52.489 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:59:52.512 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+17:59:52.527 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+17:59:54.314 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+17:59:54.830 I/LockLog ( 3477): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+18:00:01.449 I/LockLog ( 3477): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:00:06.625 I/LockLog ( 3477): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:06.646 I/LockLog ( 3477): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=true, coming=false, alwaysOn=false)
+18:00:09.329 I/LockLog ( 3477): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:25.371 I/LockLog ( 3477): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[18:00:37] new: wake
+  mCurrentFocus=Window{ce4d78f u0 NotificationShade}
+[18:00:44] new: by the always-on display
+[18:01:06] new: a pull from the top
+[18:01:16] new: the PIN
+18:00:37.928 I/LockLog ( 3477): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:38.392 I/LockLog ( 3477): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:38.498 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:00:38.932 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+18:00:38.970 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:38.983 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:38.988 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:39.911 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+18:00:40.389 I/LockLog ( 3477): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+18:00:41.121 I/LockLog ( 3477): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+18:00:41.601 I/LockLog ( 3477): Clear -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:41.759 I/LockLog ( 3477): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:41.846 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:00:44.492 I/LockLog ( 3477): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:00:48.920 I/LockLog ( 3477): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:00:49.474 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+18:00:49.544 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:49.560 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:49.583 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:50.086 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+18:00:51.361 I/LockLog ( 3477): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+18:00:52.539 I/LockLog ( 3477): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+18:00:53.417 I/LockLog ( 3477): Clear -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:53.481 I/LockLog ( 3477): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:53.561 I/LockLog ( 3477): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+tools/emulator/lock-probe.sh: line 20: logs: command not found

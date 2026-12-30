@@ -1,0 +1,8 @@
+[17:59:36] old: wake
+[17:59:44] old: by the always-on display
+[18:00:06] old: a pull from the top
+[18:00:17] old: the PIN
+[18:00:37] new: wake
+[18:00:44] new: by the always-on display
+[18:01:06] new: a pull from the top
+[18:01:16] new: the PIN
