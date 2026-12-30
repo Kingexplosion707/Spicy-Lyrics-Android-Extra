@@ -52,6 +52,9 @@ class ShadeService : AccessibilityService() {
     private var letThroughSeen = false
     /** How often in a row the phone's own panel was seen on its way. */
     private var movingLooks = 0
+    /** The last look found the phone locked, and how often in a row it did since something last moved. */
+    private var wasLocked = false
+    private var lockedLooks = 0
     /** Told to close the phone's shade just now; it takes a moment to go. */
     private var dismissedAt = 0L
 
@@ -61,7 +64,11 @@ class ShadeService : AccessibilityService() {
                 Intent.ACTION_SCREEN_OFF -> { controller?.closeNow(); refreshStrip(); latch { it.copy(awake = false) } }
                 // Home or the recents gesture, or a call coming up.
                 Intent.ACTION_CLOSE_SYSTEM_DIALOGS -> if (intent.getStringExtra("reason") in LEAVING) controller?.close()
-                else -> { refreshStrip(); latch { it.copy(awake = true) } }
+                else -> {
+                    refreshStrip()
+                    latch { it.copy(awake = true) }
+                    if (!locked()) unlocked() else checkSoon()
+                }
             }
         }
     }
@@ -120,6 +127,7 @@ class ShadeService : AccessibilityService() {
 
     /** Windows change in bursts; one look after each is enough. */
     private fun checkSoon() {
+        lockedLooks = 0
         if (main.hasCallbacks28(check)) return
         main.postDelayed(check, CHECK_MS)
     }
@@ -151,8 +159,12 @@ class ShadeService : AccessibilityService() {
         if (seen.locked) {
             if (panel.isOpen) panel.closeNow()
             strip?.hide()
+            wasLocked = true
+            // Something moved on the lock screen, which may be it going: Android says so late, and a pull before that would be its own.
+            if (latched.awake && lockedLooks++ < LOCKED_LOOKS) main.postDelayed(check, LOCKED_MS)
             return
         }
+        if (wasLocked) unlocked()
         if (keepout.covered || seen.pinned) strip?.hide() else strip?.show()
         // Ours covers the bar while it's open, and the phone's own does on its way down: that's no app
         // hiding it, and taken for one, that panel would be shut before it could be the cue for ours.
@@ -192,6 +204,13 @@ class ShadeService : AccessibilityService() {
                 bounds.top <= 0 && bounds.width() >= resources.displayMetrics.widthPixels * 0.9f && window.root?.packageName == SYSTEM_UI
             }
         }.getOrDefault(false)
+    }
+
+    /** Just unlocked: a pull may have reached the phone's own panel before the strip was back, so it's looked for a few times. */
+    private fun unlocked() {
+        wasLocked = false
+        lockedLooks = 0
+        for (wait in UNLOCKED_MS) main.postDelayed(::checkWindows, wait)
     }
 
     private fun checkLater() { main.postDelayed(check, LET_THROUGH_MS) }
@@ -331,6 +350,10 @@ class ShadeService : AccessibilityService() {
         /** The phone's own panel coming or going: looked at again this soon, this many times. */
         private const val MOVING_MS = 120L
         private const val MOVING_LOOKS = 10
+        /** On the lock screen: looked at this often for a moment after something moved there. */
+        private const val LOCKED_MS = 100L
+        private const val LOCKED_LOOKS = 15
+        private val UNLOCKED_MS = longArrayOf(150, 450, 900, 1_500)
         private const val LET_THROUGH_MS = 1_500L
         /** The control centre is out of the way this long after it's told to close. */
         private const val AFTER_CLOSE_MS = 260L

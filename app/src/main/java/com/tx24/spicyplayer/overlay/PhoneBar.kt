@@ -88,7 +88,7 @@ internal object PhoneBar {
 
     /** Keeps the phone's own panel shut from now on, or frees it in [after] ms. Any thread; it returns at once. */
     fun holdPanel(want: Boolean, after: Long = 0) {
-        if (app == null || want == panelHeld && want) return
+        if (!HOLDS || app == null || want == panelHeld && want) return
         panelHeld = want
         handler.removeCallbacks(tell)
         if (after > 0) handler.postDelayed(tell, after) else handler.post(tell)
@@ -108,9 +108,9 @@ internal object PhoneBar {
     private fun wanted(): Int = (if (panelHeld) DISABLE_EXPAND else 0) or (if (hide.hides(lyrics)) HIDDEN else 0)
 
     private fun tellAndroid() {
-        // Known before it's first needed, so the first pull is no different.
-        if (code == 0) learn()
         val want = wanted()
+        // Known before it's first needed, so the first pull is no different.
+        if (code == 0 && (HOLDS || want != 0)) learn()
         if (want == told) return
         if (code <= 0 || !ShadeShell.ready) return
         val data = Parcel.obtain()
@@ -159,5 +159,10 @@ internal object PhoneBar {
     private const val HIDDEN = DISABLE_NOTIFICATION_ICONS or DISABLE_SYSTEM_INFO or DISABLE_CLOCK
     /** Who Android sees asking: Shizuku passes the call on as its shell. */
     private const val SHELL = "com.android.shell"
+    /**
+     * Before Android 17 the phone's own panel, pulled at while it's held shut, may not answer for a
+     * while after it's freed (seen on Android 16): there it's only closed when it comes.
+     */
+    private val HOLDS = Build.VERSION.SDK_INT >= 37
     private const val ASK_AGAIN_MS = 60_000L
 }
