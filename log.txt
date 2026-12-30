@@ -1,0 +1,13 @@
+[02:40:47] 1 wake
+[02:40:52] off: --------- beginning of main
+12-30 02:40:50.117 I/LockLog ( 3327): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 02:40:50.332 I/LockLog ( 3327): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:40:55] woken | PANEL_THERE   mCurrentFocus=Window{9627593 u0 NotificationShade} | 12-30 02:40:51.567 I/LockLog ( 3327): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:08] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[02:41:12] let go | PANEL_THERE   mCurrentFocus=Window{9627593 u0 NotificationShade} | 12-30 02:40:51.567 I/LockLog ( 3327): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:16] asking | no_panel   mCurrentFocus=Window{9627593 u0 NotificationShade} | 12-30 02:41:13.884 I/LockLog ( 3327): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[02:41:20] cancelled | PANEL_THERE   mCurrentFocus=Window{9627593 u0 NotificationShade} | 12-30 02:41:18.932 I/LockLog ( 3327): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:27] unlocked | no_panel   mCurrentFocus=Window{9627593 u0 NotificationShade} | 12-30 02:41:21.690 I/LockLog ( 3327): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[02:41:28] 3 a notification opened needs the PIN
+[02:41:38] asked for it | no_panel   mCurrentFocus=Window{9627593 u0 NotificationShade} | 12-30 02:41:35.879 I/LockLog ( 3327): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[02:41:43] opened | no_panel   mCurrentFocus=Window{2e851f2 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity} | 12-30 02:41:41.309 I/LockLog ( 3327): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
