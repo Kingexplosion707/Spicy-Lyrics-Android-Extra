@@ -25,4 +25,5 @@ demo --es do global --ei n 6; sleep 2; ok "power menu" 16-power; adb shell input
 adb shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 8 --ez android.intent.extra.alarm.SKIP_UI true > /dev/null; sleep 11; ok "timer ringing" 18-timer; adb shell input keyevent 4; sleep 3; ok "after it" 19-after-timer
 sw 540 12 540 900 250; sleep 3; ok "pull from the top" 20-top; adb shell input keyevent 4; sleep 3; ok "after it" 21-after-top
 adb shell input keyevent 24; sleep 1; ok "volume" 22-volume; sleep 3
+adb logcat -d | grep -E "Keyguard|Biometric|Bouncer|UnlockActivity" | tail -500 | cut -c1-260 > out/sysui.txt; # 
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt

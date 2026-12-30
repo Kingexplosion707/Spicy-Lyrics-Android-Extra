@@ -25,4 +25,5 @@ sw 540 2270 540 1300 180; sleep 2.5; ok "asking" 04-pin; adb shell input keyeven
 sw 540 2270 540 1300 180; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked" 06-unlocked; locked
 note "3 a notification opened needs the PIN"
 power; power 3; tap "Your order is on its way" 50 2.5; ok "asked for it" 07-note-pin; adb shell input text 1234; adb shell input keyevent 66; sleep 4; ok "opened" 08-note-open; adb shell input keyevent 3; sleep 1
+adb logcat -d | grep -E "Keyguard|Biometric|Bouncer|UnlockActivity" | tail -500 | cut -c1-260 > out/sysui.txt; # 
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt

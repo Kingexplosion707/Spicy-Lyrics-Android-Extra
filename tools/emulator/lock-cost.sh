@@ -26,4 +26,5 @@ note "10 a stuck main thread, then crashes"
 adb logcat -c; demo --es do hang & sleep 9; ok "stuck: Android's own is back" 40-stuck; adb logcat -d | grep -E "Process.*$P.*(died|has died)|LockGuard|am_proc_died" | tail -3; sleep 12; demo --es do lockstate; adb logcat -d -s Demo:I | tail -2; ok "after a restart" 41-restart
 demo --es do crash; sleep 14; demo --es do lockstate; adb logcat -d -s Demo:I | tail -1; ok "after crashes" 42-crashed; adb shell settings get secure enabled_accessibility_services
 sw 540 2270 540 1300 180; sleep 2.5; ok "Android's own PIN screen" 43-own
+adb logcat -d | grep -E "Keyguard|Biometric|Bouncer|UnlockActivity" | tail -500 | cut -c1-260 > out/sysui.txt; # 
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt

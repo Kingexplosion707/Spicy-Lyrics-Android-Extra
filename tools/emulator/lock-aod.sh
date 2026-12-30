@@ -23,4 +23,5 @@ power 6; ok "always-on again" 32-aod2; power 3; ok "off for real" 33-off; power 
 adb shell svc power stayon false; adb shell settings put system screen_off_timeout 5000; sleep 14; ok "timed out to always-on" 35-timeout; adb shell settings put system screen_off_timeout 600000
 dt; sleep 3; sw 540 2270 540 1300 180; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked out of it" 36-unlocked
 demo --es do aod --ez on false; sleep 1
+adb logcat -d | grep -E "Keyguard|Biometric|Bouncer|UnlockActivity" | tail -500 | cut -c1-260 > out/sysui.txt; # 
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt

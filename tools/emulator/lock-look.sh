@@ -22,4 +22,5 @@ adb shell settings put secure lock_screen_show_notifications 0; power; power 3; 
 note "6 looks"
 for b in Colours Black Picture Auto; do demo --es do set --es lockPanelBack $b; sleep 1; power 1.5; power 3; ok "$b" 25-$b; done
 note "touches keep it on"; adb shell svc power stayon false; power 4; power 1; for i in 1 2 3 4 5; do sw 540 1500 540 1300 200; sleep 3; done; ok "15 s of touches" 26-touched; sleep 25; note "and 25 s later: $(adb shell dumpsys power | grep -m1 mWakefulness=)"; adb shell svc power stayon true
+adb logcat -d | grep -E "Keyguard|Biometric|Bouncer|UnlockActivity" | tail -500 | cut -c1-260 > out/sysui.txt; # 
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt
