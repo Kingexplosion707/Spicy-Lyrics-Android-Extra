@@ -279,6 +279,8 @@ internal class LockStand(private val service: ShadeService, private val settings
             main.post {
                 if (ended) return@post
                 if (opened != open) { open = opened; readNotes() }
+                // By the finger: Android is on its way out, and tells of that only once it has gone.
+                if (opened && !facts.aside && SystemClock.uptimeMillis() - throughAt < FINGER_MS) { throughAt = 0L; stepAside() }
                 if (!locked) facts = facts.copy(locked = false)
                 else main.postDelayed(poll, if (SystemClock.uptimeMillis() - since < SOON_MS) OFTEN_MS else SELDOM_MS)
             }
@@ -290,10 +292,18 @@ internal class LockStand(private val service: ShadeService, private val settings
         main.postDelayed(relook, ms)
     }
 
+    private var lookWaits = false
+    private val changedLook = Runnable { lookWaits = false; look() }
+
     /** A window came or went. */
     fun windowsChanged(event: AccessibilityEvent) {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.packageName?.toString() == service.packageName) return
-        if (facts.locked || facts.light == ScreenLight.On) lookSoon()
+        if (!facts.locked && facts.light != ScreenLight.On) return
+        // A screen of an app's: looked at now. Of the rest there can be many a second, and one look soon does for all.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) look()
+        if (lookWaits) return
+        lookWaits = true
+        main.postDelayed(changedLook, LOOK_MS)
     }
 
     /** What's over the lock screen, asked behind the main thread. */
@@ -504,9 +514,12 @@ internal class LockStand(private val service: ShadeService, private val settings
         return act
     }
 
+    private var throughAt = 0L
+
     /** The finger is on the sensor, or on something of Android's under the hole there. */
     private fun touchedThrough() {
         since = SystemClock.uptimeMillis()
+        throughAt = since
         pollLock()
         for (ms in THROUGH_LOOKS) main.postDelayed(relook, ms)
     }
@@ -901,6 +914,8 @@ internal class LockStand(private val service: ShadeService, private val settings
         private const val OFTEN_MS = 60L
         private const val SELDOM_MS = 350L
         private val THROUGH_LOOKS = longArrayOf(250, 600, 1_200)
+        /** From the finger on the sensor to the phone unlocked by it. */
+        private const val FINGER_MS = 2_000L
         private const val ASIDE_LOOK_MS = 400L
         /** Out of the way for something of Android's that never showed: back after this long. */
         private const val ASIDE_MS = 2_500L
