@@ -16,12 +16,14 @@ adb shell svc power stayon true; adb shell settings put system screen_off_timeou
 adb shell locksettings set-pin 1234; adb shell settings put secure lock_screen_lock_after_timeout 0
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36 ] && demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
-note "7 this app's always-on display"
-demo --es do aod --ez on true; sleep 2; adb logcat -c; rec aod; power 9; pic 30-aod; note "always-on: $(who) $(lk 4)"
-dt; sleep 3; ok "tapped away" 31-from-aod; cut_ aod
-power 6; ok "always-on again" 32-aod2; power 3; ok "off for real" 33-off; power 3; ok "woken" 34-woken
-adb shell svc power stayon false; adb shell settings put system screen_off_timeout 5000; sleep 14; ok "timed out to always-on" 35-timeout; adb shell settings put system screen_off_timeout 600000
-dt; sleep 3; sw 540 2270 540 1300 180; sleep 6; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked out of it" 36-unlocked
-demo --es do aod --ez on false; sleep 1
-adb logcat -d | grep -E "Keyguard|Biometric|Bouncer|UnlockActivity" | tail -500 | cut -c1-260 > out/sysui.txt; # 
-logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt
+note "7 the change to this app's always-on display, by the clock"
+F=$(fc-match -f '%{file}' mono)
+demo --es do aod --ez on true; sleep 3
+for n in 1 2 3; do
+adb logcat -c; rec aod$n; T0=$(adb shell date +%s.%N | cut -c1-14)
+(for k in $(seq 1 14); do adb shell 'date +%T.%N | cut -c1-12; dumpsys window windows | grep -A40 "Spicy Lyrics lock screen}" | grep -E "mAttrs|alpha|mHasSurface|shown=|isVisible|isOnScreen|mLastHidden|mDrawState" | head -8; dumpsys power | grep -m1 mWakefulness='; done > out/state$n.txt 2>&1) &
+sleep 1; adb shell input keyevent 26; sleep 8; adb emu screenrecord stop > /dev/null; sleep 2; echo "recording $n from about $T0"
+ffmpeg -loglevel error -y -i out/aod$n.webm -vf "fps=30,drawtext=fontfile=$F:text='%{pts}':fontsize=60:fontcolor=red:box=1:boxcolor=white:x=10:y=400,mpdecimate=hi=200:lo=100:frac=0.05,scale=150:-1,tile=14x4" -frames:v 1 -vsync 0 out/aod$n-sheet.png; rm -f out/aod$n.webm; adb logcat -d -v time -s LockLog:I | cut -c7-170 > out/log$n.txt
+dt; sleep 4; sw 540 2270 540 1300 180; sleep 6; adb shell input text 1234; adb shell input keyevent 66; sleep 5; adb shell input keyevent 3; sleep 2; pic home$n
+done
+logs lock-log
