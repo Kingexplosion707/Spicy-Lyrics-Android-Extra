@@ -300,7 +300,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     }
 
     private fun looked(locked: Boolean, covered: Boolean, busy: Boolean) {
-        var next = facts.copy(locked = locked, covered = covered)
+        // With the screen off nothing is over the lock screen to be seen: an app still listed is the one there before it locked.
+        var next = facts.copy(locked = locked, covered = covered && facts.light == ScreenLight.On)
         // Android's own panel or PIN screen, which a touch on the sensor's place can bring up too.
         if (busy) { sawBusy = true; next = next.copy(aside = true) }
         else if (next.aside && !unlocking && (sawBusy || SystemClock.uptimeMillis() - asideAt > ASIDE_MS)) next = next.copy(aside = false)

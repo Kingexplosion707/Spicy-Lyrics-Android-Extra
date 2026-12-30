@@ -88,7 +88,9 @@ internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlot
             Corner(TileId.Flashlight, model, actions)
             Corner(TileId.Camera, model, actions)
         }
-        Handle(actions, pull, Modifier.align(Alignment.BottomCenter).fillMaxWidth(if (corners) 0.42f else 1f).height(insets.bottom + 40.dp), if (lock != null) "Unlock" else "Close")
+        // On the lock screen it reaches up between the corner buttons, for a thumb to find without looking.
+        if (lock != null) Words("Swipe up to unlock", Modifier.align(Alignment.BottomCenter).padding(bottom = insets.bottom + if (corners) 44.dp else 22.dp), size = 13.sp, weight = FontWeight.Medium, color = look.inkSoft)
+        Handle(actions, pull, Modifier.align(Alignment.BottomCenter).fillMaxWidth(if (corners) 0.42f else 1f).height(insets.bottom + if (lock != null && corners) 88.dp else 40.dp), if (lock != null) "Unlock" else "Close")
     }
 }
 

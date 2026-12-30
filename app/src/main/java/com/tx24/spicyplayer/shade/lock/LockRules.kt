@@ -33,8 +33,9 @@ enum class LockStance {
 /** When the lock panel is up. Plain Kotlin, so it's tested without a phone. */
 object LockRules {
     fun stance(facts: LockFacts): LockStance = when {
-        !facts.on || !facts.locked || facts.covered || facts.aside || facts.alwaysOn -> LockStance.Gone
+        !facts.on || !facts.locked || facts.aside || facts.alwaysOn -> LockStance.Gone
         facts.coming -> LockStance.Dark
+        facts.covered -> LockStance.Gone
         facts.light == ScreenLight.On -> LockStance.Shown
         facts.light == ScreenLight.Dozing -> LockStance.Clear
         else -> LockStance.Dark
