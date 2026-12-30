@@ -82,8 +82,10 @@ internal class LockWindow(
      * hidden but clear, with black drawn in it: a hidden window has its surface taken away, and may
      * not get to draw again before the screen is off, or while the always-on display is being put
      * together, which is just when it has to be there. Clear, it's left out of what's put on screen.
+     *
+     * [softly]: black fades away to nothing and isn't cut off. Only with the screen on, since
+     * nothing moves on one that's off.
      */
-    /** [softly]: black fades away to nothing, where it would, and isn't cut off. Only with the screen on: nothing moves on one that's off. */
     fun take(next: LockStance, softly: Boolean = false) {
         if (next == stance) return
         if (next != LockStance.Gone && !prepare()) return
