@@ -1,0 +1,58 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4115
+WaitTime: 4234
+Lock screen disabled set to false
+[02:45:46] Shizuku 1; at rest:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@67b86ba 
+[02:46:18] over an app: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:46:49] over the home screen: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:46:49] == a tap, then a pull right after
+Warning: Activity not started, its current task has been brought to the front
+[02:46:54] gap 0: OURS_OPEN, the phone's own 0
+[02:47:02] gap 0.05: ours_closed, the phone's own 0
+[02:47:10] gap 0.15: ours_closed, the phone's own 0
+[02:47:18] gap 0.3: OURS_OPEN, the phone's own 0
+[02:47:20] == held while the finger is down
+[02:47:24] down:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@ce01152 
+[02:47:24] moving:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@ce01152 
+[02:47:27] after:     mDisabled1=0x0  OURS_OPEN
+[02:47:28] == opened another way: ours takes over
+tr: write error: Broken pipe
+[02:47:31] OURS_OPEN, stock focus no, seen 1
+tr: write error: Broken pipe
+[02:47:37] again 1: OURS_OPEN, stock focus no
+tr: write error: Broken pipe
+[02:47:41] again 2: OURS_OPEN, stock focus no
+tr: write error: Broken pipe
+[02:47:46] again 3: OURS_OPEN, stock focus no
+[02:47:48] == the phone's own, asked for by a hold on the bar
+tr: write error: Broken pipe
+[02:47:53] stock focus NotificationShade, seen 1, ours_closed
+[02:47:57] == an app that hides the bar for good
+[02:48:00] peek false:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@ee6faec 
+[02:48:02] first pull: ours_closed, the phone's own 0
+[02:48:04] second pull: OURS_OPEN, the phone's own 0
+[02:48:08] left:     mDisabled1=0x0 
+Warning: Activity not started, its current task has been brought to the front
+[02:48:11] peek true:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dd1f794 
+[02:48:13] first pull: ours_closed, the phone's own 0
+[02:48:15] second pull: OURS_OPEN, the phone's own 0
+[02:48:18] left:     mDisabled1=0x0 
+[02:48:18] == a launcher that hides the bar
+Success
+  mCurrentFocus=Window{2243c5f u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.BareHome}
+[02:48:22] at rest:     mDisabled1=0x0 
+[02:48:46] over that launcher: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:49:31] over that launcher, two quick pulls: 10 times, ours open after 10, the phone's own came 1 times
+[02:49:34] its own swipe down: OURS_OPEN
+Success
+[02:50:26] in a full-screen app, two quick pulls: 10 times, ours open after 10, the phone's own came 1 times
+[02:50:28] == the screen goes off in a full-screen app
+Warning: Activity not started, its current task has been brought to the front
+[02:50:31] before:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@c70bf43 
+[02:50:34] off:     mDisabled1=0x1000000 
+[02:50:36] on, locked:     mDisabled1=0x1000000  isKeyguardShowing=true
+[02:50:39] pulled on the lock screen: ours_closed, the phone's own 0
+[02:50:46] unlocked:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@ad8ce36 
+Warning: Activity not started, its current task has been brought to the front
