@@ -1,0 +1,22 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4760
+WaitTime: 4799
+Pin set to '1234'
+[02:41:24] 5 privacy
+[02:41:30] private ones said | PANEL_THERE   mCurrentFocus=Window{ac1bc24 u0 NotificationShade} | 12-30 02:41:26.673 I/LockLog ( 3442): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:38] none | PANEL_THERE   mCurrentFocus=Window{ac1bc24 u0 NotificationShade} | 12-30 02:41:26.673 I/LockLog ( 3442): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:39] 6 looks
+[02:41:47] Colours | PANEL_THERE   mCurrentFocus=Window{ac1bc24 u0 NotificationShade} | 12-30 02:41:26.673 I/LockLog ( 3442): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:55] Black | PANEL_THERE   mCurrentFocus=Window{ac1bc24 u0 NotificationShade} | 12-30 02:41:26.673 I/LockLog ( 3442): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:42:04] Picture | PANEL_THERE   mCurrentFocus=Window{ac1bc24 u0 NotificationShade} | 12-30 02:41:26.673 I/LockLog ( 3442): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:42:12] Auto | PANEL_THERE   mCurrentFocus=Window{ac1bc24 u0 NotificationShade} | 12-30 02:41:26.673 I/LockLog ( 3442): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:42:13] touches keep it on
+[02:42:39] 15 s of touches | PANEL_THERE   mCurrentFocus=Window{ac1bc24 u0 NotificationShade} | 12-30 02:42:18.919 I/LockLog ( 3442): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:43:06] and 25 s later:   mWakefulness=Asleep
+taken away by Android: 0
+crashes: 0
+12-30 02:40:34.248 I/agvb    ( 1933): (REDACTED) #FCF: Demo mode check status : %s
+12-30 02:41:17.252 I/Demo    ( 3442): turnLockOn true
+12-30 02:41:24.172 I/Demo    ( 3442): lock=true running=true stand=true crashes=
