@@ -1,0 +1,43 @@
+12-30 18:14:17.341   671   725 I Choreographer: Skipped 70 frames!  The application may be doing too much work on its main thread.
+12-30 18:14:17.647  3379  3409 I HWUI    : Davey! duration=712ms; Flags=0, FrameTimelineVsyncId=30512, IntendedVsync=262350352301, Vsync=262750352285, InputEventId=0, HandleInputStart=262763893345, AnimationStart=262763894846, PerformTraversalsStart=262774503320, DrawStart=262774659458, FrameDeadlin
+12-30 18:14:18.053  3379  6246 I HWUI    : Davey! duration=763ms; Flags=0, FrameTimelineVsyncId=30651, IntendedVsync=263000352275, Vsync=263283685597, InputEventId=0, HandleInputStart=263297555071, AnimationStart=263297558322, PerformTraversalsStart=263307399922, DrawStart=263307574315, FrameDeadlin
+12-30 18:14:18.505   671  1628 I ActivityManager: Process com.google.android.nfc (pid 6793) has died: pers PER 
+12-30 18:14:21.799   671  1462 I ActivityManager: Process com.google.android.nfc (pid 6819) has died: pers PER 
+12-30 18:14:22.540  3379  3379 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-30 18:14:22.651  3379  3393 I HWUI    : Davey! duration=861ms; Flags=0, FrameTimelineVsyncId=31552, IntendedVsync=267317018769, Vsync=267700352087, InputEventId=0, HandleInputStart=267707952970, AnimationStart=267707954148, PerformTraversalsStart=267733653193, DrawStart=267733781474, FrameDeadlin
+12-30 18:14:22.985  3379  3409 I HWUI    : Davey! duration=971ms; Flags=0, FrameTimelineVsyncId=31771, IntendedVsync=267717018753, Vsync=268267018731, InputEventId=0, HandleInputStart=268273996493, AnimationStart=268273998049, PerformTraversalsStart=268278900058, DrawStart=268278994505, FrameDeadlin
+12-30 18:14:25.832   671  1899 I ActivityManager: Process com.google.android.nfc (pid 6917) has died: pers PER 
+12-30 18:14:29.119   671   686 I ActivityManager: Process com.google.android.nfc (pid 6968) has died: pers PER 
+12-30 18:14:32.358   671   686 I ActivityManager: Process com.google.android.nfc (pid 6994) has died: pers PER 
+12-30 18:14:35.109  3379  3409 I HWUI    : Davey! duration=819ms; Flags=0, FrameTimelineVsyncId=33370, IntendedVsync=279800351603, Vsync=280267018251, InputEventId=0, HandleInputStart=280281037592, AnimationStart=280281038504, PerformTraversalsStart=280289397540, DrawStart=280289623949, FrameDeadlin
+12-30 18:14:35.582  3379  3409 I HWUI    : Davey! duration=850ms; Flags=0, FrameTimelineVsyncId=33498, IntendedVsync=280283684917, Vsync=280500351575, InputEventId=0, HandleInputStart=280512803709, AnimationStart=280512805250, PerformTraversalsStart=280532494995, DrawStart=280532556359, FrameDeadlin
+12-30 18:14:35.706   671   725 I Choreographer: Skipped 76 frames!  The application may be doing too much work on its main thread.
+12-30 18:14:35.832   671  1242 I ActivityManager: Process com.google.android.nfc (pid 7012) has died: pers PER 
+12-30 18:14:35.946  3379  3409 I HWUI    : Davey! duration=808ms; Flags=0, FrameTimelineVsyncId=33612, IntendedVsync=280500351575, Vsync=280733684899, InputEventId=0, HandleInputStart=280737384625, AnimationStart=280737385138, PerformTraversalsStart=280840618958, DrawStart=280840679303, FrameDeadlin
+12-30 18:14:36.132  3379  3409 I HWUI    : Davey! duration=1108ms; Flags=0, FrameTimelineVsyncId=33727, IntendedVsync=280733684899, Vsync=281200351547, InputEventId=0, HandleInputStart=281206797945, AnimationStart=281206798493, PerformTraversalsStart=281428010814, DrawStart=281428114321, FrameDeadli
+12-30 18:14:36.730  3379  3409 I HWUI    : Davey! duration=1150ms; Flags=0, FrameTimelineVsyncId=33788, IntendedVsync=281217029316, Vsync=281683695936, InputEventId=0, HandleInputStart=281760673221, AnimationStart=281760676527, PerformTraversalsStart=281767853088, DrawStart=281767945480, FrameDeadli
+12-30 18:14:39.364   671  1134 I ActivityManager: Process com.google.android.nfc (pid 7062) has died: pers PER 
+12-30 18:14:42.467   671  1249 I ActivityManager: Process com.google.android.nfc (pid 7096) has died: pers PER 
+12-30 18:14:45.760   671  1899 I ActivityManager: Process com.google.android.nfc (pid 7121) has died: pers PER 
+12-30 18:14:49.200   671  1241 I ActivityManager: Process com.google.android.nfc (pid 7155) has died: pers PER 
+12-30 18:14:52.462   671  2185 I ActivityManager: Process com.google.android.nfc (pid 7172) has died: pers PER 
+12-30 18:14:55.729   671  1249 I ActivityManager: Process com.google.android.nfc (pid 7189) has died: pers PER 
+12-30 18:14:58.115  3379  3393 I HWUI    : Davey! duration=700ms; Flags=0, FrameTimelineVsyncId=37209, IntendedVsync=302750350685, Vsync=303017017341, InputEventId=0, HandleInputStart=303026962258, AnimationStart=303026963308, PerformTraversalsStart=303035957678, DrawStart=303038093215, FrameDeadlin
+12-30 18:14:58.141   671   725 I Choreographer: Skipped 104 frames!  The application may be doing too much work on its main thread.
+12-30 18:14:59.128   671  1628 I ActivityManager: Process com.google.android.nfc (pid 7231) has died: pers PER 
+12-30 18:15:00.764  1174  1174 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-30 18:15:01.012  1174  1488 I HWUI    : Davey! duration=734ms; Flags=0, FrameTimelineVsyncId=38448, IntendedVsync=305950350557, Vsync=306483683837, InputEventId=0, HandleInputStart=306495403721, AnimationStart=306495405926, PerformTraversalsStart=306519466884, DrawStart=306530635710, FrameDeadlin
+12-30 18:15:01.644  1174  1488 I HWUI    : Davey! duration=732ms; Flags=0, FrameTimelineVsyncId=38630, IntendedVsync=306500350535, Vsync=306717017193, InputEventId=0, HandleInputStart=306726621664, AnimationStart=306726627254, PerformTraversalsStart=306743261873, DrawStart=306743457106, FrameDeadlin
+12-30 18:15:02.269  1174  1174 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-30 18:15:02.320  1174  1488 I HWUI    : Davey! duration=953ms; Flags=0, FrameTimelineVsyncId=38830, IntendedVsync=306733694961, Vsync=306850361616, InputEventId=0, HandleInputStart=306857577641, AnimationStart=306857581681, PerformTraversalsStart=306871305770, DrawStart=306871786079, FrameDeadlin
+12-30 18:15:02.405   671  1920 I ActivityManager: Process com.google.android.nfc (pid 7255) has died: pers PER 
+12-30 18:15:05.977  1174  3324 I HWUI    : Davey! duration=749ms; Flags=1, FrameTimelineVsyncId=40368, IntendedVsync=310867017027, Vsync=311183683681, InputEventId=0, HandleInputStart=311220323167, AnimationStart=311220329244, PerformTraversalsStart=311309759693, DrawStart=311328931363, FrameDeadlin
+12-30 18:15:06.029   671  1920 I ActivityManager: Process com.google.android.nfc (pid 7279) has died: pers PER 
+12-30 18:15:06.033  1174  1174 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-30 18:15:06.100  1174  3324 I HWUI    : Davey! duration=775ms; Flags=1, FrameTimelineVsyncId=40368, IntendedVsync=310867017027, Vsync=311183683681, InputEventId=0, HandleInputStart=311220323167, AnimationStart=311220329244, PerformTraversalsStart=311309759693, DrawStart=311625916424, FrameDeadlin
+12-30 18:15:06.439  1174  3672 I HWUI    : Davey! duration=810ms; Flags=0, FrameTimelineVsyncId=40550, IntendedVsync=311217017013, Vsync=311750350293, InputEventId=0, HandleInputStart=311765148025, AnimationStart=311765154069, PerformTraversalsStart=311827863566, DrawStart=311829444578, FrameDeadlin
+12-30 18:15:07.918  1174  3672 I HWUI    : Davey! duration=857ms; Flags=0, FrameTimelineVsyncId=41412, IntendedVsync=312667022501, Vsync=313117022456, InputEventId=0, HandleInputStart=313132270887, AnimationStart=313132274775, PerformTraversalsStart=313159601035, DrawStart=313159738021, FrameDeadlin
+12-30 18:15:09.433   671  1920 I ActivityManager: Process com.google.android.nfc (pid 7323) has died: pers PER 
+12-30 18:15:12.762   671  1920 I ActivityManager: Process com.google.android.nfc (pid 7356) has died: pers PER 
+12-30 18:15:16.135   671  1899 I ActivityManager: Process com.google.android.nfc (pid 7375) has died: pers PER 
+12-30 18:15:19.485   671  2276 I ActivityManager: Process com.google.android.nfc (pid 7392) has died: pers PER 
