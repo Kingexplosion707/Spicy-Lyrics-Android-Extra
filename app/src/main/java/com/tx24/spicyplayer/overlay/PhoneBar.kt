@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.Parcel
 import android.os.Process
 import android.os.SystemClock
+import android.service.notification.StatusBarNotification
 import com.tx24.spicyplayer.shade.system.ShadeHelper
 import com.tx24.spicyplayer.shade.system.ShadeShell
 import kotlinx.coroutines.runBlocking
@@ -27,7 +28,7 @@ import timber.log.Timber
  *
  * They hang on [token], which lives in this process: when that ends, however it ends (a crash, an
  * update, the app being removed), Android puts everything back by itself. So they're set again each
- * time the process starts, or Shizuku does.
+ * time the process starts, or Shizuku does. Live updates need more than that: [LiveUpdates].
  */
 // The context kept is the app's own.
 @SuppressLint("StaticFieldLeak")
@@ -40,11 +41,21 @@ internal object PhoneBar {
     @Volatile private var panelHeld = false
     @Volatile private var lyrics = false
     @Volatile private var hide = HideBar.Off
+    @Volatile private var hideLive = true
 
     /** What Android was last told, and the number of the call that tells it: 0 before it's known, -1 where there's none. */
     @Volatile private var told = 0
     @Volatile private var code = 0
     private var askedAt = 0L
+
+    /** The numbers of the calls for live updates, as [code]. */
+    private var setLive = 0
+    private var mayLive = 0
+    private var live: LiveUpdates? = null
+    /** What [live] was last asked for; null when that has to be looked at again. */
+    @Volatile private var liveHidden: Boolean? = null
+    /** When Android last wouldn't, so it isn't asked again at every touch. */
+    private var liveRefusedAt = 0L
 
     /** Android still has something switched off that isn't wanted any more, and can't be told: Shizuku has stopped. */
     val stuck: Boolean get() = told != 0 && told and wanted().inv() != 0 && !ShadeShell.ready
@@ -54,10 +65,13 @@ internal object PhoneBar {
     /** Told when [bare] changes; main thread. */
     var onBare: (() -> Unit)? = null
 
-    private val tell = Runnable { tellAndroid() }
+    private val tell = Runnable { tellAndroid(); followLive() }
+    private val liveBack = Runnable { if (!wantsLiveHidden()) showLive() }
+    // One of an app before this one may still have been switching them on.
+    private val liveAgain = Runnable { if (liveHidden == true) live?.hide() }
     // Shizuku is there, or back: whatever couldn't be said while it was away is said now.
-    private val back = Shizuku.OnBinderReceivedListener { handler.post { askedAt = 0; tellAndroid() } }
-    private val changed = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key -> if (key == null || key == HideBar.PREF) read(prefs) }
+    private val back = Shizuku.OnBinderReceivedListener { handler.post { askedAt = 0; liveRefusedAt = 0; liveHidden = null; tell.run() } }
+    private val changed = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key -> if (key == null || key == HideBar.PREF || key == HideBar.LIVE_PREF) read(prefs) }
 
     /** Follows the setting from now on, and sets it again. Main thread. */
     fun start(context: Context) {
@@ -76,7 +90,8 @@ internal object PhoneBar {
 
     private fun read(prefs: SharedPreferences) {
         hide = HideBar.entries.firstOrNull { it.name == prefs.getString(HideBar.PREF, null) } ?: HideBar.Off
-        handler.post(tell)
+        hideLive = prefs.getBoolean(HideBar.LIVE_PREF, true)
+        handler.post { liveRefusedAt = 0; tell.run() }
     }
 
     /** The lyrics came up in the status bar, or went. */
@@ -84,6 +99,13 @@ internal object PhoneBar {
         if (shown == lyrics) return
         lyrics = shown
         if (hide == HideBar.Lyrics) handler.post(tell)
+    }
+
+    /** An app posted a notification: one that Android shows as a live update is from an app that wasn't known to ask for them. Any thread. */
+    fun posted(note: StatusBarNotification?) {
+        if (liveHidden != true || note == null || Build.VERSION.SDK_INT < 36 || note.notification.flags and LiveUpdates.FLAG == 0) return
+        val app = note.packageName to note.uid
+        handler.post { if (liveHidden == true) live?.hide(app) }
     }
 
     /** Keeps the phone's own panel shut from now on, or frees it in [after] ms. Any thread; it returns at once. */
@@ -144,10 +166,52 @@ internal object PhoneBar {
         if (!ShadeShell.ready || askedAt > 0 && SystemClock.uptimeMillis() - askedAt < ASK_AGAIN_MS) return
         askedAt = SystemClock.uptimeMillis()
         val prefs = context.getSharedPreferences("phoneBar", Context.MODE_PRIVATE)
-        val known = prefs.getString("for", "") == Build.FINGERPRINT
-        val number = if (known) prefs.getInt("code", 0) else runBlocking { ShadeShell.statusBarCode(context) } ?: return
-        if (!known) prefs.edit().putString("for", Build.FINGERPRINT).putInt("code", number).apply()
-        code = number
+        val known = prefs.getString("for", "") == Build.FINGERPRINT && CODES.all(prefs::contains)
+        val numbers = if (known) IntArray(3) { prefs.getInt(CODES[it], 0) } else runBlocking { ShadeShell.codes(context) } ?: return
+        if (!known) prefs.edit().putString("for", Build.FINGERPRINT).apply { CODES.forEachIndexed { i, name -> putInt(name, numbers[i]) } }.apply()
+        code = numbers[0]
+        setLive = numbers[1]
+        mayLive = numbers[2]
+    }
+
+    private fun wantsLiveHidden() = hideLive && hide.hides(lyrics)
+
+    /** Live updates go with what's in the bar, if that's wanted. Between songs they stay away a little longer, since every app is told each time. */
+    private fun followLive() {
+        val want = wantsLiveHidden()
+        if (liveRefusedAt > 0 && SystemClock.uptimeMillis() - liveRefusedAt < ASK_AGAIN_MS) return
+        if (want == liveHidden) { handler.removeCallbacks(liveBack); return }
+        if (want) hideThem()
+        else if (hideLive && hide == HideBar.Lyrics && liveHidden == true) {
+            handler.removeCallbacks(liveBack)
+            handler.postDelayed(liveBack, LIVE_BACK_MS)
+        } else showLive()
+    }
+
+    private fun hideThem() {
+        handler.removeCallbacks(liveBack)
+        val live = reachLive() ?: return
+        if (!live.hide()) { liveRefusedAt = SystemClock.uptimeMillis(); return }
+        liveHidden = true
+        for (wait in LIVE_AGAIN_MS) handler.postDelayed(liveAgain, wait)
+    }
+
+    private fun showLive() {
+        handler.removeCallbacks(liveBack)
+        handler.removeCallbacks(liveAgain)
+        // Nothing written down: nothing to ask of anyone.
+        if (live?.any ?: LiveUpdates.leftOff(app ?: return)) {
+            val live = reachLive() ?: return
+            if (!live.back()) { liveRefusedAt = SystemClock.uptimeMillis(); return }
+        }
+        liveHidden = false
+    }
+
+    /** Null where Shizuku isn't there to ask, or this Android has no such switch. */
+    private fun reachLive(): LiveUpdates? {
+        if (setLive == 0) learn()
+        if (setLive <= 0 || mayLive <= 0 || !ShadeShell.ready) return null
+        return live ?: LiveUpdates(app ?: return null, setLive, mayLive).also { live = it }
     }
 
     // StatusBarManager's own numbers. The camera and microphone dot is no part of this: Android
@@ -156,7 +220,7 @@ internal object PhoneBar {
     private const val DISABLE_NOTIFICATION_ICONS = 0x00020000
     private const val DISABLE_SYSTEM_INFO = 0x00100000
     private const val DISABLE_CLOCK = 0x00800000
-    /** A call's timer, and the other things under way that Android shows there. Android 17 shows them whatever is asked. */
+    /** A call's timer, and the other things under way that Android shows there. Android 17 shows them whatever is asked: [LiveUpdates] is for those. */
     private const val DISABLE_ONGOING_CHIP = 0x04000000
     private const val HIDDEN = DISABLE_NOTIFICATION_ICONS or DISABLE_SYSTEM_INFO or DISABLE_CLOCK or DISABLE_ONGOING_CHIP
     /** Who Android sees asking: Shizuku passes the call on as its shell. */
@@ -167,4 +231,7 @@ internal object PhoneBar {
      */
     private val HOLDS = Build.VERSION.SDK_INT >= 37
     private const val ASK_AGAIN_MS = 60_000L
+    private const val LIVE_BACK_MS = 10_000L
+    private val LIVE_AGAIN_MS = longArrayOf(4_000, 20_000)
+    private val CODES = listOf("code", "setLive", "mayLive")
 }

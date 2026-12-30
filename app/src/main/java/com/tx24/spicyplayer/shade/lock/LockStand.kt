@@ -235,8 +235,9 @@ internal class LockStand(private val service: ShadeService, private val settings
     /**
      * The screen is going off: what's on the panel goes at once, and black stays until it's off, so
      * Android's lock screen isn't seen on the way. The phone may lock now, or in a few seconds.
+     * Not [told] of it yet, it's still on its way off, however long that takes.
      */
-    private fun wentOff() {
+    private fun wentOff(told: Boolean = true) {
         // Told late: it's back on already.
         if (power?.isInteractive == true) {
             if (model.open) { hideNotes(); readNotes() }
@@ -248,7 +249,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         shown = 0f
         lift = 0f
         there = 1f
-        turnedOff = true
+        turnedOff = told
         offAt = since
         unlockedAt = 0L
         open = false
@@ -376,7 +377,7 @@ internal class LockStand(private val service: ShadeService, private val settings
 
     private fun looked(locked: Boolean, covered: Boolean, busy: Boolean) {
         // The power button locks the phone a moment before Android tells that the screen is going off: nothing comes up on it then, only to be seen again as it comes on.
-        if (facts.light == ScreenLight.On && power?.isInteractive == false) wentOff()
+        if (facts.light == ScreenLight.On && power?.isInteractive == false) wentOff(told = false)
         // Never black on a screen that's on, should Android not have told of that.
         if (facts.light != ScreenLight.On && light() == ScreenLight.On) { turnedOff = false; facts = facts.copy(light = ScreenLight.On, locked = locked) }
         // With the screen off nothing is over the lock screen to be seen: an app still listed is the one there before it locked.
