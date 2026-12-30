@@ -168,6 +168,16 @@ internal object ShadeShell {
     fun hotspotState(): Int? =
         helper?.let { near -> runCatching { near.call(ShadeHelper.HOTSPOT_STATE, {}) { readInt() } }.getOrNull() }?.takeIf { it != Hotspot.UNKNOWN }
 
+    /** Asked of the helper for [PhoneLatch]; null where it isn't there to ask. It's let go again unless the panel is using it. */
+    suspend fun statusBarCode(context: Context): Int? {
+        val using = app != null && helper != null
+        if (!using) { app = context.applicationContext; failed = false }
+        val near = reach() ?: return null
+        val number = withContext(Dispatchers.IO) { runCatching { near.call(ShadeHelper.STATUS_BAR_CODE, {}) { readInt() } }.getOrNull() }
+        if (!using) withContext(Dispatchers.Main) { rest() }
+        return number
+    }
+
     /** For the settings page: how switching goes on this phone, in a line. It only asks, and switches nothing. */
     suspend fun check(context: Context): String {
         if (!ready) return "Shizuku isn't connected."

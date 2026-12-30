@@ -8,17 +8,20 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.overlay.StatusBarClock
+import com.tx24.spicyplayer.shade.Latch
 import com.tx24.spicyplayer.shade.ShadeGuard
 import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.ui.settings.AppSettings
@@ -32,14 +35,17 @@ import timber.log.Timber
  * coming and going only, to notice the phone's own shade opening another way and to keep off the
  * lock screen, a pinned app, the Emergency screen and Oneiro's cover ([Keepout]).
  *
- * It changes nothing in the phone's own shade: the moment this is off, or its process has gone,
- * a pull reaches Android's again.
+ * It changes nothing lasting in the phone's own shade: that's kept shut only during a pull
+ * ([PhoneLatch]), and the moment this is off, or its process has gone, a pull reaches Android's again.
  */
 class ShadeService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
     private var controller: ShadeController? = null
     private var strip: ShadeStrip? = null
     private val keepout = Keepout()
+    /** Keeps the phone's own panel shut while a pull is ours, where Shizuku lets it. */
+    private var latch: PhoneLatch? = null
+    private var latched = Latch()
 
     /** Opening the phone's own shade on request: it's left alone until it has been and gone. */
     private var letThroughSince = 0L
@@ -50,10 +56,10 @@ class ShadeService : AccessibilityService() {
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> { controller?.closeNow(); refreshStrip() }
+                Intent.ACTION_SCREEN_OFF -> { controller?.closeNow(); refreshStrip(); latch { it.copy(awake = false) } }
                 // Home or the recents gesture, or a call coming up.
                 Intent.ACTION_CLOSE_SYSTEM_DIALOGS -> if (intent.getStringExtra("reason") in LEAVING) controller?.close()
-                else -> refreshStrip()
+                else -> { refreshStrip(); latch { it.copy(awake = true) } }
             }
         }
     }
@@ -70,6 +76,7 @@ class ShadeService : AccessibilityService() {
         val settings = AppSettings(prefs)
         val panel = ShadeController(this, settings)
         controller = panel
+        latch = PhoneLatch(applicationContext)
         strip = ShadeStrip(this, settings, panel)
         ContextCompat.registerReceiver(
             this, screen,
@@ -107,7 +114,7 @@ class ShadeService : AccessibilityService() {
     private val looker = Dispatchers.IO.limitedParallelism(1).asExecutor()
 
     /** What one look at the phone's windows finds. */
-    private class Seen(val locked: Boolean, val pinned: Boolean = false, val statusBar: Boolean = true, val phoneShade: Boolean = false)
+    private class Seen(val locked: Boolean, val pinned: Boolean = false, val statusBar: Boolean = true, val home: Boolean = false, val phoneShade: Boolean = false)
 
     /** Windows change in bursts; one look after each is enough. */
     private fun checkSoon() {
@@ -126,8 +133,16 @@ class ShadeService : AccessibilityService() {
     private fun look(panel: ShadeController): Seen {
         if (locked()) return Seen(locked = true)
         val all = runCatching { windows }.getOrDefault(emptyList())
-        return Seen(locked = false, pinned = pinned(), statusBar = statusBarShown(panel, all), phoneShade = phoneShade(all))
+        val bar = statusBarShown(panel, all)
+        return Seen(locked = false, pinned = pinned(), statusBar = bar, home = !bar && home(all), phoneShade = phoneShade(all))
     }
+
+    /** Whether the home screen is in front: some launchers hide the status bar, and a pull there is still meant for a panel. */
+    private fun home(all: List<AccessibilityWindowInfo>): Boolean = runCatching {
+        val front = all.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.maxByOrNull { it.layer }?.root?.packageName ?: return false
+        val launcher = packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
+        front == launcher?.activityInfo?.packageName
+    }.getOrDefault(false)
 
     private fun answer(panel: ShadeController, seen: Seen) {
         if (seen.locked) {
@@ -136,13 +151,16 @@ class ShadeService : AccessibilityService() {
             return
         }
         if (keepout.covered || seen.pinned) strip?.hide() else strip?.show()
-        strip?.barShown(seen.statusBar)
+        strip?.barShown(seen.statusBar || seen.home)
         val shade = seen.phoneShade
         val now = SystemClock.uptimeMillis()
         if (letThroughSince > 0) {
             if (shade) letThroughSeen = true
             // Closed again, or it never came.
-            else if (letThroughSeen || now - letThroughSince > LET_THROUGH_MS) letThroughSince = 0
+            else if (letThroughSeen || now - letThroughSince > LET_THROUGH_MS) {
+                letThroughSince = 0
+                latch { it.copy(letThrough = false) }
+            }
             if (letThroughSince > 0 && !letThroughSeen) checkLater()
             return
         }
@@ -191,11 +209,30 @@ class ShadeService : AccessibilityService() {
     fun openPhoneShade(tiles: Boolean = true) {
         letThroughSince = SystemClock.uptimeMillis()
         letThroughSeen = false
+        latch { it.copy(letThrough = true) }
         controller?.close()
         main.postDelayed({
-            performGlobalAction(if (tiles) GLOBAL_ACTION_QUICK_SETTINGS else GLOBAL_ACTION_NOTIFICATIONS)
-            checkLater()
+            // Only once Android has been told that it may open again.
+            val open = { main.post { performGlobalAction(if (tiles) GLOBAL_ACTION_QUICK_SETTINGS else GLOBAL_ACTION_NOTIFICATIONS); checkLater() } }
+            latch?.free { open() } ?: open()
         }, AFTER_CLOSE_MS)
+    }
+
+    /** Something changed in what the phone's own panel is kept shut for. Main thread. */
+    internal fun latch(change: (Latch) -> Latch) {
+        latched = change(latched)
+        val held = latched.held
+        // A touch Android took for itself goes on for a moment, so it's freed a little later; at once where ours has no place.
+        latch?.hold(held, after = if (held || latched.theirs) 0 else LATCH_REST_MS)
+    }
+
+    /**
+     * Android took a pull away and gave it to its own panel, which is on its way down under ours,
+     * where it can't be seen: it's told to close, and again in case it was still coming.
+     */
+    internal fun takenAway() {
+        if (controller?.replaces != true) return
+        for (wait in TAKEN_AWAY_MS) main.postDelayed({ if (letThroughSince == 0L && controller?.isOpen == true) closePhoneShade() }, wait)
     }
 
     private fun closePhoneShade() {
@@ -245,6 +282,10 @@ class ShadeService : AccessibilityService() {
         if (controller != null) runCatching { unregisterReceiver(screen) }
         strip?.end()
         strip = null
+        // Shizuku stopped while the phone's panel was held shut: this process ending is what frees it. The settings are on disk by then.
+        latch?.end(stuck = { Handler(Looper.getMainLooper()).postDelayed({ Process.killProcess(Process.myPid()) }, STUCK_MS) })
+        latch = null
+        latched = Latch()
         controller?.destroy()
         controller = null
     }
@@ -268,6 +309,9 @@ class ShadeService : AccessibilityService() {
         private const val LET_THROUGH_MS = 1_500L
         /** The control centre is out of the way this long after it's told to close. */
         private const val AFTER_CLOSE_MS = 260L
+        private const val LATCH_REST_MS = 700L
+        private val TAKEN_AWAY_MS = longArrayOf(120, 500)
+        private const val STUCK_MS = 1_500L
 
         fun component(context: Context) = ComponentName(context, ShadeService::class.java)
 

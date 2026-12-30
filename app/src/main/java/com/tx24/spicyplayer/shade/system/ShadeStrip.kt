@@ -62,6 +62,7 @@ internal class ShadeStrip(
             view = strip
             params = p
         }
+        latch()
     }
 
     fun hide() {
@@ -72,7 +73,11 @@ internal class ShadeStrip(
         view?.let { runCatching { windows.removeView(it) } }
         view = null
         params = null
+        latch()
     }
+
+    /** Tells [ShadeService] what the phone's own panel is to be kept shut for. */
+    private fun latch() = service.latch { it.copy(ours = view != null && controller.replaces, touched = view?.touched == true, passing = passing, barHidden = !barShown) }
 
     /** For good. */
     fun end() {
@@ -80,11 +85,12 @@ internal class ShadeStrip(
         touch.end()
     }
 
-    /** The phone's status bar came or went ([ShadeService] sees its window; a window over the bar is told nothing about it). */
+    /** The strip is wanted, or an app has hidden the phone's status bar ([ShadeService] sees its window; a window over the bar is told nothing about it). */
     fun barShown(shown: Boolean) {
         if (shown == barShown) return
         barShown = shown
         update()
+        latch()
     }
 
     /** The screen turned or changed size. */
@@ -118,6 +124,7 @@ internal class ShadeStrip(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
         passing = true
         update()
+        latch()
         main.postDelayed({
             val tap = GestureDescription.StrokeDescription(Path().apply { moveTo(x.coerceAtLeast(0f), y.coerceAtLeast(0f)) }, 0, TAP_MS)
             service.dispatchGesture(GestureDescription.Builder().addStroke(tap).build(), object : AccessibilityService.GestureResultCallback() {
@@ -132,6 +139,7 @@ internal class ShadeStrip(
         if (!passing) return
         passing = false
         update()
+        latch()
     }
 
     @SuppressLint("ViewConstructor")
@@ -170,6 +178,7 @@ internal class ShadeStrip(
                     velocity = VelocityTracker.obtain()
                     // First: which panel it is says how far the pull goes.
                     touched = allowed
+                    latch()
                     if (allowed) controller.fingerDown(gesture.across(x, controller.screenWidth.toFloat()))
                     gesture.down(x, y)
                     if (settings.shadeBarHold != BarTap.Off) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
@@ -198,7 +207,9 @@ internal class ShadeStrip(
                         PullGesture.Kind.Ignored -> Unit
                     }
                     if (!pulled) controller.fingerLeft()
+                    else if (!up) service.takenAway()
                     touch.hold(false)
+                    latch()
                     return true
                 }
             }
