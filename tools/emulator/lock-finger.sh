@@ -7,7 +7,7 @@ who() { adb shell dumpsys window windows | awk '/Window #/{w=$0} /mHasSurface=tr
 lk() { adb logcat -d -v time -s LockLog:I | tail -${1:-1} | cut -c1-260; }
 ok() { note "$1 | $(who) | $(lk)"; pic "$2"; }
 power() { adb shell input keyevent 26; sleep ${1:-2}; }
-dt() { adb shell input tap 324 1000; }
+dt() { adb shell input tap 324 620; }
 locked() { adb shell dumpsys window policy 2>/dev/null | grep -m1 -E "mIsShowing|showing=" | tr -d '\r '; }
 rec() { adb emu screenrecord start --fps 30 --size 432x960 --time-limit 60 $PWD/out/$1.webm > /dev/null; sleep 1; }
 cut_() { adb emu screenrecord stop > /dev/null; sleep 2; ffmpeg -loglevel error -y -i out/$1.webm -vf "fps=15,mpdecimate=hi=200:lo=100:frac=0.05,scale=150:-1,tile=14x4" -frames:v 1 -vsync 0 out/$1-sheet.png; ls -la out/$1* ; rm -f out/$1.webm; }
