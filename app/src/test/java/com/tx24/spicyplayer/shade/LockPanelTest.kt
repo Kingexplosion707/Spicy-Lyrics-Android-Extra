@@ -90,4 +90,16 @@ class LockPanelTest {
         assertEquals(null, note.code)
         assertTrue(note.actions.isEmpty())
     }
+
+    @Test
+    fun `what was read when more could be said is known to say too much`() {
+        val usual = LockPrivacy()
+        assertFalse(usual.saysMoreThan(usual))
+        assertTrue(LockPrivacy(open = true).saysMoreThan(usual))
+        assertTrue(LockPrivacy(says = true).saysMoreThan(usual))
+        assertTrue(usual.saysMoreThan(LockPrivacy(shows = false)))
+        assertTrue(usual.saysMoreThan(LockPrivacy(silent = false)))
+        assertFalse(usual.saysMoreThan(LockPrivacy(open = true)))
+        assertFalse(usual.saysMoreThan(LockPrivacy(says = true)))
+    }
 }
