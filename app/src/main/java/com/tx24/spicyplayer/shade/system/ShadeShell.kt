@@ -168,7 +168,7 @@ internal object ShadeShell {
     fun hotspotState(): Int? =
         helper?.let { near -> runCatching { near.call(ShadeHelper.HOTSPOT_STATE, {}) { readInt() } }.getOrNull() }?.takeIf { it != Hotspot.UNKNOWN }
 
-    /** Asked of the helper for [PhoneLatch]; null where it isn't there to ask. It's let go again unless the panel is using it. */
+    /** Asked of the helper for [PhoneBar]; null where it isn't there to ask. It's let go again unless the panel is using it. */
     suspend fun statusBarCode(context: Context): Int? {
         val using = app != null && helper != null
         if (!using) { app = context.applicationContext; failed = false }

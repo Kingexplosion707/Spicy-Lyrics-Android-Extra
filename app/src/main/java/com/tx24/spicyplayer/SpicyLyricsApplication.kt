@@ -24,6 +24,8 @@ class SpicyLyricsApplication : Application() {
         com.tx24.spicyplayer.power.FlipToPause.init(this)
         runCatching { kr.ivlis.ivlyricsandroid.SpicyBridge.init(this) }
         com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.install(this)
+        // Android's status bar stays hidden only while this process says so, so it's said each time it starts.
+        com.tx24.spicyplayer.overlay.PhoneBar.start(this)
         UpdateNotification.cancelStale(this)
         runCatching { com.tx24.spicyplayer.stats.ListeningTracker.sync(this) }
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
