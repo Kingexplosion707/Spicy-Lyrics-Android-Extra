@@ -1,0 +1,17 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4790
+WaitTime: 4797
+Error: no aconfig flag 'com.android.systemui.scene_container'. Does the flag have an .aconfig definition?
+TotalTime: 4773
+WaitTime: 4785
+    SceneContainerFlag:
+     SceneContainerFlag enabled:false
+Pin set to '1234'
+[17:49:24] 7 the change to this app's always-on display, by the clock
+recording 1 from about 1798652968.590
+recording 2 from about 1798653001.601
+recording 3 from about 1798653033.953
+taken away by Android: 0
+crashes: 0
