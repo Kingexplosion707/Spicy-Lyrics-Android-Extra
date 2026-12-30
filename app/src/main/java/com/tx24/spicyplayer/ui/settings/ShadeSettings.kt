@@ -122,7 +122,7 @@ internal fun ShadeContent(settings: AppSettings) {
         Permission(
             "Shizuku",
             when {
-                shizuku -> "Connected through ${remember { ShadeShell.managerName(context) }}. Wi-Fi, mobile data, Bluetooth, hotspot and the rest switch with one tap, and the phone's own panel stays shut while you pull this one down."
+                shizuku -> "Connected through ${remember { ShadeShell.managerName(context) }}. Wi-Fi, mobile data, Bluetooth, hotspot and the rest switch with one tap" + (if (Build.VERSION.SDK_INT >= 37) ", and the phone's own panel stays shut while you pull this one down." else ".")
                 ShadeShell.refused -> "It turned Spicy Lyrics down before, so it won't ask again. Allow it in its own list of apps."
                 ShadeShell.running -> "Running, and hasn't allowed Spicy Lyrics yet. The Wi-Fi, mobile data, Bluetooth and hotspot tiles need it."
                 else -> "Not running. The Wi-Fi, mobile data, Bluetooth and hotspot tiles need it, and so do most of the others Android keeps to itself."
