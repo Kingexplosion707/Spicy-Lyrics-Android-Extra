@@ -1,0 +1,23 @@
+[03:15:22] tap alone 1: strip off, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+[03:15:27] tap alone 2: strip on, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+[03:15:31] tap alone 3: strip on, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+[03:15:36] tap alone 4: strip on, then strip on, ours_closed, the phone's own 0, com.android.settings/com.android.settings.homepage
+[03:15:41] gap 0: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:15:48] gap 0.05: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+[03:15:54] gap 0.15: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:16:00] gap 0.3: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:16:08] gap 0.6: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+[03:16:13] gap 0: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:16:19] gap 0.05: before strip off, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+[03:16:25] gap 0.15: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:16:31] gap 0.3: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+[03:16:37] gap 0.6: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+[03:16:43] gap 0: before strip on, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+[03:16:48] gap 0.05: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:16:54] gap 0.15: before strip off, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:17:00] gap 0.3: before strip on, ours_closed, the phone's own 0, strip on, com.android.settings/com.android.settings.homepage
+[03:17:07] gap 0.6: before strip off, OURS_OPEN, the phone's own 0, strip on, Spicy Lyrics control centre
+[03:17:12] no tap 1: OURS_OPEN, the phone's own 0
+[03:17:17] no tap 2: OURS_OPEN, the phone's own 0
+[03:17:22] no tap 3: OURS_OPEN, the phone's own 0
+[03:17:27] no tap 4: OURS_OPEN, the phone's own 0
