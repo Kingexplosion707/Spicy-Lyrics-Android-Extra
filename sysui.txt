@@ -1,0 +1,59 @@
+12-30 18:13:08.014  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 18:13:08.015  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 18:13:08.741  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 18:13:09.869  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 18:13:09.877  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: RESET
+12-30 18:13:13.070  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 18:13:13.228  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 18:13:13.237  1121  1121 D KeyguardWakeDirectlyToGoneInteractor: can not ignore auth and return to gone - because of Keyguard transition
+12-30 18:13:14.021  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 18:13:24.958  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 18:13:24.958  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 18:13:25.736  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 18:13:26.893  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 18:13:26.894  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: RESET
+12-30 18:13:29.968  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 18:13:30.215  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 18:13:30.219  1121  1121 D KeyguardWakeDirectlyToGoneInteractor: can not ignore auth and return to gone - because of Keyguard transition
+12-30 18:13:31.116  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 18:13:44.798  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 18:13:44.798  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 18:13:45.692  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 18:13:46.356  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 18:13:46.356  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: RESET
+12-30 18:13:47.079  1121  1151 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=12
+12-30 18:13:47.079  1121  1151 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=12
+12-30 18:13:47.082  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 18:13:47.250  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 18:13:47.255  1121  1121 D KeyguardWakeDirectlyToGoneInteractor: can not ignore auth and return to gone - because of Keyguard transition
+12-30 18:13:47.580  1121  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=41 t=OPEN f=0x1040 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NO_ANIMATION|FLAG_CHANGED_INTERACTIVE p=WCT{android.os.BinderProxy@8f819e2} leash=Surface(name=Task=12#252)/@0x31c
+12-30 18:13:47.581  1121  1151 D KeyguardService: Unexpected transit type: 1
+12-30 18:13:47.582  1121  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@9bcf3db
+12-30 18:13:47.753  1121  1151 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=true
+12-30 18:13:47.763  1121  1285 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 18:13:47.775  1121  1121 I KeyguardTransitionRepository: Transition still active: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.566, transitionState=RUNNING, ownerName=FromDozingTransitionInteractor(waking from dozing)), canceling
+12-30 18:13:47.775  1121  1121 I KeyguardTransitionRepository: CANCELED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.566, transitionState=CANCELED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 18:13:47.775  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 18:13:48.973  1121  1121 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 18:13:48.984  1121  1588 D KeyguardService: setOccluded(true)
+12-30 18:13:48.984  1121  1588 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(true)
+12-30 18:13:48.986  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 18:13:49.063  1121  1121 D ViewFlipper: updateRunning() mVisible=false, mStarted=false, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=3000, view=com.android.keyguard.KeyguardSecurityViewFlipper{b5b6533 V.E...... ......I
+12-30 18:13:52.465  1121  1151 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 18:13:52.465  1121  1151 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 18:13:52.505  1121  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=43 t=CLOSE f=0x2040 trk=0 r=[0@Point(0, 0)] c=[{m=CLOSE f=FLAG_CHANGED_INTERACTIVE p=WCT{android.os.BinderProxy@8f819e2} leash=Surface(name=Task=12#252)/@0xc3535ae sb=Rec
+12-30 18:13:52.505  1121  1151 D KeyguardService: Unexpected transit type: 2
+12-30 18:13:52.547  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=UNDEFINED, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTargetSt
+12-30 18:13:52.575  1121  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@9bcf3db
+12-30 18:13:52.575  1121  1151 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 18:13:52.594  1121  1285 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 18:13:52.722  1121  1121 D ViewFlipper: updateRunning() mVisible=true, mStarted=false, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=3000, view=com.android.keyguard.KeyguardSecurityViewFlipper{b5b6533 V.E...... ......ID
+12-30 18:13:52.985  1121  1266 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@2fa1ff2
+12-30 18:13:52.996   661  1965 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 18:13:53.000   661  1965 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 18:13:53.000   661  1965 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 18:13:53.043  1121  1265 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 18:13:53.505  1121  1121 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 18:13:53.526  1121  2556 D KeyguardService: setOccluded(false)
+12-30 18:13:53.531  1121  2556 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(false)
+12-30 18:13:54.749  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=UNDEFINED, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTarget

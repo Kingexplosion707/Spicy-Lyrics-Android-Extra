@@ -1,0 +1,24 @@
+12-30 18:13:07.884   661  1579 I ActivityManager: Process com.google.android.nfc (pid 7064) has died: pers PER 
+12-30 18:13:09.172   661   715 I Choreographer: Skipped 69 frames!  The application may be doing too much work on its main thread.
+12-30 18:13:11.011   661  1180 I ActivityManager: Process com.google.android.nfc (pid 7093) has died: pers PER 
+12-30 18:13:14.142   661  1469 I ActivityManager: Process com.google.android.nfc (pid 7151) has died: pers PER 
+12-30 18:13:17.503   661  1229 I ActivityManager: Process com.google.android.nfc (pid 7225) has died: pers PER 
+12-30 18:13:20.623   661  1965 I ActivityManager: Process com.google.android.nfc (pid 7267) has died: pers PER 
+12-30 18:13:23.721   661  1965 I ActivityManager: Process com.google.android.nfc (pid 7283) has died: pers PER 
+12-30 18:13:26.881   661  1166 I ActivityManager: Process com.google.android.nfc (pid 7299) has died: pers PER 
+12-30 18:13:30.180   661  1152 I ActivityManager: Process com.google.android.nfc (pid 7340) has died: pers PER 
+12-30 18:13:33.489   661  1895 I ActivityManager: Process com.google.android.nfc (pid 7364) has died: pers PER 
+12-30 18:13:36.619   661  1098 I ActivityManager: Process com.google.android.nfc (pid 7393) has died: pers PER 
+12-30 18:13:39.730   661  1009 I ActivityManager: Process com.google.android.nfc (pid 7426) has died: pers PER 
+12-30 18:13:42.855   661  1455 I ActivityManager: Process com.google.android.nfc (pid 7442) has died: pers PER 
+12-30 18:13:45.683   661   715 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-30 18:13:46.072   661  1455 I ActivityManager: Process com.google.android.nfc (pid 7463) has died: pers PER 
+12-30 18:13:48.972  1121  1588 I HWUI    : Davey! duration=810ms; Flags=0, FrameTimelineVsyncId=33972, IntendedVsync=239534914062, Vsync=240018247376, InputEventId=0, HandleInputStart=240034532131, AnimationStart=240034532982, PerformTraversalsStart=240050657624, DrawStart=240050763442, FrameDeadlin
+12-30 18:13:49.527   661  1172 I ActivityManager: Process com.google.android.nfc (pid 7504) has died: pers PER 
+12-30 18:13:52.685   661  1152 I ActivityManager: Process com.google.android.nfc (pid 7524) has died: pers PER 
+12-30 18:13:54.632  1121  1121 I Choreographer: Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-30 18:13:54.741  1121  2556 I HWUI    : Davey! duration=1069ms; Flags=0, FrameTimelineVsyncId=36932, IntendedVsync=245034913842, Vsync=245201580502, InputEventId=0, HandleInputStart=245201872982, AnimationStart=245201873202, PerformTraversalsStart=245206476665, DrawStart=245206606989, FrameDeadli
+12-30 18:13:55.028  1121  2556 I HWUI    : Davey! duration=911ms; Flags=0, FrameTimelineVsyncId=37195, IntendedVsync=245401580494, Vsync=246134913798, InputEventId=0, HandleInputStart=246149758604, AnimationStart=246149759646, PerformTraversalsStart=246157714304, DrawStart=246158649969, FrameDeadlin
+12-30 18:13:55.955   661  1965 I ActivityManager: Process com.google.android.nfc (pid 7566) has died: pers PER 
+12-30 18:13:59.143   661  1965 I ActivityManager: Process com.google.android.nfc (pid 7589) has died: pers PER 
+12-30 18:14:02.278   661  1229 I ActivityManager: Process com.google.android.nfc (pid 7622) has died: pers PER 

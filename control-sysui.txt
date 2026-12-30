@@ -1,0 +1,60 @@
+12-30 18:10:15.076  1121  1121 D BouncerMessageAuditLogger: bouncerMessage: BouncerMessageModel(message=null, secondaryMessage=null)
+12-30 18:10:15.143  1121  1121 D BiometricStatusRepositoryImpl: authenticationState updated: Idle(biometricSourceType=null, requestReason=NotRunning)
+12-30 18:10:15.192  1121  1273 I SceneFramework: Event: AlternateBouncerVisibilityChange(isVisible=false)
+12-30 18:10:15.405  1121  1121 D AlternateBouncerInteractor: canShowAlternateBouncer changed to false
+12-30 18:10:15.510   661  1469 E BiometricScheduler: Current operation is null,no need to start watchdog
+12-30 18:10:16.297  1121  1121 D KeyguardViewMediator: onSimStateChanged(subId=-1, slotId=0,state=UNKNOWN), keyguardShowing: false
+12-30 18:10:16.301  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SYSTEM_READY
+12-30 18:10:16.304  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 18:10:16.796   661   721 D SystemServerTimingAsync: InitThreadPoolExec:OnBootPhase_1000_com.android.server.biometrics.BiometricService
+12-30 18:10:16.796   661   721 V SystemServerTimingAsync: InitThreadPoolExec:OnBootPhase_1000_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 18:10:17.402  1121  1121 D KeyguardViewMediator: keyguardDone: 0
+12-30 18:10:17.402  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - false animRunning - false
+12-30 18:10:17.402  1121  1121 D KeyguardViewMediator: OnHideAnimationFinished.run(0)
+12-30 18:10:17.402  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - true animRunning - false
+12-30 18:10:17.810   661  1579 E BiometricScheduler: Current operation is null,no need to start watchdog
+12-30 18:10:17.810  1121  1121 D KeyguardViewMediator: keyguardDone: 0
+12-30 18:10:17.810  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - false animRunning - false
+12-30 18:10:17.810  1121  1121 D KeyguardViewMediator: OnHideAnimationFinished.run(0)
+12-30 18:10:17.810  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - true animRunning - false
+12-30 18:10:17.955   661   689 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.biometrics.BiometricService
+12-30 18:10:17.955   661   689 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 18:10:24.864  1121  1121 D KeyguardViewMediator: handleStartKeyguardExitAnimation startTime=0 fadeoutDuration=0
+12-30 18:10:24.875  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: START_KEYGUARD_EXIT_ANIM
+12-30 18:10:25.379   661  1229 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 18:10:25.405   661  1229 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 18:10:25.411   661  1229 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 18:10:28.230  1121  1121 D KeyguardViewMediator: #handleCancelKeyguardExitAnimation: keyguard exit animation cancelled. No pending lock, we should end up unlocked with the app/launcher visible.
+12-30 18:10:28.230  1121  1121 D KeyguardViewMediator: exitKeyguardAndFinishSurfaceBehindRemoteAnimation
+12-30 18:10:28.235  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: CANCEL_KEYGUARD_EXIT_ANIM
+12-30 18:10:30.035  1121  1121 D KeyguardViewMediator: onSimStateChanged(subId=1, slotId=0,state=READY), keyguardShowing: false
+12-30 18:10:33.281  1121  1121 D KeyguardViewMediator: exitKeyguardAndFinishSurfaceBehindRemoteAnimation
+12-30 18:10:33.972  1121  1121 D KeyguardViewMediator: skip hideKeyguardViewAfterRemoteAnimation dismissFromSwipe=false wasShowing=false
+12-30 18:10:34.118  1121  1121 D KeyguardViewMediator: skip hideKeyguardViewAfterRemoteAnimation dismissFromSwipe=false wasShowing=false
+12-30 18:10:35.048  1121  1265 D BiometricsRepositoryImpl: onStrongAuthRequiredChanged for userId: 0, flag value: 0
+12-30 18:10:35.061  1121  1121 D BiometricsRepositoryImpl: authTargetUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 18:10:43.226   661   674 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 18:10:43.463   661  1894 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 18:10:45.326   661  2293 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 18:10:48.117   661  1455 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 18:10:50.189   661   689 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.BiometricService
+12-30 18:10:50.189   661   689 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 18:10:52.580  3864  3893 D BiometricsIssueCtr: Skip for 0: eligible for screen lock safety issue
+12-30 18:10:52.587  3864  3893 D BiometricsIssueCtr: Skip for 0: eligible for screen lock safety issue
+12-30 18:10:52.609   661  1234 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=15
+12-30 18:10:52.609   661  1234 D BiometricService/PreAuthInfo: Package: com.android.settings Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 18:10:52.609   661  1234 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 18:10:56.859   661  1152 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=15
+12-30 18:10:56.861   661  1152 D BiometricService/PreAuthInfo: Package: com.android.settings Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 18:10:56.913   661  1152 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 18:11:22.513   661  1098 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 18:11:28.262   661  1181 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 18:12:49.240  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 18:12:49.445   661   661 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 18:12:50.225   661  1455 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 18:12:50.225   661  1455 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 18:12:50.225   661  1455 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 18:12:50.665  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SHOW
+12-30 18:12:50.694  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 18:12:53.966  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 18:12:54.727  1121  1121 E KeyguardViewMediator: Attempting to set alpha on null animation target or invalid leash

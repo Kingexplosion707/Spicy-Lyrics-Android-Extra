@@ -1,0 +1,23 @@
+--------- beginning of main
+12-30 18:13:09.979 I/LockLog ( 3232): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:13:13.089 I/LockLog ( 3232): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:13:13.229 I/LockLog ( 3232): a look took 134 ms
+12-30 18:13:14.532 I/LockLog ( 3232): a look took 613 ms
+12-30 18:13:26.967 I/LockLog ( 3232): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:13:29.980 I/LockLog ( 3232): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:13:30.079 I/LockLog ( 3232): a look took 98 ms
+12-30 18:13:31.663 I/LockLog ( 3232): a look took 840 ms
+12-30 18:13:46.525 I/LockLog ( 3232): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:13:47.070 I/LockLog ( 3232): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+12-30 18:13:47.127 I/LockLog ( 3232): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 18:13:47.135 I/LockLog ( 3232): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 18:13:47.141 I/LockLog ( 3232): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 18:13:47.739 I/LockLog ( 3232): a look took 598 ms
+12-30 18:13:47.739 I/LockLog ( 3232): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+12-30 18:13:49.203 I/LockLog ( 3232): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+12-30 18:13:49.465 I/LockLog ( 3232): a look took 108 ms
+12-30 18:13:52.367 I/LockLog ( 3232): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:13:52.904 I/LockLog ( 3232): a look took 159 ms
+12-30 18:13:55.177 I/LockLog ( 3232): a look took 1782 ms
+12-30 18:13:55.416 I/LockLog ( 3232): a look took 239 ms
+12-30 18:13:55.499 I/LockLog ( 3232): a look took 82 ms

@@ -1,0 +1,10 @@
+[18:11:39] a fingerprint
+[18:12:57] CONTROL: without the panel, before | no_panel   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 
+[18:13:01] CONTROL: after the finger | no_panel   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 
+[18:13:16] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 12-30 18:13:14.532 I/LockLog ( 3232): a look took 613 ms
+[18:13:24] after the right finger | PANEL_THERE   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 12-30 18:13:14.532 I/LockLog ( 3232): a look took 613 ms
+[18:13:36] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 12-30 18:13:31.663 I/LockLog ( 3232): a look took 840 ms
+[18:13:43] then the right one | PANEL_THERE   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 12-30 18:13:31.663 I/LockLog ( 3232): a look took 840 ms
+[18:13:52] always-on | PANEL_THERE   mCurrentFocus=Window{eae803c u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 18:13:49.465 I/LockLog ( 3232): a look took 108 ms
+[18:13:56] panel out of it | PANEL_THERE   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 12-30 18:13:55.499 I/LockLog ( 3232): a look took 82 ms
+[18:14:04] finger after that | PANEL_THERE   mCurrentFocus=Window{6d79e4a u0 NotificationShade} | 12-30 18:13:55.499 I/LockLog ( 3232): a look took 82 ms
