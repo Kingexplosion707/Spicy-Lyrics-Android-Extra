@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name="com.tx24.spicyplayer.demo.DemoReceiver" android:exported="true" />
+        <activity android:name="com.tx24.spicyplayer.demo.FullScreen" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity android:name="com.tx24.spicyplayer.demo.BareHome" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity>
+    </application>
+</manifest>
