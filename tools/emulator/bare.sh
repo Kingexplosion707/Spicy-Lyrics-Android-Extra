@@ -22,7 +22,7 @@ demo --es do notes; settings_app; bar b0-before
 note "== switched on with the control centre off, as the app starts"; set --es overlayHideBar Always; fake; adb shell am force-stop $P; sleep 1; open_app; fake; note "$(held)"; bar b1-app; home; bar b2-home; settings_app; bar b3-settings
 note "== with the control centre"; demo --es do on; sleep 5; for i in 1 2 3; do sw 700 20 720 1400 90; sleep 1.5; note "pull $i: $(ours)"; [ $i = 1 ] && pic b4-panel; closeit; sleep 0.6; done; note "after: $(held)"; bar b5-after
 home; sw 700 20 720 1400 200; sleep 1.5; note "over home: $(ours)"; closeit
-adb shell cmd statusbar expand-notifications; sleep 2; note "opened another way: $(ours)"; closeit; sleep 1; adb shell cmd statusbar expand-settings; sleep 2; note "and its tiles: $(ours)"; closeit; sleep 1
+adb shell cmd statusbar expand-notifications; sleep 2; note "opened another way: $(ours) $(adb shell dumpsys window | grep -m1 mCurrentFocus | cut -c1-90) $(held)"; closeit; sleep 1; adb shell cmd statusbar expand-settings; sleep 2; note "and its tiles: $(ours)"; closeit; sleep 1
 note "== the lock screen"; adb shell svc power stayon false; adb shell input keyevent 26; sleep 2; adb shell input keyevent 224; sleep 2; pic b6-lock; sw 700 20 700 1500 300; sleep 2; pic b7-lock-pulled; adb shell cmd statusbar collapse; sleep 1; adb shell wm dismiss-keyguard; sleep 2; adb shell svc power stayon true; home; note "$(held)"
 note "== a call"; adb_long emu gsm call 5551234; sleep 4; pic b8-call; adb shell input keyevent 5; sleep 3; home; pic b9-in-call; adb_long emu gsm cancel 5551234; sleep 2; home
 note "== the camera"; adb shell am start -a android.media.action.STILL_IMAGE_CAMERA > /dev/null; sleep 6; pic b10-camera; bar b10-camera-bar; home
