@@ -1,0 +1,28 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3758
+WaitTime: 3771
+Pin set to '1234'
+[03:29:13] 4 what comes over it
+[03:29:19] locked again | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:29:14.736 I/LockLog ( 3405): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:29:26] ringing | PANEL_THERE   mCurrentFocus=Window{e7feb48 u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 03:29:21.183 I/LockLog ( 3405): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:29:31] after the call | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:29:28.500 I/LockLog ( 3405): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+  tapped '542|1318|85x85|Camera / Off'
+[03:29:41] camera | PANEL_THERE   mCurrentFocus=Window{7cc47a3 u0 com.android.camera2/com.android.camera.SecureCameraActivity} | 12-30 03:29:38.100 I/LockLog ( 3405): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:29:45] after the camera | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:29:41.130 I/LockLog ( 3405): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:29:54] emergency dialer | PANEL_THERE   mCurrentFocus=Window{6c3b7b9 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 03:29:49.425 I/LockLog ( 3405): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:29:58] after it | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:29:55.015 I/LockLog ( 3405): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:30:01] power menu | PANEL_THERE   mCurrentFocus=Window{8e82fce u0 GlobalActionsDialogLite} | 12-30 03:30:00.217 I/LockLog ( 3405): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:30:05] after it | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:30:01.818 I/LockLog ( 3405): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:30:18] timer ringing | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:30:01.818 I/LockLog ( 3405): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:30:22] after it | PANEL_THERE   mCurrentFocus=Window{21f228f u0 com.google.android.deskclock/com.android.deskclock.timer.gastown.ui.GastownExpiredTimersActivity} | 12-30 03:30:19.754 I/LockLog ( 3405): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:30:26] pull from the top | PANEL_THERE   mCurrentFocus=Window{21f228f u0 com.google.android.deskclock/com.android.deskclock.timer.gastown.ui.GastownExpiredTimersActivity} | 12-30 03:30:19.754 I/LockLog ( 3405): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:30:30] after it | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:30:26.783 I/LockLog ( 3405): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:30:33] volume | PANEL_THERE   mCurrentFocus=Window{acb1cad u0 NotificationShade} | 12-30 03:30:26.783 I/LockLog ( 3405): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
+12-30 03:28:26.214 I/agvb    ( 1909): (REDACTED) #FCF: Demo mode check status : %s
+12-30 03:29:06.445 I/Demo    ( 3405): turnLockOn true
+12-30 03:29:12.608 I/Demo    ( 3405): lock=true running=true stand=true crashes=
+12-30 03:29:58.769 I/Demo    ( 3405): global true
