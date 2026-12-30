@@ -156,7 +156,7 @@ internal object PhoneBar {
     private const val DISABLE_NOTIFICATION_ICONS = 0x00020000
     private const val DISABLE_SYSTEM_INFO = 0x00100000
     private const val DISABLE_CLOCK = 0x00800000
-    /** A call's timer, and the other things under way that Android shows there. */
+    /** A call's timer, and the other things under way that Android shows there. Android 17 shows them whatever is asked. */
     private const val DISABLE_ONGOING_CHIP = 0x04000000
     private const val HIDDEN = DISABLE_NOTIFICATION_ICONS or DISABLE_SYSTEM_INFO or DISABLE_CLOCK or DISABLE_ONGOING_CHIP
     /** Who Android sees asking: Shizuku passes the call on as its shell. */

@@ -475,7 +475,7 @@ private fun HideBarRow(settings: AppSettings) {
             ShadeShell.refused -> "Shizuku turned Spicy Lyrics down before. Allow it in Shizuku's own list of apps."
             !ready -> "Waiting for Shizuku. The status bar hides once it runs and allows Spicy Lyrics."
             hide == HideBar.Lyrics -> "Hidden while the lyrics show in it, and back when they stop. The camera and microphone dot still shows."
-            else -> "Hidden everywhere: in every app, at home, on the lock screen and in a call. Only the camera and microphone dot still shows. It comes back when you switch this off, or if the app stops."
+            else -> "Hidden everywhere: in every app, at home and on the lock screen. ${if (Build.VERSION.SDK_INT >= 37) "Android still shows the camera and microphone dot, a call's timer and live updates." else "Only the camera and microphone dot still shows."} It comes back when you switch this off, or if the app stops."
         },
         icon = Icons.Rounded.VisibilityOff,
     ) {
