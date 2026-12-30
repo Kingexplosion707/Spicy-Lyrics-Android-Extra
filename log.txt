@@ -1,0 +1,11 @@
+[02:40:58] 5 privacy
+[02:41:05] private ones said | PANEL_THERE   mCurrentFocus=Window{a8fbee0 u0 NotificationShade} | 12-30 02:41:00.892 I/LockLog ( 2935): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:13] none | PANEL_THERE   mCurrentFocus=Window{a8fbee0 u0 NotificationShade} | 12-30 02:41:00.892 I/LockLog ( 2935): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:15] 6 looks
+[02:41:23] Colours | PANEL_THERE   mCurrentFocus=Window{a8fbee0 u0 NotificationShade} | 12-30 02:41:00.892 I/LockLog ( 2935): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:32] Black | PANEL_THERE   mCurrentFocus=Window{a8fbee0 u0 NotificationShade} | 12-30 02:41:00.892 I/LockLog ( 2935): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:40] Picture | PANEL_THERE   mCurrentFocus=Window{a8fbee0 u0 NotificationShade} | 12-30 02:41:00.892 I/LockLog ( 2935): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:49] Auto | PANEL_THERE   mCurrentFocus=Window{a8fbee0 u0 NotificationShade} | 12-30 02:41:00.892 I/LockLog ( 2935): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:41:51] touches keep it on
+[02:42:18] 15 s of touches | PANEL_THERE   mCurrentFocus=Window{a8fbee0 u0 NotificationShade} | 12-30 02:41:56.659 I/LockLog ( 2935): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:42:45] and 25 s later:   mWakefulness=Asleep
