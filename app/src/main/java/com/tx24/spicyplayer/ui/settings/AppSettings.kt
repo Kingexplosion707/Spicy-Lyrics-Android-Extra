@@ -825,6 +825,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var overlayHideClock by boolean("overlayHideClock", false)
     /** Hide Android's own status bar, always or while the lyrics show in it (needs Shizuku running). */
     internal var overlayHideBar by enum("overlayHideBar", com.tx24.spicyplayer.overlay.HideBar.Off)
+    /** Live updates (an app's chip in the status bar) are hidden with it. */
+    var overlayHideLive by boolean("overlayHideLive", true)
     /** A floating button that opens the quick settings (the song's and the output's delay). */
     var quickSettingsButton by boolean("quickSettingsButton", true)
     /**

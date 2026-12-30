@@ -37,6 +37,7 @@ class SessionAccessService : NotificationListenerService() {
         if (sbn != null && sbn.packageName == packageName && sbn.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0) return
         lookForAod()
         com.tx24.spicyplayer.nearby.NowPlayingFeed.posted(sbn)
+        com.tx24.spicyplayer.overlay.PhoneBar.posted(sbn)
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.changed()
     }
 

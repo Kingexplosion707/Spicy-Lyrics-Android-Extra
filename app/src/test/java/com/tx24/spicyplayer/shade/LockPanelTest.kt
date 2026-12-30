@@ -6,6 +6,7 @@ import com.tx24.spicyplayer.shade.lock.LockPrivacy
 import com.tx24.spicyplayer.shade.lock.LockRules
 import com.tx24.spicyplayer.shade.lock.LockRules.Kind
 import com.tx24.spicyplayer.shade.lock.LockRules.Seen
+import com.tx24.spicyplayer.shade.lock.LockScreenWindow
 import com.tx24.spicyplayer.shade.lock.LockStance
 import com.tx24.spicyplayer.shade.lock.OnLock
 import com.tx24.spicyplayer.shade.lock.ScreenLight
@@ -54,6 +55,52 @@ class LockPanelTest {
         assertTrue(LockRules.covered(listOf(lockScreen, Seen(Kind.App))))
         assertTrue(LockRules.covered(listOf(lockScreen, Seen(Kind.Keyboard))))
         assertTrue(LockRules.covered(listOf(Seen(Kind.System, focused = true, large = true), lockScreen.copy(focused = false))))
+    }
+
+    private fun LockScreenWindow.sees(window: Int, title: String? = null, root: String? = null, marks: Boolean = false, justOn: Boolean = false) =
+        isIt(window, title, { root }, { marks }, justOn)
+
+    @Test fun `Android's lock screen is known by its name, its outermost view or what's in it`() {
+        // The Pixel on the Android 17 beta: the window has a name, and none of the views looked for can be found.
+        assertTrue(LockScreenWindow().sees(8, title = "NotificationShade"))
+        assertTrue(LockScreenWindow().sees(8, root = "scene_window_root"))
+        assertTrue(LockScreenWindow().sees(8, marks = true))
+        assertFalse(LockScreenWindow().sees(8, title = "  ", root = "global_actions"))
+    }
+
+    @Test fun `once known it stays known, and nothing else is taken for it`() {
+        val window = LockScreenWindow()
+        assertTrue(window.sees(8, title = "NotificationShade"))
+        assertTrue(window.sees(8))
+        assertFalse(window.sees(9, justOn = true))
+        // Android's part that draws it started again: a new window.
+        assertTrue(window.sees(12, title = "NotificationShade"))
+        assertFalse(window.sees(8))
+    }
+
+    @Test fun `with nothing to know it by it's what has the focus as the screen comes on`() {
+        val window = LockScreenWindow()
+        assertFalse(window.sees(9))
+        assertTrue(window.sees(8, justOn = true))
+        assertFalse(window.sees(9))
+        // The name says better.
+        assertTrue(window.sees(9, title = "NotificationShade"))
+    }
+
+    @Test fun `the PIN and quick settings are told by the names in the lock screen Android draws itself`() {
+        for (name in listOf(null, "scene_window_root", "element:lockscreen", "notification_stack_scroller", "device_entry_icon_view")) assertFalse(LockRules.busy(name))
+        for (name in listOf("element:BouncerContent", "pin_pad_grid", "quick_settings_panel", "shade_header_root")) assertTrue(LockRules.busy(name))
+        assertTrue(LockRules.usual("element:lockscreen"))
+        assertFalse(LockRules.usual("scene_window_root"))
+    }
+
+    @Test fun `a screen's title says whose it is without waiting for its app`() {
+        val ours = setOf("Spicy Lyrics Plus")
+        val never = { error("asked an app that's busy starting") }
+        assertFalse(LockRules.ours("Camera", ours, never))
+        assertTrue(LockRules.ours("Spicy Lyrics Plus", ours, never))
+        assertTrue(LockRules.ours(null, ours) { true })
+        assertFalse(LockRules.ours(" ", ours) { false })
     }
 
     private val chat = ShadeNote(
