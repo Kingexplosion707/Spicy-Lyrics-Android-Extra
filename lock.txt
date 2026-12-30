@@ -1,0 +1,12 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3794
+WaitTime: 3817
+Pin set to '1234'
+[03:15:21] 7 the change to this app's always-on display, by the clock
+recording 1 from about 1798600525.128
+recording 2 from about 1798600557.271
+recording 3 from about 1798600589.030
+taken away by Android: 0
+crashes: 0
