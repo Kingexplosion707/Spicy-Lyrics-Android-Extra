@@ -1,0 +1,88 @@
+sent: Bundle[EMPTY_PARCEL]
+sent: Bundle[EMPTY_PARCEL]
+helper wanted true
+helper let go
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops get --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS 2>/dev/null | grep -q ': 
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops set --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS default > /dev/null 2>&1;
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops get --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS 2>/dev/null | grep -q ': 
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops set --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS default > /dev/null 2>&1;
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops get --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS 2>/dev/null | grep -q ': 
+the app ended
+the app ended
+the app ended
+the app ended
+the app ended
+the app ended
+the app ended
+the app ended
+sent: Bundle[EMPTY_PARCEL]
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops get --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS 2>/dev/null | grep -q ': 
+sent: Bundle[EMPTY_PARCEL]
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops get --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS 2>/dev/null | grep -q ': 
+sent: Bundle[EMPTY_PARCEL]
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops set --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS default > /dev/null 2>&1;
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops get --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS 2>/dev/null | grep -q ': 
+the app ended
+the app ended
+the app ended
+the app ended
+sent: Bundle[EMPTY_PARCEL]
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+process sh -c for one in "$@"; do pkg=${one%,*}; uid=${one#*,}; cmd appops get --user $((uid / 100000)) --uid $pkg POST_PROMOTED_NOTIFICATIONS 2>/dev/null | grep -q ': 
+the app ended
+the app ended

@@ -1,0 +1,30 @@
+[18:05:32] l0-before | debug=false/none/0  | watch: 
+[18:05:37] another app: 
+[18:05:37] one the user switched off, by hand: 
+[18:05:47] l0-allowed | debug=true/none/0  | watch: 
+[18:06:06] == Always
+[18:06:14] l1-always | debug=false/none/0  | watch: 
+[18:06:24] l3-posted-again | debug=false/none/0  | watch: 
+[18:06:30] l4-dialer | debug=false/none/0  | watch: 
+[18:06:31] == the switch for it
+[18:06:37] l5-shown | debug=true/none/0  | watch: 
+[18:06:42] l6-hidden | debug=false/none/0  | watch: 
+[18:06:42] == off
+[18:06:48] l7-off | debug=true/none/0  | watch: 
+[18:06:48] == the app is ended while it's on
+[18:06:54] l8-on | debug=false/none/0  | watch: 
+[18:07:00] l9-ended | debug=true/none/0  | watch: 
+[18:07:23] l10-again | debug=false/none/0  | watch: 
+[18:07:23] == Shizuku stops, then the app
+[18:07:28] l11-no-shizuku | debug=false/none/0  | watch: 
+[18:08:06] l12-ended | debug=true/none/0  | watch: 
+[18:08:33] l13-again | debug=false/none/0  | watch: 
+[18:08:33] == only while lyrics show
+[18:08:49] l14-no-lyrics | debug=true/none/0  | watch: 
+[18:09:06] l15-lyrics | debug=true/none/0  | watch: 
+[18:09:13] l16-always | debug=false/none/0  | watch: 
+[18:09:26] == updated
+[18:09:40] l17-updated | debug=true/none/0  | watch: 
+[18:10:00] l18-running | debug=false/none/0  | watch: 
+[18:10:00] == removed
+[18:10:06] removed |   | watch:  | mark: 
