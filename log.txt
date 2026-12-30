@@ -1,0 +1,13 @@
+[02:12:28] Android's own always-on display, where the emulator can be talked into one
+[02:13:32] dozing: no_panel   mCurrentFocus=Window{3c333a5 u0 NotificationShade} 12-30 02:13:28.311 I/LockLog ( 7335): Gone -> Gone LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 02:13:28.881 I/LockLog ( 7335): Gone -> Gone LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 02:13:29.693 I/LockLog ( 7335): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:13:36] a notification: PANEL_THERE   mCurrentFocus=Window{3c333a5 u0 NotificationShade} 12-30 02:13:28.881 I/LockLog ( 7335): Gone -> Gone LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 02:13:29.693 I/LockLog ( 7335): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:13:50] woken from it | PANEL_THERE   mCurrentFocus=Window{3c333a5 u0 NotificationShade} | 12-30 02:13:41.954 I/LockLog ( 7335): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:14:00] dozing again | no_panel   mCurrentFocus=Window{3c333a5 u0 NotificationShade} | 12-30 02:13:41.954 I/LockLog ( 7335): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:14:08] woken by wakeup | no_panel   mCurrentFocus=Window{3c333a5 u0 NotificationShade} | 12-30 02:13:41.954 I/LockLog ( 7335): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:14:09] a fingerprint
+[02:15:08] locked, before the finger | no_panel   mCurrentFocus=Window{3c333a5 u0 NotificationShade} | 
+[02:15:13] after the right finger | no_panel   mCurrentFocus=Window{3c333a5 u0 NotificationShade} | 
+[02:15:27] after a wrong finger | no_panel   mCurrentFocus=Window{3c333a5 u0 NotificationShade} | 
