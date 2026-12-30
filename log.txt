@@ -1,0 +1,13 @@
+[03:18:39] 1 wake
+[03:18:43] off: --------- beginning of main
+12-30 03:18:40.791 I/LockLog ( 3465): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:18:41.053 I/LockLog ( 3465): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:18:47] woken | PANEL_THERE   mCurrentFocus=Window{29ff569 u0 NotificationShade} | 12-30 03:18:43.219 I/LockLog ( 3465): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:19:04] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[03:19:09] let go | PANEL_THERE   mCurrentFocus=Window{29ff569 u0 NotificationShade} | 12-30 03:18:43.219 I/LockLog ( 3465): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:19:14] asking | PANEL_THERE   mCurrentFocus=Window{29ff569 u0 NotificationShade} | 12-30 03:19:12.249 I/LockLog ( 3465): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:19:18] cancelled | PANEL_THERE   mCurrentFocus=Window{29ff569 u0 NotificationShade} | 12-30 03:19:14.620 I/LockLog ( 3465): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:19:26] unlocked | PANEL_THERE   mCurrentFocus=Window{29ff569 u0 NotificationShade} | 12-30 03:19:20.593 I/LockLog ( 3465): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:19:26] 3 a notification opened needs the PIN
+[03:19:36] asked for it | PANEL_THERE   mCurrentFocus=Window{9bb8b45 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity} | 12-30 03:19:35.631 I/LockLog ( 3465): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:19:42] opened | PANEL_THERE   mCurrentFocus=Window{269a982 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity} | 12-30 03:19:40.720 I/LockLog ( 3465): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
