@@ -208,6 +208,7 @@ internal enum class SettingsPage(
     OverlayTouch("Overlay touches", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
+    SmoothCheck("Smoothness check", parent = Device),
     ShadeLooks("Ready-made looks", parent = Shade),
     ShadeDuo("iPhone-style panels", parent = Shade),
     ShadeLock("Lock screen", parent = Shade),
@@ -615,6 +616,7 @@ private fun PageContent(
         SettingsPage.OverlayTouch -> OverlayTouchContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
+        SettingsPage.SmoothCheck -> SmoothCheckContent()
         SettingsPage.Shade -> ShadeContent(settings)
         SettingsPage.ShadeLooks -> ShadeLooksContent(settings)
         SettingsPage.ShadeDuo -> ShadeDuoContent(settings)
@@ -719,7 +721,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Theme -> SettingsSkeleton(rows = 4)
         SettingsPage.Sources -> SettingsSkeleton(rows = 10, cards = true)
         SettingsPage.MediaApps -> SettingsSkeleton(rows = 6)
-        SettingsPage.Device -> SettingsSkeleton(rows = 31)
+        SettingsPage.Device -> SettingsSkeleton(rows = 32)
         SettingsPage.FloatingLyrics -> SettingsSkeleton(rows = 8)
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
@@ -732,6 +734,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.OverlayTouch -> SettingsSkeleton(rows = 8)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 18)
         SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 18)
+        SettingsPage.SmoothCheck -> SettingsSkeleton(rows = 2)
         SettingsPage.Shade -> SettingsSkeleton(rows = 15)
         SettingsPage.ShadeLooks -> SettingsSkeleton(rows = 13)
         SettingsPage.ShadeDuo -> SettingsSkeleton(rows = 12)

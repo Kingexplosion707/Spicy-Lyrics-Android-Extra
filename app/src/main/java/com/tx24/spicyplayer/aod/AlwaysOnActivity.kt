@@ -64,6 +64,7 @@ import com.tx24.spicyplayer.lyrics.rememberSongTransition
 import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.LiveLyrics
 import com.tx24.spicyplayer.shade.lock.LockStand
+import com.tx24.spicyplayer.smooth.SmoothCheck
 import com.tx24.spicyplayer.ui.components.stretchedBlur
 import com.tx24.spicyplayer.ui.nowplaying.MotionCoverVideo
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -157,6 +158,7 @@ class AlwaysOnActivity : ComponentActivity() {
         )
         watchUnlock()
         if (extras.weather) AodWeather.load(this)
+        SmoothCheck.watch("Always-on display", window.decorView, window)
         setContent {
             // Eased, so the light changing doesn't jump the screen.
             val level by androidx.compose.animation.core.animateFloatAsState(

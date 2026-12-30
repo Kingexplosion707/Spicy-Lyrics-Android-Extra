@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.tx24.spicyplayer.smooth.SmoothCheck
 import com.tx24.spicyplayer.ui.ComposeWindowOwner
 import kotlin.math.abs
 
@@ -72,6 +73,7 @@ internal class LockWindow(
             root = frame
             owner = windowOwner
             params = p
+            SmoothCheck.watch("Lock screen", frame)
             windows.addView(frame, p)
             true
         }.getOrElse { destroy(); false }

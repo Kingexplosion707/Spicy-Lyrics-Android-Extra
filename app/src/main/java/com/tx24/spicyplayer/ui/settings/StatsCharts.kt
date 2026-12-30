@@ -174,14 +174,14 @@ internal fun TimeChart(title: String, summary: String, bars: List<TimeBar>) {
     }
 }
 
-/** One place of a chart: its number, the name over its detail, the value, and a bar as long as its [share] of the first. */
+/** One place of a chart: its number (if it has one), the name over its detail, the value, and a bar as long as its [share] of the first. */
 @Composable
-internal fun RankRow(place: Int, name: String, detail: String?, value: String, share: Float) {
+internal fun RankRow(place: Int?, name: String, detail: String?, value: String, share: Float) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = SpicySpacing.S3, vertical = SpicySpacing.S2),
         horizontalArrangement = Arrangement.spacedBy(SpicySpacing.S3),
     ) {
-        Text(
+        if (place != null) Text(
             "$place",
             style = SpicyType.Body.copy(color = SpicyColors.TextTertiary, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
             modifier = Modifier.width(24.dp),

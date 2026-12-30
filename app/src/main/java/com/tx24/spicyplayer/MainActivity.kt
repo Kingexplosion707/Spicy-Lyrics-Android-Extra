@@ -172,6 +172,7 @@ class LyricsActivity : ComponentActivity() {
         // With the control centre over it, it leaves the drawing to the panel: one thread does both.
         val pace = FramePace { ShadeCover.step(com.tx24.spicyplayer.power.PhoneHeat.front(0L)) }
         window.decorView.paced(pace)
+        com.tx24.spicyplayer.smooth.SmoothCheck.watch("The app itself", window.decorView, window)
         setContent(window.decorView.pacedComposition(pace, lifecycle)) {
             val settings = remember { AppSettings(getSharedPreferences("ui", Context.MODE_PRIVATE)) }
             // A Quick Settings tile (ivLyrics) may change a setting while this screen is up.

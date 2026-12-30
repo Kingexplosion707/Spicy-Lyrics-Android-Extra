@@ -36,6 +36,12 @@ internal fun OverlayTouchContent(settings: AppSettings) {}
 @Composable
 internal fun EdgeContent(settings: AppSettings) {}
 
+@Composable
+internal fun smoothCheckSummary(): String = ""
+
+@Composable
+internal fun SmoothCheckContent() {}
+
 internal fun askOverlayPermission(context: Context) {}
 
 @Composable

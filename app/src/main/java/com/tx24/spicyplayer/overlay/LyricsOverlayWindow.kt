@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.tx24.spicyplayer.power.PhoneHeat
 import com.tx24.spicyplayer.shade.ShadeCover
+import com.tx24.spicyplayer.smooth.SmoothCheck
 import com.tx24.spicyplayer.ui.ComposeWindowOwner
 import com.tx24.spicyplayer.ui.FramePace
 import com.tx24.spicyplayer.ui.pacedComposition
@@ -111,6 +112,7 @@ internal class LyricsOverlayWindow(
             showing.value = true
             place(layout)
             frame.tellTap()
+            SmoothCheck.watch(if (OverlayStyle.from(prefs) == OverlayStyle.StatusBar) "Status bar lyrics" else "Floating lyrics", frame)
             windowManager.addView(frame, layout)
             windowOwner.setActive(true)
             true

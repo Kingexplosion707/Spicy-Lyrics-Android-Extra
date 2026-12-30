@@ -15,6 +15,7 @@ import android.window.OnBackInvokedDispatcher
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.tx24.spicyplayer.smooth.SmoothCheck
 import com.tx24.spicyplayer.ui.ComposeWindowOwner
 
 /**
@@ -74,6 +75,7 @@ internal class ShadeWindow(
             root = frame
             owner = windowOwner
             params = p
+            SmoothCheck.watch("Control centre", frame)
             windows.addView(frame, p)
             compose()
             true

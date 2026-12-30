@@ -28,6 +28,7 @@ ui/settings/WallpaperSettings.kt
 ui/settings/StatusBarLyricsSettings.kt
 ui/settings/OverlaySettings.kt
 ui/settings/EdgeSettings.kt
+ui/settings/SmoothCheckSettings.kt
 ui/settings/LaptopEdgeSettings.kt
 lyrics/spicy/canvas/kawarp/KawarpSnapshot.kt
 translation/AiTranslators.kt
@@ -53,3 +54,7 @@ platform/ServiceNote.kt
 power/Posture.kt
 power/FlipToPause.kt
 power/PhoneHeatWatch.kt
+smooth/MainThreadLog.kt
+smooth/SmoothCheck.kt
+smooth/SmoothFacts.kt
+smooth/SmoothReport.kt
