@@ -475,7 +475,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     }
 
     /** The lock screen's window, once it's known that Android draws all of it itself. */
-    private var sceneId = LockScreenWindow.NONE
+    @Volatile private var sceneId = LockScreenWindow.NONE
 
     private fun sceneBusy(root: AccessibilityNodeInfo): Boolean {
         val next = ArrayDeque(listOf(root))
@@ -503,7 +503,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         there = 1f
         if (before == LockStance.Gone) place()
         if (before != LockStance.Shown && !model.open) { shown = 0f; lift = 0f }
-        window.take(next)
+        window.take(next, softly = facts.alwaysOn && facts.light == ScreenLight.On)
         if (next == LockStance.Shown) pollLock() else rest()
     }
 
@@ -580,9 +580,14 @@ internal class LockStand(private val service: ShadeService, private val settings
      */
     fun alwaysOn(up: Boolean, drawn: Boolean = false) {
         if (up) {
-            if (!facts.alwaysOn) facts = if (drawn) facts.copy(coming = false, alwaysOn = true) else facts.copy(coming = true)
+            if (facts.alwaysOn) return
+            if (!drawn) facts = facts.copy(coming = true)
+            // The lock screen Android draws itself is still fading out then: black until it has.
+            else if (sceneId != LockScreenWindow.NONE && facts.coming) { main.removeCallbacks(uncover); main.postDelayed(uncover, SCENE_FADES_MS) }
+            else uncover.run()
             return
         }
+        main.removeCallbacks(uncover)
         if (!facts.alwaysOn && !facts.coming) return
         if (facts.light == ScreenLight.On) since = SystemClock.uptimeMillis()
         val next = facts.copy(coming = false, alwaysOn = false)
@@ -591,9 +596,12 @@ internal class LockStand(private val service: ShadeService, private val settings
         if (window.stance == LockStance.Shown) arrive()
     }
 
+    private val uncover = Runnable { if (!facts.alwaysOn) facts = facts.copy(coming = false, alwaysOn = true) }
+
     /** Something came up over the always-on display, or it's going anyway: what it was is looked at before the panel is back. */
     fun alwaysOnCovered() {
         if (!facts.alwaysOn && !facts.coming) return
+        main.removeCallbacks(uncover)
         facts = facts.copy(coming = false, alwaysOn = false, covered = true)
         lookSoon()
     }
@@ -1059,6 +1067,8 @@ internal class LockStand(private val service: ShadeService, private val settings
         private val BUSY_VIEWS = listOf("keyguard_security_container", "keyguard_bouncer_container", "bouncer_root", "pinEntry", "lockPatternView", "quick_settings_panel")
         /** All of a lock screen that Android draws with Compose is in this. */
         private const val SCENE_ROOT = "scene_window_root"
+        /** How long such a lock screen takes to fade out under the always-on display, once that's said to be up. */
+        private const val SCENE_FADES_MS = 350L
         /** The PIN screen and quick settings are a few steps in. */
         private const val SCENE_MOST = 60
         /** This soon after the screen came on, what has the focus is the lock screen. */
