@@ -15,7 +15,7 @@ setup; small
 adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000
 adb shell locksettings set-pin 1234; adb shell settings put secure lock_screen_lock_after_timeout 0
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
-demo --es do lockon; sleep 6; demo --es do lockstate
+demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
 note "Android's own always-on display, where the emulator can be talked into one"
 adb root; sleep 3; adb wait-for-device
 f() { adb shell cmd overlay fabricate --target "$1" --name "$2" "$3" "$4" "$5"; adb shell cmd overlay enable --user 0 "com.android.shell:$2"; }
@@ -33,7 +33,7 @@ note "a fingerprint"
 adb shell dumpsys fingerprint | head -12
 txt() { timeout 25 adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]\+"[^>]*bounds="[^"]*"' | sed -E 's/text="([^"]+)".*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\2 \3 \4 \5 \1/'; }
 press() { local l; l=$(echo "$T" | grep -m1 -iE " ($1)\$") || return 1; read -r a b c d t <<< "$l"; adb shell input tap $(((a+c)/2)) $(((b+d)/2)); echo "   pressed $t"; }
-sw 540 2100 540 900 200; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3
+sw 540 2270 540 1300 180; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3
 adb shell am start -a android.settings.FINGERPRINT_ENROLL > /dev/null; sleep 4
 for i in $(seq 1 22); do T=$(txt); echo "-- $(echo "$T" | cut -d' ' -f5- | tr '\n' '|' | cut -c1-160)"; echo "$T" | grep -qi "re-enter\|enter your pin" && { adb shell input text 1234; adb shell input keyevent 66; sleep 3; continue; }; press "more" || press "i agree|agree|next|start|continue|done" || { adb emu finger touch 1 > /dev/null; sleep 0.4; adb emu finger remove > /dev/null; }; sleep 1.2; echo "$T" | grep -qi "fingerprint added" && break; done
 pic 55-enrolled; adb shell dumpsys fingerprint | grep -i -m3 "count\|enroll"

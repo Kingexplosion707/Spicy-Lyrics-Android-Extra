@@ -15,7 +15,7 @@ setup; small
 adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000
 adb shell locksettings set-pin 1234; adb shell settings put secure lock_screen_lock_after_timeout 0
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
-demo --es do lockon; sleep 6; demo --es do lockstate
+demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
 note "5 privacy"
 adb shell settings put secure lock_screen_allow_private_notifications 1; power; power 3; ok "private ones said" 23-says; adb shell settings put secure lock_screen_allow_private_notifications 0
 adb shell settings put secure lock_screen_show_notifications 0; power; power 3; ok "none" 24-none; adb shell settings put secure lock_screen_show_notifications 1

@@ -15,14 +15,14 @@ setup; small
 adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000
 adb shell locksettings set-pin 1234; adb shell settings put secure lock_screen_lock_after_timeout 0
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
-demo --es do lockon; sleep 6; demo --es do lockstate
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36 ] && demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
 note "1 wake"
 adb logcat -c; power 4; note "off: $(lk 3)"; power 3; ok "woken" 01-woken; nodes
 rec wake; power 3; power 3; cut_ wake
 note "2 half a swipe, let go, then a swipe, cancelled, then the PIN"
 M="adb shell input motionevent"; $M DOWN 324 1300; for y in 1280 1260 1240 1220; do $M MOVE 324 $y; done; pic 02-half; $M UP 324 1220; sleep 1.5; ok "let go" 03-letgo
-sw 540 2100 540 900 200; sleep 2.5; ok "asking" 04-pin; adb shell input keyevent 4; sleep 2.5; ok "cancelled" 05-cancelled
-sw 540 2100 540 900 200; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked" 06-unlocked; locked
+sw 540 2270 540 1300 180; sleep 2.5; ok "asking" 04-pin; adb shell input keyevent 4; sleep 2.5; ok "cancelled" 05-cancelled
+sw 540 2270 540 1300 180; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked" 06-unlocked; locked
 note "3 a notification opened needs the PIN"
-power; power 3; tap "Course schedule" 50 2.5; ok "asked for it" 07-note-pin; adb shell input text 1234; adb shell input keyevent 66; sleep 4; ok "opened" 08-note-open; adb shell input keyevent 3; sleep 1
+power; power 3; tap "Your order is on its way" 50 2.5; ok "asked for it" 07-note-pin; adb shell input text 1234; adb shell input keyevent 66; sleep 4; ok "opened" 08-note-open; adb shell input keyevent 3; sleep 1
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt

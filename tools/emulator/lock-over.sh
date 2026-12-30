@@ -15,7 +15,7 @@ setup; small
 adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000
 adb shell locksettings set-pin 1234; adb shell settings put secure lock_screen_lock_after_timeout 0
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
-demo --es do lockon; sleep 6; demo --es do lockstate
+demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
 note "4 what comes over it"
 power; power 3; ok "locked again" 09-again
 adb emu gsm call 5551234 > /dev/null; sleep 6; ok "ringing" 10-ringing; adb emu gsm cancel 5551234 > /dev/null; sleep 4; ok "after the call" 11-after-call

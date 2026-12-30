@@ -15,13 +15,15 @@ setup; small
 adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000
 adb shell locksettings set-pin 1234; adb shell settings put secure lock_screen_lock_after_timeout 0
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
-demo --es do lockon; sleep 6; demo --es do lockstate
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36 ] && demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
 note "8 cost: screen off, then on and still, 20 s each"
 cpu() { local p=$(adb shell pidof $P | tr -d '\r'); adb shell cat /proc/$p/stat | awk '{print $14+$15}'; }
 power 6; a=$(cpu); sleep 20; b=$(cpu); note "off: $((b-a)) ticks of 2000"; power 5; adb shell dumpsys gfxinfo $P reset > /dev/null; a=$(cpu); sleep 20; b=$(cpu); note "on, playing: $((b-a)) ticks; $(frames)"
-tap "Pause"; sleep 3; adb shell dumpsys gfxinfo $P reset > /dev/null; a=$(cpu); sleep 20; b=$(cpu); note "on, paused: $((b-a)) ticks; $(frames)"
+tap "Pause"; sleep 6; m() { adb shell dumpsys gfxinfo $P reset > /dev/null; a=$(cpu); sleep 10; b=$(cpu); note "$1: $((b-a)) ticks of 1000; $(frames | cut -c1-60)"; pic "$2"; }; m "paused" 60-paused
+demo --es do set --es lockPanelBack Black; sleep 3; m "paused, black" 61-black; demo --es do set --ez shadeSeconds false --es shadeSeek Bar; sleep 2; m "paused, plain bar" 62-bar
+adb shell dumpsys media_session | grep -m3 -A3 "demo" | cut -c1-200
 note "10 a stuck main thread, then crashes"
 adb logcat -c; demo --es do hang & sleep 9; ok "stuck: Android's own is back" 40-stuck; adb logcat -d | grep -E "Process.*$P.*(died|has died)|LockGuard|am_proc_died" | tail -3; sleep 12; demo --es do lockstate; adb logcat -d -s Demo:I | tail -2; ok "after a restart" 41-restart
 demo --es do crash; sleep 14; demo --es do lockstate; adb logcat -d -s Demo:I | tail -1; ok "after crashes" 42-crashed; adb shell settings get secure enabled_accessibility_services
-sw 540 2100 540 900 200; sleep 2.5; ok "Android's own PIN screen" 43-own
+sw 540 2270 540 1300 180; sleep 2.5; ok "Android's own PIN screen" 43-own
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt

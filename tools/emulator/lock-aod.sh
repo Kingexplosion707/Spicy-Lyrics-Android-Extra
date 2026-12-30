@@ -15,12 +15,12 @@ setup; small
 adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000
 adb shell locksettings set-pin 1234; adb shell settings put secure lock_screen_lock_after_timeout 0
 adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; sleep 1
-demo --es do lockon; sleep 6; demo --es do lockstate
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36 ] && demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
 note "7 this app's always-on display"
 demo --es do aod --ez on true; sleep 2; adb logcat -c; rec aod; power 6; pic 30-aod; note "always-on: $(who) $(lk 4)"
 dt; sleep 3; ok "tapped away" 31-from-aod; cut_ aod
 power 6; ok "always-on again" 32-aod2; power 3; ok "off for real" 33-off; power 3; ok "woken" 34-woken
 adb shell svc power stayon false; adb shell settings put system screen_off_timeout 5000; sleep 14; ok "timed out to always-on" 35-timeout; adb shell settings put system screen_off_timeout 600000
-dt; sleep 3; sw 540 2100 540 900 200; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked out of it" 36-unlocked
+dt; sleep 3; sw 540 2270 540 1300 180; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked out of it" 36-unlocked
 demo --es do aod --ez on false; sleep 1
 logs lock-log; adb logcat -d -v time -s LockLog:I > out/locklog.txt
