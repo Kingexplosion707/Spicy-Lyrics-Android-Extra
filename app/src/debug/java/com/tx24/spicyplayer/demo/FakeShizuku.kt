@@ -56,7 +56,10 @@ object FakeShizuku {
         override fun getVersion() = 13
         override fun getUid() = android.os.Process.myUid()
         override fun checkPermission(permission: String?) = 0
-        override fun newProcess(cmd: Array<String>, env: Array<String>?, dir: String?): IRemoteProcess { println("process " + cmd.joinToString(" ").take(160)); return Remote(Runtime.getRuntime().exec(cmd, env)) }
+        override fun newProcess(cmd: Array<String>, env: Array<String>?, dir: String?): IRemoteProcess { println("process " + cmd.joinToString(" ").take(160)); return Remote(Runtime.getRuntime().exec(cmd, env)).also { r ->
+            // As Shizuku's own: what it started for an app ends with the app.
+            runCatching { client?.asBinder()?.linkToDeath({ println("the app ended"); r.destroy() }, 0) }
+        } }
         override fun getSELinuxContext() = "u:r:shell:s0"
         override fun getSystemProperty(name: String?, value: String?) = value
         override fun setSystemProperty(name: String?, value: String?) = Unit
@@ -89,7 +92,16 @@ object FakeShizuku {
             Thread { ParcelFileDescriptor.AutoCloseOutputStream(write).use { out -> runCatching { from.copyTo(out) } } }.start()
             return read
         }
-        override fun getOutputStream(): ParcelFileDescriptor = throw UnsupportedOperationException()
+        override fun getOutputStream(): ParcelFileDescriptor {
+            val (read, write) = ParcelFileDescriptor.createPipe()
+            Thread {
+                runCatching { ParcelFileDescriptor.AutoCloseInputStream(read).use { from -> p.outputStream.use { to ->
+                    val some = ByteArray(8192)
+                    while (true) { val n = from.read(some); if (n < 0) break; to.write(some, 0, n); to.flush() }
+                } } }
+            }.start()
+            return write
+        }
         override fun getInputStream() = pipe(p.inputStream)
         override fun getErrorStream() = pipe(p.errorStream)
         override fun waitFor() = p.waitFor()

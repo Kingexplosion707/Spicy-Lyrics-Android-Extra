@@ -21,6 +21,16 @@ object ChipProbe {
                 Class.forName("android.provider.Settings\$Secure").declaredFields.plus(Class.forName("android.provider.Settings\$Global").declaredFields).plus(Class.forName("android.provider.Settings\$System").declaredFields)
                     .filter { f -> listOf("PROMOTED", "LIVE_UPDATE", "CHIP").any { it in f.name } }.forEach { println("setting ${it.name}") }
             }
+            // Every app that asks for live updates, and whether it may.
+            "all" -> {
+                android.os.Looper.prepareMainLooper()
+                val thread = Class.forName("android.app.ActivityThread").getMethod("systemMain").invoke(null)!!
+                val context = thread.javaClass.getMethod("getSystemContext").invoke(thread) as android.content.Context
+                val may = methods.first { it.name == "appCanBePromoted" }
+                println(context.packageManager.getInstalledPackages(android.content.pm.PackageManager.GET_PERMISSIONS)
+                    .filter { it.requestedPermissions?.contains("android.permission.POST_PROMOTED_NOTIFICATIONS") == true }
+                    .joinToString(" ") { it.packageName.substringAfterLast('.') + "=" + runCatching { may.invoke(nm, it.packageName, it.applicationInfo!!.uid) }.getOrElse { e -> (e.cause ?: e).toString() } })
+            }
             else -> {
                 val m = methods.first { it.name == args[0] }
                 val values = m.parameterTypes.mapIndexed { i, t -> val a = args[i + 1]; when (t) { Int::class.javaPrimitiveType -> a.toInt(); Boolean::class.javaPrimitiveType -> a.toBoolean(); else -> a } }
