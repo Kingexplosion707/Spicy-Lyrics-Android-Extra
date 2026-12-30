@@ -108,6 +108,8 @@ class LyricsOverlayService : Service() {
         WallpaperPresence.addListener(wallpaperListener)
         batterySaver.register(this)
         resting = SaverRule.Overlay.stopsNow(this, prefs)
+        // Without the battery and signal in the bar, the lyrics have their room too.
+        PhoneBar.onBare = { window.applyBehaviour() }
         if (!resting) live.start()
     }
 
@@ -149,6 +151,8 @@ class LyricsOverlayService : Service() {
         batterySaver.unregister(this)
         window.destroy()
         StatusBarClock.restore(this)
+        PhoneBar.onBare = null
+        PhoneBar.lyricsShown(false)
         if (!resting) live.stop()
         super.onDestroy()
     }
@@ -204,6 +208,7 @@ class LyricsOverlayService : Service() {
         } else {
             StatusBarClock.restore(this)
         }
+        PhoneBar.lyricsShown(shown && OverlayStyle.from(prefs) == OverlayStyle.StatusBar)
         val state = when {
             resting -> 2
             shown -> 1

@@ -300,6 +300,27 @@ class ShadeTest {
         assertFalse(tune.private)
     }
 
+    @Test fun `the phone's own panel is kept shut only while a pull is ours`() {
+        val open = Latch(ours = true)
+        assertFalse(open.held)
+        assertTrue(open.copy(touched = true).held)
+        assertTrue(open.copy(passing = true).held)
+        assertTrue(open.copy(barHidden = true).held)
+        // Not on the lock screen, over an Emergency screen, with the screen off, or once it's asked for.
+        for (busy in listOf(open.copy(touched = true), open.copy(barHidden = true))) {
+            assertFalse(busy.copy(ours = false).held)
+            assertFalse(busy.copy(awake = false).held)
+            assertFalse(busy.copy(letThrough = true).held)
+            assertTrue(busy.copy(letThrough = true).theirs)
+        }
+        assertFalse(open.theirs)
+        // A moment longer after a touch only, and never where Android's has its place back.
+        assertTrue(open.rests(open.copy(touched = true)))
+        assertTrue(open.rests(open.copy(passing = true)))
+        assertFalse(open.rests(open.copy(barHidden = true)))
+        assertFalse(open.copy(letThrough = true).rests(open.copy(touched = true)))
+    }
+
     @Test fun `a finger that brakes hard isn't taken for one going back`() {
         val h = Heading(6f)
         h.start(900f)
