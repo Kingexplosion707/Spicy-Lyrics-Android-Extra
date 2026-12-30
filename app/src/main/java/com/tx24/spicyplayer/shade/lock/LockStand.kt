@@ -424,7 +424,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     private val lockScreen = LockScreenWindow()
 
     private fun isLockScreen(w: AccessibilityWindowInfo): Boolean {
-        val root by lazy(LazyThreadSafetyMode.NONE) { root(w) }
+        val root by lazy(LazyThreadSafetyMode.NONE) { rootOf(w) }
         return lockScreen.isIt(
             window = w.id,
             title = w.title?.toString(),
@@ -435,7 +435,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     }
 
     /** What's in a window, with a good deal of what's below asked for in the same go. */
-    private fun root(w: AccessibilityWindowInfo): AccessibilityNodeInfo? = runCatching {
+    private fun rootOf(w: AccessibilityWindowInfo): AccessibilityNodeInfo? = runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) w.getRoot(AccessibilityNodeInfo.FLAG_PREFETCH_DESCENDANTS_BREADTH_FIRST) else w.root
     }.getOrNull()
 
@@ -444,7 +444,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     /** Whether Android's lock screen is asking for the PIN, or has its own panel down. */
     private fun lockScreenBusy(all: List<AccessibilityWindowInfo>): Boolean {
         val w = all.firstOrNull { it.id == lockScreen.id } ?: return false
-        val root = root(w) ?: return false
+        val root = rootOf(w) ?: return false
         if (BUSY_VIEWS.any { id -> root.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$id").any { it.isVisibleToUser } }) return true
         return name(root) == SCENE_ROOT && LockRules.busy(names(root))
     }
