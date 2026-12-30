@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -45,6 +47,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -359,12 +363,21 @@ class AlwaysOnActivity : ComponentActivity() {
 
     /** It's on screen, and Android has finished bringing it up: the lock panel's black can go. */
     private val drawn = Runnable { LockStand.alwaysOnDisplay(true, drawn = true) }
+    private var entered = false
+
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        entered = true
+        if (!shownState.value) return
+        handler.removeCallbacks(drawn)
+        handler.postDelayed(drawn, ENTERED_MS)
+    }
 
     override fun onResume() {
         super.onResume()
         shownState.value = true
         LockStand.alwaysOnDisplay(true)
-        handler.postDelayed(drawn, DRAWN_MS)
+        handler.postDelayed(drawn, if (entered) DRAWN_MS else DRAWN_LATEST_MS)
         watchPosture()
         watchHours()
         if (autoBrightness) {
@@ -543,8 +556,10 @@ class AlwaysOnActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay
 
     companion object {
-        /** Android's own move as a screen comes up over the lock screen. */
+        /** Android's own move as a screen comes up over the lock screen; where it doesn't say when that's over, the latest. */
         private const val DRAWN_MS = 600L
+        private const val DRAWN_LATEST_MS = 2_000L
+        private const val ENTERED_MS = 80L
         /** Another app opening this as its screensaver ([screensaver]). */
         const val ACTION_SHOW_AOD = "com.behnoud.spicylyrics.action.SHOW_AOD"
         /** Compose state, so the lyrics rest while it's paused and pick up when it's back. Main thread. */
@@ -664,7 +679,9 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
             AodWeather.refreshIfStale(context)
         }
     }
-    Box(
+    val leave by androidx.compose.runtime.rememberUpdatedState(onDismiss)
+    val tapped = remember { { leave() } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalAodTap provides tapped) { Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
@@ -701,6 +718,22 @@ private fun AlwaysOnContent(live: LiveLyrics, settings: AppSettings, canvas: Boo
         // A notification coming in: light round the edge and a pill from the top.
         if (extras.notifications && settings.aodArrivalAnimation) {
             AodArrival(extras.hideTextUntilUnlocked, extras.openNotification)
+        }
+    } }
+}
+
+/** What a tap on the lyrics does: they take the touches on them, so the tap that leaves wouldn't come through. */
+private val LocalAodTap = androidx.compose.runtime.staticCompositionLocalOf<() -> Unit> { {} }
+
+/** Told of a tap anywhere on it, whatever inside takes it as well; a drag or a hold isn't one. */
+private fun Modifier.tapSeen(onTap: () -> Unit): Modifier = pointerInput(onTap) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        while (true) {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+            if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+            if (change.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis) break
+            if (!change.pressed) { onTap(); break }
         }
     }
 }
@@ -909,7 +942,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AodLyrics(live: LiveL
     val outgoing = transition.outgoing
     if (track != null && (outgoing != null || (lyrics != null && lyrics.lines.isNotEmpty()))) {
         val tint = com.tx24.spicyplayer.lyrics.rememberLyricsTint(settings, track.cover)
-        Box(modifier.graphicsLayer { this.alpha = alpha }) {
+        Box(modifier.graphicsLayer { this.alpha = alpha }.tapSeen(LocalAodTap.current)) {
             if (outgoing != null) {
                 WallpaperLyrics(
                         motion = settings.motionOnAod,
