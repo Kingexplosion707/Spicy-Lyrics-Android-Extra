@@ -1,0 +1,59 @@
+[02:16:50] Shizuku 1; at rest:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3771192 
+[02:17:23] over an app: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:17:54] over the home screen: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:17:54] == a tap, then a pull right after
+[02:17:59] gap 0: ours_closed, the phone's own 0
+[02:18:07] gap 0.05: ours_closed, the phone's own 0
+[02:18:15] gap 0.15: OURS_OPEN, the phone's own 0
+[02:18:23] gap 0.3: OURS_OPEN, the phone's own 0
+[02:18:26] == held while the finger is down
+[02:18:29] down:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@89a739b 
+[02:18:30] moving:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@89a739b 
+[02:18:33] after:     mDisabled1=0x0  OURS_OPEN
+[02:18:33] == opened another way: ours takes over
+[02:18:37] OURS_OPEN, stock focus no, seen 1
+[02:18:42] again 1: OURS_OPEN, stock focus no
+[02:18:47] again 2: OURS_OPEN, stock focus no
+[02:18:52] again 3: OURS_OPEN, stock focus no
+[02:18:54] == the phone's own, asked for by a hold on the bar
+[02:18:59] stock focus NotificationShade, seen 1, ours_closed
+[02:19:03] == an app that hides the bar for good
+[02:19:06] peek false:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@954f1db 
+[02:19:08] first pull: ours_closed, the phone's own 0
+[02:19:10] second pull: OURS_OPEN, the phone's own 0
+[02:19:13] left:     mDisabled1=0x0 
+[02:19:16] peek true:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@2e9982 
+[02:19:18] first pull: ours_closed, the phone's own 0
+[02:19:20] second pull: OURS_OPEN, the phone's own 0
+[02:19:24] left:     mDisabled1=0x0 
+[02:19:24] == a launcher that hides the bar
+[02:19:28] at rest:     mDisabled1=0x0 
+[02:19:52] over that launcher: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:20:37] over that launcher, two quick pulls: 10 times, ours open after 10, the phone's own came 0 times
+[02:20:39] its own swipe down: OURS_OPEN
+[02:21:32] in a full-screen app, two quick pulls: 10 times, ours open after 10, the phone's own came 1 times
+[02:21:33] == the screen goes off in a full-screen app
+[02:21:37] before:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@fd6eff7 
+[02:21:40] off:     mDisabled1=0x1000000 
+[02:21:42] on, locked:     mDisabled1=0x1000000  isKeyguardShowing=true
+[02:21:45] pulled on the lock screen: ours_closed, the phone's own 1
+[02:21:52] unlocked:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@fd6eff7 
+[02:22:22] right after unlocking: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:22:22] == a message while it's held
+[02:22:27]     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@fd6eff7 
+[02:22:28] == the app is killed while it's held
+[02:22:32] held:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@fd6eff7 
+[02:22:35] killed:     mDisabled1=0x0 
+[02:22:37] the phone's own answers: 1
+[02:23:01] back again: OURS_OPEN
+[02:23:02] == Shizuku stops while it's held
+[02:23:05] held:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@e6b526a 
+[02:23:09] Shizuku gone:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@e6b526a 
+[02:23:15] Shizuku back:     mDisabled1=0x0 
+[02:23:19] held:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@b0ebad0 
+[02:23:28] gone, then switched off:     mDisabled1=0x0  process 7934 -> 8172
+[02:23:31] the phone's own answers: 1
+[02:23:49] on again: OURS_OPEN
+[02:23:50] == switched off
+[02:23:53]     mDisabled1=0x0 
+[02:23:56] the phone's own answers: 1
