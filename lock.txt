@@ -1,0 +1,26 @@
+Success
+Night mode: yes
+Success
+TotalTime: 5499
+WaitTime: 5516
+google/sdk_gphone16k_x86_64/emu64xa16k:DEV/DP21.261204.009/17239458:userdebug/dev-keys
+DEV
+37.2
+     SceneContainerFlag enabled:true
+        com.android.systemui.scene.ui.view.SceneWindowRootView{e0477f5 I.E...... ......ID 0,0-1080,2400 #7f0a07ad app:id
+Pin set to '1234'
+[18:50:00] 7 the change to this app's always-on display, by the clock
+recording 1 from about 1798656603.614
+[18:50:18] tapped
+[18:50:30] 9 s after the tap | 12-30 18:50:21.962 I/LockLog ( 3522): a look took 261 ms
+recording 2 from about 1798656644.701
+[18:50:58] tapped
+[18:51:10] 9 s after the tap | 12-30 18:51:01.483 I/LockLog ( 3522): a look took 124 ms
+recording 3 from about 1798656684.738
+[18:51:38] tapped
+[18:51:49] 9 s after the tap | 12-30 18:51:41.179 I/LockLog ( 3522): a look took 182 ms
+taken away by Android: 0
+crashes: 0
+12-30 18:49:12.949 I/aply    ( 1835): (REDACTED) #FCF: Demo mode check status : %s
+12-30 18:49:53.193 I/Demo    ( 3522): turnLockOn true
+12-30 18:49:59.267 I/Demo    ( 3522): lock=true running=true stand=true crashes=

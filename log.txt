@@ -1,0 +1,7 @@
+[18:50:00] 7 the change to this app's always-on display, by the clock
+[18:50:18] tapped
+[18:50:30] 9 s after the tap | 12-30 18:50:21.962 I/LockLog ( 3522): a look took 261 ms
+[18:50:58] tapped
+[18:51:10] 9 s after the tap | 12-30 18:51:01.483 I/LockLog ( 3522): a look took 124 ms
+[18:51:38] tapped
+[18:51:49] 9 s after the tap | 12-30 18:51:41.179 I/LockLog ( 3522): a look took 182 ms

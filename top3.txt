@@ -1,0 +1,17 @@
+Threads: 1727 total,  16 running, 1711 sleeping,   0 stopped,   0 zombie
+  Mem:  4001476K total,  3833224K used,   168252K free,    33220K buffers
+ Swap:   750272K total,   140464K used,   609808K free,  2295332K cached
+400%cpu  39%user   0%nice 112%sys  27%idle   0%iow   7%irq   0%sirq 215%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+  487 system       -3  -8  10G  16M 9.4M R 31.7   0.1   0:26.77 android.hardwar android.hardware.graphics.composer3-service.ranchu
+ 6336 mediacodec   10 -10  11G  65M  24M R 26.8   0.4   0:11.13 oid.avc.decoder media.swcodec
+ 1495 u0_a200      16  -4  14G 216M 141M R 21.9   1.3   0:08.60 RenderThread    com.google.android.apps.nexuslauncher
+ 1426 u0_a198      10 -10  14G 282M 174M S 19.5   1.8   0:11.71 RenderThread    com.android.systemui
+ 7537 shell        20   0  10G 7.0M 4.7M R 14.6   0.0   0:00.10 top             top
+ 3522 u0_a239      20   0  14G 411M 149M S 12.1   2.6   0:09.21 icylyrics.debug com.behnoud.spicylyrics.debug
+ 4014 u0_a239      16  -4  14G 411M 149M R  9.7   2.6   0:37.84 RenderThread    com.behnoud.spicylyrics.debug
+ 6288 u0_a239      20   0  14G 411M 149M R  7.3   2.6   0:03.21 MotionCoverGL   com.behnoud.spicylyrics.debug
+ 1126 u0_a198      10 -10  14G 282M 174M R  7.3   1.8   0:05.09 ndroid.systemui com.android.systemui
+ 2192 system       20   0  16G 384M 243M R  4.8   2.4   0:00.61 binder:661_19   system_server
+ 1133 u0_a198      29   9  14G 282M 174M S  4.8   1.8   0:01.14 Jit thread pool com.android.systemui
+  547 system       -3  -8  11G  53M  33M S  4.8   0.3   0:24.47 RenderEngine    surfaceflinger

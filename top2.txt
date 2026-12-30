@@ -1,0 +1,17 @@
+Threads: 1760 total,  22 running, 1738 sleeping,   0 stopped,   0 zombie
+  Mem:  4001476K total,  3844472K used,   157004K free,    32964K buffers
+ Swap:   750272K total,    96260K used,   654012K free,  2293280K cached
+400%cpu  28%user   5%nice 141%sys  33%idle   3%iow   5%irq   0%sirq 251%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+  765 system       22   2  16G 452M 307M R 23.0   2.8   0:03.33 CachedAppOptimi system_server
+  487 system       -3  -8  10G  16M 9.4M S 20.5   0.1   0:20.39 android.hardwar android.hardware.graphics.composer3-service.ranchu
+ 7010 shell        20   0  10G 7.0M 4.7M R 17.9   0.0   0:00.08 top             top
+ 6336 mediacodec   10 -10  11G  65M  24M R 15.3   0.4   0:05.55 oid.avc.decoder media.swcodec
+ 1495 u0_a200      16  -4  14G 230M 154M R 15.3   1.4   0:07.82 RenderThread    com.google.android.apps.nexuslauncher
+ 1426 u0_a198      10 -10  14G 282M 173M S 15.3   1.8   0:08.00 RenderThread    com.android.systemui
+ 1126 u0_a198      10 -10  14G 282M 173M R 15.3   1.8   0:03.99 ndroid.systemui com.android.systemui
+ 6288 u0_a239      20   0  14G 401M 149M R 10.2   2.5   0:01.54 MotionCoverGL   com.behnoud.spicylyrics.debug
+ 4014 u0_a239      16  -4  14G 401M 149M R  7.6   2.5   0:29.34 RenderThread    com.behnoud.spicylyrics.debug
+ 3522 u0_a239      20   0  14G 401M 149M S  5.1   2.5   0:07.67 icylyrics.debug com.behnoud.spicylyrics.debug
+  528 logd         30  10  10G 4.6M 3.6M S  5.1   0.0   0:15.74 logcat          logcat
+ 6480 mediacodec   10 -10  11G  65M  24M S  2.5   0.4   0:00.03 oid.avc.decoder media.swcodec

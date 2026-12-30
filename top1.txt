@@ -1,0 +1,17 @@
+Threads: 1803 total,  14 running, 1789 sleeping,   0 stopped,   0 zombie
+  Mem:  4001476K total,  3890136K used,   111340K free,    31760K buffers
+ Swap:   750272K total,    62572K used,   687700K free,  2425564K cached
+400%cpu  40%user  13%nice 121%sys  23%idle   2%iow  13%irq   2%sirq 232%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+   48 root         20   0    0    0    0 S 29.7   0.0   0:01.01 kcompactd0      [kcompactd0]
+ 5722 u0_a215      29   9  14G 324M 229M S 27.6   2.0   0:00.00 highpool[28]    com.google.android.gms
+ 4014 u0_a239      16  -4  14G 369M 141M R 27.6   2.3   0:20.11 RenderThread    com.behnoud.spicylyrics.debug
+ 3522 u0_a239      20   0  14G 369M 141M R 23.4   2.3   0:05.37 icylyrics.debug com.behnoud.spicylyrics.debug
+  487 system       -3  -8  10G  16M 9.4M S 23.4   0.1   0:14.73 android.hardwar android.hardware.graphics.composer3-service.ranchu
+ 1426 u0_a198      10 -10  14G 272M 172M S 19.1   1.7   0:04.70 RenderThread    com.android.systemui
+ 6316 shell        20   0  10G 7.2M 4.7M R 14.8   0.0   0:00.09 top             top
+ 1126 u0_a198      10 -10  14G 272M 172M R 14.8   1.7   0:02.76 ndroid.systemui com.android.systemui
+ 1495 u0_a200      16  -4  14G 333M 256M S 10.6   2.1   0:07.03 RenderThread    com.google.android.apps.nexuslauncher
+ 3533 u0_a239      29   9  14G 369M 141M R  8.5   2.3   0:02.63 Jit thread pool com.behnoud.spicylyrics.debug
+ 6300 u0_a239      20   0  14G 369M 141M S  6.3   2.3   0:00.01 ExoPlayer:Loade com.behnoud.spicylyrics.debug
+ 6079 u0_a215      20   0  14G 324M 229M S  6.3   2.0   0:00.04 -Executor] idle com.google.android.gms
