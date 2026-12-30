@@ -52,7 +52,7 @@ class DemoReceiver : BroadcastReceiver() {
             "many" -> many(app, intent.getIntExtra("n", 6))
             "song" -> song(app)
             "notes" -> notes(app)
-            "live" -> live(app, i.getStringExtra("text"))
+            "live" -> live(app, intent.getStringExtra("text"))
             "unlive" -> app.getSystemService(NotificationManager::class.java).cancel(70)
             "replied" -> Log.i("Demo", "reply: " + RemoteInput.getResultsFromIntent(intent)?.getCharSequence("text"))
         }
