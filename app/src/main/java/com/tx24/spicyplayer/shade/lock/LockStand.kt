@@ -110,6 +110,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     /** Where Android is asked things: each is a call to another process. */
     private val asker = Dispatchers.IO.limitedParallelism(1)
     private val asks = asker.asExecutor()
+    /** Whether the phone is still locked, which mustn't wait for a slow look at what's over the lock screen. */
+    private val locks = Dispatchers.IO.limitedParallelism(1).asExecutor()
 
     private var facts = LockFacts(on = true)
         set(value) { if (field != value) { field = value; settle() } }
@@ -279,7 +281,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     private fun pollLock() {
         main.removeCallbacks(poll)
         if (facts.light != ScreenLight.On || window.stance != LockStance.Shown) return
-        asks.execute {
+        locks.execute {
             val locked = keyguard?.isKeyguardLocked == true
             val opened = locked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && !keyguard.isDeviceLocked
             main.post {
@@ -287,7 +289,7 @@ internal class LockStand(private val service: ShadeService, private val settings
                 if (opened != open) { open = opened; hideNotes(); readNotes() }
                 // By the finger: Android is on its way out, and tells of that only once it has gone.
                 if (opened && !facts.aside && SystemClock.uptimeMillis() - throughAt < FINGER_MS) { throughAt = 0L; stepAside() }
-                if (!locked) facts = facts.copy(locked = false)
+                if (!locked) { unlockedAt = SystemClock.uptimeMillis(); facts = facts.copy(locked = false) }
                 else main.postDelayed(poll, if (SystemClock.uptimeMillis() - since < SOON_MS) OFTEN_MS else SELDOM_MS)
             }
         }
@@ -309,17 +311,34 @@ internal class LockStand(private val service: ShadeService, private val settings
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) look()
         if (lookWaits) return
         lookWaits = true
-        main.postDelayed(changedLook, LOOK_MS)
+        main.postDelayed(changedLook, (lookedAt + LOOK_EVERY_MS - SystemClock.uptimeMillis()).coerceAtLeast(LOOK_MS))
     }
 
-    /** What's over the lock screen, asked behind the main thread. */
+    private var looking = false
+    private var lookAgain = false
+    private var lookedAt = 0L
+    /** A look begun before this doesn't know of it yet. */
+    private var unlockedAt = 0L
+
+    /** What's over the lock screen, asked behind the main thread. One at a time: looks asked for meanwhile come down to one more after it. */
     private fun look() {
+        if (looking) { lookAgain = true; return }
+        looking = true
+        val began = SystemClock.uptimeMillis()
         asks.execute {
-            val locked = keyguard?.isKeyguardLocked == true
-            val seen = if (locked) runCatching { service.windows }.getOrDefault(emptyList()) else emptyList()
-            val covered = locked && (LockRules.covered(seen.map(::seen)) || seen.isEmpty() && service.keptOut || audio?.mode == AudioManager.MODE_RINGTONE)
-            val asking = locked && lockScreenBusy(seen)
-            main.post { if (!ended) looked(locked, covered, asking) }
+            val found = runCatching {
+                val locked = keyguard?.isKeyguardLocked == true
+                val seen = if (locked) runCatching { service.windows }.getOrDefault(emptyList()) else emptyList()
+                val covered = locked && (LockRules.covered(seen.map(::seen)) || seen.isEmpty() && service.keptOut || audio?.mode == AudioManager.MODE_RINGTONE)
+                Triple(locked, covered, locked && lockScreenBusy(seen))
+            }
+            main.post {
+                looking = false
+                lookedAt = SystemClock.uptimeMillis()
+                if (ended) return@post
+                found.onSuccess { (locked, covered, asking) -> looked(locked && unlockedAt < began, covered, asking) }
+                if (lookAgain) { lookAgain = false; look() }
+            }
         }
     }
 
@@ -940,6 +959,8 @@ internal class LockStand(private val service: ShadeService, private val settings
         /** Android's own always-on display has taken over, or the screen is off, by this long after. */
         private const val GOING_OFF_MS = 900L
         private const val LOOK_MS = 30L
+        /** While things keep changing over the lock screen, as a notification's progress does. */
+        private const val LOOK_EVERY_MS = 250L
         /** After the screen comes on or the sensor is touched, the lock is asked after every [OFTEN_MS] for [SOON_MS], then every [SELDOM_MS]. */
         private const val SOON_MS = 4_000L
         private const val OFTEN_MS = 60L
