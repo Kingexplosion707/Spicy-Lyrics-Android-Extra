@@ -1,0 +1,75 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3934
+WaitTime: 4245
+Lock screen disabled set to false
+[02:29:41] == switched on with the control centre off, as the app starts
+[02:29:59]     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@5c0e6d1 
+Warning: Activity not started, its current task has been brought to the front
+[02:30:09] == with the control centre
+[02:30:16] pull 1: OURS_OPEN
+[02:30:20] pull 2: OURS_OPEN
+[02:30:23] pull 3: OURS_OPEN
+[02:30:24] after:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@5c0e6d1 
+[02:30:28] over home: OURS_OPEN
+[02:30:31] opened another way: ours_closed
+[02:30:36] and its tiles: OURS_OPEN
+[02:30:38] == the lock screen
+[02:30:52]     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@5c0e6d1 
+[02:30:52] == a call
+OK
+OK
+[02:31:07] == the camera
+[02:31:15] == the emergency dialer
+  mCurrentFocus=Window{a8ecdb4 u0 com.android.phone/com.android.phone.EmergencyDialer}
+[02:31:20] == System UI restarts
+Warning: Activity not started, its current task has been brought to the front
+[02:31:37]     mDisabled1=0x920000     [1] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@5c0e6d1 
+[02:31:40] still opens: OURS_OPEN
+[02:31:41] == only while lyrics show
+[02:31:42] none show:     mDisabled1=0x0 
+[02:31:57] with a song:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@5c0e6d1 
+[02:32:18] == the app dies
+[02:32:20]     mDisabled1=0x0 
+Warning: Activity not started, its current task has been brought to the front
+[02:32:36] started again:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@7131923 
+[02:32:36] == switched off
+[02:32:38]     mDisabled1=0x0 
+Warning: Activity not started, its current task has been brought to the front
+[02:32:41] == Shizuku stops first
+[02:32:43] on:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@7131923 
+[02:32:46] off, no Shizuku:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@7131923 
+[02:32:52] Shizuku back:     mDisabled1=0x0 
+[02:32:52] == the setting
+crashes: 0
+12-30 02:28:55.893 D/AndroidRuntime( 3469): Calling main entry com.android.commands.svc.Svc
+12-30 02:28:55.951 D/AndroidRuntime( 3469): Shutting down VM
+12-30 02:29:43.321 D/AndroidRuntime( 4834): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:29:43.349 I/AndroidRuntime( 4834): Using default boot image
+12-30 02:29:43.349 I/AndroidRuntime( 4834): Leaving lock profiling enabled
+12-30 02:29:43.547 D/AndroidRuntime( 4834): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 02:29:55.218 D/AndroidRuntime( 4953): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:29:55.222 I/AndroidRuntime( 4953): Using default boot image
+12-30 02:29:55.222 I/AndroidRuntime( 4953): Leaving lock profiling enabled
+12-30 02:29:55.385 D/AndroidRuntime( 4953): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 02:30:37.636 D/AndroidRuntime( 5275): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:30:37.648 I/AndroidRuntime( 5275): Using default boot image
+12-30 02:30:37.648 I/AndroidRuntime( 5275): Leaving lock profiling enabled
+12-30 02:30:37.737 D/AndroidRuntime( 5275): Calling main entry com.android.commands.svc.Svc
+12-30 02:30:37.748 D/AndroidRuntime( 5275): Shutting down VM
+12-30 02:30:49.208 D/AndroidRuntime( 5357): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:30:49.212 I/AndroidRuntime( 5357): Using default boot image
+12-30 02:30:49.216 I/AndroidRuntime( 5357): Leaving lock profiling enabled
+12-30 02:30:49.420 D/AndroidRuntime( 5357): Calling main entry com.android.commands.svc.Svc
+12-30 02:30:49.429 D/AndroidRuntime( 5357): Shutting down VM
+12-30 02:30:49.440 I/AndroidRuntime( 5357): NOTE: attach of thread 'binder:5357_1' failed
+12-30 02:31:20.973 W/ShadeDisplaysInteractor( 5661): Trying to move the shade to a display (0) it was already in.
+12-30 02:32:30.339 D/AndroidRuntime( 6281): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:32:30.343 I/AndroidRuntime( 6281): Using default boot image
+12-30 02:32:30.343 I/AndroidRuntime( 6281): Leaving lock profiling enabled
+12-30 02:32:30.503 D/AndroidRuntime( 6281): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 02:32:46.250 D/AndroidRuntime( 6353): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:32:46.253 I/AndroidRuntime( 6353): Using default boot image
+12-30 02:32:46.253 I/AndroidRuntime( 6353): Leaving lock profiling enabled
+12-30 02:32:46.308 D/AndroidRuntime( 6353): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
