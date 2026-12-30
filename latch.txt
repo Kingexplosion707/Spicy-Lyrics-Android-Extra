@@ -1,0 +1,114 @@
+Success
+Night mode: yes
+Success
+TotalTime: 8784
+WaitTime: 8790
+Lock screen disabled set to false
+[02:15:20] Shizuku 1; at rest:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@a726d97 
+[02:16:00] over an app: 8 pulls, ours came 7 times, the phone's own came 0 times
+[02:16:39] over the home screen: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:16:39] == a tap, then a pull right after
+Warning: Activity not started, its current task has been brought to the front
+[02:16:45] gap 0: OURS_OPEN, the phone's own 0
+[02:16:55] gap 0.05: OURS_OPEN, the phone's own 0
+[02:17:05] gap 0.15: ours_closed, the phone's own 0
+[02:17:15] gap 0.3: ours_closed, the phone's own 0
+[02:17:18] == held while the finger is down
+[02:17:22] down:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@239a050 
+[02:17:23] moving:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@239a050 
+[02:17:26] after:     mDisabled1=0x0  OURS_OPEN
+[02:17:27] == opened another way: ours takes over
+tr: write error: Broken pipe
+[02:17:31] ours_closed, stock focus no, seen 0
+tr: write error: Broken pipe
+[02:17:36] again 1: ours_closed, stock focus no
+tr: write error: Broken pipe
+[02:17:41] again 2: ours_closed, stock focus no
+tr: write error: Broken pipe
+[02:17:45] again 3: ours_closed, stock focus no
+[02:17:47] == the phone's own, asked for by a hold on the bar
+tr: write error: Broken pipe
+[02:17:52] stock focus no, seen 0, ours_closed
+[02:17:56] == an app that hides the bar for good
+[02:18:00] peek false:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@f9c0529 
+[02:18:01] first pull: ours_closed, the phone's own 0
+[02:18:03] second pull: OURS_OPEN, the phone's own 0
+[02:18:08] left:     mDisabled1=0x0 
+Warning: Activity not started, its current task has been brought to the front
+[02:18:11] peek true:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@f9c0529 
+[02:18:13] first pull: ours_closed, the phone's own 0
+[02:18:15] second pull: OURS_OPEN, the phone's own 0
+[02:18:19] left:     mDisabled1=0x0 
+[02:18:19] == a launcher that hides the bar
+Success
+  mCurrentFocus=Window{16a01f0 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.BareHome}
+[02:18:23] at rest:     mDisabled1=0x0 
+[02:18:49] over that launcher: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:19:40] over that launcher, two quick pulls: 10 times, ours open after 10, the phone's own came 0 times
+[02:19:43] its own swipe down: ours_closed
+Success
+[02:20:45] in a full-screen app, two quick pulls: 10 times, ours open after 10, the phone's own came 0 times
+[02:20:47] == the screen goes off in a full-screen app
+Warning: Activity not started, its current task has been brought to the front
+[02:20:50] before:     mDisabled1=0x10000     [3] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@53e1f2c 
+[02:20:53] off:     mDisabled1=0x1000000 
+[02:20:55] on, locked:     mDisabled1=0x1000000  isKeyguardShowing=true
+[02:20:59] pulled on the lock screen: ours_closed, the phone's own 0
+[02:21:06] unlocked:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dfd5270 
+[02:21:41] right after unlocking: 8 pulls, ours came 8 times, the phone's own came 1 times
+[02:21:41] == a message while it's held
+Warning: Activity not started, its current task has been brought to the front
+[02:21:46]     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@ac54e50 
+[02:21:47] == the app is killed while it's held
+Warning: Activity not started, its current task has been brought to the front
+[02:21:52] held:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@ac54e50 
+[02:21:54] killed:     mDisabled1=0x0 
+[02:21:58] the phone's own answers: 1
+Warning: Activity not started, its current task has been brought to the front
+[02:22:22] back again: ours_closed
+[02:22:23] == Shizuku stops while it's held
+[02:22:28] held:     mDisabled1=0x0 
+[02:22:32] Shizuku gone:     mDisabled1=0x0 
+[02:22:38] Shizuku back:     mDisabled1=0x0 
+Warning: Activity not started, its current task has been brought to the front
+[02:22:41] held:     mDisabled1=0x10000     [2] userId=0 what1=0x00010000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@45e90d3 
+[02:22:51] gone, then switched off:     mDisabled1=0x0  process 8221 -> 8430
+[02:22:54] the phone's own answers: 1
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[02:23:11] on again: OURS_OPEN
+[02:23:11] == switched off
+[02:23:15]     mDisabled1=0x0 
+[02:23:19] the phone's own answers: 1
+crashes: 0
+12-30 02:14:13.993 D/AndroidRuntime( 2942): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:14:14.006 I/AndroidRuntime( 2942): Using default boot image
+12-30 02:14:14.006 I/AndroidRuntime( 2942): Leaving lock profiling enabled
+12-30 02:14:14.433 D/AndroidRuntime( 2942): Calling main entry com.android.commands.svc.Svc
+12-30 02:14:14.463 D/AndroidRuntime( 2942): Shutting down VM
+12-30 02:14:14.546 I/AndroidRuntime( 2942): NOTE: attach of thread 'binder:2942_1' failed
+12-30 02:15:10.870 D/AndroidRuntime( 4334): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:15:10.999 I/AndroidRuntime( 4334): Using default boot image
+12-30 02:15:10.999 I/AndroidRuntime( 4334): Leaving lock profiling enabled
+12-30 02:15:11.828 D/AndroidRuntime( 4334): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 02:20:49.716 D/AndroidRuntime( 7757): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:20:49.726 I/AndroidRuntime( 7757): Using default boot image
+12-30 02:20:49.726 I/AndroidRuntime( 7757): Leaving lock profiling enabled
+12-30 02:20:49.822 D/AndroidRuntime( 7757): Calling main entry com.android.commands.svc.Svc
+12-30 02:20:49.837 D/AndroidRuntime( 7757): Shutting down VM
+12-30 02:21:04.781 D/AndroidRuntime( 7859): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:21:04.784 I/AndroidRuntime( 7859): Using default boot image
+12-30 02:21:04.784 I/AndroidRuntime( 7859): Leaving lock profiling enabled
+12-30 02:21:04.866 D/AndroidRuntime( 7859): Calling main entry com.android.commands.svc.Svc
+12-30 02:21:04.881 D/AndroidRuntime( 7859): Shutting down VM
+12-30 02:22:07.280 D/AndroidRuntime( 8315): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:22:07.287 I/AndroidRuntime( 8315): Using default boot image
+12-30 02:22:07.287 I/AndroidRuntime( 8315): Leaving lock profiling enabled
+12-30 02:22:07.496 D/AndroidRuntime( 8315): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 02:22:31.836 D/AndroidRuntime( 8386): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:22:31.839 I/AndroidRuntime( 8386): Using default boot image
+12-30 02:22:31.839 I/AndroidRuntime( 8386): Leaving lock profiling enabled
+12-30 02:22:31.925 D/AndroidRuntime( 8386): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 02:22:54.255 D/AndroidRuntime( 8478): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:22:54.258 I/AndroidRuntime( 8478): Using default boot image
+12-30 02:22:54.258 I/AndroidRuntime( 8478): Leaving lock profiling enabled
+12-30 02:22:54.342 D/AndroidRuntime( 8478): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
