@@ -1,0 +1,31 @@
+[02:16:03] == switched on with the control centre off, as the app starts
+[02:16:24]     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@9551968 
+[02:16:37] == with the control centre
+[02:16:45] pull 1: OURS_OPEN
+[02:16:49] pull 2: OURS_OPEN
+[02:16:52] pull 3: OURS_OPEN
+[02:16:54] after:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@9551968 
+[02:16:58] over home: OURS_OPEN
+[02:17:02] opened another way: ours_closed
+[02:17:08] and its tiles: OURS_OPEN
+[02:17:10] == the lock screen
+[02:17:25]     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@9551968 
+[02:17:25] == a call
+[02:17:43] == the camera
+[02:17:51] == the emergency dialer
+[02:17:57] == System UI restarts
+[02:18:15]     mDisabled1=0x920000     [1] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@9551968 
+[02:18:18] still opens: OURS_OPEN
+[02:18:19] == only while lyrics show
+[02:18:21] none show:     mDisabled1=0x0 
+[02:18:36] with a song:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@9551968 
+[02:19:00] == the app dies
+[02:19:02]     mDisabled1=0x0 
+[02:19:19] started again:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@fa54347 
+[02:19:19] == switched off
+[02:19:20]     mDisabled1=0x0 
+[02:19:24] == Shizuku stops first
+[02:19:26] on:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3558ace 
+[02:19:28] off, no Shizuku:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3558ace 
+[02:19:35] Shizuku back:     mDisabled1=0x0 
+[02:19:35] == the setting
