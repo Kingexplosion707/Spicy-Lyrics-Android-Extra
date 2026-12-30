@@ -247,6 +247,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         there = 1f
         turnedOff = true
         offAt = since
+        unlockedAt = 0L
         open = false
         main.removeCallbacks(relight)
         main.postDelayed(relight, GOING_OFF_MS + 20)
@@ -289,7 +290,7 @@ internal class LockStand(private val service: ShadeService, private val settings
                 if (opened != open) { open = opened; hideNotes(); readNotes() }
                 // By the finger: Android is on its way out, and tells of that only once it has gone.
                 if (opened && !facts.aside && SystemClock.uptimeMillis() - throughAt < FINGER_MS) { throughAt = 0L; stepAside() }
-                if (!locked) { unlockedAt = SystemClock.uptimeMillis(); facts = facts.copy(locked = false) }
+                if (!locked) { wentThrough(); facts = facts.copy(locked = false) }
                 else main.postDelayed(poll, if (SystemClock.uptimeMillis() - since < SOON_MS) OFTEN_MS else SELDOM_MS)
             }
         }
@@ -307,6 +308,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     fun windowsChanged(event: AccessibilityEvent) {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.packageName?.toString() == service.packageName) return
         if (!facts.locked && facts.light != ScreenLight.On) return
+        // An emergency call waits for nothing, not even a look.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && facts.locked && event.className?.contains("Emergency") == true) facts = facts.copy(covered = true)
         // A screen of an app's: looked at now. Of the rest there can be many a second, and one look soon does for all.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) look()
         if (lookWaits) return
@@ -317,8 +320,18 @@ internal class LockStand(private val service: ShadeService, private val settings
     private var looking = false
     private var lookAgain = false
     private var lookedAt = 0L
-    /** A look begun before this doesn't know of it yet. */
+    /**
+     * When it was unlocked. Android goes on calling itself locked while its lock screen is on its
+     * way out, and a look begun before doesn't know of it at all.
+     */
     private var unlockedAt = 0L
+
+    private fun wentThrough() {
+        unlockedAt = SystemClock.uptimeMillis()
+        main.postDelayed(relook, GOING_AWAY_MS + 50)
+    }
+
+    private val goingAway: Boolean get() = unlockedAt != 0L && SystemClock.uptimeMillis() - unlockedAt < GOING_AWAY_MS
 
     /** What's over the lock screen, asked behind the main thread. One at a time: looks asked for meanwhile come down to one more after it. */
     private fun look() {
@@ -336,7 +349,7 @@ internal class LockStand(private val service: ShadeService, private val settings
                 looking = false
                 lookedAt = SystemClock.uptimeMillis()
                 if (ended) return@post
-                found.onSuccess { (locked, covered, asking) -> looked(locked && unlockedAt < began, covered, asking) }
+                found.onSuccess { (locked, covered, asking) -> looked(locked && !goingAway && unlockedAt < began, covered, asking) }
                 if (lookAgain) { lookAgain = false; look() }
             }
         }
@@ -534,6 +547,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     fun answered(unlocked: Boolean): ((Context) -> Unit)? {
         main.removeCallbacks(gaveUp)
         unlocking = false
+        if (unlocked) wentThrough()
         val act = then.takeIf { unlocked }
         then = null
         facts = if (unlocked) facts.copy(locked = false, aside = false) else facts.copy(aside = false, locked = keyguard?.isKeyguardLocked == true, light = light())
@@ -969,6 +983,8 @@ internal class LockStand(private val service: ShadeService, private val settings
         private val THROUGH_LOOKS = longArrayOf(250, 600, 1_200)
         /** From the finger on the sensor to the phone unlocked by it. */
         private const val FINGER_MS = 2_000L
+        /** Android's lock screen fading out, once unlocked. */
+        private const val GOING_AWAY_MS = 2_500L
         private const val ASIDE_LOOK_MS = 400L
         /** Out of the way for something of Android's that never showed: back after this long. */
         private const val ASIDE_MS = 2_500L
