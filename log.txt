@@ -1,0 +1,10 @@
+[03:18:47] a fingerprint
+[03:20:22] CONTROL: without the panel, before | no_panel   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 
+[03:20:26] CONTROL: after the finger | no_panel   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 
+[03:20:42] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 12-30 03:20:38.031 I/LockLog ( 3263): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:20:50] after the right finger | PANEL_THERE   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 12-30 03:20:38.031 I/LockLog ( 3263): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:21:03] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 12-30 03:20:56.136 I/LockLog ( 3263): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:21:11] then the right one | PANEL_THERE   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 12-30 03:20:56.136 I/LockLog ( 3263): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:21:20] always-on | PANEL_THERE   mCurrentFocus=Window{c7588a2 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 03:21:16.498 I/LockLog ( 3263): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[03:21:25] panel out of it | PANEL_THERE   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 12-30 03:21:21.974 I/LockLog ( 3263): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:21:33] finger after that | PANEL_THERE   mCurrentFocus=Window{5cc2037 u0 NotificationShade} | 12-30 03:21:21.974 I/LockLog ( 3263): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
