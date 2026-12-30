@@ -1,0 +1,25 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3950
+WaitTime: 3975
+google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A3/16571990:userdebug/dev-keys
+17
+37.0
+     SceneContainerFlag enabled:false
+Pin set to '1234'
+[18:25:33] 7 the change to this app's always-on display, by the clock
+recording 1 from about 1798655137.523
+[18:25:52] tapped
+[18:26:08] 9 s after the tap | 12-30 18:26:07.234 I/LockLog ( 4702): a look took 1397 ms
+recording 2 from about 1798655184.406
+[18:26:38] tapped
+[18:26:53] 9 s after the tap | 12-30 18:26:44.603 I/LockLog ( 4702): a look took 656 ms
+recording 3 from about 1798655228.342
+[18:27:22] tapped
+[18:27:36] 9 s after the tap | 12-30 18:27:28.088 I/LockLog ( 4702): a look took 705 ms
+taken away by Android: 0
+crashes: 0
+12-30 18:24:51.730 I/agvb    ( 1864): (REDACTED) #FCF: Demo mode check status : %s
+12-30 18:25:26.860 I/Demo    ( 4702): turnLockOn true
+12-30 18:25:33.215 I/Demo    ( 4702): lock=true running=true stand=true crashes=
