@@ -58,6 +58,9 @@ final class KeylessTranslationProviders {
 
     private static final Object BING_CONFIG_LOCK = new Object();
     private static BingConfig bingConfig;
+    /** How long Bing is left alone after refusing a request, so each song goes straight to the next provider. */
+    private static final long BING_REST_MS = 60 * 60_000L;
+    private static volatile long bingRestUntil;
 
     private KeylessTranslationProviders() {
     }
@@ -283,6 +286,9 @@ final class KeylessTranslationProviders {
     }
 
     private static String translateBingText(String text, String targetLanguage) throws Exception {
+        if (System.currentTimeMillis() < bingRestUntil) {
+            throw new HttpStatusException(403, BING_LABEL, "Bing Translate refused a recent request; not asked again yet");
+        }
         Exception lastError = null;
         for (int attempt = 0; attempt < 2; attempt++) {
             BingConfig config = ensureBingConfig(attempt > 0);
@@ -295,6 +301,7 @@ final class KeylessTranslationProviders {
                 }
             }
         }
+        bingRestUntil = System.currentTimeMillis() + BING_REST_MS;
         throw lastError == null ? new IOException("Bing Translate request failed") : lastError;
     }
 

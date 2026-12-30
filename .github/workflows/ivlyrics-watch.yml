@@ -1,9 +1,11 @@
 name: ivLyrics updates
 
-# Watches ivLyrics Android (github.com/ivLis-Studio/ivLyrics-Android) for new releases. A new
-# release opens an issue labelled ivlyrics-update with its release notes; the daily scheduled task
-# picks it up, brings the new shared/ code into the ivlyrics module and wires up new features.
-# Once done, IVLYRICS_REF in .github/ivlyrics.env moves to that release.
+# Watches ivLyrics Android (github.com/ivLis-Studio/ivLyrics-Android) for new releases and keeps
+# one issue labelled ivlyrics-update open with their release notes, for ideas only.
+# Do not copy ivLyrics code from v2.0.27 on: its licence (ivLyrics Source-Available License 1.0,
+# section 3) forbids redistributing it or putting it into other software. ivLis Studio allowed
+# only the code brought in before that change (issue #61), which is v2.0.26 and older.
+# Once a release has been read, IVLYRICS_REF in .github/ivlyrics.env moves to it.
 
 on:
   schedule:
@@ -39,8 +41,8 @@ jobs:
             exit 0
           fi
           title="ivLyrics Android $latest"
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label ivlyrics-update --state open --json title \
-            --jq "[.[] | select(.title == \"$title\")] | length")
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label ivlyrics-update --state open --json number \
+            --jq length)
           if [ "$open" != 0 ]; then echo "Already has an open issue."; exit 0; fi
           gh label create ivlyrics-update --repo "$GITHUB_REPOSITORY" --color 7B61FF \
             --description "A new ivLyrics Android release to look over" 2>/dev/null || true
@@ -49,8 +51,9 @@ jobs:
             echo
             echo "Compare: https://github.com/ivLis-Studio/ivLyrics-Android/compare/$IVLYRICS_REF...$latest"
             echo
-            echo "Bring ivLyrics' shared/ code at $latest into the ivlyrics module, wire up the new features that fit"
-            echo "Spicy Lyrics Plus, then set IVLYRICS_REF in .github/ivlyrics.env to $latest."
+            echo "For ideas only: don't copy any ivLyrics code from v2.0.27 on. Its licence forbids putting it into"
+            echo "other software, and ivLis Studio allowed only the code already here (#61). A feature worth having"
+            echo "is written fresh. Once read, set IVLYRICS_REF in .github/ivlyrics.env to $latest."
             echo
             # Newest first, down to the release already looked over.
             gh api "repos/ivLis-Studio/ivLyrics-Android/releases?per_page=30" 2>/dev/null \
