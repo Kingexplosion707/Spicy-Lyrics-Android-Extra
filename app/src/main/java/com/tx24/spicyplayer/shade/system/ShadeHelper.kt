@@ -25,7 +25,7 @@ class ShadeHelper private constructor(private val owner: Int) : Binder() {
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         if (code == DESTROY) System.exit(0)
-        if (code !in RUN..HOTSPOT_STATE) return super.onTransact(code, data, reply, flags)
+        if (code !in RUN..STATUS_BAR_CODE) return super.onTransact(code, data, reply, flags)
         if (owner != -1 && Binder.getCallingUid() != owner) throw SecurityException("not this app's helper")
         data.enforceInterface(TOKEN)
         when (code) {
@@ -46,9 +46,20 @@ class ShadeHelper private constructor(private val owner: Int) : Binder() {
                 reply?.writeNoException()
                 reply?.writeInt(state)
             }
+            STATUS_BAR_CODE -> {
+                val number = statusBarCode()
+                reply?.writeNoException()
+                reply?.writeInt(number)
+            }
         }
         return true
     }
+
+    /** The number of the status bar's `disable(int, IBinder, String)` on this Android, or -1 where it has none like it. */
+    private fun statusBarCode(): Int = runCatching {
+        Class.forName(STATUS_BAR).getMethod("disable", Int::class.javaPrimitiveType, IBinder::class.java, String::class.java)
+        Class.forName("$STATUS_BAR\$Stub").getDeclaredField("TRANSACTION_disable").apply { isAccessible = true }.getInt(null)
+    }.getOrDefault(-1)
 
     private fun run(command: List<String>): Pair<Int, String> {
         val process = ProcessBuilder(command).redirectErrorStream(true).start()
@@ -66,6 +77,8 @@ class ShadeHelper private constructor(private val owner: Int) : Binder() {
         const val RUN = 1
         const val HOTSPOT = 2
         const val HOTSPOT_STATE = 3
+        const val STATUS_BAR_CODE = 4
+        const val STATUS_BAR = "com.android.internal.statusbar.IStatusBarService"
         /** What Shizuku sends when it wants the process gone. */
         private const val DESTROY = 16777115
         private const val LONGEST_MS = 20_000L
