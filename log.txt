@@ -1,0 +1,10 @@
+[02:41:26] a fingerprint
+[02:43:03] CONTROL: without the panel, before | no_panel   mCurrentFocus=Window{66495b4 u0 NotificationShade} | 
+[02:43:07] CONTROL: after the finger | no_panel   mCurrentFocus=Window{66495b4 u0 NotificationShade} | 
+[02:43:23] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{66495b4 u0 NotificationShade} | 12-30 02:43:19.287 I/LockLog ( 3694): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:43:28] after the right finger | PANEL_THERE   mCurrentFocus=Window{66495b4 u0 NotificationShade} | 12-30 02:43:19.287 I/LockLog ( 3694): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:43:40] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{66495b4 u0 NotificationShade} | 12-30 02:43:33.440 I/LockLog ( 3694): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:43:44] then the right one | PANEL_THERE   mCurrentFocus=Window{66495b4 u0 NotificationShade} | 12-30 02:43:33.440 I/LockLog ( 3694): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:43:54] always-on | PANEL_THERE   mCurrentFocus=Window{d87d683 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:43:49.472 I/LockLog ( 3694): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:43:58] panel out of it | PANEL_THERE   mCurrentFocus=Window{d87d683 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:43:49.472 I/LockLog ( 3694): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:44:01] finger after that | PANEL_THERE   mCurrentFocus=Window{d87d683 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:43:49.472 I/LockLog ( 3694): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
