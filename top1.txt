@@ -1,0 +1,17 @@
+Threads: 1915 total,  26 running, 1889 sleeping,   0 stopped,   0 zombie
+  Mem:  4001488K total,  3903352K used,    98136K free,    32132K buffers
+ Swap:   750272K total,    44696K used,   705576K free,  2336244K cached
+400%cpu  67%user  24%nice 137%sys  11%idle   0%iow  11%irq   9%sirq 141%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 4429 u0_a215      20   0  14G 327M 238M S  328   2.0   0:00.03 -Executor] idle com.google.android.gms
+ 4232 u0_a215      20   0  14G 327M 238M S  232   2.0   0:00.00 CronetFile      com.google.android.gms
+ 4189 u0_a215      20   0  14G 327M 238M S  102   2.0   0:00.00 ThreadPoolForeg com.google.android.gms
+ 4387 u0_a215      20   0  14G 327M 238M S 73.9   2.0   0:00.00 DefaultDispatch com.google.android.gms
+ 4001 u0_a215      30  10  14G 327M 238M S 39.1   2.0   0:00.10 lowpool[18]     com.google.android.gms
+ 4740 u0_a215      20   0  14G 327M 238M S 34.7   2.0   0:00.00 Okio Watchdog   com.google.android.gms
+ 1432 u0_a198      10 -10  14G 279M 175M R 30.4   1.7   0:07.23 RenderThread    com.android.systemui
+ 3813 u0_a239      10 -10  14G 378M 145M R 23.9   2.4   0:16.55 RenderThread    com.behnoud.spicylyrics.debug
+ 5113 u0_a215      30  10  14G 327M 238M S 19.5   2.0   0:00.00 UpdateInfoManag com.google.android.gms
+ 5074 u0_a215      20   0  14G 327M 238M S 19.5   2.0   0:00.00 grpc-default-ex com.google.android.gms
+ 6186 shell        20   0  10G 7.1M 4.6M R 17.3   0.0   0:00.11 top             top
+ 4585 u0_a215      20   0  14G 327M 238M S 15.2   2.0   0:00.00 DefaultExecutor com.google.android.gms

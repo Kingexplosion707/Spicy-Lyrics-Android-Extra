@@ -1,0 +1,17 @@
+Threads: 1956 total,  25 running, 1931 sleeping,   0 stopped,   0 zombie
+  Mem:  4001488K total,  3901780K used,    99708K free,    37428K buffers
+ Swap:   750272K total,    99396K used,   650876K free,  2240444K cached
+400%cpu  47%user   6%nice  64%sys 147%idle   0%iow   5%irq   3%sirq 129%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 5715 u0_a171      20   0  14G 245M 175M S 24.2   1.5   0:00.00 AutoCloseableTr com.google.android.inputmethod.latin
+  501 system       -3  -8  10G  17M  10M S 18.1   0.1   0:20.50 binder:483_1    android.hardware.graphics.composer3-service.ranchu
+ 6077 mediacodec   10 -10  11G  70M  27M R 16.6   0.4   0:06.43 oid.avc.decoder media.swcodec
+ 7118 shell        20   0  10G 7.2M 4.7M R 15.1   0.0   0:00.12 top             top
+ 1155 u0_a198      10 -10  14G 282M 176M R 13.6   1.8   0:05.88 ndroid.systemui com.android.systemui
+ 5702 u0_a171      20   0  14G 245M 175M S 10.6   1.5   0:00.00 acmr TaskRunner com.google.android.inputmethod.latin
+ 1432 u0_a198      10 -10  14G 282M 176M S 10.6   1.8   0:09.94 RenderThread    com.android.systemui
+ 1257 system       20   0  17G 468M 319M R 10.6   2.9   0:04.27 RoleControllerS system_server
+ 3385 u0_a239      24   4  14G 421M 149M R  9.0   2.6   0:02.05 HeapTaskDaemon  com.behnoud.spicylyrics.debug
+  519 system       -3  -4  10G  14M 8.0M S  9.0   0.0   0:00.17 android.hardwar android.hardware.graphics.allocator-service.ranchu
+ 1463 u0_a200      16  -4  14G 329M 253M S  6.0   2.1   0:13.37 RenderThread    com.google.android.apps.nexuslauncher
+ 7058 mediacodec   10 -10  11G  70M  27M S  4.5   0.4   0:00.05 oid.avc.decoder media.swcodec
