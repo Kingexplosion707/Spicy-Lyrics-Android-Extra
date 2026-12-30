@@ -20,7 +20,7 @@ note "4 what comes over it"
 power; power 3; ok "locked again" 09-again
 adb emu gsm call 5551234 > /dev/null; sleep 6; ok "ringing" 10-ringing; adb emu gsm cancel 5551234 > /dev/null; sleep 4; ok "after the call" 11-after-call
 tap "Camera" 50 6; ok "camera" 12-camera; adb shell input keyevent 4; sleep 3; ok "after the camera" 13-after-camera
-adb shell am start -a com.android.phone.EmergencyDialer.DIAL > /dev/null; sleep 4; ok "emergency dialer" 14-emergency; adb shell input keyevent 4; sleep 3; ok "after it" 15-after-emergency
+adb shell am start -a com.android.phone.EmergencyDialer.DIAL > /dev/null; sleep 8; ok "emergency dialer" 14-emergency; adb shell input keyevent 4; sleep 3; ok "after it" 15-after-emergency
 demo --es do global --ei n 6; sleep 2; ok "power menu" 16-power; adb shell input keyevent 4; sleep 2.5; ok "after it" 17-after-power
 adb shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 8 --ez android.intent.extra.alarm.SKIP_UI true > /dev/null; sleep 11; ok "timer ringing" 18-timer; adb shell input keyevent 4; sleep 3; ok "after it" 19-after-timer
 sw 540 12 540 900 250; sleep 3; ok "pull from the top" 20-top; adb shell input keyevent 4; sleep 3; ok "after it" 21-after-top
