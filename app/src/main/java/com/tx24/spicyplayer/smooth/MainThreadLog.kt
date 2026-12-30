@@ -7,7 +7,7 @@ import kotlin.concurrent.thread
  * Hears from Android what the [main] thread starts on and when it's done, and keeps what took
  * long. A thread of its own looks where in the code the main one is each time it's held up.
  */
-internal class MainThreadLog(main: Thread) : Printer {
+internal class MainThreadLog(main: Thread, private val clockNs: () -> Long = System::nanoTime) : Printer {
     private class Caught(val beganAt: Long, val where: Array<StackTraceElement>)
 
     private val found = HashMap<String, LongWork>()
@@ -29,7 +29,7 @@ internal class MainThreadLog(main: Thread) : Printer {
             Thread.sleep(LOOK_MS)
             val since = beganAt
             if (since == 0L) continue
-            val ran = System.nanoTime() - since
+            val ran = clockNs() - since
             // Looked at once it's long, then each time it has taken twice as long.
             if (ran < if (since == seen) again else LONG_NS) continue
             val where = main.stackTrace
@@ -42,7 +42,7 @@ internal class MainThreadLog(main: Thread) : Printer {
 
     /** Android's line before each thing the main thread does, and the one after it. */
     override fun println(line: String) {
-        val now = System.nanoTime()
+        val now = clockNs()
         if (line.startsWith('>')) {
             what = line
             beganAt = now
