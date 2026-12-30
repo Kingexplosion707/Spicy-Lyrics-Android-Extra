@@ -1,0 +1,44 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4282
+WaitTime: 4564
+Pin set to '1234'
+[02:40:56] 8 cost: screen off, then on and still, 20 s each
+[02:41:22] off: 2 ticks of 2000
+[02:41:49] on, playing: 1777 ticks; Total frames rendered: 117;50th percentile: 350ms;90th percentile: 500ms;Number Slow UI thread: 116;Number Slow issue draw commands: 117;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+  tapped '324|795|95x95|Pause'
+[02:42:09] paused: 534 ticks of 1000; Total frames rendered: 63;50th percentile: 350ms;90th percen
+[02:42:24] paused, black: 569 ticks of 1000; Total frames rendered: 76;50th percentile: 300ms;90th percen
+[02:42:39] paused, plain bar: 557 ticks of 1000; Total frames rendered: 74;50th percentile: 300ms;90th percen
+[02:42:52] paused, no lyrics: 2 ticks of 1000; Total frames rendered: 0;50th percentile: 4950ms;90th percen
+[02:43:04] and no notifications: 5 ticks of 1000; Total frames rendered: 1;50th percentile: 150ms;90th percent
+Stats since: 250641961221ns
+Total frames rendered: 0
+    0x754b85fb77d0 |      unknown |  648 (   0) x 1440 |      1 |        1 | 0x     b00 | VRI[Spicy Lyrics lock screen]#2(BLAST Consumer)2
+    0x754b85fbdab0 |      unknown |  648 (   0) x 1440 |      1 |        1 | 0x     b00 | VRI[Spicy Lyrics lock screen]#2(BLAST Consumer)2
+    0x754b85fc27b0 |      unknown |  648 (   0) x 1440 |      1 |        1 | 0x     b00 | VRI[Spicy Lyrics lock screen]#2(BLAST Consumer)2
++ name:VRI[Spicy Lyrics lock screen]#2(BLAST Consumer)2, id:262, size:3645.31KiB, w/h:648x1440, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Spicy Lyrics lock screen]#2(BLAST Consumer)2, id:261, size:3645.31KiB, w/h:648x1440, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Spicy Lyrics lock screen]#2(BLAST Consumer)2, id:260, size:3645.31KiB, w/h:648x1440, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
+	com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity/android.view.ViewRootImpl@db83d22 (visibility=8)
+	Spicy Lyrics lock screen/android.view.ViewRootImpl@45e93b3 (visibility=0)
+  com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity/android.view.ViewRootImpl@db83d22
+  Spicy Lyrics lock screen/android.view.ViewRootImpl@45e93b3
+Total ViewRootImpl   : 2
+[02:43:11] 10 a stuck main thread, then crashes
+[02:43:20] stuck: Android's own is back | no_panel   mCurrentFocus=Window{be67bb8 u0 NotificationShade} | 12-30 02:43:20.059 I/LockLog ( 5837): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 02:43:18.420   681  2190 I ActivityManager: Process com.behnoud.spicylyrics.debug (pid 3060) has died: fg  BFGS
+--------- beginning of main
+12-30 02:43:33.430  5837  5837 I Demo    : lock=true running=true stand=true crashes=1798598598400
+[02:43:33] after a restart | PANEL_THERE   mCurrentFocus=Window{be67bb8 u0 NotificationShade} | 12-30 02:43:20.059 I/LockLog ( 5837): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 02:43:47.727  5918  5918 I Demo    : lock=false running=false stand=false crashes=1798598598400,1798598613680
+[02:43:47] after crashes | no_panel   mCurrentFocus=Window{be67bb8 u0 NotificationShade} | 12-30 02:43:20.059 I/LockLog ( 5837): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+null
+[02:43:51] Android's own PIN screen | no_panel   mCurrentFocus=Window{be67bb8 u0 NotificationShade} | 12-30 02:43:20.059 I/LockLog ( 5837): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 1
+12-30 02:43:33.430 I/Demo    ( 5837): lock=true running=true stand=true crashes=1798598598400
+12-30 02:43:33.675 E/AndroidRuntime( 5837): java.lang.RuntimeException: Unable to start receiver com.tx24.spicyplayer.demo.DemoReceiver: java.lang.IllegalStateException: demo crash
+12-30 02:43:33.675 E/AndroidRuntime( 5837): 	at com.tx24.spicyplayer.demo.DemoReceiver.onReceive(DemoReceiver.kt:46)
+12-30 02:43:47.727 I/Demo    ( 5918): lock=false running=false stand=false crashes=1798598598400,1798598613680
