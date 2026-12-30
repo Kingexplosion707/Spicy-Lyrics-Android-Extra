@@ -4,9 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AlarmManager
 import android.content.BroadcastReceiver
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -20,7 +17,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.PersistableBundle
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -937,11 +933,10 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     private var allNotes: List<ShadeNote> = emptyList()
 
-    private fun rules() = NoteSorter.Rules(names(settings.shadePinned), names(settings.shadeQuiet))
-    private fun names(stored: String) = stored.split(',').filter { it.isNotBlank() }.toSet()
+    private val noteApps = NoteApps(service, settings)
 
     private fun sortNotes() {
-        val rules = rules()
+        val rules = noteApps.rules
         model.pinned = rules.pinned
         model.quieted = rules.quiet
         val sections = NoteSorter.sort(NoteSorter.without(allNotes, leaving.keys + cleared.keys), settings.shadeNoteOrder, rules)
@@ -1001,34 +996,13 @@ internal class ShadeController(private val service: ShadeService, private val se
         say(SnoozeFor.told(minutes))
     }
 
-    override fun pinApp(pkg: String) {
-        val now = names(settings.shadePinned)
-        val on = pkg !in now
-        settings.shadePinned = (if (on) now + pkg else now - pkg).joinToString(",")
-        say("${ShadeNoteFeed.appName(service, pkg)} ${if (on) "stays on top" else "is back in its place"}")
-        sortNotes()
-    }
-
-    override fun quietApp(pkg: String) {
-        val now = names(settings.shadeQuiet)
-        val on = pkg !in now
-        settings.shadeQuiet = (if (on) now + pkg else now - pkg).joinToString(",")
-        say("${ShadeNoteFeed.appName(service, pkg)} ${if (on) "goes with the quiet ones here" else "is back with the rest"}")
-        sortNotes()
-    }
+    override fun pinApp(pkg: String) { say(noteApps.pin(pkg)); sortNotes() }
+    override fun quietApp(pkg: String) { say(noteApps.quiet(pkg)); sortNotes() }
 
     override fun noteSettings(note: ShadeNote) = board.open(ShadeNoteFeed.settings(service, note), Intent(Settings.ACTION_SETTINGS))
     override fun allowNotes() = board.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
 
-    override fun copy(text: String) {
-        val clip = ClipData.newPlainText("Code", text)
-        // Keeps the keyboard's clipboard preview from showing it.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) clip.description.extras = PersistableBundle().apply {
-            putBoolean(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE", true)
-        }
-        service.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
-        say("Code copied")
-    }
+    override fun copy(text: String) { ShadeNoteFeed.copyCode(service, text); say("Code copied") }
 
     private var messagePress: (() -> Unit)? = null
     private val hush = Runnable { model.message = null; model.messageButton = null; messagePress = null }
