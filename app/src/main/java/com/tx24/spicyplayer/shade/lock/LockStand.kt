@@ -355,7 +355,7 @@ internal class LockStand(private val service: ShadeService, private val settings
             val found = runCatching {
                 val locked = keyguard?.isKeyguardLocked == true
                 val seen = if (locked) runCatching { service.windows }.getOrDefault(emptyList()) else emptyList()
-                if (locked) probe(seen)
+                if (locked && prefs.getBoolean("probe", false)) probe(seen)
                 val told = seen.map(::seen)
                 val covered = locked && (LockRules.covered(told) || seen.isEmpty() && service.keptOut || audio?.mode == AudioManager.MODE_RINGTONE)
                 coveredBy = if (covered) LockRules.coveredBy(told)?.name ?: "a call or another app's cover" else null
@@ -364,6 +364,7 @@ internal class LockStand(private val service: ShadeService, private val settings
             main.post {
                 looking = false
                 lookedAt = SystemClock.uptimeMillis()
+                if (lookedAt - began > 80) android.util.Log.i("LockLog", "a look took ${lookedAt - began} ms")
                 if (ended) return@post
                 // Android's list of windows can be a moment behind the emergency call it told of.
                 val emergency = SystemClock.uptimeMillis() - emergencyAt < EMERGENCY_MS

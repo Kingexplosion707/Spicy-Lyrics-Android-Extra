@@ -20,10 +20,11 @@ note "7 the change to this app's always-on display, by the clock"
 F=$(fc-match -f '%{file}' mono)
 demo --es do aod --ez on true; sleep 3
 for n in 1 2 3; do
-adb logcat -c; rec aod$n; T0=$(adb shell date +%s.%N | cut -c1-14)
+rec aod$n; T0=$(adb shell date +%s.%N | cut -c1-14)
 (for k in $(seq 1 14); do adb shell 'date +%T.%N | cut -c1-12; dumpsys window windows | grep -A40 "Spicy Lyrics lock screen}" | grep -E "mAttrs|alpha|mHasSurface|shown=|isVisible|isOnScreen|mLastHidden|mDrawState" | head -8; dumpsys power | grep -m1 mWakefulness='; done > out/state$n.txt 2>&1) &
 sleep 1; adb shell input keyevent 26; sleep 8; adb emu screenrecord stop > /dev/null; sleep 2; echo "recording $n from about $T0"
 ffmpeg -loglevel error -y -i out/aod$n.webm -vf "fps=30,select='gt(t,1.5)',mpdecimate=hi=200:lo=100:frac=0.05,drawtext=fontfile=$F:text='%{pts}':fontsize=60:fontcolor=red:box=1:boxcolor=white:x=10:y=400,scale=150:-1,tile=14x4" -frames:v 1 -vsync 0 out/aod$n-sheet.png; rm -f out/aod$n.webm; adb logcat -d -v time -s LockLog:I | cut -c7-170 > out/log$n.txt
-dt; sleep 4; sw 540 2270 540 1300 180; sleep 6; adb shell input text 1234; adb shell input keyevent 66; sleep 5; adb shell input keyevent 3; sleep 2; pic home$n
+rec tap$n; note "tapped"; dt; sleep 9; adb emu screenrecord stop > /dev/null; sleep 2; ffmpeg -loglevel error -y -i out/tap$n.webm -vf "fps=8,scale=150:-1,tile=16x6" -frames:v 1 -vsync 0 out/tap$n-sheet.png; rm -f out/tap$n.webm; pic after$n; note "9 s after the tap | $(lk)"; sw 540 2270 540 1300 180; sleep 6; adb shell input text 1234; adb shell input keyevent 66; sleep 5; adb shell input keyevent 3; sleep 2; pic home$n
 done
 logs lock-log
+adb logcat -d -v time -s LockLog:I > out/locklog.txt

@@ -31,4 +31,5 @@ setup() {
   [ -n "$SCENE" ] && scene
 }
 # Says whether Android draws its lock screen the new way, as on the Pixel's Android 17 beta.
-scene() { adb shell getprop ro.build.fingerprint; adb shell dumpsys activity service com.android.systemui/.SystemUIService | grep -iE "SceneContainerFlag enabled|scene_window_root" | cut -c1-120 | head -5; }
+scene() { adb shell getprop ro.build.fingerprint; adb shell getprop ro.build.version.release_or_codename; adb shell getprop ro.build.version.sdk_full; adb shell dumpsys activity service com.android.systemui/.SystemUIService | grep -iE "SceneContainerFlag enabled|scene_window_root" | cut -c1-120 | head -5; }
+logs() { echo "taken away by Android: $(adb logcat -d | grep -c "InputManagerService.*transferTouch")"; adb logcat -d -v time | grep -E "Demo +|FATAL|ShadeLog|E/AndroidRuntime|E/.*spicy" | tail -150 > out/$1.txt; echo "crashes: $(grep -c 'FATAL EXCEPTION' out/$1.txt)"; grep Demo out/$1.txt | tail -40; }
