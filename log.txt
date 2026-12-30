@@ -1,0 +1,31 @@
+[02:15:14] == switched on with the control centre off, as the app starts
+[02:15:33]     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@77b9e8a 
+[02:15:43] == with the control centre
+[02:15:50] pull 1: OURS_OPEN
+[02:15:53] pull 2: OURS_OPEN
+[02:15:57] pull 3: OURS_OPEN
+[02:15:58] after:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@77b9e8a 
+[02:16:02] over home: OURS_OPEN
+[02:16:05] opened another way: OURS_OPEN
+[02:16:10] and its tiles: OURS_OPEN
+[02:16:11] == the lock screen
+[02:16:27]     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@77b9e8a 
+[02:16:27] == a call
+[02:16:42] == the camera
+[02:16:51] == the emergency dialer
+[02:16:55] == System UI restarts
+[02:17:13]     mDisabled1=0x920000     [1] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@77b9e8a 
+[02:17:16] still opens: OURS_OPEN
+[02:17:17] == only while lyrics show
+[02:17:18] none show:     mDisabled1=0x0 
+[02:17:32] with a song:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@77b9e8a 
+[02:17:55] == the app dies
+[02:17:57]     mDisabled1=0x0 
+[02:18:14] started again:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@d794377 
+[02:18:14] == switched off
+[02:18:16]     mDisabled1=0x0 
+[02:18:19] == Shizuku stops first
+[02:18:22] on:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@d794377 
+[02:18:24] off, no Shizuku:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@d794377 
+[02:18:31] Shizuku back:     mDisabled1=0x0 
+[02:18:31] == the setting
