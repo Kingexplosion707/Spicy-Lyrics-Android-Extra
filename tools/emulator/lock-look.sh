@@ -18,7 +18,8 @@ adb shell input keyevent 3; sleep 1; demo --es do song; demo --es do notes; slee
 demo --es do set --es lockPanelBack Colours; demo --es do lockon; sleep 6; demo --es do lockstate
 note "5 privacy"
 adb shell settings put secure lock_screen_allow_private_notifications 1; power; power 3; ok "private ones said" 23-says; adb shell settings put secure lock_screen_allow_private_notifications 0
-adb shell settings put secure lock_screen_show_notifications 0; power; power 3; ok "none" 24-none; adb shell settings put secure lock_screen_show_notifications 1
+adb shell settings put secure lock_screen_show_notifications 0; power; power 1; pic 24a-none-soon; sleep 2; ok "none" 24-none; adb shell settings put secure lock_screen_show_notifications 1
+power; power 1; pic 24b-back-soon; sleep 2; ok "back to hidden" 24c-hidden
 note "6 looks"
 for b in Colours Black Picture Auto; do demo --es do set --es lockPanelBack $b; sleep 1; power 1.5; power 3; ok "$b" 25-$b; done
 note "touches keep it on"; adb shell svc power stayon false; power 4; power 1; for i in 1 2 3 4 5; do sw 540 1500 540 1300 200; sleep 3; done; ok "15 s of touches" 26-touched; sleep 25; note "and 25 s later: $(adb shell dumpsys power | grep -m1 mWakefulness=)"; adb shell svc power stayon true
