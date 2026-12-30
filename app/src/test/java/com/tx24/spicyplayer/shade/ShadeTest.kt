@@ -314,6 +314,11 @@ class ShadeTest {
             assertTrue(busy.copy(letThrough = true).theirs)
         }
         assertFalse(open.theirs)
+        // A moment longer after a touch only, and never where Android's has its place back.
+        assertTrue(open.rests(open.copy(touched = true)))
+        assertTrue(open.rests(open.copy(passing = true)))
+        assertFalse(open.rests(open.copy(barHidden = true)))
+        assertFalse(open.copy(letThrough = true).rests(open.copy(touched = true)))
     }
 
     @Test fun `a finger that brakes hard isn't taken for one going back`() {

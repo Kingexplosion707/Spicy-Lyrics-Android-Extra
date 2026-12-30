@@ -20,4 +20,6 @@ data class Latch(
     /** The phone's own panel has its place back at once, not a moment after the last touch. */
     val theirs: Boolean get() = !ours || letThrough || !awake
     val held: Boolean get() = !theirs && (touched || passing || barHidden)
+    /** Let go after a touch, coming from [was]: the phone's own panel stays shut a moment longer. */
+    fun rests(was: Latch): Boolean = !held && !theirs && (was.touched || was.passing)
 }
