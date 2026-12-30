@@ -388,6 +388,7 @@ class AlwaysOnActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (shownState.value) { leftAt = android.os.SystemClock.uptimeMillis(); leftHidden = hiddenByPosture }
         shownState.value = false
         handler.removeCallbacks(drawn)
         LockStand.alwaysOnCovered()
@@ -554,6 +555,14 @@ class AlwaysOnActivity : ComponentActivity() {
         @Volatile var hiddenByPosture = false
             private set
         private var current: WeakReference<AlwaysOnActivity>? = null
+        private var leftAt = 0L
+        private var leftHidden = false
+        /** On screen as the screen went off: Android may pause it before it tells of that. */
+        val wasShowing: Boolean
+            get() = showing || current?.get()?.isFinishing == false && android.os.SystemClock.uptimeMillis() - leftAt < JUST_LEFT_MS
+        /** And hidden by how the phone lay. */
+        val wasHidden: Boolean get() = if (showing) hiddenByPosture else leftHidden
+        private const val JUST_LEFT_MS = 1_500L
         private const val MIN_REFRESH_HZ = 30f
         /** Until the light sensor first answers, it starts as dim as for a dark room. */
         private const val DARK_ROOM_LUX = 5f

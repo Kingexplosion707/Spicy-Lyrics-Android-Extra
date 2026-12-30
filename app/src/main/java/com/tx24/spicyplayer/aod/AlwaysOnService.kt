@@ -82,8 +82,8 @@ class AlwaysOnService : Service() {
 
     private fun onScreenOff() {
         main.removeCallbacks(launch)
-        if (AlwaysOnActivity.showing) {
-            val pocketed = AlwaysOnActivity.hiddenByPosture
+        if (AlwaysOnActivity.wasShowing) {
+            val pocketed = AlwaysOnActivity.wasHidden
             // Turned off on the display itself: off for real this time.
             AlwaysOnActivity.dismissAll()
             // It timed out hidden in a pocket or face down: it comes back once the phone is out.
