@@ -14,7 +14,9 @@ data class LockFacts(
     val covered: Boolean = false,
     /** Out of the way on purpose: Android is asking for the PIN, or its own quick settings are down. */
     val aside: Boolean = false,
-    /** The app's own always-on display is up, or about to be. */
+    /** The app's own always-on display is on its way: black until it's there, so Android's lock screen isn't seen first. */
+    val coming: Boolean = false,
+    /** And it's up. */
     val alwaysOn: Boolean = false,
 )
 
@@ -32,6 +34,7 @@ enum class LockStance {
 object LockRules {
     fun stance(facts: LockFacts): LockStance = when {
         !facts.on || !facts.locked || facts.covered || facts.aside || facts.alwaysOn -> LockStance.Gone
+        facts.coming -> LockStance.Dark
         facts.light == ScreenLight.On -> LockStance.Shown
         facts.light == ScreenLight.Dozing -> LockStance.Clear
         else -> LockStance.Dark

@@ -81,6 +81,7 @@ internal class LockWindow(
         if (next != LockStance.Gone && !prepare()) return
         stance = next
         val frame = root ?: return
+        if (next != LockStance.Shown) frame.stayOn(false)
         val p = params ?: return
         owner?.setActive(next == LockStance.Shown)
         val alpha = if (next == LockStance.Clear) 0f else 1f
@@ -134,11 +135,25 @@ internal class LockWindow(
             post(::cut)
         }
 
+        private val settled = Runnable { stayOn(false) }
+
+        /**
+         * Android's lock screen has touches not count for the screen's timeout, and counts its own by
+         * itself; ones on this window it isn't told of. So the screen is kept on while a finger is
+         * at it, and the usual time starts again after that.
+         */
+        fun stayOn(on: Boolean) {
+            removeCallbacks(settled)
+            if (keepScreenOn != on) keepScreenOn = on
+        }
+
         /** A pull from the top edge is Android's; everything else is the panel's. */
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
             when (event.actionMasked) {
                 MotionEvent.ACTION_OUTSIDE -> { onOutside(); return true }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { removeCallbacks(settled); postDelayed(settled, SETTLED_MS) }
                 MotionEvent.ACTION_DOWN -> {
+                    stayOn(true)
                     downX = event.x
                     downY = event.y
                     fromTop = event.y <= topEdge
@@ -161,6 +176,8 @@ internal class LockWindow(
     }
 
     private companion object {
+        /** One touch often follows another. */
+        const val SETTLED_MS = 1_500L
         const val TOUCHED = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
