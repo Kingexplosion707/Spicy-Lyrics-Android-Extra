@@ -1,0 +1,14 @@
+[02:17:02] fresh: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:17:17] fresh again: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:17:30] on and off 1: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:17:43] on and off 2: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:17:55] on and off 3: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:18:07] on and off at once 1: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:18:18] on and off at once 2: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:18:34] during a pull: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:18:45] during a pull, again: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:18:59] pulled while off: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:19:14] asked for while off: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:19:27] off while it opens: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:19:38] off while it opens, again: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:19:53] off while open: notifications no, tiles no, a pull no | mDisabled1=0x0
