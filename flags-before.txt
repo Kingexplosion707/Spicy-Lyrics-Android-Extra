@@ -1,0 +1,14 @@
+com.android.systemui.bouncer_ui_revamp                                                                           enabled  - default read-only system
+com.android.systemui.bouncer_ui_revamp_2                                                                         enabled  - default read-only system
+com.android.systemui.communal_bouncer_do_not_modify_plugin_open                                                  enabled  - default read-only system
+com.android.systemui.dream_overlay_bouncer_swipe_direction_filtering                                             enabled  - default read-only system
+com.android.systemui.no_shade_blur_on_dream_start                                                                enabled  - default read-only system
+com.android.systemui.notification_shade_blur                                                                     enabled  - default read-only system
+com.android.systemui.revamped_bouncer_messages                                                                   enabled  - default read-only system
+com.android.systemui.screenshot_disable_long_screenshot_for_system_shade                                         enabled  - default read-only system
+com.android.systemui.shared.bouncer_area_exclusion                                                               enabled  - default read-only system
+com.android.systemui.show_icon_in_empty_shade                                                                    enabled  - default read-only system
+com.android.systemui.show_locked_by_your_watch_keyguard_indicator                                                enabled  - default read-only system
+com.android.systemui.sim_pin_bouncer_reset                                                                       enabled  - default read-only system
+com.android.systemui.spatial_model_bouncer_pushback                                                              enabled  - default read-only system
+com.android.systemui.spatial_model_pushback_in_shader                                                            enabled  - default read-only system

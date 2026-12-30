@@ -1,0 +1,55 @@
+google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A3/16571990:userdebug/dev-keys
+restarting adbd as root
+14 out/flags-before.txt
+Success
+Night mode: yes
+Success
+TotalTime: 3235
+WaitTime: 3263
+Pin set to '1234'
+[17:47:57] plain: wake
+  mCurrentFocus=Window{12299a0 u0 NotificationShade}
+[17:48:05] plain: by the always-on display
+17:47:57.151 I/LockLog ( 3912): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:47:57.295 I/LockLog ( 3912): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:47:59.339 I/LockLog ( 3912): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:06.566 I/LockLog ( 3912): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:06.778 I/LockLog ( 3912): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:14.411 I/LockLog ( 3912): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:15.084 I/LockLog ( 3912): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+17:48:15.222 I/LockLog ( 3912): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:48:15.260 I/LockLog ( 3912): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+17:48:15.535 I/LockLog ( 3912): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+17:48:17.068 I/LockLog ( 3912): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+17:48:17.268 I/LockLog ( 3912): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+17:48:22.682 I/LockLog ( 3912): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+com.android.systemui.scene_container
+Error: no aconfig flag 'com.android.systemui.scene_container'. Does the flag have an .aconfig definition?
+com.android.systemui.compose_bouncer
+Error: no aconfig flag 'com.android.systemui.compose_bouncer'. Does the flag have an .aconfig definition?
+com.android.systemui.keyguard_wm_state_refactor
+Error: no aconfig flag 'com.android.systemui.keyguard_wm_state_refactor'. Does the flag have an .aconfig definition?
+com.android.systemui.migrate_clocks_to_blueprint
+Error: no aconfig flag 'com.android.systemui.migrate_clocks_to_blueprint'. Does the flag have an .aconfig definition?
+com.android.systemui.notification_avalanche_throttle_hun
+Error: could not write flag 'com.android.systemui.notification_avalanche_throttle_hun', it is read-only for the current release configuration.
+com.android.systemui.predictive_back_sysui
+Error: no aconfig flag 'com.android.systemui.predictive_back_sysui'. Does the flag have an .aconfig definition?
+adb: unable to connect for root: closed
+com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.system.ShadeService
+[17:49:58] scene: wake
+  mCurrentFocus=Window{2a986ec u0 NotificationShade}
+[17:50:06] scene: by the always-on display
+17:49:58.139 I/LockLog ( 1953): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:49:58.553 I/LockLog ( 1953): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:50:00.189 I/LockLog ( 1953): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+17:50:15.425 I/LockLog ( 1953): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:50:16.215 I/LockLog ( 1953): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+17:50:16.432 I/LockLog ( 1953): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:50:16.481 I/LockLog ( 1953): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+17:50:16.868 I/LockLog ( 1953): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+17:50:18.777 I/LockLog ( 1953): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+17:50:18.778 I/LockLog ( 1953): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+17:50:23.955 I/LockLog ( 1953): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
