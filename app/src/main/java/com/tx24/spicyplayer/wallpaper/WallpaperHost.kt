@@ -22,6 +22,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.tx24.spicyplayer.smooth.SmoothCheck
+import com.tx24.spicyplayer.smooth.SmoothWindow
 import com.tx24.spicyplayer.ui.FramePace
 import com.tx24.spicyplayer.ui.paced
 import com.tx24.spicyplayer.ui.pacedComposition
@@ -80,7 +81,7 @@ internal class WallpaperHost(
                     decor.setViewTreeSavedStateRegistryOwner(this@WallpaperHost)
                     decor.setViewTreeViewModelStoreOwner(this@WallpaperHost)
                     decor.paced(pace)
-                    SmoothCheck.watch("Live wallpaper", decor, window)
+                    SmoothCheck.watch(SmoothWindow.Wallpaper, decor, window)
                 }
                 show()
             }

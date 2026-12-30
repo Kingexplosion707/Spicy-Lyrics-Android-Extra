@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.tx24.spicyplayer.smooth.SmoothCheck
+import com.tx24.spicyplayer.smooth.SmoothWindow
 
 /**
  * The windows the light over every app draws in: four strips along the screen's edges
@@ -132,7 +133,7 @@ internal class EdgeWindows(context: Context, private val paint: DrawScope.(part:
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 setRequestedFrameRate(REQUESTED_FRAME_RATE_CATEGORY_NO_PREFERENCE)
             }
-            SmoothCheck.watch("Edge light", this)
+            SmoothCheck.watch(SmoothWindow.Edge, this)
         }
 
         override fun onDraw(canvas: android.graphics.Canvas) {

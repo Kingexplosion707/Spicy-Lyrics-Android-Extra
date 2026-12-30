@@ -207,8 +207,21 @@ internal fun compiledCode(maps: Sequence<String>): Long = maps
         to.toLong(16) - from.toLong(16)
     }
 
+/** The kinds of window the app has. */
+internal enum class SmoothWindow(val label: String) {
+    App("The app itself"),
+    Floating("Floating lyrics"),
+    StatusBar("Status bar lyrics"),
+    Edge("Edge light"),
+    Wallpaper("Live wallpaper"),
+    AlwaysOn("Always-on display"),
+    Shade("Control centre"),
+    Lock("Lock screen"),
+}
+
 /** One kind of window, [windows] of them at most at a time: its frames, and what Android says of them where it does. */
-internal class WindowResult(val name: String, val windows: Int, val tally: FrameTally, val judged: Judged, val parts: FrameParts) {
+internal class WindowResult(val kind: SmoothWindow, val windows: Int, val tally: FrameTally, val judged: Judged, val parts: FrameParts) {
+    val name: String get() = kind.label
     val perSecond: Float get() = tally.perSecond / windows.coerceAtLeast(1)
 
     /** Of how many frames is known whether they were late: Android's word for it, else what was timed here. */
@@ -242,6 +255,8 @@ internal class SmoothReport(
     val holdups: List<Holdup>,
     /** The app, the phone, and what was switched on. */
     val facts: List<Pair<String, String>>,
+    /** What else slowed it down, each a sentence. */
+    val notes: List<String> = emptyList(),
 ) {
     /** Of one core. */
     val processor: Float get() = share(ranMs)
@@ -271,6 +286,7 @@ internal class SmoothReport(
         if (windows.isEmpty()) append("The app had nothing on screen. ")
         else if (counted > 0) append("${lateShare.percent().sentence()} of ${counted.thousands()} frames came late. ")
         append("The app kept ${processor.percent()} of one processor core busy.")
+        notes.forEach { append(" $it") }
     }
 
     /** All of it as text, to be sent to whoever looks into it. */
@@ -310,7 +326,8 @@ internal class SmoothReport(
     companion object {
         /** From how long on something the main thread does counts as holding it up: about a frame at 120 Hz. */
         const val LONG_MS = 8f
-        private const val SMOOTH = 0.03f
+        /** From this share of late frames on, it shows. */
+        const val SMOOTH = 0.03f
         private const val MOST_THREADS = 16
         private const val MOST_LONG = 12
         private const val DEEPEST = 40

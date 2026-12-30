@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,8 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.tx24.spicyplayer.shade.ShadeStyle
 import com.tx24.spicyplayer.smooth.SmoothCheck
 import com.tx24.spicyplayer.smooth.SmoothReport
+import com.tx24.spicyplayer.smooth.SmoothWindow
+import com.tx24.spicyplayer.smooth.WindowResult
 import com.tx24.spicyplayer.smooth.percent
 import com.tx24.spicyplayer.ui.components.Searchable
 import com.tx24.spicyplayer.ui.components.SettingRow
@@ -35,7 +39,7 @@ internal fun smoothCheckSummary(): String = when (val state = SmoothCheck.state)
 
 /** Settings → Device → Smoothness check: half a minute of the phone being used, measured ([SmoothCheck]), and what came out. */
 @Composable
-internal fun SmoothCheckContent() {
+internal fun SmoothCheckContent(settings: AppSettings) {
     val context = LocalContext.current
     val state = SmoothCheck.state
     val measuring = state is SmoothCheck.State.Measuring
@@ -64,6 +68,16 @@ internal fun SmoothCheckContent() {
         )
         CopyReportRow(report)
     }
+    val reliefs = reliefs(report.windows, settings)
+    if (reliefs.isNotEmpty()) SettingsSection("What helps") {
+        val open = LocalOpenSettingsPage.current
+        SubPageCard {
+            reliefs.forEachIndexed { i, relief ->
+                if (i > 0) GroupDivider()
+                GroupRow(Icons.Rounded.Tune, relief.page.path, relief.what) { open(relief.page) }
+            }
+        }
+    }
     if (report.windows.isNotEmpty()) SettingsSection("What it drew") {
         report.windows.forEach { window ->
             Searchable("Smoothness check", window.name) {
@@ -83,6 +97,39 @@ internal fun SmoothCheckContent() {
         }
     }
 }
+
+/** An option that makes one of the app's windows lighter to draw: the [page] it's on, and [what] to choose there. */
+internal data class Relief(val page: SettingsPage, val what: String)
+
+/** What helps the [windows] that came late, the one with the most late frames first, and what changes the whole app's looks last. */
+internal fun reliefs(windows: List<WindowResult>, settings: AppSettings): List<Relief> = windows
+    .filter { it.lateShare >= SmoothReport.SMOOTH }
+    .sortedByDescending { it.late }
+    .mapNotNull { relief(it, settings) }
+    .distinct()
+    .sortedBy { it.page == SettingsPage.Advanced }
+
+/** Null where [window] is as light as the settings make it. */
+private fun relief(window: WindowResult, settings: AppSettings): Relief? {
+    val simpler = Relief(SettingsPage.Advanced, "Low performance mode, in More options").takeIf { !settings.lowPerformance }
+    return when (window.kind) {
+        SmoothWindow.Wallpaper ->
+            if (settings.wallpaperFrames != FrameLimit.Saver && window.perSecond > MANY) Relief(SettingsPage.Wallpaper, FEWER_FRAMES) else simpler
+        SmoothWindow.Edge -> Relief(SettingsPage.ScreenEdge, FEWER_FRAMES).takeIf { settings.edgeFrames != FrameLimit.Saver && window.perSecond > MANY }
+        SmoothWindow.Floating, SmoothWindow.StatusBar ->
+            Relief(SettingsPage.Device, "Smoother motion off, for fewer frames").takeIf { settings.highRefreshRate && window.perSecond > AT_60_HZ }
+        SmoothWindow.Shade -> {
+            val bent = settings.shadeBend > 0 && (settings.shadeDuo || settings.shadeStyle == ShadeStyle.LiquidGlass)
+            if (bent) Relief(SettingsPage.ShadeLook, "Bend off is the lightest to draw") else simpler
+        }
+        SmoothWindow.App, SmoothWindow.AlwaysOn, SmoothWindow.Lock -> simpler
+    }
+}
+
+private const val FEWER_FRAMES = "Frames a second: 30 is the lightest"
+/** Clearly more frames a second than 30, and than a 60 Hz screen has. */
+private const val MANY = 35f
+private const val AT_60_HZ = 65f
 
 @Composable
 private fun CopyReportRow(report: SmoothReport) {

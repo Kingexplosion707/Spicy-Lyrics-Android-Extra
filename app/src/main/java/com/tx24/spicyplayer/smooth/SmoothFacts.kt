@@ -25,25 +25,36 @@ internal fun smoothFacts(context: Context): List<Pair<String, String>> {
             "${Runtime.getRuntime().availableProcessors()} cores",
         "Screen" to screen(context),
         "Now" to listOfNotNull(
-            heat(context),
+            heat(context)?.let { "heat $it of 6" },
             "battery saver on".takeIf { batterySaverOn(context) },
         ).joinToString(", ").ifEmpty { "nothing special" },
         "Switched on" to switchedOn(context).joinToString("; ").ifEmpty { "nothing beside the lyrics screen" },
     )
 }
 
-/** Whether Android has compiled the app: one it hasn't runs slowly wherever something runs for the first time. */
+/** What slowed the app down that none of its own settings change. */
+internal fun slowedBy(context: Context): List<String> = buildList {
+    if ((heat(context) ?: 0) >= HOT) add("The phone was hot, which slows down everything on it.")
+    if (batterySaverOn(context)) add("The battery saver was on, which holds the phone back.")
+    if (compiledBytes() == 0L) add("Android hasn't compiled this version yet: it runs faster after a night on the charger.")
+}
+
 private fun compiled(): String {
-    val bytes = runCatching { File("/proc/self/maps").useLines(block = ::compiledCode) }.getOrNull() ?: return "compiled or not is unknown"
+    val bytes = compiledBytes() ?: return "compiled or not is unknown"
     return if (bytes == 0L) "not compiled yet" else "${"%.1f".format(Locale.ENGLISH, bytes / 1e6f)} MB of it compiled"
 }
 
-/** Android's own word for how hot the phone is: from 2 on it slows it down. */
-private fun heat(context: Context): String? {
+/** How much of the app Android has compiled: what it hasn't runs slowly, the first time most of all. Null where it can't be told. */
+private fun compiledBytes(): Long? = runCatching { File("/proc/self/maps").useLines(block = ::compiledCode) }.getOrNull()
+
+/** Android's own word for how hot the phone is, 0 to 6. */
+private fun heat(context: Context): Int? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-    val status = context.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: return null
-    return "heat $status of 6"
+    return context.getSystemService(PowerManager::class.java)?.currentThermalStatus
 }
+
+/** From here on, the phone slows itself down. */
+private const val HOT = 2
 
 private fun screen(context: Context): String {
     val display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY) ?: return "unknown"

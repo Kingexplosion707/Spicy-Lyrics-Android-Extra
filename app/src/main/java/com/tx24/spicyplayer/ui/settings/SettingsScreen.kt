@@ -322,9 +322,22 @@ internal fun SettingsScreen(
             onClosed()
         }
     }
+    fun back() {
+        val top = stack.lastOrNull() ?: return close()
+        scope.launch {
+            top.shift.animateTo(0f, modal)
+            stack.remove(top)
+        }
+    }
     fun show(target: SettingsPage) {
-        // A second tap while the page is still sliding in, or a page already open.
-        if (stack.any { it.page == target }) return
+        val at = stack.indexOfFirst { it.page == target }
+        // A second tap while the page is still sliding in.
+        if (at >= 0 && at == stack.lastIndex) return
+        // Open already, under others: back to it.
+        if (at >= 0) {
+            stack.removeRange(at + 1, stack.lastIndex)
+            return back()
+        }
         UsageStats.count(UsageCounter.page(target.name))
         val opened = OpenPage(target)
         stack += opened
@@ -332,13 +345,6 @@ internal fun SettingsScreen(
             withFrameNanos { }
             opened.shift.animateTo(1f, modal)
             opened.ready = true
-        }
-    }
-    fun back() {
-        val top = stack.lastOrNull() ?: return close()
-        scope.launch {
-            top.shift.animateTo(0f, modal)
-            stack.remove(top)
         }
     }
 
@@ -616,7 +622,7 @@ private fun PageContent(
         SettingsPage.OverlayTouch -> OverlayTouchContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
-        SettingsPage.SmoothCheck -> SmoothCheckContent()
+        SettingsPage.SmoothCheck -> SmoothCheckContent(settings)
         SettingsPage.Shade -> ShadeContent(settings)
         SettingsPage.ShadeLooks -> ShadeLooksContent(settings)
         SettingsPage.ShadeDuo -> ShadeDuoContent(settings)

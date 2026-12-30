@@ -9,7 +9,7 @@ import org.junit.Test
 class SmoothReportTest {
     private fun tally(vararg ms: Long) = FrameTally().apply { ms.forEachIndexed { i, it -> drew(i * 16L); took(it) } }
     private fun judged(vararg marks: Int) = Judged().apply { marks.forEach(::took) }
-    private fun window(name: String, tally: FrameTally, judged: Judged = Judged(), windows: Int = 1) = WindowResult(name, windows, tally, judged, FrameParts())
+    private fun window(kind: SmoothWindow, tally: FrameTally, judged: Judged = Judged(), windows: Int = 1) = WindowResult(kind, windows, tally, judged, FrameParts())
     private fun report(windows: List<WindowResult>, threads: List<ThreadTime> = emptyList(), seconds: Float = 10f) =
         SmoothReport(seconds, windows, threads.sumOf { it.ranMs.toDouble() }.toFloat(), threads, emptyList(), emptyList(), listOf("App" to "1.0"))
 
@@ -48,7 +48,7 @@ class SmoothReportTest {
         assertEquals(1, all.late)
         assertEquals(30L, all.worstMs)
         assertEquals(4f, all.perSecond, 0f)
-        assertEquals(2f, window("Edge light", all, windows = 2).perSecond, 0f)
+        assertEquals(2f, window(SmoothWindow.Edge, all, windows = 2).perSecond, 0f)
     }
 
     @Test
@@ -58,9 +58,9 @@ class SmoothReportTest {
         assertEquals(4, said.frames)
         assertEquals(2, said.byApp)
         assertEquals(1, said.byOthers)
-        val window = window("Live wallpaper", tally(5, 5, 5, 5), said)
+        val window = window(SmoothWindow.Wallpaper, tally(5, 5, 5, 5), said)
         assertEquals(0.5f, window.lateShare, 0f)
-        assertEquals(0f, window("Live wallpaper", tally(5, 5, 5, 5)).lateShare, 0f)
+        assertEquals(0f, window(SmoothWindow.Wallpaper, tally(5, 5, 5, 5)).lateShare, 0f)
     }
 
     @Test
@@ -110,7 +110,7 @@ class SmoothReportTest {
 
     @Test
     fun `the verdict goes by all the frames`() {
-        fun late(of: Int) = window("The app itself", FrameTally().apply { repeat(100) { drew(it * 16L); took(if (it < of) 40 else 8) } })
+        fun late(of: Int) = window(SmoothWindow.App, FrameTally().apply { repeat(100) { drew(it * 16L); took(if (it < of) 40 else 8) } })
         assertEquals("Smooth", report(listOf(late(2))).verdict)
         assertTrue(report(listOf(late(2))).isSmooth)
         assertEquals("Mostly smooth", report(listOf(late(9))).verdict)
@@ -119,7 +119,7 @@ class SmoothReportTest {
         assertEquals("Mostly smooth", report(listOf(late(10), late(0))).verdict)
         assertEquals("Nothing was drawn", report(emptyList()).verdict)
         // Before Android 10 nothing says how long a frame took.
-        assertEquals("Measured", report(listOf(window("Edge light", FrameTally().apply { drew(0) }))).verdict)
+        assertEquals("Measured", report(listOf(window(SmoothWindow.Edge, FrameTally().apply { drew(0) }))).verdict)
     }
 
     @Test
@@ -130,10 +130,16 @@ class SmoothReportTest {
     }
 
     @Test
+    fun `what slowed the whole phone down is said beside the numbers`() {
+        val report = SmoothReport(10f, emptyList(), 1_000f, emptyList(), emptyList(), emptyList(), emptyList(), notes = listOf("The phone was hot."))
+        assertEquals("The app had nothing on screen. The app kept 10% of one processor core busy. The phone was hot.", report.summary)
+    }
+
+    @Test
     fun `the report as text`() {
         val hidden = LongWork("android.os.Handler › a.b").apply { took(20f); took(12f) }
         val text = SmoothReport(
-            30f, listOf(window("Edge light", tally(5, 30), judged(0, 2), windows = 4)), 9_000f, listOf(ThreadTime("RenderThread", 9_000f, 300f)),
+            30f, listOf(window(SmoothWindow.Edge, tally(5, 30), judged(0, 2), windows = 4)), 9_000f, listOf(ThreadTime("RenderThread", 9_000f, 300f)),
             listOf(hidden), listOf(Holdup(20f, hidden.name, listOf("a.b.c:12", "a.b.d:9"))), listOf("Phone" to "Somebody One, Android 17"),
         ).text()
         for (line in listOf(

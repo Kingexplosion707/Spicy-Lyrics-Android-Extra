@@ -53,9 +53,9 @@ internal object SmoothCheck {
     private var startedAt = 0L
     private var job: Job? = null
 
-    /** [view] is all of a window called [name] ([window], where it is one with a frame of its own), for as long as it's up. */
-    fun watch(name: String, view: View, window: Window? = null) {
-        val watched = Watched(name, view, window)
+    /** [view] is all of one of the app's windows ([window], where it is one with a frame of its own), for as long as it's up. */
+    fun watch(kind: SmoothWindow, view: View, window: Window? = null) {
+        val watched = Watched(kind, view, window)
         view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
                 attached += watched
@@ -97,11 +97,11 @@ internal object SmoothCheck {
                     if (then == null) now else now.copy(ranMs = now.ranMs - then.ranMs, waitedMs = now.waitedMs - then.waitedMs)
                 }.sortedByDescending { it.ranMs }
                 val (checking, others) = threads.partition { it.name == MainThreadLog.WATCHER }
-                val facts = withContext(Dispatchers.IO) { smoothFacts(app) }
+                val (facts, notes) = withContext(Dispatchers.IO) { smoothFacts(app) to slowedBy(app) }
                 state = State.Done(
                     SmoothReport(
                         seconds, results(), (ran - checking.sumOf { it.ranMs.toDouble() }.toFloat()).coerceAtLeast(0f), others,
-                        log.longest(), log.holdups(), facts,
+                        log.longest(), log.holdups(), facts, notes,
                     ),
                 )
                 if (!SpicyLyricsApplication.visible) {
@@ -121,7 +121,7 @@ internal object SmoothCheck {
         state = State.Off
     }
 
-    private fun results(): List<WindowResult> = measured.orEmpty().groupBy { it.name }.mapNotNull { (name, all) ->
+    private fun results(): List<WindowResult> = measured.orEmpty().groupBy { it.kind }.mapNotNull { (kind, all) ->
         val tally = FrameTally()
         val judged = Judged()
         val parts = FrameParts()
@@ -130,7 +130,7 @@ internal object SmoothCheck {
             judged.add(it.judged)
             parts.add(it.parts)
         }
-        WindowResult(name, attached.count { it.name == name }.coerceAtLeast(1), tally, judged, parts).takeIf { tally.drawn > 0 }
+        WindowResult(kind, attached.count { it.kind == kind }.coerceAtLeast(1), tally, judged, parts).takeIf { tally.drawn > 0 }
     }.sortedByDescending { it.tally.drawn }
 
     /** By thread; the main one under [MAIN_THREAD]. */
@@ -144,7 +144,7 @@ internal object SmoothCheck {
     }.toMap()
 
     /** One window, and its frames while a check runs. */
-    private class Watched(val name: String, private val view: View, private val window: Window?) : ViewTreeObserver.OnDrawListener {
+    private class Watched(val kind: SmoothWindow, private val view: View, private val window: Window?) : ViewTreeObserver.OnDrawListener {
         var tally = FrameTally()
             private set
         var judged = Judged()

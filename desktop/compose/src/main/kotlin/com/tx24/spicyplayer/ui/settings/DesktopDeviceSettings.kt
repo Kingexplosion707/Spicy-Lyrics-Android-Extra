@@ -40,7 +40,7 @@ internal fun EdgeContent(settings: AppSettings) {}
 internal fun smoothCheckSummary(): String = ""
 
 @Composable
-internal fun SmoothCheckContent() {}
+internal fun SmoothCheckContent(settings: AppSettings) {}
 
 internal fun askOverlayPermission(context: Context) {}
 
