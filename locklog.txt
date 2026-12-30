@@ -1,0 +1,2 @@
+--------- beginning of main
+12-30 03:09:23.294 I/LockLog ( 5731): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
