@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.AutoAwesomeMotion
 import androidx.compose.material.icons.rounded.ViewHeadline
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Vibration
 import com.tx24.spicyplayer.playback.LyricsNotificationService
@@ -475,7 +476,7 @@ private fun HideBarRow(settings: AppSettings) {
             ShadeShell.refused -> "Shizuku turned Spicy Lyrics down before. Allow it in Shizuku's own list of apps."
             !ready -> "Waiting for Shizuku. The status bar hides once it runs and allows Spicy Lyrics."
             hide == HideBar.Lyrics -> "Hidden while the lyrics show in it, and back when they stop. The camera and microphone dot still shows."
-            else -> "Hidden everywhere: in every app, at home and on the lock screen. ${if (Build.VERSION.SDK_INT >= 37) "Android still shows the camera and microphone dot, a call's timer and live updates." else "Only the camera and microphone dot still shows."} It comes back when you switch this off, or if the app stops."
+            else -> "Hidden everywhere: in every app, at home and on the lock screen. ${if (Build.VERSION.SDK_INT >= 37) "Android still shows the camera and microphone dot and a call's timer." else "Only the camera and microphone dot still shows."} It comes back when you switch this off, or if the app stops."
         },
         icon = Icons.Rounded.VisibilityOff,
     ) {
@@ -495,6 +496,14 @@ private fun HideBarRow(settings: AppSettings) {
             },
         )
     }
+    // Android 16 brought them.
+    if (hide != HideBar.Off && Build.VERSION.SDK_INT >= 36) ToggleRow(
+        label = "Hide live updates too",
+        checked = settings.overlayHideLive,
+        onCheckedChange = { settings.overlayHideLive = it },
+        description = "Hides the small chips apps put in the status bar, like a delivery or a timer. Their notifications stay in your panel. It switches off Live updates for those apps in Android, and switches it back on when the status bar comes back.",
+        icon = Icons.Rounded.NotificationsOff,
+    )
 }
 
 /** Opens Android's "Display over other apps" page for this app. */

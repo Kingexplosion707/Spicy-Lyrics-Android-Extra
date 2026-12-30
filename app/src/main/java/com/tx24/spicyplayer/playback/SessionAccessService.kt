@@ -33,6 +33,7 @@ class SessionAccessService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         refreshAodIcons()
         com.tx24.spicyplayer.nearby.NowPlayingFeed.posted(sbn)
+        if (sbn != null && sbn.notification.flags and com.tx24.spicyplayer.overlay.LiveUpdates.FLAG != 0) com.tx24.spicyplayer.overlay.PhoneBar.liveUpdate(sbn.packageName, sbn.uid)
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.changed()
     }
 
