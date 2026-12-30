@@ -1,0 +1,45 @@
+Success
+Night mode: yes
+Success
+TotalTime: 6816
+WaitTime: 6841
+Lock screen disabled set to false
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:46:11] without Shizuku: 10 unlocks, ours open after 0, the phone's own came 10 times and was still there 1 times
+Success
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:47:53] without Shizuku, a launcher that hides the bar: 10 unlocks, ours open after 0, the phone's own came 10 times and was still there 0 times
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:49:38] with Shizuku, a launcher that hides the bar: 10 unlocks, ours open after 1, the phone's own came 11 times and was still there 1 times
+Success
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
