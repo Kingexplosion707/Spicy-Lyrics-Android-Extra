@@ -1,0 +1,393 @@
+12-30 02:53:10.399   679   679 D SystemServerTiming: StartBiometricService
+12-30 02:53:10.399   679   679 I SystemServiceManager: Starting com.android.server.biometrics.BiometricService
+12-30 02:53:10.401   679   679 E SystemServiceRegistry: 	at com.android.server.biometrics.BiometricService$Injector.getSettingObserver(BiometricService.java:1314)
+12-30 02:53:10.401   679   679 E SystemServiceRegistry: 	at com.android.server.biometrics.BiometricService.<init>(BiometricService.java:1409)
+12-30 02:53:10.401   679   679 E SystemServiceRegistry: 	at com.android.server.biometrics.BiometricService.<init>(BiometricService.java:1396)
+12-30 02:53:10.402   679   679 V SystemServerTiming: StartBiometricService took to complete: 4ms
+12-30 02:53:10.478   679  1046 D BiometricService: Registering ID: 0 Modality: 2 Strength: 15
+12-30 02:53:10.479   679  1046 D BiometricStrengthController: updateStrengths: revert sensorId=0 to oemStrength=15
+12-30 02:53:10.479   679  1046 D BiometricService/Sensor: updateStrength: Before(ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0) After(ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0)
+12-30 02:53:10.479   679  1045 D BiometricScheduler: [Added] {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, new queue size: 1
+12-30 02:53:10.479   679  1045 D BiometricScheduler: [Starting User] {[1] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintStartUserClient, proto=17, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.488   679  1045 D BiometricScheduler: [Added] {[2] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintGetAuthenticatorIdClient, proto=5, owner=android, cookie=0, requestId=-1, userId=0}, new queue size: 2
+12-30 02:53:10.488   679  1045 V BiometricScheduler: Not idle, current operation: {[1] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintStartUserClient, proto=17, owner=android, cookie=0, requestId=-1, userId=0}, State: 2
+12-30 02:53:10.488   679  1045 D BiometricScheduler: [Added] {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, new queue size: 3
+12-30 02:53:10.488   679  1045 V BiometricScheduler: Not idle, current operation: {[1] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintStartUserClient, proto=17, owner=android, cookie=0, requestId=-1, userId=0}, State: 2
+12-30 02:53:10.488   679  1045 D BiometricScheduler: [Client finished] {[1] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintStartUserClient, proto=17, owner=android, cookie=0, requestId=-1, userId=0}, success: true
+12-30 02:53:10.488   679  1045 D BiometricScheduler: [Polled] {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, State: 0
+12-30 02:53:10.489   679  1045 D BiometricScheduler: [Started] {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.489   679  1045 W BiometricStateCallback: Other authentication client: FingerprintInternalCleanupClient
+12-30 02:53:10.489   679  1045 D BiometricStateCallback: State updated from 0 to 0, client {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.489   679  1045 D Biometrics/InternalCleanupClient: Starting enumerate: {[4] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalEnumerateClient, proto=6, owner=android, cookie=0, requestId=-1, userId=0} enrolledList size:0
+12-30 02:53:10.491   679  1045 V BiometricSchedulerOperation: started: {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, State: 2
+12-30 02:53:10.491   679  1045 D Biometrics/InternalCleanupClient: onEnumerated, remaining: 0
+12-30 02:53:10.491   679  1045 D Biometrics/InternalEnumerateClient: Null identifier
+12-30 02:53:10.491   679  1045 W BiometricLogger: Unknown field detected: CLIENT_UNKNOWN
+12-30 02:53:10.491   679  1045 D Biometrics/InternalCleanupClient: Enumerate onClientFinished: {[4] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalEnumerateClient, proto=6, owner=android, cookie=0, requestId=-1, userId=0}, success: t
+12-30 02:53:10.491   679  1045 D BiometricStateCallback: Client finished, state updated to 0, client {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.491   679  1045 D BiometricStateCallback: Enrollment state changed: false
+12-30 02:53:10.491   679  1045 D BiometricSchedulerOperation: [Finished / destroy]: {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.491   679  1045 D BiometricScheduler: [Finishing] {[0] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, success: true
+12-30 02:53:10.491   679  1045 D BiometricScheduler: [Polled] {[2] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintGetAuthenticatorIdClient, proto=5, owner=android, cookie=0, requestId=-1, userId=0}, State: 0
+12-30 02:53:10.491   679  1045 D BiometricScheduler: [Started] {[2] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintGetAuthenticatorIdClient, proto=5, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.493   679  1045 V BiometricSchedulerOperation: started: {[2] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintGetAuthenticatorIdClient, proto=5, owner=android, cookie=0, requestId=-1, userId=0}, State: 2
+12-30 02:53:10.493   679  1045 D BiometricSchedulerOperation: [Finished / destroy]: {[2] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintGetAuthenticatorIdClient, proto=5, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.493   679  1045 D BiometricScheduler: [Finishing] {[2] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintGetAuthenticatorIdClient, proto=5, owner=android, cookie=0, requestId=-1, userId=0}, success: true
+12-30 02:53:10.494   679  1045 D BiometricScheduler: [Polled] {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, State: 0
+12-30 02:53:10.494   679  1045 D BiometricScheduler: [Started] {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.494   679  1045 W BiometricStateCallback: Other authentication client: FingerprintInternalCleanupClient
+12-30 02:53:10.494   679  1045 D BiometricStateCallback: State updated from 0 to 0, client {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.495   679  1045 D Biometrics/InternalCleanupClient: Starting enumerate: {[5] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalEnumerateClient, proto=6, owner=android, cookie=0, requestId=-1, userId=0} enrolledList size:0
+12-30 02:53:10.495   679  1045 V BiometricSchedulerOperation: started: {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, State: 2
+12-30 02:53:10.495   679  1045 D Biometrics/InternalCleanupClient: onEnumerated, remaining: 0
+12-30 02:53:10.495   679  1045 D Biometrics/InternalEnumerateClient: Null identifier
+12-30 02:53:10.495   679  1045 W BiometricLogger: Unknown field detected: CLIENT_UNKNOWN
+12-30 02:53:10.496   679  1045 D Biometrics/InternalCleanupClient: Enumerate onClientFinished: {[5] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalEnumerateClient, proto=6, owner=android, cookie=0, requestId=-1, userId=0}, success: t
+12-30 02:53:10.496   679  1045 D BiometricStateCallback: Client finished, state updated to 0, client {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.496   679  1045 D BiometricStateCallback: Enrollment state changed: false
+12-30 02:53:10.496   679  1045 D BiometricSchedulerOperation: [Finished / destroy]: {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}
+12-30 02:53:10.496   679  1045 D BiometricScheduler: [Finishing] {[3] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintInternalCleanupClient, proto=7, owner=android, cookie=0, requestId=-1, userId=0}, success: true
+12-30 02:53:10.496   679  1045 D BiometricScheduler: No operations, returning to idle
+12-30 02:53:10.534   679   679 D SystemServerTiming: OnBootPhase_480_com.android.server.biometrics.BiometricService
+12-30 02:53:10.534   679   679 V SystemServerTiming: OnBootPhase_480_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:10.553   679   729 W KeyguardServiceDelegate: onScreenTurningOn(): no keyguard service!
+12-30 02:53:10.695   679   679 D SystemServerTiming: OnBootPhase_500_com.android.server.biometrics.BiometricService
+12-30 02:53:10.695   679   679 V SystemServerTiming: OnBootPhase_500_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:10.952   679   679 D SystemServerTiming: OnBootPhase_520_com.android.server.biometrics.BiometricService
+12-30 02:53:10.952   679   679 V SystemServerTiming: OnBootPhase_520_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:11.076   679   679 D SystemServerTiming: OnBootPhase_550_com.android.server.biometrics.BiometricService
+12-30 02:53:11.076   679   679 V SystemServerTiming: OnBootPhase_550_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:11.325   679   679 D SystemServerTiming: OnBootPhase_600_com.android.server.biometrics.BiometricService
+12-30 02:53:11.325   679   679 V SystemServerTiming: OnBootPhase_600_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:11.382  1093  1093 V WindowManagerShell: Adding init callback for KeyguardTransitionHandler
+12-30 02:53:11.443  1093  1151 V WindowManagerShell: addHandler: KeyguardTransitionHandler
+12-30 02:53:11.443  1093  1151 V WindowManagerShell: 	KeyguardTransitionHandler init took 0ms
+12-30 02:53:11.634   679   679 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.biometrics.BiometricService
+12-30 02:53:11.634   679   679 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:11.663  1093  1093 D KeyguardBouncerRepositoryImpl: Keyguard Bouncer is hiding.
+12-30 02:53:11.672  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=OFF, to=OFF, value=1.0, transitionState=FINISHED, ownerName=)
+12-30 02:53:11.898  1093  1093 D BiometricsRepositoryImpl: Registering StrongAuthTracker
+12-30 02:53:11.899  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=1)
+12-30 02:53:11.900  1093  1093 D BiometricsRepositoryImpl: isNonStrongBiometricAllowed changed for current user: true
+12-30 02:53:11.900  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=1)
+12-30 02:53:11.919  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=1)
+12-30 02:53:12.112  1093  1093 W AlarmManager: Unrecognized alarm listener com.android.systemui.keyguard.KeyguardSliceProvider$$ExternalSyntheticLambda2@96603e5
+12-30 02:53:12.113  1093  1093 D ZenModeController: Added callback class com.android.systemui.keyguard.KeyguardSliceProvider
+12-30 02:53:12.202  1093  1093 V SystemUIBootTiming: StartServices com.android.keyguard.KeyguardBiometricLockoutLogger took to complete: 0ms
+12-30 02:53:12.323  1093  1093 V SystemUIBootTiming: StartServices com.android.keyguard.KeyguardUpdateMonitor took to complete: 121ms
+12-30 02:53:12.404   679   703 W KeyguardServiceDelegate: onScreenTurningOn(): no keyguard service!
+12-30 02:53:12.477   679   679 V SafetyCenterRefreshTrac: Refresh with id: fea631f8-feab-42bf-beb3-da315009ba65_0 started for source id: AndroidBiometrics, user id: 0, elapsed millis: 36246, tracking: true, now 5 tracked sources in flight
+12-30 02:53:12.837   679  1197 V SafetyCenterRefreshTrac: Refresh with id: fea631f8-feab-42bf-beb3-da315009ba65_0 completed for source id: AndroidBiometrics, user id: 0, duration: PT0.36S, successful: true, data changed: true, tracking: true, now 10 tracked so
+12-30 02:53:12.925  1093  1233 D BiometricsRepositoryImpl: isFaceAuthSupportedInCurrentPosture value changed to: true
+12-30 02:53:12.925  1093  1233 D BiometricsRepositoryImpl: isFaceAuthSupportedInCurrentPosture value changed to: true
+12-30 02:53:12.928  1093  1233 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=1)
+12-30 02:53:12.928  1093  1233 D BiometricsRepositoryImpl: isFaceAuthSupportedInCurrentPosture value changed to: true
+12-30 02:53:12.929  1093  1233 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=1)
+12-30 02:53:12.929  1093  1233 D BiometricsRepositoryImpl: isFaceAuthSupportedInCurrentPosture value changed to: true
+12-30 02:53:12.990  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=1)
+12-30 02:53:13.106  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.biometrics.BiometricNotificationService took to complete: 8ms
+12-30 02:53:13.107  1093  1093 D BouncerMessageAuditLogger: bouncerMessage: BouncerMessageModel(message=null, secondaryMessage=null)
+12-30 02:53:13.107  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.bouncer.domain.interactor.BouncerMessageAuditLogger took to complete: 0ms
+12-30 02:53:13.107  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.bouncer.domain.startable.BouncerStartable took to complete: 0ms
+12-30 02:53:13.115  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.bouncer.log.BouncerLoggerStartable took to complete: 9ms
+12-30 02:53:13.828  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.KeyguardViewConfigurator took to complete: 94ms
+12-30 02:53:13.836  1093  1316 D KeyguardViewMediator: updateActivityLockScreenState(false, false, setupLocked - keyguard service enabled)
+12-30 02:53:13.852  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.KeyguardViewMediator took to complete: 24ms
+12-30 02:53:13.860  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.domain.interactor.KeyguardBlueprintInteractor took to complete: 1ms
+12-30 02:53:13.870  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromDozingTransitionInteractor@5d851e8
+12-30 02:53:13.873  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromLockscreenTransitionInteractor@5d4a494
+12-30 02:53:13.874  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromAlternateBouncerTransitionInteractor@61b0eda
+12-30 02:53:13.874  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromGoneTransitionInteractor@36470e7
+12-30 02:53:13.874  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromOccludedTransitionInteractor@4275b3d
+12-30 02:53:13.877  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromAodTransitionInteractor@ea7ef0b
+12-30 02:53:13.877  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromGlanceableHubTransitionInteractor@fab3ea6
+12-30 02:53:13.877  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromDreamingTransitionInteractor@77fc001
+12-30 02:53:13.877  1093  1093 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromPrimaryBouncerTransitionInteractor@bc9f32
+12-30 02:53:13.881  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.domain.interactor.KeyguardTransitionCoreStartable took to complete: 21ms
+12-30 02:53:13.890  1093  1093 D AlternateBouncerViewBinder: alternateBouncerWindowRequired=false
+12-30 02:53:13.895  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.ui.binder.AlternateBouncerViewBinder took to complete: 5ms
+12-30 02:53:13.895  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.ui.binder.KeyguardDismissActionBinder took to complete: 0ms
+12-30 02:53:13.895  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.ui.binder.KeyguardDismissBinder took to complete: 0ms
+12-30 02:53:13.895  1093  1093 D BiometricStatusRepositoryImpl: authenticationState updated: Idle(biometricSourceType=null, requestReason=NotRunning)
+12-30 02:53:13.900  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.ui.view.AlternateBouncerWindowViewBinder took to complete: 0ms
+12-30 02:53:13.901  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.ui.view.layout.KeyguardBlueprintCommandListener took to complete: 0ms
+12-30 02:53:14.093  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.scene.domain.startable.KeyguardStateCallbackStartable took to complete: 0ms
+12-30 02:53:14.118  1093  1093 V SystemUIBootTiming: StartServices com.android.systemui.statusbar.notification.interruption.KeyguardNotificationVisibilityProviderImpl took to complete: 6ms
+12-30 02:53:14.129  1093  1093 D DLObserver: add alignment listener: com.android.systemui.statusbar.KeyguardIndicationController$$ExternalSyntheticLambda15@b5c8b24
+12-30 02:53:14.182  1093  1093 I KeyguardSecurityView: Switching mode from Uninitialized to Default
+12-30 02:53:15.390  1093  1093 D DLObserver: add listener: com.android.systemui.statusbar.phone.StatusBarKeyguardViewManager$3@e5a7b6a
+12-30 02:53:15.391  1093  1093 D StatusBarKeyguardViewManager: canShowAlternateBouncer turned false, maybe try hiding the alternate bouncer if it is already visible
+12-30 02:53:15.393  1093  1093 D AlternateBouncerInteractor: canShowAlternateBouncer changed to false
+12-30 02:53:15.631  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:53:15.633  1093  1093 V SystemUIBootTiming: StartServices com.google.android.systemui.smartspace.KeyguardSmartspaceStartable took to complete: 3ms
+12-30 02:53:15.663  1093  1093 D KeyguardIndicationGoogle: isChargeLimitEnabled= false, user= 0
+12-30 02:53:17.653   679   703 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.biometrics.BiometricService
+12-30 02:53:17.653   679   703 V ActivityManagerTiming: OnBootPhase_1000_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:20.001   679   709 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.biometrics.BiometricService
+12-30 02:53:20.001   679   709 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:26.639  1093  1093 D KeyguardViewMediator: onSimStateChanged(subId=-1, slotId=0,state=UNKNOWN)
+12-30 02:53:26.640  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SYSTEM_READY
+12-30 02:53:26.640  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 02:53:26.642  1093  1093 D CentralSurfaces: !shouldBeKeyguard mStatusBarStateController.isKeyguardRequested() false keyguardForDozing false wakeAndUnlocking false isWakingAndOccluded false
+12-30 02:53:26.642  1093  1093 D CentralSurfaces: hideKeyguardImpl false
+12-30 02:53:29.991  1093  1093 D KeyguardViewMediator: onSimStateChanged(subId=1, slotId=0,state=READY)
+12-30 02:53:29.992  1093  1093 D KeyguardViewMediator: READY, reset state? false
+12-30 02:53:31.463  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: BOOT_INTERACTOR
+12-30 02:53:31.464  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:53:31.464  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:53:31.465  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:53:31.465  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:53:31.465  1093  1093 D BiometricsRepositoryImpl: onStrongAuthRequiredChanged for userId: 0, flag value: 0
+12-30 02:53:31.468  1093  1230 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:53:31.468  1093  1230 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:53:36.141  1093  1093 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=KeyguardTransitionRepository(boot), from=OFF, to=GONE, animated)
+12-30 02:53:36.142  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=OFF, to=GONE, value=0.0, transitionState=STARTED, ownerName=KeyguardTransitionRepository(boot))
+12-30 02:53:38.373   679   709 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.BiometricService
+12-30 02:53:38.373   679   709 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 02:53:43.652  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:53:43.657  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:53:44.530  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=OFF, to=GONE, value=1.0, transitionState=FINISHED, ownerName=KeyguardTransitionRepository(boot))
+12-30 02:54:01.904   679  1982 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 02:54:05.902   679  1164 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=32768
+12-30 02:54:05.903   679  1164 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 1 AuthenticatorStatus: 9
+12-30 02:54:08.338  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:54:08.339  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:54:16.042  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFaceStatusPreferenceController
+12-30 02:54:16.042  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFingerprintStatusPreferenceController
+12-30 02:54:16.044  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsKeyguardPreferenceController
+12-30 02:54:16.044  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsAppPreferenceController
+12-30 02:54:16.047  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.FaceSettingsKeyguardUnlockPreferenceController
+12-30 02:54:16.048  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.BiometricLockscreenBypassPreferenceController
+12-30 02:54:16.054  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.fingerprint.FingerprintSettingsKeyguardUnlockPreferenceController
+12-30 02:54:16.175  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFaceStatusPreferenceController
+12-30 02:54:16.176  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFingerprintStatusPreferenceController
+12-30 02:54:16.191  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsKeyguardPreferenceController
+12-30 02:54:16.191  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsAppPreferenceController
+12-30 02:54:16.191  1334  1508 V SettingsSearchProvider: com.android.settings.biometrics.combination.CombinedBiometricSettings$2@53450c1 tried to add an empty non-indexable key
+12-30 02:54:16.191  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.FaceSettingsKeyguardUnlockPreferenceController
+12-30 02:54:16.192  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.BiometricLockscreenBypassPreferenceController
+12-30 02:54:16.229  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.fingerprint.FingerprintSettingsKeyguardUnlockPreferenceController
+12-30 02:54:18.581  1334  1355 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.security.CombinedBiometricStatusGooglePreferenceController
+12-30 02:54:20.607  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.security.CombinedBiometricStatusGooglePreferenceController
+12-30 02:54:21.351   679  1198 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 02:54:31.036   679  2256 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=32768
+12-30 02:54:31.041   679  2256 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 1 AuthenticatorStatus: 9
+12-30 02:54:48.872   679  2137 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 02:54:56.696  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:54:56.696  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:54:56.928  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:54:56.928  1093  1093 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@31c1dc7
+12-30 02:54:58.074  1093  1093 W KeyguardRootViewBinder: Skipping onNotificationContainerBoundsChanged during transition
+12-30 02:55:03.018   679   679 W system_server: Long monitor contention with owner LockSettingsService (994) at void com.android.server.devicepolicy.DevicePolicyManagerService.reportPasswordChanged(android.app.admin.PasswordMetrics, int)(DevicePolicyManagerSer
+12-30 02:55:24.480  1093  1233 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromGoneTransitionInteractor(Sleep transition triggered), from=GONE, to=DOZING, animated)
+12-30 02:55:24.487  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 02:55:24.614  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=GONE, to=DOZING, value=0.0, transitionState=STARTED, ownerName=FromGoneTransitionInteractor(Sleep transition triggered))
+12-30 02:55:25.755  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=GONE, to=DOZING, value=1.0, transitionState=FINISHED, ownerName=FromGoneTransitionInteractor(Sleep transition triggered))
+12-30 02:55:26.767  1093  1093 D CentralSurfaces: !shouldBeKeyguard mStatusBarStateController.isKeyguardRequested() false keyguardForDozing false wakeAndUnlocking false isWakingAndOccluded false
+12-30 02:55:26.768  1093  1093 D CentralSurfaces: hideKeyguardImpl false
+12-30 02:55:26.798  1093  1316 D KeyguardViewMediator: updateActivityLockScreenState(true, false, handleShowInner)
+12-30 02:55:26.855  1093  1226 D KeyguardService: setOccluded(false)
+12-30 02:55:26.855  1093  1226 D KeyguardViewMediator: setOccluded(false)
+12-30 02:55:26.983  1093  1151 W Looper  : Slow delivery took 125ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=android.app.KeyguardManager$1$$ExternalSyntheticLambda1@cfe533f m=0
+12-30 02:55:26.990   679   679 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 02:55:27.229  1093  1093 I KeyguardDisplayManager: Do not show KeyguardPresentation on the default display
+12-30 02:55:27.229  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SHOW
+12-30 02:55:27.230  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 02:55:27.440  1093  1234 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromDozingTransitionInteractor, from=DOZING, to=LOCKSCREEN, animated)
+12-30 02:55:28.585  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:55:28.585  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:55:28.591  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 02:55:29.178  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromDozingTransitionInteractor)
+12-30 02:55:29.252   679  1379 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 02:55:29.798   679  1379 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 02:55:29.799   679  1379 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 02:55:30.156  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromDozingTransitionInteractor)
+12-30 02:55:30.906  1093  1093 W KeyguardRootViewBinder: Skipping onNotificationContainerBoundsChanged during transition
+12-30 02:55:31.171  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:31.171  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:31.175  1093  1093 W KeyguardRootViewBinder: Skipping onNotificationContainerBoundsChanged during transition
+12-30 02:55:31.527  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:31.527  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:31.838  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:31.839  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:32.019  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:55:32.047  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:55:32.047  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:55:37.185  1093  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=26 t=OPEN f=0x1040 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@339dbcf} leash=Surface(name=Task=9)/@0xf7e4a30 sb=Rect(
+12-30 02:55:37.213  1093  1151 D KeyguardService: Unexpected transit type: 1
+12-30 02:55:37.218  1093  1093 D ActivityTransitionAnimator: Calling controller.onTransitionAnimationStart(isExpandingFullyAbove=true) [controller=com.android.systemui.keyguard.KeyguardViewMediator$6@bf75c7]
+12-30 02:55:37.490  1093  1151 D KeyguardViewMediator: OccludeAnimator#onAnimationStart. Set occluded = true.
+12-30 02:55:37.490  1093  1151 D KeyguardViewMediator: setOccluded(true)
+12-30 02:55:37.490  1093  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@52b1b1d
+12-30 02:55:37.808  1093  1093 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 02:55:37.811  1093  1093 D ActivityTransitionAnimator: Calling controller.onTransitionAnimationEnd(isExpandingFullyAbove=true) [controller=com.android.systemui.keyguard.KeyguardViewMediator$6@bf75c7]
+12-30 02:55:37.834  1093  3893 D KeyguardService: setOccluded(true)
+12-30 02:55:37.834  1093  3893 D KeyguardViewMediator: setOccluded(true)
+12-30 02:55:40.677  1093  1093 D KeyguardViewMediator: handleSetOccluded(true)
+12-30 02:55:40.689  1093  1093 D CentralSurfaces: !shouldBeKeyguard mStatusBarStateController.isKeyguardRequested() false keyguardForDozing false wakeAndUnlocking false isWakingAndOccluded true
+12-30 02:55:40.692  1093  1093 D CentralSurfaces: hideKeyguardImpl false
+12-30 02:55:40.762  1093  1233 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromLockscreenTransitionInteractor, from=LOCKSCREEN, to=OCCLUDED, animated)
+12-30 02:55:40.765  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:55:43.246  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=OCCLUDED, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor)
+12-30 02:55:44.735  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=OCCLUDED, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor)
+12-30 02:55:47.920  1093  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=27 t=CLOSE f=0x2040 trk=0 r=[0@Point(0, 0)] c=[{m=CLOSE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@d1be3eb} leash=Surface(name=Task=9)/@0x9961f5c sb=Rec
+12-30 02:55:47.932  1093  1151 D KeyguardService: Unexpected transit type: 2
+12-30 02:55:47.932  1093  1151 D KeyguardViewMediator: UnoccludeAnimator#onAnimationStart. Set occluded = false.
+12-30 02:55:47.937  1093  1151 D KeyguardViewMediator: setOccluded(false)
+12-30 02:55:47.937  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:55:47.937  1093  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@52b1b1d
+12-30 02:55:47.939  1093  1233 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromOccludedTransitionInteractor, from=OCCLUDED, to=LOCKSCREEN, animated)
+12-30 02:55:47.967  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:55:47.967  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=OCCLUDED, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromOccludedTransitionInteractor)
+12-30 02:55:48.865  1093  1151 D KeyguardViewMediator: Unocclude animation cancelled.
+12-30 02:55:48.883  1093  1121 D KeyguardService: setOccluded(false)
+12-30 02:55:48.883  1093  1121 D KeyguardViewMediator: setOccluded(false)
+12-30 02:55:49.141  1093  1093 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 02:55:49.145  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=OCCLUDED, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromOccludedTransitionInteractor)
+12-30 02:55:50.057  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:55:50.057  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:55:50.398   679   993 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 02:55:50.399   679   993 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 02:55:50.399   679   993 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 02:55:52.519  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:52.521  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:52.521  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:52.524  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:52.524  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:52.524  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:55:52.637  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:55:52.637  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:55:52.637  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:56:01.246  1093  1093 D BouncerMessageAuditLogger: bouncerMessage: BouncerMessageModel(message=Message(message=null, messageResId=2131953059, colorState=null, formatterArgs=null, animate=false), secondaryMessage=Message(message=null, messageResId=0, c
+12-30 02:56:02.673  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFaceStatusPreferenceController
+12-30 02:56:02.673  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFingerprintStatusPreferenceController
+12-30 02:56:02.691  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsKeyguardPreferenceController
+12-30 02:56:02.691  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsAppPreferenceController
+12-30 02:56:02.692  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.FaceSettingsKeyguardUnlockPreferenceController
+12-30 02:56:02.692  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.BiometricLockscreenBypassPreferenceController
+12-30 02:56:02.700  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.fingerprint.FingerprintSettingsKeyguardUnlockPreferenceController
+12-30 02:56:03.219  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFaceStatusPreferenceController
+12-30 02:56:03.219  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricFingerprintStatusPreferenceController
+12-30 02:56:03.220  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsKeyguardPreferenceController
+12-30 02:56:03.220  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.combination.BiometricSettingsAppPreferenceController
+12-30 02:56:03.220  1334  1358 V SettingsSearchProvider: com.android.settings.biometrics.combination.CombinedBiometricSettings$2@53450c1 tried to add an empty non-indexable key
+12-30 02:56:03.220  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.FaceSettingsKeyguardUnlockPreferenceController
+12-30 02:56:03.221  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.face.BiometricLockscreenBypassPreferenceController
+12-30 02:56:03.225  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.biometrics.fingerprint.FingerprintSettingsKeyguardUnlockPreferenceController
+12-30 02:56:03.707  1334  1508 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.security.CombinedBiometricStatusGooglePreferenceController
+12-30 02:56:04.726  1334  1358 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.security.CombinedBiometricStatusGooglePreferenceController
+12-30 02:56:11.197  1093  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=29 t=OPEN f=0x1040 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=SHOW_WALLPAPER p=WCT{android.window.IWindowContainerToken$Stub$Proxy@9f40a0a} leash=Surface(name=Task=10)/@0xcbf4f
+12-30 02:56:11.198  1093  1151 D KeyguardService: Unexpected transit type: 1
+12-30 02:56:11.198  1093  1093 D ActivityTransitionAnimator: Calling controller.onTransitionAnimationStart(isExpandingFullyAbove=true) [controller=com.android.systemui.keyguard.KeyguardViewMediator$6@bf75c7]
+12-30 02:56:11.205  1093  1151 D KeyguardViewMediator: OccludeAnimator#onAnimationStart. Set occluded = true.
+12-30 02:56:11.205  1093  1151 D KeyguardViewMediator: setOccluded(true)
+12-30 02:56:11.205  1093  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@52b1b1d
+12-30 02:56:11.206  1093  1093 D KeyguardViewMediator: handleSetOccluded(true)
+12-30 02:56:11.217  1093  1235 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromLockscreenTransitionInteractor, from=LOCKSCREEN, to=OCCLUDED, animated)
+12-30 02:56:11.222  1093  1093 D CentralSurfaces: !shouldBeKeyguard mStatusBarStateController.isKeyguardRequested() false keyguardForDozing false wakeAndUnlocking false isWakingAndOccluded true
+12-30 02:56:11.229  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:11.230  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=OCCLUDED, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor)
+12-30 02:56:12.009  1093  1093 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 02:56:12.060  1093  1093 D ActivityTransitionAnimator: Calling controller.onTransitionAnimationEnd(isExpandingFullyAbove=true) [controller=com.android.systemui.keyguard.KeyguardViewMediator$6@bf75c7]
+12-30 02:56:12.080  1093  1093 D CentralSurfaces: !shouldBeKeyguard mStatusBarStateController.isKeyguardRequested() false keyguardForDozing false wakeAndUnlocking false isWakingAndOccluded true
+12-30 02:56:12.080  1093  1093 D CentralSurfaces: hideKeyguardImpl false
+12-30 02:56:12.149  1093  1151 W Looper  : Slow dispatch took 37ms wmshell.main app=com.android.systemui main=false group=TOP_APP h=android.os.Handler c=com.android.wm.shell.keyguard.KeyguardTransitionHandler$1$$ExternalSyntheticLambda0@c4a3ae5 m=0
+12-30 02:56:12.150  1093  1642 D KeyguardService: setOccluded(true)
+12-30 02:56:12.150  1093  1642 D KeyguardViewMediator: setOccluded(true)
+12-30 02:56:12.194  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=OCCLUDED, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor)
+12-30 02:56:13.325  1093  1093 D KeyguardViewMediator: handleSetOccluded(true)
+12-30 02:56:13.357  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:20.221  1093  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=30 t=CLOSE f=0x2040 trk=0 r=[0@Point(0, 0)] c=[{m=CLOSE f=SHOW_WALLPAPER p=WCT{android.window.IWindowContainerToken$Stub$Proxy@2b6ba5d} leash=Surface(name=Task=10)/@0x551
+12-30 02:56:20.221  1093  1151 D KeyguardService: Unexpected transit type: 2
+12-30 02:56:20.222  1093  1151 D KeyguardViewMediator: UnoccludeAnimator#onAnimationStart. Set occluded = false.
+12-30 02:56:20.223  1093  1151 D KeyguardViewMediator: setOccluded(false)
+12-30 02:56:20.223  1093  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@52b1b1d
+12-30 02:56:20.223  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:56:20.227  1093  1234 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromOccludedTransitionInteractor, from=OCCLUDED, to=LOCKSCREEN, animated)
+12-30 02:56:20.258  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:20.260  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=OCCLUDED, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromOccludedTransitionInteractor)
+12-30 02:56:21.374  1093  1151 D KeyguardViewMediator: Unocclude animation cancelled.
+12-30 02:56:21.381  1093  2527 D KeyguardService: setOccluded(false)
+12-30 02:56:21.381  1093  2527 D KeyguardViewMediator: setOccluded(false)
+12-30 02:56:22.550  1093  1093 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 02:56:22.558  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=OCCLUDED, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromOccludedTransitionInteractor)
+12-30 02:56:23.051  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:56:23.054  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:23.219   679  1982 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 02:56:23.220   679  1982 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 02:56:23.220   679  1982 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 02:56:24.599  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:56:24.600  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:56:24.600  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:56:24.600  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:56:24.601  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:56:24.612  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:56:24.661  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:56:24.661  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:56:24.661  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:56:26.930   679  1982 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 02:56:26.933   679  1982 D BiometricService/PreAuthInfo: Package: com.google.android.gms Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 02:56:26.933   679  1982 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 02:56:26.941   679  1982 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=32768
+12-30 02:56:26.941   679  1982 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 1 AuthenticatorStatus: 1
+12-30 02:56:39.626  1093  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=32 t=OPEN f=0x2040 trk=0 r=[] c=[]}
+12-30 02:56:39.628  1093  1151 D KeyguardService: Unexpected transit type: 1
+12-30 02:56:39.628  1093  1151 D KeyguardViewMediator: UnoccludeAnimator#onAnimationStart. Set occluded = false.
+12-30 02:56:39.628  1093  1151 D KeyguardViewMediator: setOccluded(false)
+12-30 02:56:39.628  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:56:39.628  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:39.629  1093  1151 D KeyguardViewMediator: No apps provided to unocclude runner; skipping animation and unoccluding.
+12-30 02:56:39.629  1093  1151 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 02:56:39.629  1093  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@52b1b1d
+12-30 02:56:39.634  1093  1226 D KeyguardService: setOccluded(false)
+12-30 02:56:39.634  1093  1226 D KeyguardViewMediator: setOccluded(false)
+12-30 02:56:39.635  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:56:39.635  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:45.098  1093  1093 W KeyguardRootViewBinder: Skipping onNotificationContainerBoundsChanged during transition
+12-30 02:56:49.911  1093  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=34 t=OPEN f=0x1040 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@c74ecbf} leash=Surface(name=Task=12)/@0x62bdd63 sb=Rect
+12-30 02:56:49.913  1093  1151 D KeyguardService: Unexpected transit type: 1
+12-30 02:56:49.916  1093  1093 D ActivityTransitionAnimator: Calling controller.onTransitionAnimationStart(isExpandingFullyAbove=true) [controller=com.android.systemui.keyguard.KeyguardViewMediator$6@bf75c7]
+12-30 02:56:50.309  1093  1151 D KeyguardViewMediator: OccludeAnimator#onAnimationStart. Set occluded = true.
+12-30 02:56:50.309  1093  1151 D KeyguardViewMediator: setOccluded(true)
+12-30 02:56:50.309  1093  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@52b1b1d
+12-30 02:56:50.762  1093  1093 D KeyguardViewMediator: handleSetOccluded(true)
+12-30 02:56:50.770  1093  1233 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromLockscreenTransitionInteractor, from=LOCKSCREEN, to=OCCLUDED, animated)
+12-30 02:56:50.773  1093  1093 D CentralSurfaces: !shouldBeKeyguard mStatusBarStateController.isKeyguardRequested() false keyguardForDozing false wakeAndUnlocking false isWakingAndOccluded true
+12-30 02:56:50.780  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:50.784  1093  1093 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 02:56:50.785  1093  1093 D ActivityTransitionAnimator: Calling controller.onTransitionAnimationEnd(isExpandingFullyAbove=true) [controller=com.android.systemui.keyguard.KeyguardViewMediator$6@bf75c7]
+12-30 02:56:50.790  1093  1093 D CentralSurfaces: !shouldBeKeyguard mStatusBarStateController.isKeyguardRequested() false keyguardForDozing false wakeAndUnlocking false isWakingAndOccluded true
+12-30 02:56:50.790  1093  1093 D CentralSurfaces: hideKeyguardImpl false
+12-30 02:56:50.807  1093  1226 D KeyguardService: setOccluded(true)
+12-30 02:56:50.807  1093  1226 D KeyguardViewMediator: setOccluded(true)
+12-30 02:56:52.762  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=OCCLUDED, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor)
+12-30 02:56:53.116  1093  1093 D KeyguardViewMediator: handleSetOccluded(true)
+12-30 02:56:53.116  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:56:54.749  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=OCCLUDED, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor)
+12-30 02:57:10.776  1093  1151 D KeyguardService: Starts IRemoteAnimationRunner: info={id=35 t=CLOSE f=0x2040 trk=0 r=[0@Point(0, 0)] c=[{m=CLOSE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@62186ba} leash=Surface(name=Task=12)/@0x638774f sb=Re
+12-30 02:57:10.778  1093  1151 D KeyguardService: Unexpected transit type: 2
+12-30 02:57:10.780  1093  1151 D KeyguardViewMediator: UnoccludeAnimator#onAnimationStart. Set occluded = false.
+12-30 02:57:10.783  1093  1151 D KeyguardViewMediator: setOccluded(false)
+12-30 02:57:10.783  1093  1151 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@52b1b1d
+12-30 02:57:10.783  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:57:10.795  1093  1233 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromOccludedTransitionInteractor, from=OCCLUDED, to=LOCKSCREEN, animated)
+12-30 02:57:10.814  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:57:11.741  1093  1093 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=OCCLUDED, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromOccludedTransitionInteractor)
+12-30 02:57:11.752  1093  1093 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 02:57:11.761  1093  3893 D KeyguardService: setOccluded(false)
+12-30 02:57:11.761  1093  3893 D KeyguardViewMediator: setOccluded(false)
+12-30 02:57:11.983  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 02:57:11.983  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-30 02:57:12.005   679  2238 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 02:57:12.006   679  2238 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 02:57:12.006   679  2238 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 02:57:12.744  1093  1093 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=OCCLUDED, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromOccludedTransitionInteractor)
+12-30 02:57:14.030  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:57:14.127  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:57:14.127  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:57:14.127  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:57:14.135  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:57:14.135  1093  1093 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 02:57:14.149  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:57:14.151  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 02:57:14.160  1093  1232 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
