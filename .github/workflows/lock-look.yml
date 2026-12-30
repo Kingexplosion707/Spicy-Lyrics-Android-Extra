@@ -30,9 +30,10 @@ jobs:
       fail-fast: false
       matrix:
         script: [lock-aod]
-        again: [1, 2, 3]
+        rec: ["1", "0"]
+        again: [1, 2]
         scene: ["1"]
-        image: ["system-images;android-38.0-beta2;google_apis_ps16k;x86_64", "system-images;android-37.0;google_apis;x86_64"]
+        image: ["system-images;android-38.0-beta2;google_apis_ps16k;x86_64"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -50,7 +51,7 @@ jobs:
       - name: Emulator
         run: bash tools/emulator/start.sh "${{ matrix.image }}"
       - name: Try it
-        run: SCENE=${{ matrix.scene }} timeout 1100 bash tools/emulator/${{ matrix.script }}.sh
+        run: REC=${{ matrix.rec }} SCENE=${{ matrix.scene }} timeout 1100 bash tools/emulator/${{ matrix.script }}.sh
       - name: Keep the results on a branch of their own
         if: always()
         run: |
