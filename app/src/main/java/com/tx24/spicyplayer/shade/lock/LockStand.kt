@@ -361,7 +361,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         LockCovering.on = next != LockStance.Gone && next != LockStance.Clear
         if (next == before && !leaving) return
         if (next == LockStance.Gone) return leave()
-        if (leaving) { leaving = false; motion?.cancel(); shown = if (model.open) 1f else 0f }
+        if (leaving) { leaving = false; motion?.cancel(); shown = if (model.open) 1f else 0f; lift = 0f }
         there = 1f
         if (before == LockStance.Gone) { place(); shown = 0f; lift = 0f }
         window.take(next)
@@ -494,7 +494,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         val act = then.takeIf { unlocked }
         then = null
         facts = if (unlocked) facts.copy(locked = false, aside = false) else facts.copy(aside = false, locked = keyguard?.isKeyguardLocked == true, light = light())
-        if (!unlocked && window.stance == LockStance.Shown) arrive()
+        if (!unlocked && window.stance == LockStance.Shown) { arrive(); if (lift > 0f) settleBack() }
         return act
     }
 
@@ -898,7 +898,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         private const val ASIDE_LOOK_MS = 400L
         /** Out of the way for something of Android's that never showed: back after this long. */
         private const val ASIDE_MS = 2_500L
-        private const val UNLOCK_WAIT_MS = 1_200L
+        private const val UNLOCK_WAIT_MS = 2_000L
         private const val HEADER_MS = 20_000L
         private const val ARRIVE_MS = 240
         private const val LEAVE_MS = 170
