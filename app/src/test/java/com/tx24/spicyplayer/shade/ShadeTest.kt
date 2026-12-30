@@ -14,6 +14,7 @@ import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.tiles.TileSize
 import com.tx24.spicyplayer.shade.tiles.packTiles
+import com.tx24.spicyplayer.shade.ui.ShadeModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -118,6 +119,28 @@ class ShadeTest {
         assertEquals(TileFace(), faces["com.other/.Two"])
         assertTrue(faces.getValue("com.gone/.Three").missing)
         assertEquals(3, faces.size)
+    }
+
+    @Test fun `the network's name is read from what the shell says`() {
+        assertEquals("Home \"5G\" net", PhoneTiles.network("Wifi is enabled\nWifi is connected to \"Home \"5G\" net\"\nWifiInfo: SSID"))
+        assertEquals("Café 2", PhoneTiles.network("Wifi is connected to \"Café 2\""))
+        assertNull(PhoneTiles.network("Wifi is enabled\nWifi is not connected"))
+    }
+
+    @Test fun `clearing them all takes only what shows`() {
+        val model = ShadeModel()
+        model.sections = NoteSorter.sort(
+            listOf(note("p", "chat") { it.copy(conversation = true) }, note("m", "com.google.android.gm"), note("q", "noisy") { it.copy(silent = true) }, note("o", "other") { it.copy(clearable = false) }),
+            NoteOrder.Smart,
+        )
+        assertEquals(setOf("p", "m", "q"), model.clearable().map { it.key }.toSet())
+        model.only = NoteKind.Mail
+        assertEquals(listOf("m"), model.clearable().map { it.key })
+        // Quiet ones that are left out aren't cleared unseen, and can't be the one kind that shows.
+        model.tune = ShadeTune(quiet = QuietNotes.Hidden)
+        model.only = NoteKind.Quiet
+        assertEquals(setOf("p", "m"), model.clearable().map { it.key }.toSet())
+        assertEquals(model.listed, model.showing)
     }
 
     @Test fun `a blocked camera doesn't make the microphone look blocked`() {

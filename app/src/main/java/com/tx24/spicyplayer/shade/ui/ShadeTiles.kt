@@ -310,7 +310,7 @@ private fun shortLabel(label: String): String = when (label) {
     "Scan QR code" -> "Scan QR"
     "Camera access" -> "Camera"
     "Home controls" -> "Home"
-    "Pixel's panel" -> "Pixel"
+    "Phone's panel" -> "Panel"
     else -> label
 }
 

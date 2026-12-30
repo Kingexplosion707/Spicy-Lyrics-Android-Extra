@@ -405,7 +405,7 @@ internal fun ShadeNotesContent(settings: AppSettings) {
     SettingsSection("Apps and history") {
         AppList("Kept on top", "Hold a notification to keep its app on top.", settings.shadePinned, context) { settings.shadePinned = it }
         AppList("Made quiet here", "Hold a notification to put its app with the quiet ones. It still arrives as Android has it set.", settings.shadeQuiet, context) { settings.shadeQuiet = it }
-        ToggleRow("Cleared lately", settings.shadeHistory, { settings.shadeHistory = it }, description = "Keeps the last 40 you cleared until the phone restarts, only in memory.", icon = Icons.Rounded.History)
+        ToggleRow("Cleared lately", settings.shadeHistory, { settings.shadeHistory = it }, description = "Keeps the last 40 you cleared, only in memory: they're gone when Android closes Spicy Lyrics.", icon = Icons.Rounded.History)
     }
 }
 

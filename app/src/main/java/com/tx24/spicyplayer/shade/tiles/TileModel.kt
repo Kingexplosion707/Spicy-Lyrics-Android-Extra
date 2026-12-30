@@ -65,7 +65,7 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     Home("Home controls", TileGroup.Tools),
     Lock("Lock", TileGroup.Tools),
     Power("Power menu", TileGroup.Tools),
-    PixelPanel("Pixel's panel", TileGroup.Tools),
+    PixelPanel("Phone's panel", TileGroup.Tools),
 
     CameraAccess("Camera access", TileGroup.Privacy, shell = true),
     MicAccess("Mic access", TileGroup.Privacy, shell = true);

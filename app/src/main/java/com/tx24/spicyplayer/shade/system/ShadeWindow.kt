@@ -42,8 +42,6 @@ internal class ShadeWindow(
     val view: View? get() = root
     var shown = false
         private set
-    /** Told the keyboard's height as it comes and goes, px. */
-    var onKeyboard: (Int) -> Unit = {}
 
     /** Puts it together without showing it. False when Android won't have the window. */
     fun prepare(): Boolean {
@@ -163,7 +161,6 @@ internal class ShadeWindow(
         if (p.height == want) return
         p.height = want
         runCatching { windows.updateViewLayout(frame, p) }
-        onKeyboard(height)
     }
 
     /** Again before each opening: the screen may have been set to another size since, which this must leave alone. */

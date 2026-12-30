@@ -2,15 +2,25 @@ package com.tx24.spicyplayer.shade.tiles
 
 /** Reads what Android's own status pages say, for what it tells no app directly. Plain Kotlin. */
 object PhoneTiles {
+    private val TILE = Regex("""spec=custom\(([^)]+)\)""")
+    private val STATE = Regex("""[,\[]state=(\d)""")
+    private val DETAIL = Regex(""",secondaryLabel=(.*?),contentDescription=""")
+    private val SENSOR = Regex("""\bsensor\s*=\s*(\d+)""")
+    private val BLOCKED = Regex("""\b(state_type\s*=\s*1|is_enabled\s*=\s*true)\b""")
+    private val NETWORK = Regex("connected to \"(.+)\"")
+
+    /** The network's name in a `cmd wifi status`, which says: Wifi is connected to "Name". */
+    fun network(status: String): String? = NETWORK.find(status)?.groupValues?.get(1)
+
     /**
      * Other apps' tiles in Android's panel, by component in its short form: `dumpsys activity
      * service com.android.systemui/.SystemUIService QSTileHost` has a line for each, with
      * `spec=custom(package/class)`, `secondaryLabel=` and `state=` (2 on, 1 off, 0 can't be used).
      */
     fun read(dump: String): Map<String, TileFace> = dump.lineSequence().mapNotNull { line ->
-        val name = Regex("""spec=custom\(([^)]+)\)""").find(line)?.groupValues?.get(1) ?: return@mapNotNull null
-        val state = Regex("""[,\[]state=(\d)""").find(line)?.groupValues?.get(1)?.toInt() ?: return@mapNotNull null
-        val detail = Regex(""",secondaryLabel=(.*?),contentDescription=""").find(line)?.groupValues?.get(1)?.takeIf { it.isNotBlank() && it != "null" }
+        val name = TILE.find(line)?.groupValues?.get(1) ?: return@mapNotNull null
+        val state = STATE.find(line)?.groupValues?.get(1)?.toInt() ?: return@mapNotNull null
+        val detail = DETAIL.find(line)?.groupValues?.get(1)?.takeIf { it.isNotBlank() && it != "null" }
         short(name) to TileFace(on = state == 2, detail = detail, missing = state == 0)
     }.toMap()
 
@@ -26,10 +36,10 @@ object PhoneTiles {
      * camera. Each `sensor=` is followed by its own toggles, where `state_type=1` is blocked.
      */
     fun blockedSensors(dump: String): Set<Int> {
-        val found = Regex("""\bsensor\s*=\s*(\d+)""").findAll(dump).toList()
+        val found = SENSOR.findAll(dump).toList()
         return found.mapIndexedNotNull { i, at ->
             val part = dump.substring(at.range.last, found.getOrNull(i + 1)?.range?.first ?: dump.length)
-            at.groupValues[1].toInt().takeIf { Regex("""\b(state_type\s*=\s*1|is_enabled\s*=\s*true)\b""").containsMatchIn(part) }
+            at.groupValues[1].toInt().takeIf { BLOCKED.containsMatchIn(part) }
         }.toSet()
     }
 }

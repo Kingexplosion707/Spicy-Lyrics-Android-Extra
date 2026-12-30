@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -49,12 +50,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -199,6 +203,7 @@ internal fun Cover(face: PlayerFace, model: ShadeModel, actions: ShadeActions, s
     val record = tune.cover == CoverShape.Record
     var turned by remember { mutableStateOf(0f) }
     // One turn in twelve seconds, and only while it plays: it's the layer that turns, nothing is drawn again.
+    // It turns inside the round it's cut to: a round that turned with it would be cut out anew, on the processor, at every step.
     if (record) LaunchedEffect(face.playing) {
         var last = 0L
         model.ticking(33) {
@@ -211,10 +216,10 @@ internal fun Cover(face: PlayerFace, model: ShadeModel, actions: ShadeActions, s
     val shape = when (tune.cover) { CoverShape.Rounded -> RoundedCornerShape(size * 0.22f); CoverShape.Square -> RoundedCornerShape(3.dp); CoverShape.Record -> CircleShape }
     Box(
         Modifier.pressable(if (tune.coverOpensLyrics) "Open the lyrics" else "Open ${face.app}", onTap = if (tune.coverOpensLyrics) actions::openLyrics else actions::openPlayer)
-            .size(size).then(if (record) Modifier.graphicsLayer { rotationZ = turned } else Modifier).clip(shape),
+            .size(size).clip(shape),
         contentAlignment = Alignment.Center,
     ) {
-        slots.cover(Modifier.fillMaxSize())
+        slots.cover(Modifier.fillMaxSize().then(if (record) Modifier.graphicsLayer { rotationZ = turned } else Modifier))
         if (record) Box(Modifier.size(size * 0.2f).background(Color(0xFF15161A), CircleShape), contentAlignment = Alignment.Center) { Box(Modifier.size(size * 0.06f).background(Color.White.copy(alpha = 0.7f), CircleShape)) }
     }
     Gap(gap)
@@ -265,7 +270,7 @@ internal fun OutputChip(face: PlayerFace, actions: ShadeActions, ink: PlayerInk)
         Glyph(Icons.Rounded.Speaker, ink.ink, 15.dp)
         if (face.output != null) {
             Gap(6.dp)
-            Box(Modifier.padding(end = 1.dp)) { Words(face.output.take(16), size = 12.sp, weight = FontWeight.SemiBold, color = ink.ink) }
+            Words(face.output, Modifier.padding(end = 1.dp).widthIn(max = 112.dp), size = 12.sp, weight = FontWeight.SemiBold, color = ink.ink)
         }
     }
 }
@@ -376,6 +381,9 @@ internal fun SeekBar(face: PlayerFace, model: ShadeModel, actions: ShadeActions,
     val seek by rememberUpdatedState(actions::seek)
     val tell by rememberUpdatedState(onDrag)
     val length by rememberUpdatedState(duration)
+    val strips = LocalStrips.current
+    val strip = remember { WaveStrip() }
+    val paint = remember { Paint().apply { color = Color.White } }
     val path = remember { Path() }
     Box(
         modifier.height(36.dp)
@@ -411,17 +419,22 @@ internal fun SeekBar(face: PlayerFace, model: ShadeModel, actions: ShadeActions,
                 val tall = 3.4.dp.toPx() * height
                 val long = 26.dp.toPx()
                 val phase = (now % 1600L) / 1600f * 2f * PI.toFloat()
-                path.rewind()
-                var at = 0f
                 val end = (x - gap).coerceAtLeast(0f)
-                path.moveTo(0f, y + sin(-phase) * tall)
-                while (at < end) {
-                    at = (at + 3f).coerceAtMost(end)
-                    // Eases flat toward its end, so it meets the handle.
-                    val ease = ((x - at) / long).coerceIn(0f, 1f)
-                    path.lineTo(at, y + sin(at / long * 2f * PI.toFloat() - phase) * tall * ease)
+                when {
+                    end <= 1f -> Unit
+                    tall == 0f -> drawLine(ink.button, Offset(0f, y), Offset(end, y), w, StrokeCap.Round)
+                    strips -> drawIntoCanvas { it.drawVertices(strip.lay(size.width, 1.6.dp.toPx(), end, x, y, w, long, tall, phase, ink.button), BlendMode.Modulate, paint) }
+                    else -> {
+                        path.rewind()
+                        path.moveTo(0f, y + sin(-phase) * tall)
+                        var at = 0f
+                        while (at < end) {
+                            at = (at + 3f).coerceAtMost(end)
+                            path.lineTo(at, y + sin(at / long * 2f * PI.toFloat() - phase) * tall * ((x - at) / long).coerceIn(0f, 1f))
+                        }
+                        drawPath(path, ink.button, style = Stroke(w, cap = StrokeCap.Round))
+                    }
                 }
-                if (end > 1f) drawPath(path, ink.button, style = Stroke(w, cap = StrokeCap.Round))
                 val tallHandle = (if (held != null) 22.dp else 16.dp).toPx()
                 drawLine(ink.button, Offset(x.coerceIn(w / 2, size.width - w / 2), y - tallHandle / 2), Offset(x.coerceIn(w / 2, size.width - w / 2), y + tallHandle / 2), w * 1.25f, StrokeCap.Round)
             },

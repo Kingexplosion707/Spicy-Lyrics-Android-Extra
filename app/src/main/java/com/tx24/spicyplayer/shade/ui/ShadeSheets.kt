@@ -66,7 +66,7 @@ internal fun SheetCard(sheet: ShadeSheet, model: ShadeModel, actions: ShadeActio
                 Pill("Choose where the sound plays") { actions.outputs() }
             }
             ShadeSheet.Flashlight -> {
-                var level by remember { mutableStateOf(1f) }
+                var level by remember { mutableStateOf(model.flashlight) }
                 FatSlider({ level }, "Flashlight brightness", { Icons.Rounded.FlashlightOn }, { l, _ -> level = l; actions.flashlightStrength(l) }, haptic = actions::haptic)
                 Words("Hold the tile to come back here.", color = look.inkSoft, size = 13.sp)
             }

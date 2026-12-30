@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tx24.spicyplayer.shade.PlayerSize
+import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.ShadeLayout
 import com.tx24.spicyplayer.shade.ShadeMotion
 import com.tx24.spicyplayer.shade.ShadePart
@@ -113,6 +114,8 @@ class ShadeModel {
     var brightness by mutableStateOf(0.5f)
     var autoBrightness by mutableStateOf(true)
     var volume by mutableStateOf(0.4f)
+    /** How bright the flashlight is, as its sheet opens. */
+    var flashlight by mutableStateOf(1f)
     var volumes by mutableStateOf<List<VolumeFace>>(emptyList())
     fun volumeOf(stream: Int): Float = volumes.firstOrNull { it.id == stream }?.level ?: 0f
 
@@ -122,6 +125,9 @@ class ShadeModel {
     var queue by mutableStateOf<List<QueueSong>>(emptyList())
 
     var sections by mutableStateOf<List<NoteSection>>(emptyList())
+    /** The apps the user keeps on top and has made quiet here, by package. */
+    var pinned by mutableStateOf(emptySet<String>())
+    var quieted by mutableStateOf(emptySet<String>())
     /** Lately dismissed, newest first; kept only in memory. */
     var history by mutableStateOf<List<ShadeNote>>(emptyList())
     /** Notifications can't be read until the app is allowed to. */
@@ -146,6 +152,20 @@ class ShadeModel {
     var only by mutableStateOf<NoteKind?>(null)
 
     fun shown(part: ShadePart): Boolean = parts.any { it.first == part && it.second }
+
+    /** The notifications' sections, without the quiet ones where those are left out. */
+    val listed: List<NoteSection> get() = if (tune.quiet == QuietNotes.Hidden) sections.filter { it.kind != NoteKind.Quiet } else sections
+
+    /** Those that show now: just the one kind after a tap on its chip. */
+    val showing: List<NoteSection>
+        get() {
+            val all = listed
+            val kind = only?.takeIf { k -> all.any { it.kind == k } } ?: return all
+            return all.filter { it.kind == kind }
+        }
+
+    /** What clearing them all would clear: nothing that isn't in the list. */
+    fun clearable(): List<ShadeNote> = showing.flatMap { s -> s.stacks.flatMap { it.notes } }.filter { it.clearable }
 
     fun closed() {
         editing = false
@@ -215,7 +235,8 @@ interface ShadeActions {
     fun noteAction(note: ShadeNote, action: NoteAction, reply: String? = null) = Unit
     fun dismiss(notes: List<ShadeNote>) = Unit
     fun undoDismiss() = Unit
-    fun clearAll(quietOnly: Boolean = false) = Unit
+    /** Clears every notification that shows. */
+    fun clearAll() = Unit
     fun snooze(note: ShadeNote, minutes: Int) = Unit
     fun pinApp(pkg: String) = Unit
     fun quietApp(pkg: String) = Unit

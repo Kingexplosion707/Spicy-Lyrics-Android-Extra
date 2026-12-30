@@ -101,7 +101,7 @@ import kotlinx.coroutines.launch
 internal fun KindChips(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill("All", on = model.only == null) { actions.haptic(ShadeHaptic.Tick); model.only = null }
-        model.sections.forEach { s ->
+        model.listed.forEach { s ->
             val kind = s.kind ?: return@forEach
             Pill("${kind.chip} ${s.count}", on = model.only == kind) { actions.haptic(ShadeHaptic.Tick); model.only = if (model.only == kind) null else kind }
         }
@@ -330,7 +330,7 @@ private fun NoteRow(
                     if (first) Words(" · ", size = 12.sp, color = look.inkFaint)
                     Age(note, model, slots)
                 }
-                if (note.hidden) Words("Android keeps this one's text to itself. Open it in the Pixel's panel.", size = 14.sp, color = look.inkSoft, lines = 3)
+                if (note.hidden) Words("Android keeps this one's text to itself. Open it in the phone's own panel.", size = 14.sp, color = look.inkSoft, lines = 3)
                 else if (!bare) Words("Tap to show it", size = 14.sp, color = look.inkSoft)
                 else {
                     Words(note.title, size = 15.sp, weight = FontWeight.SemiBold, lines = if (expanded) 3 else 1)
@@ -389,8 +389,12 @@ private fun NoteRow(
                     SmallPill("1 h", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 60) }
                     SmallPill("Tomorrow", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 24 * 60) }
                 }
-                SmallPill("Keep ${note.app} on top", Icons.Rounded.PushPin) { tools = false; actions.pinApp(note.pkg) }
-                SmallPill(if (quiet) "Not quiet" else "Make quiet", if (quiet) Icons.Rounded.Notifications else Icons.Rounded.NotificationsOff) { tools = false; actions.quietApp(note.pkg) }
+                SmallPill(if (note.pkg in model.pinned) "No longer on top" else "Keep ${note.app} on top", Icons.Rounded.PushPin) { tools = false; actions.pinApp(note.pkg) }
+                // One that's quiet by itself is Android's to change, behind Settings.
+                val quieted = note.pkg in model.quieted
+                if (quieted || !quiet) SmallPill(if (quieted) "Not quiet" else "Make quiet", if (quieted) Icons.Rounded.Notifications else Icons.Rounded.NotificationsOff) {
+                    tools = false; actions.quietApp(note.pkg)
+                }
                 SmallPill("Settings", Icons.Rounded.Settings) { tools = false; actions.noteSettings(note) }
             }
         }
@@ -522,7 +526,7 @@ internal fun HistoryCard(model: ShadeModel, slots: ShadeSlots, actions: ShadeAct
             Gap(8.dp)
             Words("Cleared lately", size = 14.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
         }
-        if (model.history.isEmpty()) Words("Nothing yet. What you clear shows here until the phone restarts.", Modifier.padding(16.dp), size = 14.sp, color = look.inkFaint, lines = 2)
+        if (model.history.isEmpty()) Words("Nothing yet. What you clear shows here for a while.", Modifier.padding(16.dp), size = 14.sp, color = look.inkFaint, lines = 2)
         model.history.take(30).forEach { note ->
             Row(Modifier.fillMaxWidth().pressable("${note.app}. ${note.title}", shrink = 0.985f) { actions.openNote(note) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 NoteIcon(note, slots, 28)

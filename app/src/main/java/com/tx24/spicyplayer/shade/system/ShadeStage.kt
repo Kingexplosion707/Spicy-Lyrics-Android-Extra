@@ -1,5 +1,6 @@
 package com.tx24.spicyplayer.shade.system
 
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import com.tx24.spicyplayer.shade.ui.GlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassPainter
 import com.tx24.spicyplayer.shade.ui.LocalShowing
+import com.tx24.spicyplayer.shade.ui.LocalStrips
 import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ui.ShadeScreen
 import com.tx24.spicyplayer.shade.ui.ShadeSlots
@@ -80,6 +82,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
         CompositionLocalProvider(
             LocalGlassBack provides glass,
             LocalGlassPainter provides painter,
+            LocalStrips provides (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q),
             LocalTextStyle provides SpicyType.Body,
         ) {
             ShadeScreen(

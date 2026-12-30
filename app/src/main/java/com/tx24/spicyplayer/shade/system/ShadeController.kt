@@ -3,6 +3,7 @@ package com.tx24.spicyplayer.shade.system
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AlarmManager
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -11,6 +12,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.database.ContentObserver
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.MediaRouter2
 import android.net.Uri
@@ -31,6 +34,7 @@ import android.view.HapticFeedbackConstants
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
+import android.widget.Toast
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.getValue
@@ -40,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.aod.AodWeather
@@ -55,7 +60,6 @@ import com.tx24.spicyplayer.shade.ClockHours
 import com.tx24.spicyplayer.shade.HapticStrength
 import com.tx24.spicyplayer.shade.Heading
 import com.tx24.spicyplayer.shade.PlayerSize
-import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.ShadeBackdrop
 import com.tx24.spicyplayer.shade.ShadeLayout
 import com.tx24.spicyplayer.shade.ShadeCover
@@ -63,7 +67,6 @@ import com.tx24.spicyplayer.shade.ShadePart
 import com.tx24.spicyplayer.shade.ShadeParts
 import com.tx24.spicyplayer.shade.ShadeStyle
 import com.tx24.spicyplayer.shade.notes.NoteAction
-import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSorter
 import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.tiles.DuoLayout
@@ -81,6 +84,7 @@ import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ui.ShadePull
 import com.tx24.spicyplayer.shade.ui.VolumeFace
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.settings.SettingsPage
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -385,14 +389,19 @@ internal class ShadeController(private val service: ShadeService, private val se
         watchPhone(true)
         findCanvas()
         ticker = scope.launch {
+            launch {
+                while (true) {
+                    // The clock turns as each minute, or each second, begins.
+                    val beat = if (settings.shadeSeconds) 1_000L else 60_000L
+                    delay(beat - System.currentTimeMillis() % beat)
+                    model.header = model.header.copy(time = timeNow())
+                }
+            }
             if (AodWeather.enabled(service)) runCatching { AodWeather.refreshIfStale(service) }
             while (true) {
-                // With seconds, the clock is read as each one begins, and the rest at their usual pace.
-                if (settings.shadeSeconds) repeat(2) {
-                    delay(1_000 - System.currentTimeMillis() % 1_000)
-                    model.header = model.header.copy(time = timeNow())
-                } else delay(TICK_MS)
-                model.header = withContext(reader) { headerNow() }
+                // The phone announces nearly all of this; what it doesn't (the minutes left of a timer) waits no longer than this.
+                delay(TICK_MS)
+                readHeader()
                 board.refresh()
             }
         }
@@ -657,7 +666,7 @@ internal class ShadeController(private val service: ShadeService, private val se
             val around = ask()
             val queue = around.queue.asSequence().map { QueueSong(it.queueId, it.description.title?.toString().orEmpty(), it.description.subtitle?.toString().orEmpty()) }
                 .take(QUEUE).filter { it.title.isNotBlank() }.toList()
-            val out = outputName()
+            val out = SoundOutput.name(audio)
             main.post {
                 players = around.players.coerceAtLeast(1)
                 playerAt = around.player.coerceAtLeast(0)
@@ -747,14 +756,22 @@ internal class ShadeController(private val service: ShadeService, private val se
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) board.open(Intent(Settings.Panel.ACTION_VOLUME), Intent(Settings.ACTION_SOUND_SETTINGS))
     }
 
-    private fun outputName(): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
-        val devices = audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS).orEmpty()
-        val away = devices.firstOrNull { it.type in setOf(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, 26, 27) }
-        return when {
-            away != null -> away.productName?.toString()?.takeIf { it.isNotBlank() }
-            devices.any { it.type == android.media.AudioDeviceInfo.TYPE_USB_HEADSET || it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET } -> "Headphones"
-            else -> null
+    private val outputReads = Newest(asker)
+
+    /** Headphones put on or taken off while it's open. */
+    private val outputsChanged = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) = readOutput()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>?) = readOutput()
+    }
+
+    private fun readOutput() = outputReads.send {
+        val now = SoundOutput.name(audio)
+        main.post {
+            if (now == output) return@post
+            output = now
+            model.player = model.player?.copy(output = now)
+            // The Bluetooth tile says its name too.
+            board.changed()
         }
     }
 
@@ -763,7 +780,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     /** The clock, battery, sliders and volumes, asked of the phone off the main thread. */
     private fun readPhone() {
         scope.launch {
-            model.header = withContext(reader) { headerNow() }
+            readHeader()
             val turn = volumeTurn
             // Read behind whatever a finger has just set, so it's in there.
             val sound = withContext(setting) { soundNow() }
@@ -774,11 +791,14 @@ internal class ShadeController(private val service: ShadeService, private val se
         }
     }
 
+    /** The clock is read again at the end: it may have turned meanwhile. */
+    private suspend fun readHeader() { model.header = withContext(reader) { headerNow() }.copy(time = timeNow()) }
+
     private fun headerNow(): HeaderFace {
         val now = Date()
         val battery = service.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = battery?.let { it.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / it.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1) } ?: 100
-        val charging = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val charging = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
         val locale = Locale.getDefault()
         val alarm = service.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.triggerTime?.takeIf { it - now.time < DAY_MS }
         val weather = if (AodWeather.enabled(service)) AodWeather.load(service)?.let {
@@ -786,7 +806,6 @@ internal class ShadeController(private val service: ShadeService, private val se
             "${degrees.roundToInt()}°"
         } else null
         return HeaderFace(
-            time = timeNow(),
             date = DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), now).toString(),
             alarm = alarm?.let { DateFormat.getTimeFormat(service).format(Date(it)) },
             weather = weather,
@@ -900,7 +919,20 @@ internal class ShadeController(private val service: ShadeService, private val se
             resolver.registerContentObserver(Settings.System.CONTENT_URI, true, phoneChanged)
             resolver.registerContentObserver(Settings.Secure.CONTENT_URI, true, phoneChanged)
             resolver.registerContentObserver(Settings.Global.CONTENT_URI, true, phoneChanged)
-        } else resolver.unregisterContentObserver(phoneChanged)
+            audio?.registerAudioDeviceCallback(outputsChanged, main)
+            val said = IntentFilter(Intent.ACTION_BATTERY_CHANGED).apply { addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED) }
+            ContextCompat.registerReceiver(service, phoneSays, said, ContextCompat.RECEIVER_NOT_EXPORTED)
+        } else {
+            resolver.unregisterContentObserver(phoneChanged)
+            audio?.unregisterAudioDeviceCallback(outputsChanged)
+            runCatching { service.unregisterReceiver(phoneSays) }
+        }
+    }
+
+    /** The battery and the next alarm, for the top row. */
+    private val phoneSays = object : BroadcastReceiver() {
+        // The battery's last word comes along as the listening begins, and has been read already.
+        override fun onReceive(context: Context?, intent: Intent?) { if (!isInitialStickyBroadcast) scope.launch { readHeader() } }
     }
 
     // ---- Notifications ---------------------------------------------------------------------------
@@ -943,7 +975,13 @@ internal class ShadeController(private val service: ShadeService, private val se
     private fun names(stored: String) = stored.split(',').filter { it.isNotBlank() }.toSet()
 
     private fun sortNotes() {
-        model.sections = NoteSorter.sort(NoteSorter.without(allNotes, leaving.keys + cleared.keys), settings.shadeNoteOrder, rules())
+        val rules = rules()
+        model.pinned = rules.pinned
+        model.quieted = rules.quiet
+        val sections = NoteSorter.sort(NoteSorter.without(allNotes, leaving.keys + cleared.keys), settings.shadeNoteOrder, rules)
+        model.sections = sections
+        // The last of that kind has gone: the next one doesn't come up alone.
+        if (model.only != null && sections.none { it.kind == model.only }) model.only = null
     }
 
     override fun openNote(note: ShadeNote) { if (ShadeNoteFeed.open(service, note.key)) close() else say("This one doesn't open anything") }
@@ -966,8 +1004,7 @@ internal class ShadeController(private val service: ShadeService, private val se
         main.postDelayed(flush, UNDO_MS)
     }
 
-    // Those left out of the list aren't cleared unseen.
-    override fun clearAll(quietOnly: Boolean) = dismiss(model.sections.filter { it.kind != NoteKind.Quiet || settings.shadeQuietNotes != QuietNotes.Hidden }.flatMap { s -> s.stacks.flatMap { it.notes } })
+    override fun clearAll() = dismiss(model.clearable())
 
     override fun undoDismiss() {
         main.removeCallbacks(flush)
@@ -995,7 +1032,7 @@ internal class ShadeController(private val service: ShadeService, private val se
 
     override fun snooze(note: ShadeNote, minutes: Int) {
         ShadeNoteFeed.snooze(note.key, minutes)
-        say(if (minutes < 60) "Back in $minutes minutes" else if (minutes < 24 * 60) "Back in ${minutes / 60} hour" else "Back tomorrow")
+        say(if (minutes < 60) "Back in $minutes minutes" else if (minutes < 120) "Back in an hour" else if (minutes < 24 * 60) "Back in ${minutes / 60} hours" else "Back tomorrow")
     }
 
     override fun pinApp(pkg: String) {
@@ -1031,6 +1068,8 @@ internal class ShadeController(private val service: ShadeService, private val se
     private val hush = Runnable { model.message = null; model.messageButton = null; messagePress = null }
 
     override fun say(line: String, button: String?, press: (() -> Unit)?) {
+        // A gesture on the status bar, or an answer that came once it had closed: there's no panel to say it in.
+        if (!window.shown) return Toast.makeText(service, line, Toast.LENGTH_LONG).show()
         model.message = line
         model.messageButton = button.takeIf { press != null }
         messagePress = press
@@ -1096,10 +1135,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     override fun openCalendar() = board.open(Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath("${System.currentTimeMillis()}").build()))
     override fun openBattery() = board.open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY), Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
     override fun openSettings() = board.open(Intent(Settings.ACTION_SETTINGS))
-    override fun openOwnSettings() {
-        com.tx24.spicyplayer.ui.settings.SettingsRequest.page.value = com.tx24.spicyplayer.ui.settings.SettingsPage.Shade
-        board.open(Intent(service, LyricsActivity::class.java))
-    }
+    override fun openOwnSettings() = board.page(SettingsPage.Shade)
     override fun openSystemPanel() = service.openPhoneShade()
     override fun power() = closeThen { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG) }
     override fun lock() = closeThen { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN) }
@@ -1130,7 +1166,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     }
 
     private companion object {
-        const val TICK_MS = 1_500L
+        const val TICK_MS = 15_000L
         /** What was read this lately needs no reading again. */
         const val FRESH_MS = 600L
         /** Its settings have been left alone this long before the closed panel follows them. */
