@@ -1,0 +1,26 @@
+Success
+Night mode: yes
+Success
+TotalTime: 7537
+WaitTime: 7552
+google/sdk_gphone16k_x86_64/emu64xa16k:CANARY/ZP11.260717.005/15938131:userdebug/dev-keys
+     SceneContainerFlag enabled:true
+        com.android.systemui.scene.ui.view.SceneWindowRootView{c94b3cf IFE...... ......ID 0,0-1080,2400 #7f0a0797 app:id
+Pin set to '1234'
+[17:59:58] 4 what comes over it
+[18:00:04] locked again | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:00:01.464 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=-1 has=[] ids=[scene_window_root, element:lockscreen, keyguard_carrier_text, system_icons, device_entry_icon_vie
+[18:00:12] ringing | PANEL_THERE   mCurrentFocus=Window{2dd373c u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 18:00:11.808 I/LockLog ( 3344):   win id=12 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Phone root=com.google.android.dialer lock=8 has=[] ids=[]
+[18:00:18] after the call | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:00:15.805 I/LockLog ( 3344): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+  tapped '542|1318|85x85|Camera / Off'
+[18:00:29] camera | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:00:28.459 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=false active=false Rect(0, 0 - 648, 100) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, notificationShelf, vet
+[18:00:35] after the camera | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:00:30.001 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, notificationShelf, veto
+[18:00:44] emergency dialer | PANEL_THERE   mCurrentFocus=Window{7905454 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 18:00:39.241 I/LockLog ( 3344):   win id=16 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Emergency Dialer root=com.android.phone lock=8 has=[] ids=[]
+[18:00:48] after it | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:00:47.403 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, notificationShelf, veto
+[18:00:52] power menu | PANEL_THERE   mCurrentFocus=Window{6bbb8f6 u0 GlobalActionsDialogLite} | 12-30 18:00:51.473 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=false active=false Rect(0, 0 - 648, 1440) title= root=null lock=8 has=null ids=[]
+[18:00:57] after it | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:00:56.329 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, notificationShelf, veto
+[18:01:10] timer ringing | PANEL_THERE   mCurrentFocus=Window{4fa72ff u0 com.google.android.deskclock/com.android.deskclock.timer.ExpiredTimersActivity} | 12-30 18:01:02.631 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, notificationShelf, veto
+[18:01:16] after it | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:01:14.499 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, expandableNotificationR
+[18:01:21] pull from the top | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:01:20.277 I/LockLog ( 3344): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=true, coming=false, alwaysOn=false)
+[18:01:26] after it | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:01:24.182 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, expandableNotificationR
+[18:01:29] volume | PANEL_THERE   mCurrentFocus=Window{d4d47a3 u0 Sys2040} | 12-30 18:01:24.182 I/LockLog ( 3344):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=8 has=[] ids=[scene_window_root, notification_stack_scroller, expandableNotificationRow, expandableNotificationR
+tools/emulator/lock-over.sh: line 29: logs: command not found
