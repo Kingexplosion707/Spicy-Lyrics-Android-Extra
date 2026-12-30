@@ -1,0 +1,13 @@
+[03:18:31] 1 wake
+[03:18:36] off: --------- beginning of main
+12-30 03:18:34.811 I/LockLog ( 3063): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:18:34.954 I/LockLog ( 3063): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:18:39] woken | PANEL_THERE   mCurrentFocus=Window{e0b9359 u0 NotificationShade} | 12-30 03:18:36.336 I/LockLog ( 3063): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:18:55] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[03:19:01] let go | PANEL_THERE   mCurrentFocus=Window{e0b9359 u0 NotificationShade} | 12-30 03:18:36.336 I/LockLog ( 3063): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:19:06] asking | PANEL_THERE   mCurrentFocus=Window{e0b9359 u0 NotificationShade} | 12-30 03:19:04.891 I/LockLog ( 3063): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:19:11] cancelled | PANEL_THERE   mCurrentFocus=Window{e0b9359 u0 NotificationShade} | 12-30 03:19:09.125 I/LockLog ( 3063): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:19:23] unlocked | PANEL_THERE   mCurrentFocus=Window{e0b9359 u0 NotificationShade} | 12-30 03:19:16.909 I/LockLog ( 3063): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:19:24] 3 a notification opened needs the PIN
+[03:19:35] asked for it | PANEL_THERE   mCurrentFocus=Window{e0b9359 u0 NotificationShade} | 12-30 03:19:26.562 I/LockLog ( 3063): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:19:42] opened | PANEL_THERE   mCurrentFocus=Window{e0b9359 u0 NotificationShade} | 12-30 03:19:26.562 I/LockLog ( 3063): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
