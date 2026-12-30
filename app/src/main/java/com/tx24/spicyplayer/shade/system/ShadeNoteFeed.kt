@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.toBitmap
+import com.tx24.spicyplayer.shade.lock.OnLock
 import com.tx24.spicyplayer.shade.notes.LoginCode
 import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteMessage
@@ -149,7 +150,21 @@ internal object ShadeNoteFeed {
             hidden = secret, color = n.color,
             picture = x.containsKey(Notification.EXTRA_PICTURE) || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && x.containsKey(Notification.EXTRA_PICTURE_ICON)),
             rank = rank?.rank ?: Int.MAX_VALUE,
+            onLock = onLock(sbn, rank),
+            lockTitle = n.publicVersion?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+            lockText = n.publicVersion?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
         )
+    }
+
+    /** The stricter of what the notification asks for and what's set for its channel. Another profile's always counts as private. */
+    private fun onLock(sbn: StatusBarNotification, rank: NotificationListenerService.Ranking?): OnLock {
+        val set = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rank?.lockscreenVisibilityOverride else null
+        val asked = listOf(sbn.notification.visibility, set?.takeIf { it != NotificationListenerService.Ranking.VISIBILITY_NO_OVERRIDE } ?: Notification.VISIBILITY_PUBLIC)
+        return when {
+            Notification.VISIBILITY_SECRET in asked -> OnLock.Secret
+            Notification.VISIBILITY_PRIVATE in asked || sbn.user != android.os.Process.myUserHandle() -> OnLock.Private
+            else -> OnLock.All
+        }
     }
 
     private fun art(context: Context, sbn: StatusBarNotification, rank: NotificationListenerService.Ranking?, note: ShadeNote): Art {

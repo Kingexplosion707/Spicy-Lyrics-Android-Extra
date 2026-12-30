@@ -571,9 +571,13 @@ private fun PowerSavingRows(settings: AppSettings) {
     )
 }
 
-/** The picture the wallpaper shows while nothing plays: pick one, or remove it. */
+/** The picture the wallpaper shows while nothing plays, and the lock screen panel with it: pick one, or remove it. */
 @Composable
-private fun IdlePictureRow() {
+internal fun IdlePictureRow(
+    label: String = "When nothing plays",
+    chosen: String = "Your picture shows while no song plays or it's paused.",
+    none: String = "Pick a picture to show while no song plays or it's paused.",
+) {
     val context = LocalContext.current
     var picked by remember { mutableStateOf(WallpaperIdlePicture.isSet(context)) }
     val scope = rememberCoroutineScope()
@@ -585,9 +589,8 @@ private fun IdlePictureRow() {
         }
     }
     SettingRow(
-        label = "When nothing plays",
-        description = if (picked) "Your picture shows while no song plays or it's paused."
-            else "Pick a picture to show while no song plays or it's paused.",
+        label = label,
+        description = if (picked) chosen else none,
         icon = Icons.Rounded.Image,
     ) {
         if (picked) {

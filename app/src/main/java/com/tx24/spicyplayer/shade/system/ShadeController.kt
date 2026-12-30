@@ -2,31 +2,26 @@ package com.tx24.spicyplayer.shade.system
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.app.AlarmManager
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.database.ContentObserver
 import android.media.AudioManager
 import android.media.MediaRouter2
 import android.net.Uri
-import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
-import android.os.PowerManager
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.Settings
-import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants
 import android.view.WindowInsets
 import android.view.WindowManager
@@ -50,7 +45,6 @@ import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.shade.BarSwipe
 import com.tx24.spicyplayer.shade.BarTap
 import com.tx24.spicyplayer.shade.BrightnessCurve
-import com.tx24.spicyplayer.shade.ClockHours
 import com.tx24.spicyplayer.shade.HapticStrength
 import com.tx24.spicyplayer.shade.Heading
 import com.tx24.spicyplayer.shade.PlayerSize
@@ -67,7 +61,6 @@ import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.tiles.DuoLayout
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
-import com.tx24.spicyplayer.shade.ui.HeaderFace
 import com.tx24.spicyplayer.shade.ui.PlayerButton
 import com.tx24.spicyplayer.shade.ui.PlayerFace
 import com.tx24.spicyplayer.shade.ui.QueueSong
@@ -79,7 +72,6 @@ import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ui.ShadePull
 import com.tx24.spicyplayer.shade.ui.VolumeFace
 import com.tx24.spicyplayer.ui.settings.AppSettings
-import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -109,6 +101,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     val backdrop = ShadeBackdropPicture(service)
     val live = LiveLyrics(service)
     private var liveOn = false
+    private val header = PhoneHeader(service, settings)
     private val board = TileBoard(service, settings, model, scope, this)
     private val slots = ShadeStage(this, settings)
     private val window = ShadeWindow(service, onBack = ::back, onLeave = ::close) { slots.Panel(this) }
@@ -381,9 +374,9 @@ internal class ShadeController(private val service: ShadeService, private val se
                 // With seconds, the clock is read as each one begins, and the rest at their usual pace.
                 if (settings.shadeSeconds) repeat(2) {
                     delay(1_000 - System.currentTimeMillis() % 1_000)
-                    model.header = model.header.copy(time = timeNow())
+                    model.header = model.header.copy(time = header.time())
                 } else delay(TICK_MS)
-                model.header = withContext(reader) { headerNow() }
+                model.header = withContext(reader) { header.now() }
                 board.refresh()
             }
         }
@@ -754,7 +747,7 @@ internal class ShadeController(private val service: ShadeService, private val se
     /** The clock, battery, sliders and volumes, asked of the phone off the main thread. */
     private fun readPhone() {
         scope.launch {
-            model.header = withContext(reader) { headerNow() }
+            model.header = withContext(reader) { header.now() }
             val turn = volumeTurn
             // Read behind whatever a finger has just set, so it's in there.
             val sound = withContext(setting) { soundNow() }
@@ -763,47 +756,6 @@ internal class ShadeController(private val service: ShadeService, private val se
             // Set again meanwhile: what was read is already old.
             if (sound.volumes.isNotEmpty() && turn == volumeTurn) { model.volumes = sound.volumes; model.volume = sound.volumes.first().level }
         }
-    }
-
-    private fun headerNow(): HeaderFace {
-        val now = Date()
-        val battery = service.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val level = battery?.let { it.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / it.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1) } ?: 100
-        val charging = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-        val locale = Locale.getDefault()
-        val alarm = service.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.triggerTime?.takeIf { it - now.time < DAY_MS }
-        val weather = if (AodWeather.enabled(service)) AodWeather.load(service)?.let {
-            val degrees = if (AodWeather.fahrenheit(service)) it.temperatureC * 9 / 5 + 32 else it.temperatureC
-            "${degrees.roundToInt()}°"
-        } else null
-        return HeaderFace(
-            time = timeNow(),
-            date = DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), now).toString(),
-            alarm = alarm?.let { DateFormat.getTimeFormat(service).format(Date(it)) },
-            weather = weather,
-            battery = level, charging = charging, batteryNote = batteryNote(charging, level),
-        )
-    }
-
-    /** Without AM or PM: it's large, and the day says the rest. */
-    private fun timeNow(): String {
-        val whole = when (settings.shadeClockHours) { ClockHours.Phone -> DateFormat.is24HourFormat(service); ClockHours.H12 -> false; ClockHours.H24 -> true }
-        return DateFormat.format((if (whole) "HH:mm" else "h:mm") + if (settings.shadeSeconds) ":ss" else "", Date()).toString()
-    }
-
-    private fun batteryNote(charging: Boolean, level: Int): String? {
-        if (charging) {
-            if (level >= 100) return "Full"
-            val left = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) service.getSystemService(BatteryManager::class.java)?.computeChargeTimeRemaining() ?: -1 else -1
-            return if (left > 0) "Full in ${span(left)}" else "Charging"
-        }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-        return service.getSystemService(PowerManager::class.java)?.batteryDischargePrediction?.toMillis()?.takeIf { it > 0 }?.let { "${span(it)} left" }
-    }
-
-    private fun span(ms: Long): String {
-        val minutes = ms / 60_000
-        return if (minutes < 60) "$minutes min" else if (minutes < 36 * 60) "${(minutes + 30) / 60} h" else "${(minutes + 720) / 1440} days"
     }
 
     private fun readBrightness(): Float = BrightnessCurve.slider(Settings.System.getInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128))
@@ -1136,7 +1088,6 @@ internal class ShadeController(private val service: ShadeService, private val se
         const val CLEARED_MS = 2_500L
         /** The last frame of the panel is off the screen this long after it's hidden. */
         const val SCREEN_CLEAR_MS = 160L
-        const val DAY_MS = 24 * 60 * 60_000L
         const val QUEUE = 30
         val LIKE = listOf("like", "heart", "favorite", "favourite", "save", "thumb")
         val SHUFFLE = listOf("shuffle")

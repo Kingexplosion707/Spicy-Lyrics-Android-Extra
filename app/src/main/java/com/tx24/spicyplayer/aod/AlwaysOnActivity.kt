@@ -56,6 +56,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.LiveLyrics
+import com.tx24.spicyplayer.shade.lock.LockStand
 import com.tx24.spicyplayer.ui.components.stretchedBlur
 import com.tx24.spicyplayer.ui.nowplaying.MotionCoverVideo
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -359,6 +360,7 @@ class AlwaysOnActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         shownState.value = true
+        LockStand.alwaysOnDisplay(true)
         watchPosture()
         watchHours()
         if (autoBrightness) {
@@ -373,9 +375,16 @@ class AlwaysOnActivity : ComponentActivity() {
         if (AodWeather.enabled(this)) lifecycleScope.launch { AodWeather.refreshIfStale(this@AlwaysOnActivity) }
     }
 
+    /** The lock panel, where it's on, is up in the same frame, so Android's lock screen doesn't show in between. */
+    override fun finish() {
+        LockStand.alwaysOnDisplay(false)
+        super.finish()
+    }
+
     override fun onPause() {
         super.onPause()
         shownState.value = false
+        LockStand.alwaysOnDisplay(false)
         light.stop()
         stopWatchingPosture()
         stopWatchingHours()
