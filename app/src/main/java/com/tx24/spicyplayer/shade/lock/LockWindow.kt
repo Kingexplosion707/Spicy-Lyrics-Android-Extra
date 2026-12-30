@@ -83,11 +83,28 @@ internal class LockWindow(
      * not get to draw again before the screen is off, or while the always-on display is being put
      * together, which is just when it has to be there. Clear, it's left out of what's put on screen.
      */
-    fun take(next: LockStance) {
+    /** [softly]: black fades away to nothing, where it would, and isn't cut off. Only with the screen on: nothing moves on one that's off. */
+    fun take(next: LockStance, softly: Boolean = false) {
         if (next == stance) return
         if (next != LockStance.Gone && !prepare()) return
+        val before = stance
         stance = next
         val frame = root ?: return
+        frame.animate().cancel()
+        frame.alpha = 1f
+        if (softly && before == LockStance.Dark && next == LockStance.Clear) {
+            frame.animate().alpha(0f).setDuration(SOFTLY_MS).withEndAction {
+                if (stance != next) return@withEndAction
+                settle(frame, next)
+                // Black again in what's drawn, for the next time, once the window itself is surely clear.
+                frame.postDelayed({ if (stance == next) frame.alpha = 1f }, SOFTLY_MS * 2)
+            }
+            return
+        }
+        settle(frame, next)
+    }
+
+    private fun settle(frame: Root, next: LockStance) {
         if (next != LockStance.Shown) frame.stayOn(false)
         val p = params ?: return
         owner?.setActive(next == LockStance.Shown)
@@ -184,6 +201,7 @@ internal class LockWindow(
     }
 
     private companion object {
+        const val SOFTLY_MS = 180L
         /** One touch often follows another. */
         const val SETTLED_MS = 1_500L
         const val ALWAYS = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
