@@ -1,0 +1,19 @@
+12-30 02:38:52.277 I/Demo    ( 5746): lock=true running=true stand=true crashes=1798598316992
+12-30 02:38:52.587 E/AndroidRuntime( 5746): FATAL EXCEPTION: main
+12-30 02:38:52.587 E/AndroidRuntime( 5746): Process: com.behnoud.spicylyrics.debug, PID: 5746
+12-30 02:38:52.587 E/AndroidRuntime( 5746): java.lang.RuntimeException: Unable to start receiver com.tx24.spicyplayer.demo.DemoReceiver: java.lang.IllegalStateException: demo crash
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:5038)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.app.ActivityThread.-$$Nest$mhandleReceiver(Unknown Source:0)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2577)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.os.Handler.dispatchMessage(Handler.java:110)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.os.Looper.loopOnce(Looper.java:248)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.os.Looper.loop(Looper.java:338)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): Caused by: java.lang.IllegalStateException: demo crash
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at com.tx24.spicyplayer.demo.DemoReceiver.onReceive(DemoReceiver.kt:46)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:5029)
+12-30 02:38:52.587 E/AndroidRuntime( 5746): 	... 9 more
+12-30 02:39:06.618 I/Demo    ( 5887): lock=false running=false stand=false crashes=1798598316992,1798598332592
