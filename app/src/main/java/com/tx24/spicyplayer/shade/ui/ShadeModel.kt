@@ -74,7 +74,7 @@ data class HeaderFace(
 @Immutable
 data class VolumeFace(val id: Int, val label: String, val level: Float)
 
-/** Another app's tile that can be added. */
+/** Another app's tile that can be added, or an app that can be one; [id] is its place's. */
 @Immutable
 data class ForeignTile(val id: String, val label: String, val icon: ImageBitmap? = null)
 
@@ -109,6 +109,8 @@ class ShadeModel {
     var tiles by mutableStateOf(TileLayout.Default)
     val faces = mutableStateMapOf<String, TileFace>()
     val foreignTiles = mutableStateMapOf<String, ForeignTile>()
+    /** Every app on the phone, by name, for [ShadeSheet.Apps]; null until they've been read. Their icons are asked for one by one. */
+    var apps by mutableStateOf<List<ForeignTile>?>(null)
 
     /** 0 to 1, as the phone's own slider would show it. */
     var brightness by mutableStateOf(0.5f)
@@ -195,7 +197,7 @@ internal suspend fun ShadeModel.ticking(everyMs: Long, step: () -> Boolean) {
 enum class ShadePage { Notes, Controls }
 
 /** What can open over the panel. */
-enum class ShadeSheet { Connections, Brightness, Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue, Power }
+enum class ShadeSheet { Connections, Brightness, Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue, Power, Apps }
 
 /** What the control centre asks of the phone. Everything does nothing by default, for previews. */
 interface ShadeActions {
@@ -209,6 +211,9 @@ interface ShadeActions {
     fun saveDuo(tiles: List<TilePlace>) = Unit
     /** The edit page is up: other apps' tiles are wanted. */
     fun loadStore() = Unit
+    /** [ShadeSheet.Apps] is up: every app on the phone is wanted. */
+    fun loadApps() = Unit
+    suspend fun appIcon(pkg: String): ImageBitmap? = null
     fun brightness(level: Float, done: Boolean) = Unit
     fun toggleAutoBrightness() = Unit
     fun volume(level: Float, done: Boolean) = Unit

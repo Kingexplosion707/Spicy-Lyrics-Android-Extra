@@ -8,6 +8,7 @@ import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.system.Keepout
 import com.tx24.spicyplayer.shade.tiles.PhoneTiles
 import com.tx24.spicyplayer.shade.tiles.TileFace
+import com.tx24.spicyplayer.shade.tiles.TileId
 import com.tx24.spicyplayer.shade.tiles.DuoLayout
 import com.tx24.spicyplayer.shade.tiles.DuoPiece
 import com.tx24.spicyplayer.shade.tiles.TileLayout
@@ -101,6 +102,24 @@ class ShadeTest {
         assertEquals(tiles, TileLayout.parse(TileLayout.store(tiles)))
         assertEquals(listOf("Internet"), TileLayout.parse("Internet:W,Teleport:S,Internet:S").map { it.id })
         assertEquals(TileLayout.Default, TileLayout.parse(""))
+    }
+
+    @Test fun `an app is a tile too, in either layout`() {
+        val app = TilePlace("launch:com.example.player", TileSize.Wide)
+        assertEquals("com.example.player", app.app)
+        assertNull(app.own)
+        assertNull(app.foreign)
+        assertNull(TilePlace("app:com.example/.Tile", TileSize.Small).app)
+        val tiles = listOf(TilePlace("Internet", TileSize.Wide), app)
+        assertEquals(tiles, TileLayout.parse(TileLayout.store(tiles)))
+        assertEquals(tiles, DuoLayout.parse(TileLayout.store(tiles)))
+        assertEquals(TileSize.Large, TileLayout.nextSize(app))
+        // Nothing to open.
+        assertEquals(listOf("Internet"), TileLayout.parse("Internet:W,launch::S").map { it.id })
+    }
+
+    @Test fun `every tile has a name of its own`() {
+        assertEquals(TileId.entries.size, TileId.entries.map { it.label }.toSet().size)
     }
 
     @Test fun `other apps' tiles are read from Android's own panel`() {

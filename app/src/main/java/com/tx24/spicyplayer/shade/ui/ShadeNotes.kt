@@ -29,9 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Close
@@ -46,7 +43,6 @@ import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -61,12 +57,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -75,7 +68,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -147,7 +139,7 @@ internal fun StackCard(stack: NoteStack, model: ShadeModel, actions: ShadeAction
     val card = if (!tune.noteTint) look.card else slots.appColour(stack.pkg)?.let { tone(it, if (look.dark) 0.52f else 0.78f, 1.1f).copy(alpha = 0.34f).compositeOver(look.card) } ?: look.card
     fun gone(notes: List<ShadeNote>, right: Boolean) {
         val clear = notes.filter { it.clearable }
-        if ((if (right) tune.swipeRight else tune.swipeLeft) == NoteSwipe.Snooze) clear.forEach { actions.snooze(it, 60) } else actions.dismiss(clear)
+        if ((if (right) tune.swipeRight else tune.swipeLeft) == NoteSwipe.Snooze) clear.forEach { actions.snooze(it, tune.snooze) } else actions.dismiss(clear)
     }
     Column(modifier.fillMaxWidth()) {
         SwipeAway(
@@ -476,29 +468,15 @@ private fun SmallPill(text: String, icon: androidx.compose.ui.graphics.vector.Im
 private fun Reply(action: NoteAction, actions: ShadeActions, onSend: (String) -> Unit) {
     val look = LocalShadeLook.current
     var text by remember { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    DisposableEffect(Unit) { actions.typing(true); onDispose { actions.typing(false) } }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val send = { if (text.isNotBlank()) { actions.haptic(ShadeHaptic.On); onSend(text) } }
     Column(Modifier.padding(start = 14.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (action.choices.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             action.choices.forEach { SmallPill(it) { actions.haptic(ShadeHaptic.On); onSend(it) } }
         }
-        Row(
-            Modifier.fillMaxWidth().background(look.ink.copy(alpha = 0.10f), RoundedCornerShape(22.dp)).padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
-                if (text.isEmpty()) Words(action.label, size = 15.sp, color = look.inkFaint)
-                BasicTextField(
-                    text, { text = it }, Modifier.fillMaxWidth().focusRequester(focus),
-                    textStyle = TextStyle(color = look.ink, fontSize = 15.sp), cursorBrush = SolidColor(look.accent), maxLines = 4,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { if (text.isNotBlank()) onSend(text) }),
-                )
-            }
-            RoundButton(Icons.Rounded.Send, "Send", size = 38.dp, glyph = 18.dp, bare = true, tint = if (text.isBlank()) look.inkFaint else look.ink) {
-                if (text.isNotBlank()) { actions.haptic(ShadeHaptic.On); onSend(text) }
-            }
-        }
+        TypeBox(
+            text, action.label, actions, ImeAction.Send, send, lines = 4,
+            end = { RoundButton(Icons.Rounded.Send, "Send", size = 38.dp, glyph = 18.dp, bare = true, tint = if (text.isBlank()) look.inkFaint else look.ink) { send() } },
+        ) { text = it }
     }
 }
 

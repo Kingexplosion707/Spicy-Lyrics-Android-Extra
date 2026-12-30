@@ -311,6 +311,10 @@ private fun shortLabel(label: String): String = when (label) {
     "Camera access" -> "Camera"
     "Home controls" -> "Home"
     "Phone's panel" -> "Panel"
+    "Auto brightness" -> "Auto light"
+    "Always-on display" -> "AOD"
+    "Lyrics notification" -> "Live line"
+    "Listening stats" -> "Stats"
     else -> label
 }
 
@@ -320,6 +324,8 @@ internal fun TileGlyph(place: TilePlace, model: ShadeModel, on: Boolean, ink: Co
     val foreign = model.foreignTiles[place.id]?.icon
     when {
         own != null -> Glyph(own.icon(on), ink, size)
+        // An app keeps its own icon, colours and all.
+        foreign != null && place.app != null -> Image(foreign, null, alpha = ink.alpha, modifier = Modifier.size(size * 1.25f))
         foreign != null -> Image(foreign, null, colorFilter = ColorFilter.tint(ink), modifier = Modifier.size(size))
         else -> Glyph(Icons.Rounded.Apps, ink, size)
     }
@@ -337,12 +343,13 @@ internal fun TileStore(
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Words("Drag to move, tap the corner to resize. Tap one below to add it.", color = look.inkSoft, size = 13.sp, lines = 2)
         val left = pieces.filter { it.place.id !in used }
-        if (left.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill("Any app", icon = Icons.Rounded.Apps) { actions.haptic(ShadeHaptic.Tap); model.sheet = ShadeSheet.Apps }
             left.forEach { piece -> Pill(piece.label, icon = Icons.Rounded.Add) { actions.haptic(ShadeHaptic.On); onSave(places + piece.place) } }
         }
         TileGroup.entries.forEach { group ->
             val own = TileId.entries.filter { it.group == group && it.name !in used }.map { TilePlace(it.name, TileSize.Small) }
-            val foreign = if (group == TileGroup.Apps) model.foreignTiles.values.filter { it.id !in used }.sortedBy { it.label }.map { TilePlace(it.id, TileSize.Small) } else emptyList()
+            val foreign = if (group == TileGroup.Apps) model.foreignTiles.values.filter { it.id.startsWith(TilePlace.FOREIGN) && it.id !in used }.sortedBy { it.label }.map { TilePlace(it.id, TileSize.Small) } else emptyList()
             val all = own + foreign
             if (all.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

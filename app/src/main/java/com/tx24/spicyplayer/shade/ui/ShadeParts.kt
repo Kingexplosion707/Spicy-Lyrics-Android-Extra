@@ -1,5 +1,6 @@
 package com.tx24.spicyplayer.shade.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
@@ -16,7 +17,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.BrightnessHigh
@@ -27,6 +32,8 @@ import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeMute
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,10 +44,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -273,3 +284,29 @@ internal fun Sliders(model: ShadeModel, actions: ShadeActions) {
 
 /** A gap of [width] in a row. */
 @Composable internal fun Gap(width: Dp) = Spacer(Modifier.width(width))
+
+/** A box to type in, with the keyboard up for as long as it's there; [end] sits at its right. */
+@Composable
+internal fun TypeBox(
+    text: String, hint: String, actions: ShadeActions, ime: ImeAction, onDone: () -> Unit,
+    lines: Int = 1, end: @Composable () -> Unit = {}, onText: (String) -> Unit,
+) {
+    val look = LocalShadeLook.current
+    val focus = remember { FocusRequester() }
+    DisposableEffect(Unit) { actions.typing(true); onDispose { actions.typing(false) } }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Row(
+        Modifier.fillMaxWidth().background(look.ink.copy(alpha = 0.10f), RoundedCornerShape(22.dp)).padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
+            if (text.isEmpty()) Words(hint, size = 15.sp, color = look.inkFaint)
+            BasicTextField(
+                text, onText, Modifier.fillMaxWidth().focusRequester(focus),
+                textStyle = TextStyle(color = look.ink, fontSize = 15.sp), cursorBrush = SolidColor(look.accent), maxLines = lines, singleLine = lines == 1,
+                keyboardOptions = KeyboardOptions(imeAction = ime), keyboardActions = KeyboardActions { onDone() },
+            )
+        }
+        end()
+    }
+}

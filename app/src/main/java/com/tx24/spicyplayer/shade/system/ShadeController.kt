@@ -70,6 +70,7 @@ import com.tx24.spicyplayer.shade.notes.NoteAction
 import com.tx24.spicyplayer.shade.notes.NoteSorter
 import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.tiles.DuoLayout
+import com.tx24.spicyplayer.shade.tiles.TileId
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.ui.HeaderFace
@@ -359,10 +360,10 @@ internal class ShadeController(private val service: ShadeService, private val se
         if (opens) { haptic(ShadeHaptic.Edge); settleOpen(speed / travelPx) } else settleClosed(speed / travelPx)
     }
 
-    /** Opens it without a finger: in place of the phone's own shade, or from the app's settings. With two panels, [page] says which. */
+    /** Opens it without a finger: in place of the phone's own shade, or from the app's settings. With two panels, or two pages, [page] says which. */
     fun open(page: ShadePage = ShadePage.Notes) {
         if (isOpen) return
-        if (model.duo && !window.shown) turnTo(page)
+        if (!window.shown && (model.duo || model.layout == ShadeLayout.Split)) turnTo(page)
         appear()
         settleOpen(0f)
     }
@@ -570,8 +571,15 @@ internal class ShadeController(private val service: ShadeService, private val se
             BarTap.Lyrics -> openLyrics()
             BarTap.PlayPause -> withPlayer { live.playPause() }
             BarTap.NextSong -> withPlayer { live.skipNext() }
+            BarTap.PreviousSong -> withPlayer { live.skipPrevious() }
             BarTap.Mute -> runCatching { audio?.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI) }
+            BarTap.Nearby -> board.press(TileId.Nearby)
+            BarTap.Sound -> board.press(TileId.Sound)
+            BarTap.DoNotDisturb -> board.press(TileId.DoNotDisturb)
+            BarTap.Rotation -> board.press(TileId.AutoRotate)
+            BarTap.DarkTheme -> board.press(TileId.DarkTheme)
             BarTap.ControlCentre -> open(ShadePage.Controls)
+            BarTap.Notifications -> open(ShadePage.Notes)
             BarTap.PhonePanel -> service.openPhoneShade()
             BarTap.PowerMenu -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
             BarTap.Flashlight -> board.toggleFlashlight()
@@ -1107,6 +1115,8 @@ internal class ShadeController(private val service: ShadeService, private val se
         board.refresh()
     }
     override fun loadStore() { scope.launch { board.loadForeign() } }
+    override fun loadApps() { scope.launch { board.loadApps() } }
+    override suspend fun appIcon(pkg: String) = board.appIcon(pkg)
     override fun flashlightStrength(level: Float) = board.flashlightStrength(level)
     override fun startTimer(minutes: Int) = board.startTimer(minutes)
     override fun sleepTimer(minutes: Int) { SleepTimerService.start(service, minutes); main.postDelayed({ board.refresh() }, 300); say(if (minutes == 0) "The music stops when this song ends" else "The music stops in $minutes min") }

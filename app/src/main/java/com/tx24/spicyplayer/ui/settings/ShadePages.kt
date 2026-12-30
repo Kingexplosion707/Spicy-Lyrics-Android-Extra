@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Splitscreen
@@ -83,6 +84,7 @@ import com.tx24.spicyplayer.shade.PlayerBit
 import com.tx24.spicyplayer.shade.PlayerSize
 import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.SeekStyle
+import com.tx24.spicyplayer.shade.SnoozeFor
 import com.tx24.spicyplayer.shade.ShadeAccent
 import com.tx24.spicyplayer.shade.ShadeBackdrop
 import com.tx24.spicyplayer.shade.ShadeFont
@@ -314,7 +316,7 @@ internal fun ShadeTopContent(settings: AppSettings) {
 internal fun ShadeTilesContent(settings: AppSettings) {
     LookNow()
     SettingsSection("Tiles") {
-        ShadeSlider("Tiles across", "Move, resize, add and remove tiles with the pencil in the control centre itself.", Icons.Rounded.GridView, settings.shadeColumns, SHADE_COLUMNS, 4, 1, unit = null) { settings.shadeColumns = it }
+        ShadeSlider("Tiles across", "Move, resize, add and remove tiles and apps with the pencil in the control centre itself.", Icons.Rounded.GridView, settings.shadeColumns, SHADE_COLUMNS, 4, 1, unit = null) { settings.shadeColumns = it }
         SettingRow(label = "Rows shown", description = "The rest open with the arrow under them.", icon = Icons.Rounded.UnfoldMore, stacked = true) {
             SpicyBipolarSlider(value = settings.shadeTileRows, range = 0..6, step = 1, onValueChange = { settings.shadeTileRows = it }, valueText = { if (it == 0) "All" else "$it" })
         }
@@ -401,6 +403,8 @@ internal fun ShadeNotesContent(settings: AppSettings) {
     SettingsSection("Swipes") {
         SettingRow(label = "Swipe left", description = "On a notification.", icon = Icons.Rounded.SwapHoriz) { Pick(settings.shadeSwipeLeft, NoteSwipe.entries, { it.label }) { settings.shadeSwipeLeft = it } }
         SettingRow(label = "Swipe right", description = "On a notification.", icon = Icons.Rounded.SwapHoriz) { Pick(settings.shadeSwipeRight, NoteSwipe.entries, { it.label }) { settings.shadeSwipeRight = it } }
+        if (settings.shadeSwipeLeft == NoteSwipe.Snooze || settings.shadeSwipeRight == NoteSwipe.Snooze)
+            SettingRow(label = "Snooze for", description = "How long a swiped one stays away.", icon = Icons.Rounded.Snooze) { Pick(settings.shadeSnooze, SnoozeFor.entries, { it.label }) { settings.shadeSnooze = it } }
     }
     SettingsSection("Apps and history") {
         AppList("Kept on top", "Hold a notification to keep its app on top.", settings.shadePinned, context) { settings.shadePinned = it }

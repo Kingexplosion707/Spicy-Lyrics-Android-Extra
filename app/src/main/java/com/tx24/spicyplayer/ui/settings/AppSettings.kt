@@ -714,6 +714,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shadeQuietNotes by enum("shadeQuietNotes", com.tx24.spicyplayer.shade.QuietNotes.Shown)
     var shadeSwipeLeft by enum("shadeSwipeLeft", com.tx24.spicyplayer.shade.NoteSwipe.Clear)
     var shadeSwipeRight by enum("shadeSwipeRight", com.tx24.spicyplayer.shade.NoteSwipe.Clear)
+    var shadeSnooze by enum("shadeSnooze", com.tx24.spicyplayer.shade.SnoozeFor.Hour)
     var shadePrivate by boolean("shadePrivate", false)
     var shadeOpenOut by boolean("shadeOpenOut", false)
     var shadeSpeed by int("shadeSpeed", 100, 50..200)

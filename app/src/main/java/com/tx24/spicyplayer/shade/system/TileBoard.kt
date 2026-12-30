@@ -1,5 +1,6 @@
 package com.tx24.spicyplayer.shade.system
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.app.NotificationManager
 import android.bluetooth.BluetoothAdapter
@@ -9,6 +10,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
@@ -41,12 +43,14 @@ import com.tx24.spicyplayer.haptics.BackgroundHapticsService
 import com.tx24.spicyplayer.overlay.LyricsOverlayService
 import com.tx24.spicyplayer.overlay.StatusBarClock
 import com.tx24.spicyplayer.platform.Newest
+import com.tx24.spicyplayer.playback.LyricsNotificationService
 import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.shade.tiles.DuoLayout
 import com.tx24.spicyplayer.shade.tiles.PhoneTiles
 import com.tx24.spicyplayer.shade.tiles.TileFace
 import com.tx24.spicyplayer.shade.tiles.TileId
 import com.tx24.spicyplayer.shade.tiles.TilePlace
+import com.tx24.spicyplayer.shade.tiles.TileSize
 import com.tx24.spicyplayer.shade.ui.ForeignTile
 import com.tx24.spicyplayer.shade.ui.ShadeModel
 import com.tx24.spicyplayer.shade.ui.ShadeSheet
@@ -249,7 +253,15 @@ internal class TileBoard(
         reading = scope.launch {
             val read = withContext(reader) { places.mapNotNull { place -> place.own?.let { id -> Triple(place, id, runCatching { read(id) }.getOrDefault(TileFace())) } } }
             show(read)
-            for (place in places) if (place.foreign != null) (foreignFaces[place.foreign] ?: TileFace()).let { if (model.faces[place.id] != it) model.faces[place.id] = it }
+            if (places.any { it.app != null && it.id !in model.foreignTiles }) nameApps(places)
+            for (place in places) {
+                val face = when {
+                    place.foreign != null -> foreignFaces[place.foreign] ?: TileFace()
+                    place.app != null -> if (place.id in model.foreignTiles) TileFace(detail = "Open") else TileFace(label = "App", detail = "Not installed", missing = true)
+                    else -> continue
+                }
+                if (model.faces[place.id] != face) model.faces[place.id] = face
+            }
         }
     }
 
@@ -288,6 +300,7 @@ internal class TileBoard(
         }
         TileId.Nfc -> NfcAdapter.getDefaultAdapter(service).let { TileFace(it?.isEnabled == true, missing = it == null) }
         TileId.DataSaver -> TileFace(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && connectivity?.restrictBackgroundStatus != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED)
+        TileId.Vpn -> connected(NetworkCapabilities.TRANSPORT_VPN).let { TileFace(it, detail = if (it) "Connected" else null) }
         TileId.Cast -> TileFace(detail = "Choose a screen")
         TileId.Location -> TileFace(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && service.getSystemService(LocationManager::class.java)?.isLocationEnabled == true)
         TileId.Sound -> when (audio?.ringerMode) {
@@ -297,10 +310,11 @@ internal class TileBoard(
         }
         TileId.DoNotDisturb -> TileFace(notifications?.currentInterruptionFilter.let { it != null && it > NotificationManager.INTERRUPTION_FILTER_ALL })
         TileId.DarkTheme -> TileFace(service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
+        TileId.AutoBrightness -> TileFace(system(Settings.System.SCREEN_BRIGHTNESS_MODE) == 1)
         TileId.AutoRotate -> TileFace(system(Settings.System.ACCELEROMETER_ROTATION) == 1)
         TileId.KeepAwake -> TileFace(host.keepingAwake, detail = host.keepAwakeLeft)
         TileId.ScreenTimeout -> TileFace(detail = duration(system(Settings.System.SCREEN_OFF_TIMEOUT, 30_000)))
-        TileId.LiveCaption, TileId.NightLight, TileId.ExtraDim, TileId.ColorInversion, TileId.ColorCorrection, TileId.OneHanded ->
+        TileId.LiveCaption, TileId.NightLight, TileId.ExtraDim, TileId.ColorInversion, TileId.ColorCorrection, TileId.OneHanded, TileId.AlwaysOnDisplay ->
             TileFace(secure(SECURE.getValue(id)) == 1)
         TileId.FontSize -> TileFace(detail = "${(service.resources.configuration.fontScale * 100).toInt()}%")
         TileId.LyricsOverlay -> TileFace(prefs.getBoolean(LyricsOverlayService.PREF_ENABLED, false))
@@ -309,14 +323,15 @@ internal class TileBoard(
         TileId.MusicHaptics -> TileFace(prefs.getBoolean("musicHaptics", false))
         TileId.Romanize -> TileFace(prefs.getBoolean("romanize", false))
         TileId.EdgeLight -> TileFace(prefs.getBoolean(EdgeEverywhere.PREF, false))
+        TileId.LyricsNotification -> TileFace(prefs.getBoolean(LyricsNotificationService.PREF_ENABLED, false))
         TileId.Nearby -> TileFace(NearbyService.status.value.on, missing = !NearbyService.available)
         TileId.SleepTimer -> SleepTimerService.state.value.let { TileFace(it != null, detail = it?.let { t -> if (t.bySongs) (if (t.songs == 1) "End of song" else "${t.songs} songs left") else "${t.minutesLeft(SystemClock.elapsedRealtime())} min left" }) }
         TileId.Flashlight -> TileFace(torchOn, missing = torchCamera == null)
         TileId.BatterySaver -> TileFace(service.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true)
         TileId.CameraAccess -> TileFace(!cameraBlocked, detail = if (cameraBlocked) "Blocked" else "Available")
         TileId.MicAccess -> TileFace(!micBlocked, detail = if (micBlocked) "Blocked" else "Available")
-        TileId.OpenLyrics, TileId.Screenshot, TileId.ScreenRecord, TileId.Timer, TileId.Alarm, TileId.Calculator, TileId.Camera,
-        TileId.QrScanner, TileId.Wallet, TileId.Home, TileId.Lock, TileId.Power, TileId.PixelPanel,
+        TileId.OpenLyrics, TileId.SavedLines, TileId.Stats, TileId.Screenshot, TileId.ScreenRecord, TileId.Timer, TileId.Alarm, TileId.Calculator, TileId.Camera,
+        TileId.QrScanner, TileId.Wallet, TileId.Home, TileId.Assistant, TileId.Lock, TileId.Power, TileId.PixelPanel,
         -> TileFace(detail = "Open")
     }
 
@@ -325,9 +340,13 @@ internal class TileBoard(
     /** On is the Wi-Fi switch itself, so a tap always changes what it shows. */
     private fun internet(): TileFace {
         if (!wifi) return TileFace(false, detail = "Off")
+        return TileFace(true, detail = if (connected(NetworkCapabilities.TRANSPORT_WIFI)) wifiName ?: "Connected" else "Not connected")
+    }
+
+    /** Whether the phone has a connection of this kind (`NetworkCapabilities.TRANSPORT_*`). */
+    private fun connected(transport: Int): Boolean {
         @Suppress("DEPRECATION")
-        val connected = connectivity?.allNetworks.orEmpty().any { connectivity?.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
-        return TileFace(true, detail = if (connected) wifiName ?: "Connected" else "Not connected")
+        return connectivity?.allNetworks.orEmpty().any { connectivity?.getNetworkCapabilities(it)?.hasTransport(transport) == true }
     }
 
     private fun bluetoothName(): String? = SoundOutput.overAir(audio)
@@ -341,7 +360,30 @@ internal class TileBoard(
 
     // ---- What a tap does -------------------------------------------------------------------------
 
+    /** A gesture on the status bar presses one of our tiles, by how the phone stands now; what it did is said where nothing else shows it. */
+    fun press(id: TileId) {
+        scope.launch {
+            val before = withContext(reader) { runCatching { read(id) }.getOrDefault(TileFace()) }
+            val place = TilePlace(id.name, TileSize.Small)
+            model.faces[place.id] = before
+            tap(place)
+            if (!following) { main.removeCallbacks(rest); main.postDelayed(rest, REST_MS) }
+            // Android takes its time over some of them.
+            repeat(SAY_TRIES) {
+                delay(SAY_EVERY_MS)
+                val after = withContext(reader) { runCatching { read(id) }.getOrDefault(before) }
+                if (after != before) return@launch host.say("${id.label}: ${(after.detail ?: if (after.on) "on" else "off").lowercase()}")
+            }
+        }
+    }
+
     fun tap(place: TilePlace) {
+        place.app?.let { pkg ->
+            launcher(pkg)?.let { return open(it) }
+            model.foreignTiles.remove(place.id)
+            refresh()
+            return host.say("That app isn't installed any more.")
+        }
         val id = place.own ?: return tapForeign(place)
         val face = model.faces[place.id] ?: TileFace()
         val on = !face.on
@@ -355,13 +397,14 @@ internal class TileBoard(
             TileId.DataSaver -> shell(id, on, "cmd", "netpolicy", "set", "restrict-background", "$on")
             TileId.Location -> shell(id, on, "cmd", "location", "set-location-enabled", "$on")
             TileId.DarkTheme -> shell(id, on, "cmd", "uimode", "night", if (on) "yes" else "no")
-            TileId.LiveCaption, TileId.NightLight, TileId.ExtraDim, TileId.ColorInversion, TileId.ColorCorrection, TileId.OneHanded ->
+            TileId.LiveCaption, TileId.NightLight, TileId.ExtraDim, TileId.ColorInversion, TileId.ColorCorrection, TileId.OneHanded, TileId.AlwaysOnDisplay ->
                 secure(id, SECURE.getValue(id), on)
             TileId.CameraAccess, TileId.MicAccess -> sensor(id, block = face.on)
             TileId.BatterySaver ->
                 if (on && charging) host.say("Android keeps Battery Saver off while the phone charges.")
                 else shell(id, on, "cmd", "power", "set-mode", if (on) "1" else "0")
 
+            TileId.AutoBrightness -> writeSystem(Settings.System.SCREEN_BRIGHTNESS_MODE, if (on) "1" else "0")
             TileId.AutoRotate -> writeSystem(Settings.System.ACCELEROMETER_ROTATION, if (on) "1" else "0")
             TileId.ScreenTimeout -> {
                 val now = system(Settings.System.SCREEN_OFF_TIMEOUT, 30_000)
@@ -383,13 +426,21 @@ internal class TileBoard(
             TileId.EdgeLight -> feature(id, EdgeEverywhere.PREF, on, overlays = true) { EdgeEverywhere.sync(service); true }
             // Android lets an app listen only from in front, so it opens the lyrics as it starts.
             TileId.Nearby -> if (on) open(NearbyStartActivity.intent(service, showLyrics = true)) else { NearbyService.stop(service); expect(id, false) }
+            // Where it's switched on in the settings, Android's question about notifications can be asked.
+            TileId.LyricsNotification ->
+                if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && service.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) page(SettingsPage.Device)
+                else feature(id, LyricsNotificationService.PREF_ENABLED, on) { LyricsNotificationService.sync(service); true }
             TileId.OpenLyrics -> open(Intent(service, LyricsActivity::class.java))
+            TileId.SavedLines -> page(SettingsPage.SavedLines)
+            TileId.Stats -> page(SettingsPage.Stats)
 
+            TileId.Vpn -> open(Intent(Settings.ACTION_VPN_SETTINGS), Intent(Settings.ACTION_WIRELESS_SETTINGS))
             TileId.Cast -> open(Intent(Settings.ACTION_CAST_SETTINGS), Intent("android.settings.WIFI_DISPLAY_SETTINGS"))
             TileId.FontSize -> {
                 val now = (service.resources.configuration.fontScale * 100).toInt()
                 writeSystem(Settings.System.FONT_SCALE, "${(FONT_SIZES.firstOrNull { it > now + 1 } ?: FONT_SIZES.first()) / 100f}")
             }
+            TileId.Assistant -> open(Intent(Intent.ACTION_VOICE_COMMAND), Intent(Intent.ACTION_ASSIST))
             TileId.Alarm -> open(Intent(AlarmClock.ACTION_SHOW_ALARMS))
             TileId.Calculator -> open(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALCULATOR), launcher("com.google.android.calculator"))
             TileId.Camera -> open(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
@@ -408,6 +459,7 @@ internal class TileBoard(
 
     /** Held: the page or sheet behind the tile. */
     fun hold(place: TilePlace) {
+        place.app?.let { return open(appPage(it)) }
         when (place.own) {
             null -> place.foreign?.let { c -> ComponentName.unflattenFromString(c) }?.let { tile ->
                 open(Intent(TileService.ACTION_QS_TILE_PREFERENCES).setPackage(tile.packageName).putExtra(Intent.EXTRA_COMPONENT_NAME, tile), appPage(tile.packageName))
@@ -423,7 +475,7 @@ internal class TileBoard(
             TileId.DoNotDisturb -> open(Intent("android.settings.ZEN_MODE_SETTINGS"), Intent(Settings.ACTION_SOUND_SETTINGS))
             TileId.DarkTheme -> open(Intent("android.settings.DARK_THEME_SETTINGS"), Intent(Settings.ACTION_DISPLAY_SETTINGS))
             TileId.NightLight -> open(Intent("android.settings.NIGHT_DISPLAY_SETTINGS"), Intent(Settings.ACTION_DISPLAY_SETTINGS))
-            TileId.AutoRotate, TileId.ScreenTimeout, TileId.FontSize -> open(Intent(Settings.ACTION_DISPLAY_SETTINGS))
+            TileId.AutoRotate, TileId.AutoBrightness, TileId.AlwaysOnDisplay, TileId.ScreenTimeout, TileId.FontSize -> open(Intent(Settings.ACTION_DISPLAY_SETTINGS))
             TileId.ExtraDim, TileId.ColorInversion, TileId.ColorCorrection, TileId.OneHanded -> open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             TileId.CameraAccess, TileId.MicAccess -> open(Intent("android.settings.PRIVACY_CONTROLS"), Intent(Settings.ACTION_PRIVACY_SETTINGS))
             TileId.BatterySaver -> open(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
@@ -433,7 +485,7 @@ internal class TileBoard(
             TileId.LyricsOverlay -> page(SettingsPage.FloatingLyrics)
             TileId.LyricsAod -> page(SettingsPage.AlwaysOn)
             TileId.MotionLyrics -> page(SettingsPage.MotionLyrics)
-            TileId.MusicHaptics -> page(SettingsPage.Device)
+            TileId.MusicHaptics, TileId.LyricsNotification -> page(SettingsPage.Device)
             TileId.Romanize -> page(SettingsPage.Translation)
             TileId.EdgeLight -> page(SettingsPage.ScreenEdge)
             TileId.Nearby -> page(SettingsPage.Nearby)
@@ -635,8 +687,32 @@ internal class TileBoard(
             )
         }
         withContext(Dispatchers.Main) {
-            model.foreignTiles.clear()
+            // One whose app has gone, too; the apps placed as tiles stay.
+            model.foreignTiles.keys.filter { it.startsWith(TilePlace.FOREIGN) }.forEach(model.foreignTiles::remove)
             found.forEach { model.foreignTiles[it.id] = it }
+        }
+    }
+
+    /** Every app with an icon among the phone's apps, by name. */
+    suspend fun loadApps() {
+        model.apps = withContext(Dispatchers.IO) {
+            val pm = service.packageManager
+            pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).distinctBy { it.activityInfo.packageName }
+                .map { ForeignTile(TilePlace.LAUNCH + it.activityInfo.packageName, it.loadLabel(pm).toString()) }.sortedBy { it.label.lowercase() }
+        }
+    }
+
+    suspend fun appIcon(pkg: String) = withContext(Dispatchers.IO) { ShadeNoteFeed.appIcon(service, pkg) }
+
+    /** Reads the names and icons of the apps placed as tiles; one that can't be opened any more gets none. */
+    private suspend fun nameApps(places: List<TilePlace>) {
+        val pm = service.packageManager
+        for (place in places) {
+            val pkg = place.app ?: continue
+            if (place.id in model.foreignTiles) continue
+            withContext(Dispatchers.IO) {
+                if (launcher(pkg) == null) null else runCatching { ForeignTile(place.id, pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString(), ShadeNoteFeed.appIcon(service, pkg)) }.getOrNull()
+            }?.let { model.foreignTiles[place.id] = it }
         }
     }
 
@@ -695,7 +771,7 @@ internal class TileBoard(
         val SECURE = mapOf(
             TileId.LiveCaption to "odi_captions_enabled", TileId.NightLight to "night_display_activated", TileId.ExtraDim to "reduce_bright_colors_activated",
             TileId.ColorInversion to "accessibility_display_inversion_enabled", TileId.ColorCorrection to "accessibility_display_daltonizer_enabled",
-            TileId.OneHanded to "one_handed_mode_enabled",
+            TileId.OneHanded to "one_handed_mode_enabled", TileId.AlwaysOnDisplay to "doze_always_on",
         )
         const val HOTSPOT_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
         /** How long the helper stays after the panel closes. */
@@ -708,6 +784,8 @@ internal class TileBoard(
             LocationManager.MODE_CHANGED_ACTION, AudioManager.RINGER_MODE_CHANGED_ACTION, NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED,
             ConnectivityManager.ACTION_RESTRICT_BACKGROUND_CHANGED,
         )
-        val TIMEOUTS = listOf(15_000, 30_000, 60_000, 120_000, 300_000, 600_000)
+        val TIMEOUTS = listOf(15_000, 30_000, 60_000, 120_000, 300_000, 600_000, 1_800_000)
+        const val SAY_EVERY_MS = 250L
+        const val SAY_TRIES = 8
     }
 }
