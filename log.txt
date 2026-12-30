@@ -1,0 +1,31 @@
+[02:30:01] == switched on with the control centre off, as the app starts
+[02:30:23]     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@a5bf440 
+[02:30:37] == with the control centre
+[02:30:46] pull 1: OURS_OPEN
+[02:30:53] pull 2: OURS_OPEN
+[02:30:57] pull 3: OURS_OPEN
+[02:30:58] after:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@a5bf440 
+[02:31:04] over home: OURS_OPEN
+[02:31:08] opened another way: ours_closed
+[02:31:13] and its tiles: ours_closed
+[02:31:14] == the lock screen
+[02:31:32]     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@a5bf440 
+[02:31:32] == a call
+[02:31:56] == the camera
+[02:32:04] == the emergency dialer
+[02:32:11] == System UI restarts
+[02:32:29]     mDisabled1=0x920000     [1] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@a5bf440 
+[02:32:33] still opens: OURS_OPEN
+[02:32:35] == only while lyrics show
+[02:32:37] none show:     mDisabled1=0x0 
+[02:32:52] with a song:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@a5bf440 
+[02:33:20] == the app dies
+[02:33:22]     mDisabled1=0x0 
+[02:33:38] started again:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@58e1bef 
+[02:33:38] == switched off
+[02:33:40]     mDisabled1=0x0 
+[02:33:44] == Shizuku stops first
+[02:33:46] on:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@58e1bef 
+[02:33:48] off, no Shizuku:     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@58e1bef 
+[02:33:55] Shizuku back:     mDisabled1=0x0 
+[02:33:55] == the setting
