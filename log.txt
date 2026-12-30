@@ -1,0 +1,11 @@
+[03:06:11] 7 this app's always-on display
+[03:06:26] always-on: PANEL_THERE   mCurrentFocus=Window{6916c76 u0 NotificationShade} 12-30 03:06:19.522 I/LockLog ( 3082): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+12-30 03:06:21.442 I/LockLog ( 3082): Dark -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 03:06:21.450 I/LockLog ( 3082): Gone -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 03:06:24.275 I/LockLog ( 3082): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+[03:06:33] tapped away | PANEL_THERE   mCurrentFocus=Window{6916c76 u0 NotificationShade} | 12-30 03:06:24.275 I/LockLog ( 3082): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+[03:06:47] always-on again | PANEL_THERE   mCurrentFocus=Window{6916c76 u0 NotificationShade} | 12-30 03:06:44.939 I/LockLog ( 3082): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:06:51] off for real | PANEL_THERE   mCurrentFocus=Window{6916c76 u0 NotificationShade} | 12-30 03:06:47.170 I/LockLog ( 3082): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:06:56] woken | PANEL_THERE   mCurrentFocus=Window{6916c76 u0 NotificationShade} | 12-30 03:06:47.170 I/LockLog ( 3082): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:07:16] timed out to always-on | PANEL_THERE   mCurrentFocus=Window{6f33543 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 03:07:08.302 I/LockLog ( 3082): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[03:07:33] unlocked out of it | PANEL_THERE   mCurrentFocus=Window{36a89cc u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:07:29.831 I/LockLog ( 3082): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
