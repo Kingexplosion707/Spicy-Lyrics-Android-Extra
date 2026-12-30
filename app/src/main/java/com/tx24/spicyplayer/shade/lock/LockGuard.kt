@@ -6,9 +6,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
+import android.util.Log
 import android.view.Display
 import androidx.core.os.HandlerCompat
-import timber.log.Timber
 
 /**
  * Sees to it that the lock panel can never keep anyone from their phone: while it's up it asks the
@@ -46,7 +46,9 @@ internal class LockGuard(context: Context, private val onHang: () -> Unit) {
 
     private val late = Runnable {
         if (!up || !on) return@Runnable
-        Timber.tag("Lock").w("no answer for ${PATIENCE_MS} ms: ending, so Android's lock screen is back")
+        // Where it was stuck, for the phone's log: names of code, nothing of what was on screen.
+        val stuck = Looper.getMainLooper().thread.stackTrace.take(STUCK_LINES).joinToString("\n") { "    at $it" }
+        Log.w("LockPanel", "no answer for ${PATIENCE_MS} ms: ending, so Android's lock screen is back\n$stuck")
         runCatching(onHang)
         Process.killProcess(Process.myPid())
     }
@@ -66,6 +68,7 @@ internal class LockGuard(context: Context, private val onHang: () -> Unit) {
     }
 
     private companion object {
+        const val STUCK_LINES = 40
         const val EVERY_MS = 2_000L
         const val PATIENCE_MS = 6_000L
     }
