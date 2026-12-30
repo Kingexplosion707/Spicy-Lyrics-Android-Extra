@@ -1,0 +1,2 @@
+12-30 03:07:28.533 E/ActivityManager(  685):   11% 4968/com.behnoud.spicylyrics.debug: 9% user + 2.7% kernel / faults: 2227 minor 171 major
+12-30 03:07:28.533 E/ActivityManager(  685):   30% 4968/com.behnoud.spicylyrics.debug: 25% user + 5% kernel / faults: 400 minor 27 major

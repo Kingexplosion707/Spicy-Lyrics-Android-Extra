@@ -1,0 +1,23 @@
+Success
+Night mode: yes
+Success
+TotalTime: 6889
+WaitTime: 7037
+Pin set to '1234'
+[03:06:46] 1 wake
+[03:06:51] off: 
+[03:06:57] woken | PANEL_THERE   mCurrentFocus=Window{9f79e6b u0 NotificationShade} | 12-30 03:06:55.574 I/LockLog ( 2958): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+-rw-r--r-- 1 runner runner  191363 Dec 30 03:07 out/wake-sheet.png
+-rw-r--r-- 1 runner runner 1267021 Dec 30 03:07 out/wake.webm
+[03:07:22] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[03:07:32] let go | no_panel   mCurrentFocus=Window{ff3805c u0 Application Not Responding: com.google.android.googlequicksearchbox} | 12-30 03:07:27.324 I/LockLog ( 4968): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:07:38] asking | PANEL_THERE   mCurrentFocus=Window{ff3805c u0 Application Not Responding: com.google.android.googlequicksearchbox} | 12-30 03:07:35.000 I/LockLog ( 4968): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:07:42] cancelled | PANEL_THERE   mCurrentFocus=Window{ff3805c u0 Application Not Responding: com.google.android.googlequicksearchbox} | 12-30 03:07:35.000 I/LockLog ( 4968): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:07:56] unlocked | PANEL_THERE   mCurrentFocus=Window{9f79e6b u0 NotificationShade} | 12-30 03:07:47.718 I/LockLog ( 4968): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+showing=true
+[03:07:57] 3 a notification opened needs the PIN
+  tapped '324|663|604x138|Spicy Lyrics Plus Debug. Your order is on its way. Arriving in 12 minutes'
+[03:08:13] asked for it | PANEL_THERE   mCurrentFocus=Window{9f79e6b u0 NotificationShade} | 12-30 03:08:11.787 I/LockLog ( 4968): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:08:25] opened | PANEL_THERE   mCurrentFocus=Window{9f79e6b u0 NotificationShade} | 12-30 03:08:25.279 I/LockLog ( 4968): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
