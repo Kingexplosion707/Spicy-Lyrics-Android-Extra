@@ -26,13 +26,19 @@ internal class LiveUpdates(private val app: Context, private val setCode: Int, p
         prefs.getStringSet(KEPT, null).orEmpty().mapNotNull(Muted::of),
         object : LiveSwitches.Phone {
             override fun may(pkg: String, uid: Int) = call(mayCode, { writeString(pkg); writeInt(uid) }) { readInt() != 0 }
-            override fun set(pkg: String, uid: Int, on: Boolean, firm: Boolean) =
-                call(setCode, { writeString(pkg); writeInt(uid); writeInt(if (on) 1 else 0); writeInt(if (firm) 1 else 0) }) {}
+            override fun set(pkg: String, uid: Int, on: Boolean, asUser: Boolean) =
+                call(setCode, { writeString(pkg); writeInt(uid); writeInt(if (on) 1 else 0); writeInt(if (asUser) 1 else 0) }) {}
+            override fun untouched(apps: List<Pair<String, Int>>): Set<Pair<String, Int>> {
+                val said = shell(UNTOUCHED, apps).lines().mapTo(HashSet()) { it.trim() }
+                check(DONE in said) { "Android didn't say which switches were set" }
+                return apps.filterTo(HashSet()) { "${it.first},${it.second}" in said }
+            }
+            override fun forget(apps: List<Pair<String, Int>>) { check(DONE in shell(FORGET, apps)) { "Android kept a switch as set" } }
         },
     ) { all, new ->
         // Written through to the disk: it has to be there if the app ends right after.
         prefs.edit().putStringSet(KEPT, all.mapTo(HashSet()) { it.line() }).commit()
-        new?.let(::tellWatch)
+        new.forEach(::tellWatch)
     }
 
     private var watch: ShizukuRemoteProcess? = null
@@ -44,9 +50,7 @@ internal class LiveUpdates(private val app: Context, private val setCode: Int, p
     fun hide(one: Pair<String, Int>? = null) = attempt {
         // Nobody on watch is no reason not to: this app puts them back itself when it next runs.
         if (watch?.let { runCatching { it.alive() }.getOrDefault(false) } != true) runCatching { startWatch() }.onFailure { Timber.tag("Shade").w(it, "no watch for live updates") }
-        val done = listOfNotNull(one).ifEmpty { askers() }.map { (pkg, uid) -> runCatching { switches.mute(pkg, uid) } }
-        // One app Android won't have switched is no reason to leave the others.
-        if (done.isNotEmpty() && done.all { it.isFailure }) done.first().getOrThrow()
+        switches.mute(listOfNotNull(one).ifEmpty { askers() })
     }
 
     /** All of them back as they were. */
@@ -73,6 +77,12 @@ internal class LiveUpdates(private val app: Context, private val setCode: Int, p
         runCatching { watch?.outputStream?.run { write("${one.line()}\n".toByteArray()); flush() } }.onFailure { watch = null }
     }
 
+    /** Runs [script] in Android's shell with each app as "name,uid", and gives what it says. */
+    private fun shell(script: String, apps: List<Pair<String, Int>>): String {
+        val process = ShadeShell.start("sh", "-c", script, "spicy_apps", *apps.map { "${it.first},${it.second}" }.toTypedArray())
+        return process.inputStream.bufferedReader().use { it.readText() }
+    }
+
     private fun <T> call(code: Int, write: Parcel.() -> Unit, read: Parcel.() -> T): T {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
@@ -90,7 +100,8 @@ internal class LiveUpdates(private val app: Context, private val setCode: Int, p
 
     companion object {
         private const val KEPT = "liveOff"
-        private const val PERMISSION = "android.permission.POST_PROMOTED_NOTIFICATIONS"
+        private const val OP = "POST_PROMOTED_NOTIFICATIONS"
+        private const val PERMISSION = "android.permission.$OP"
         /** `Notification.FLAG_PROMOTED_ONGOING`: Android shows it as a live update. */
         const val FLAG = 0x00040000
         /** An app before this one, or this one's last process, left some switched off. */
@@ -98,6 +109,14 @@ internal class LiveUpdates(private val app: Context, private val setCode: Int, p
 
         private const val DONE = "done"
         private const val MARK = "/data/local/tmp/.spicy_live"
+
+        /** Android keeps the switch as an app op of the app's uid: "allow" there is the user's own, and nothing is untouched. */
+        private const val UNTOUCHED = "for one in \"\$@\"; do pkg=\${one%,*}; uid=\${one#*,}; " +
+            "cmd appops get --user \$((uid / 100000)) --uid \$pkg $OP 2>/dev/null | grep -q ': allow' || echo \$one; done; echo $DONE"
+        /** Takes `pkg` and `uid` from the shell around it. */
+        private const val FORGET_ONE = "cmd appops set --user \$((uid / 100000)) --uid \$pkg $OP default > /dev/null 2>&1; " +
+            "pm clear-permission-flags --user \$((uid / 100000)) \$pkg $PERMISSION user-set > /dev/null 2>&1"
+        private const val FORGET = "for one in \"\$@\"; do pkg=\${one%,*}; uid=\${one#*,}; $FORGET_ONE; done; echo $DONE"
 
         /**
          * Run by Android's shell with this app's process and name. It reads a line for each app
@@ -113,17 +132,18 @@ internal class LiveUpdates(private val app: Context, private val setCode: Int, p
             mine() { [ "$(cat $MARK 2>/dev/null)" = "${'$'}me" ]; }
             (
               all=
-              while read -r pkg uid firm <&3; do
+              while read -r pkg uid how <&3; do
                 if [ "${'$'}pkg" = $DONE ]; then mine && echo > $MARK; exit 0; fi
-                all="${'$'}all ${'$'}pkg,${'$'}uid,${'$'}firm"
+                all="${'$'}all ${'$'}pkg,${'$'}uid,${'$'}how"
               done
               sleep 1
               while grep -q "$2" "/proc/$1/cmdline" 2>/dev/null; do sleep 30; mine || exit 0; done
               mine || exit 0
               for one in ${'$'}all; do
-                IFS=,
-                set -- ${'$'}one
-                service call notification $code s16 "$1" i32 "$2" i32 1 i32 "$3" > /dev/null
+                pkg=${'$'}{one%%,*}; uid=${'$'}{one#*,}; uid=${'$'}{uid%,*}; how=${'$'}{one##*,}
+                [ ${'$'}how = 0 ] && as=0 || as=1
+                service call notification $code s16 ${'$'}pkg i32 ${'$'}uid i32 1 i32 ${'$'}as > /dev/null
+                if [ ${'$'}how = 2 ]; then $FORGET_ONE; fi
               done
               echo > $MARK
             ) &
