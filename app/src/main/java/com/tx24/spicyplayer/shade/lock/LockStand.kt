@@ -233,7 +233,10 @@ internal class LockStand(private val service: ShadeService, private val settings
      */
     private fun wentOff() {
         // Told late: it's back on already.
-        if (power?.isInteractive == true) return lookSoon(0)
+        if (power?.isInteractive == true) {
+            if (model.open) { hideNotes(); readNotes() }
+            return lookSoon(0)
+        }
         since = SystemClock.uptimeMillis()
         rest()
         motion?.cancel()
