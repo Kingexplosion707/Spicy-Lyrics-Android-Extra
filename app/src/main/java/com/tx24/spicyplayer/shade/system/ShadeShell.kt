@@ -130,11 +130,7 @@ internal object ShadeShell {
 
     /** A program of its own, for as long as the command takes. */
     private fun process(vararg command: String): Result = runCatching {
-        // Shizuku's process API is private in its current library; it's reached directly.
-        val newProcess = Shizuku::class.java.getDeclaredMethod(
-            "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java,
-        ).apply { isAccessible = true }
-        val process = newProcess.invoke(null, arrayOf(*command), null, null) as ShizukuRemoteProcess
+        val process = start(*command)
         val output = process.inputStream.bufferedReader().use { it.readText() }
         // Its own wait, not Java's: that one takes a program still ending for one that failed.
         val done = process.waitForTimeout(TIMEOUT_S, TimeUnit.SECONDS)
@@ -144,6 +140,15 @@ internal object ShadeShell {
     }.getOrElse {
         Timber.tag("Shade").w(it, "command failed: %s", command.firstOrNull())
         Result(false, it.toString())
+    }
+
+    /** A program of the shell's, left running. Throws where Shizuku won't. */
+    fun start(vararg command: String): ShizukuRemoteProcess {
+        // Shizuku's process API is private in its current library; it's reached directly.
+        val newProcess = Shizuku::class.java.getDeclaredMethod(
+            "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java,
+        ).apply { isAccessible = true }
+        return newProcess.invoke(null, arrayOf(*command), null, null) as ShizukuRemoteProcess
     }
 
     /** Switches the Wi-Fi hotspot; [Result.output] says why it didn't. */
@@ -168,14 +173,14 @@ internal object ShadeShell {
     fun hotspotState(): Int? =
         helper?.let { near -> runCatching { near.call(ShadeHelper.HOTSPOT_STATE, {}) { readInt() } }.getOrNull() }?.takeIf { it != Hotspot.UNKNOWN }
 
-    /** Asked of the helper for [PhoneBar]; null where it isn't there to ask. It's let go again unless the panel is using it. */
-    suspend fun statusBarCode(context: Context): Int? {
+    /** [ShadeHelper.CODES], asked of the helper for [PhoneBar]; null where it isn't there to ask. It's let go again unless the panel is using it. */
+    suspend fun codes(context: Context): IntArray? {
         val using = app != null && helper != null
         if (!using) { app = context.applicationContext; failed = false }
         val near = reach() ?: return null
-        val number = withContext(Dispatchers.IO) { runCatching { near.call(ShadeHelper.STATUS_BAR_CODE, {}) { readInt() } }.getOrNull() }
+        val numbers = withContext(Dispatchers.IO) { runCatching { near.call(ShadeHelper.CODES, {}) { createIntArray() } }.getOrNull() }
         if (!using) withContext(Dispatchers.Main) { rest() }
-        return number
+        return numbers?.takeIf { it.size == 3 }
     }
 
     /** For the settings page: how switching goes on this phone, in a line. It only asks, and switches nothing. */
