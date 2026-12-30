@@ -31,6 +31,8 @@ class LockPanelTest {
     @Test fun `with the screen off it's black, and it leaves Android's always-on display alone`() {
         assertEquals(LockStance.Dark, LockRules.stance(locked.copy(light = ScreenLight.Off)))
         assertEquals(LockStance.Clear, LockRules.stance(locked.copy(light = ScreenLight.Dozing)))
+        // Before it has locked too, and whatever was on screen: so none of that is seen as it comes back on.
+        assertEquals(LockStance.Dark, LockRules.stance(locked.copy(light = ScreenLight.Off, locked = false, covered = true)))
     }
 
     @Test fun `it's black until the app's always-on display is there`() {
@@ -39,11 +41,11 @@ class LockPanelTest {
         assertEquals(LockStance.Dark, LockRules.stance(locked.copy(coming = true, covered = true)))
     }
 
-    @Test fun `it gives way to anything over the lock screen, to the PIN, and to the app's always-on display`() {
+    @Test fun `with the screen on it gives way to anything over the lock screen, and at any time to the PIN and the app's always-on display`() {
+        assertEquals(LockStance.Gone, LockRules.stance(locked.copy(covered = true)))
         for (light in ScreenLight.entries) {
-            assertEquals(LockStance.Gone, LockRules.stance(locked.copy(light = light, covered = true)))
             assertEquals(LockStance.Gone, LockRules.stance(locked.copy(light = light, aside = true)))
-            assertEquals(LockStance.Gone, LockRules.stance(locked.copy(light = light, alwaysOn = true)))
+            assertEquals(LockStance.Clear, LockRules.stance(locked.copy(light = light, alwaysOn = true)))
         }
     }
 
