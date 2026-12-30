@@ -1,0 +1,17 @@
+Threads: 1913 total,  27 running, 1886 sleeping,   0 stopped,   0 zombie
+  Mem:  4001476K total,  3847232K used,   154244K free,    42880K buffers
+ Swap:   750272K total,   148484K used,   601788K free,  2218080K cached
+400%cpu  49%user   7%nice  93%sys 112%idle   0%iow   5%irq   0%sirq 135%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3109 u0_a233      20   0  14G 316M 228M S 81.3   2.0   0:00.01 CredManRegistra com.google.android.gms
+ 3910 u0_a233      20   0  14G 316M 228M S 67.4   2.0   0:00.00 CronetFile      com.google.android.gms
+ 3901 u0_a233      20   0  14G 316M 228M S 55.8   2.0   0:00.00 ThreadPoolForeg com.google.android.gms
+ 2327 u0_a233      20   0  14G 316M 228M S 34.8   2.0   0:00.10 binder:1441_B   com.google.android.gms
+  642 system       -3   0  10G  14M 7.8M S 25.5   0.0   0:01.64 binder:518_3    android.hardware.graphics.allocator-service.ranchu
+  494 system       -3  -8  10G  16M  10M R 20.9   0.1   0:16.52 binder:484_1    android.hardware.graphics.composer3-service.ranchu
+ 3581 u0_a239      20   0  14G 391M 147M R 16.2   2.5   0:00.02 DefaultDispatch com.behnoud.spicylyrics.debug
+ 1126 u0_a198      10 -10  14G 282M 177M R 16.2   1.8   0:02.86 ndroid.systemui com.android.systemui
+ 3826 u0_a239      16  -4  14G 391M 147M R 13.9   2.5   0:22.08 RenderThread    com.behnoud.spicylyrics.debug
+ 6092 shell        20   0  10G 7.2M 4.7M R 11.6   0.0   0:00.05 top             top
+  518 system       -3   0  10G  14M 7.8M S 11.6   0.0   0:01.14 android.hardwar android.hardware.graphics.allocator-service.ranchu
+ 6018 mediacodec   10 -10  11G  70M  30M R  9.3   0.4   0:02.22 oid.avc.decoder media.swcodec
