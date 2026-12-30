@@ -1,0 +1,210 @@
+12-30 19:00:44.447  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 19:00:44.452  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=UNDEFINED, to=DOZING, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTargetState)
+12-30 19:00:44.466  1121  1280 I SceneFramework: REJECTED scene change lockscreen → lockscreen because "lockscreen is the same as lockscreen" (original change reason: "Not dreaming/occluded, and Keyguard was re-enabled. We weren't unlocked when it was disabled
+12-30 19:00:44.467   666   666 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 19:00:44.471   666   693 D ThemeEventObserver: Keyguard locked
+12-30 19:00:44.472  1121  1170 D ShellDesktopMode: onKeyguardLockedStateChanged: isKeyguardLocked=true
+12-30 19:00:44.473  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=UNDEFINED, to=DOZING, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTargetStat
+12-30 19:00:44.479  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 19:00:44.480  1121  1281 I KeyguardDisplayManager: Secondary Keyguard presentation not shown on display 0 because shade window is on it (with the primary keyguard)
+12-30 19:00:44.525  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:00:44.532  1121  1170 D KeyguardService: Starts IRemoteAnimationRunner: info={id=32 t=TO_FRONT f=0x840 trk=0 r=[0@Point(0, 0)] c=[{m=TO_BACK f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE p=WCT{android.os.BinderProxy@4d72804} leash=Surface(name=Task=1#33)/
+12-30 19:00:44.533  1121  1170 D KeyguardService: Unexpected transit type: 3
+12-30 19:00:44.533  1121  1170 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 19:00:44.534  1121  1170 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@258decc
+12-30 19:00:44.535  1121  1540 D KeyguardService: setOccluded(false)
+12-30 19:00:44.535  1121  1540 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(false)
+12-30 19:00:44.583  1121  1121 D ViewFlipper: updateRunning() mVisible=true, mStarted=false, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=3000, view=com.android.keyguard.KeyguardSecurityViewFlipper{4e21a25 V.E...... ......ID
+12-30 19:00:45.334  1121  1268 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@b81a3bf
+12-30 19:00:45.361   666  1715 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 19:00:45.361   666  1715 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 19:00:45.362   666  1715 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 19:00:45.405  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SHOW
+12-30 19:00:45.447  1121  1266 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 19:00:45.649  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 19:00:48.531  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 19:00:48.784  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 19:00:48.789  1121  1121 D KeyguardWakeDirectlyToGoneInteractor: can not ignore auth and return to gone - because of Keyguard transition
+12-30 19:00:49.427  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 19:00:49.433  1121  1121 E KeyguardViewMediator: Attempting to set alpha on null animation target or invalid leash
+12-30 19:00:55.313  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 19:00:55.313  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 19:00:56.492  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=DOZING, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor(Sleep transition triggered))
+12-30 19:00:58.398  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 19:00:58.398  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: RESET
+12-30 19:00:58.403  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 19:00:59.644  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 19:00:59.647  1121  1121 D KeyguardWakeDirectlyToGoneInteractor: can not ignore auth and return to gone - because of Keyguard transition
+12-30 19:01:00.756  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 19:01:10.454   666  1150 I ActivityTaskManager: Activity start ONLY allowed by BAL_ALLOW_NON_APP_VISIBLE_WINDOW uid has non-app visible window {2032=1}: [callingPackage: com.behnoud.spicylyrics.debug; callingPackageTargetSdk: 36; callingUid: 10239; calli
+12-30 19:01:10.468  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=11
+12-30 19:01:10.468  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=11
+12-30 19:01:10.471  1121  1170 V WindowManagerShell: Transition requested (#35): android.os.BinderProxy@94170d4 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Inte
+12-30 19:01:10.471   666  1150 V ActivityTaskManager: TaskLaunchParamsModifier: phase=2 task=Task{d95360d #11 type=standard A=10239:.unlock} activity=ActivityRecord{106490020 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity t-1} 
+12-30 19:01:10.471   666  1150 I ActivityTaskManager: START u0 {flg=0x10810000 xflg=0x4 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity} with LAUNCH_SINGLE_INSTANCE from uid 10239 (com.behnoud.spicylyrics.debug) (BAL_ALLOW_NON_
+12-30 19:01:10.546  1400  1400 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=11 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.Unlo
+12-30 19:01:10.754  3484  3484 D VRI[UnlockActivity]: WindowInsets changed: 648x1440 statusBars:[0,82,0,0] navigationBars:[0,0,0,38] mandatorySystemGestures:[0,114,0,50] 
+12-30 19:01:10.770   666  2309 D WindowManager: setClientSurface Surface(name=VRI-com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity#180)/@0x83b83c9 for 773b34 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivi
+12-30 19:01:10.776   666  2309 D CoreBackPreview: Window{773b34 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8be0def
+12-30 19:01:10.988   666   685 I ActivityTaskManager: Displayed com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity for user 0: +530ms
+12-30 19:01:10.988   666   685 V WindowManager: Sent Transition (#35) createdAt=12-30 19:01:10.456 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Inten
+12-30 19:01:10.992  1400  1400 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=11 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.Unlo
+12-30 19:01:10.992  1121  1170 D KeyguardService: Starts IRemoteAnimationRunner: info={id=35 t=OPEN f=0x1040 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NO_ANIMATION|FLAG_CHANGED_INTERACTIVE p=WCT{android.os.BinderProxy@4d72804} leash=Surface(name=Task=11#177)/@0x7ae
+12-30 19:01:10.996  1121  1170 D KeyguardService: Unexpected transit type: 1
+12-30 19:01:10.996  1121  1170 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@258decc
+12-30 19:01:11.015  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=true
+12-30 19:01:11.015  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:11.088  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 19:01:11.557   666  1783 I ActivityTaskManager: Activity requesting to dismiss Keyguard: ActivityRecord{106490020 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity t11}
+12-30 19:01:11.576  1121  2473 D DismissCallbackRegistry: Adding callback: com.android.internal.policy.IKeyguardDismissCallback$Stub$Proxy@eb1147f
+12-30 19:01:11.907  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 19:01:11.927  1121  1280 I SceneFramework: Overlay change requested: bouncer (shown), reason: request to unlock device while authentication required, original reason for request: KeyguardService.dismiss
+12-30 19:01:12.908  1121  1121 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 19:01:12.930  1121  1674 D KeyguardService: setOccluded(true)
+12-30 19:01:12.930  1121  1674 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(true)
+12-30 19:01:14.034  1121  1170 V WindowManagerShell: Transition requested (#36): android.os.BinderProxy@6dffd3b TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10239 seqId=0 displayId=0 isRunning=false baseIntent=In
+12-30 19:01:14.102  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 19:01:14.102  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 19:01:14.125  1121  1170 D KeyguardService: Starts IRemoteAnimationRunner: info={id=36 t=CLOSE f=0x2040 trk=0 r=[0@Point(0, 0)] c=[{m=CLOSE f=FLAG_CHANGED_INTERACTIVE p=WCT{android.os.BinderProxy@4d72804} leash=Surface(name=Task=11#177)/@0x328fc58 sb=Rec
+12-30 19:01:14.136  1121  1170 D KeyguardService: Unexpected transit type: 2
+12-30 19:01:14.384   666   685 V WindowManager: Sent Transition (#36) createdAt=12-30 19:01:14.031 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10239 seqId=0 displayId=0 isRunning=false baseIntent=Int
+12-30 19:01:14.551  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=UNDEFINED, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTargetSt
+12-30 19:01:14.592  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:14.639  1121  1170 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@258decc
+12-30 19:01:14.643  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 19:01:14.979  1121  1279 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@b81a3bf
+12-30 19:01:15.352  1121  1266 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 19:01:16.044  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=UNDEFINED, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTarget
+12-30 19:01:16.069  1121  1121 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 19:01:16.123  1121  1674 D KeyguardService: setOccluded(false)
+12-30 19:01:16.123  1121  1674 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(false)
+12-30 19:01:16.143  1121  1170 W Looper  : Slow dispatch took 74ms wmshell.main app=com.android.systemui main=false group=TOP_APP h=android.os.Handler c=com.android.wm.shell.keyguard.KeyguardTransitionHandler$1$$0@6243d91 m=0
+12-30 19:01:18.073   666  1714 I ActivityTaskManager: Activity start ONLY allowed by BAL_ALLOW_NON_APP_VISIBLE_WINDOW uid has non-app visible window {2032=1}: [callingPackage: com.behnoud.spicylyrics.debug; callingPackageTargetSdk: 36; callingUid: 10239; calli
+12-30 19:01:18.097  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=12
+12-30 19:01:18.097  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=12
+12-30 19:01:18.100  1400  1400 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=12 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.Unlo
+12-30 19:01:18.116  1121  1170 V WindowManagerShell: Transition requested (#37): android.os.BinderProxy@28711a7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Inte
+12-30 19:01:18.137   666  1714 V ActivityTaskManager: TaskLaunchParamsModifier: phase=2 task=Task{7c8ba18 #12 type=standard A=10239:.unlock} activity=ActivityRecord{215292411 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity t-1} 
+12-30 19:01:18.137   666  1714 I ActivityTaskManager: START u0 {flg=0x10810000 xflg=0x4 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity} with LAUNCH_SINGLE_INSTANCE from uid 10239 (com.behnoud.spicylyrics.debug) (BAL_ALLOW_NON_
+12-30 19:01:18.335  3484  3484 D VRI[UnlockActivity]: WindowInsets changed: 648x1440 statusBars:[0,82,0,0] navigationBars:[0,0,0,38] mandatorySystemGestures:[0,114,0,50] 
+12-30 19:01:18.335   666  1783 D CoreBackPreview: Window{ae388a9 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cc4e35
+12-30 19:01:18.342   666  1783 D WindowManager: setClientSurface Surface(name=VRI-com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity#196)/@0x2430665 for ae388a9 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActiv
+12-30 19:01:18.428   666   685 I ActivityTaskManager: Displayed com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity for user 0: +334ms
+12-30 19:01:18.430   666   685 V WindowManager: Sent Transition (#37) createdAt=12-30 19:01:18.086 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Inten
+12-30 19:01:18.442  1121  1170 D KeyguardService: Starts IRemoteAnimationRunner: info={id=37 t=OPEN f=0x1040 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NO_ANIMATION|FLAG_CHANGED_INTERACTIVE p=WCT{android.os.BinderProxy@4d72804} leash=Surface(name=Task=12#193)/@0x546
+12-30 19:01:18.443  1400  1400 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=12 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.Unlo
+12-30 19:01:18.443  1121  1170 D KeyguardService: Unexpected transit type: 1
+12-30 19:01:18.443  1121  1170 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@258decc
+12-30 19:01:18.447  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=true
+12-30 19:01:18.460  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 19:01:18.491  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:19.066   666  1222 I ActivityTaskManager: Activity requesting to dismiss Keyguard: ActivityRecord{215292411 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity t12}
+12-30 19:01:19.066  3484  3484 D InputMethodManager: mNextServedView=com.android.internal.policy.DecorView{621925a V.E...... R....... 0,0-648,1440}[UnlockActivity],focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@df4ff2d,displayId=0,temporaryDet
+12-30 19:01:19.066  3484  3484 D InputMethodManager: mServedView=com.android.internal.policy.DecorView{621925a V.E...... R....... 0,0-648,1440}[UnlockActivity],focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@df4ff2d,displayId=0,temporaryDetach=
+12-30 19:01:19.111  1121  1460 D DismissCallbackRegistry: Adding callback: com.android.internal.policy.IKeyguardDismissCallback$Stub$Proxy@a138fca
+12-30 19:01:19.225  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 19:01:19.292  1121  1279 I SceneFramework: Overlay change requested: bouncer (shown), reason: request to unlock device while authentication required, original reason for request: KeyguardService.dismiss
+12-30 19:01:19.761  1121  1121 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 19:01:19.783  1121  1540 D KeyguardService: setOccluded(true)
+12-30 19:01:19.783  1121  1540 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(true)
+12-30 19:01:23.758   666  1014 D BiometricDeferredQueue: Fingerprint addPendingLockoutResetForUser: 0
+12-30 19:01:23.760   666  1014 D BiometricDeferredQueue: Processing pending resetLockouts(Generic)
+12-30 19:01:23.761   666  1014 D BiometricDeferredQueue: Resetting biometric lockout for user: 0
+12-30 19:01:23.761   666  1014 D BiometricService: resetLockout(userId=0, hat=present)
+12-30 19:01:23.917  1121  1121 I DeviceUnlockedInteractor: unlocking due to "BouncerInput"
+12-30 19:01:23.949   666  2132 E BiometricScheduler: Current operation is null,no need to start watchdog
+12-30 19:01:23.957  1121  1121 D KeyguardViewMediator: keyguardDone: 0
+12-30 19:01:23.957  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - false animRunning - false
+12-30 19:01:23.957  1121  1121 D KeyguardViewMediator: OnHideAnimationFinished.run(0)
+12-30 19:01:23.957  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - true animRunning - false
+12-30 19:01:23.959  1121  1170 D ShellDesktopMode: onKeyguardLockedStateChanged: isKeyguardLocked=false
+12-30 19:01:23.974  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 19:01:23.979  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:24.080  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 19:01:24.081  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:24.233  1121  1121 D WindowManagerLsVis: #endKeyguardGoingAwayAnimation() called when isKeyguardGoingAway=false. Short-circuiting.
+12-30 19:01:24.244  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=true keyguardShowing=false dreamingOrInPreview=false
+12-30 19:01:24.245  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=false occluded=false
+12-30 19:01:24.250  1121  1170 V WindowManagerShell: Transition requested (#38): android.os.BinderProxy@b82a3c1 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10239 seqId=0 displayId=0 isRunning=false baseIntent=In
+12-30 19:01:24.254  1121  1121 D ViewFlipper: updateRunning() mVisible=false, mStarted=false, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=3000, view=com.android.keyguard.KeyguardSecurityViewFlipper{4e21a25 V.E...... ......I
+12-30 19:01:24.255  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 19:01:24.255  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 19:01:24.419   666   685 V WindowManager: Sent Transition (#38) createdAt=12-30 19:01:24.248 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10239 seqId=0 displayId=0 isRunning=false baseIntent=Int
+12-30 19:01:24.938  1121  1460 D KeyguardService: setOccluded(false)
+12-30 19:01:24.938  1121  1460 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(false)
+12-30 19:01:24.942  3484  3484 D VRI[UnlockActivity]: visibilityChanged oldVisibility=true newVisibility=false
+12-30 19:01:27.002  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=UNDEFINED, to=DOZING, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTargetState)
+12-30 19:01:27.012   666   666 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 19:01:27.014  1121  1170 D ShellDesktopMode: onKeyguardLockedStateChanged: isKeyguardLocked=true
+12-30 19:01:27.018  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 19:01:27.018   666   693 D ThemeEventObserver: Keyguard locked
+12-30 19:01:27.083  1121  1121 D ViewFlipper: updateRunning() mVisible=true, mStarted=false, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=3000, view=com.android.keyguard.KeyguardSecurityViewFlipper{4e21a25 V.E...... ......ID
+12-30 19:01:27.435  1121  1279 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@b81a3bf
+12-30 19:01:27.453   666  1150 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 19:01:27.468   666  1150 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 19:01:27.469   666  1150 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 19:01:27.538  1121  1266 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+12-30 19:01:28.377  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 19:01:28.386  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:28.388  1121  1280 I KeyguardDisplayManager: Secondary Keyguard presentation not shown on display 0 because shade window is on it (with the primary keyguard)
+12-30 19:01:28.388  1121  1121 D KeyguardViewMediator: Forcing setShowingLocked because one of these is true:mHiding=true, keyguardGoingAway=false, which means we're showing in the middle of hiding.
+12-30 19:01:28.388  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SHOW
+12-30 19:01:28.452  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 19:01:28.467  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=UNDEFINED, to=DOZING, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionFromUndefinedToLockscreenTargetStat
+12-30 19:01:29.014  1121  1121 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 19:01:29.289  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=0.0, transitionState=STARTED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 19:01:29.293  1121  1121 D KeyguardWakeDirectlyToGoneInteractor: can not ignore auth and return to gone - because of Keyguard transition
+12-30 19:01:29.974  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=DOZING, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromDozingTransitionInteractor(waking from dozing))
+12-30 19:01:33.373   666  1783 I ActivityTaskManager: Activity start ONLY allowed by BAL_ALLOW_NON_APP_VISIBLE_WINDOW uid has non-app visible window {2032=1}: [callingPackage: com.behnoud.spicylyrics.debug; callingPackageTargetSdk: 36; callingUid: 10239; calli
+12-30 19:01:33.381  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=13
+12-30 19:01:33.381  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=13
+12-30 19:01:33.387  1121  1170 V WindowManagerShell: Transition requested (#42): android.os.BinderProxy@e3f1400 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Inte
+12-30 19:01:33.388   666  1783 V ActivityTaskManager: TaskLaunchParamsModifier: phase=2 task=Task{6a4cd54 #13 type=standard A=10239:.unlock} activity=ActivityRecord{229426343 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity t-1} 
+12-30 19:01:33.388   666  1783 I ActivityTaskManager: START u0 {flg=0x10810000 xflg=0x4 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity} with LAUNCH_SINGLE_INSTANCE from uid 10239 (com.behnoud.spicylyrics.debug) (BAL_ALLOW_NON_
+12-30 19:01:33.441  1400  1400 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=13 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.Unlo
+12-30 19:01:33.667  3484  3484 D VRI[UnlockActivity]: WindowInsets changed: 648x1440 statusBars:[0,82,0,0] navigationBars:[0,0,0,38] mandatorySystemGestures:[0,114,0,50] 
+12-30 19:01:33.668   666  1222 D CoreBackPreview: Window{a99a287 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4ea355
+12-30 19:01:33.669   666  1222 D WindowManager: setClientSurface Surface(name=VRI-com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity#222)/@0x363e023 for a99a287 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActiv
+12-30 19:01:33.740   666   685 I ActivityTaskManager: Displayed com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity for user 0: +357ms
+12-30 19:01:33.740   666   685 V WindowManager: Sent Transition (#42) createdAt=12-30 19:01:33.376 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Inten
+12-30 19:01:33.744  1121  1170 D KeyguardService: Starts IRemoteAnimationRunner: info={id=42 t=OPEN f=0x1040 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NO_ANIMATION|FLAG_CHANGED_INTERACTIVE p=WCT{android.os.BinderProxy@4d72804} leash=Surface(name=Task=13#219)/@0x4d4
+12-30 19:01:33.745  1121  1170 D KeyguardService: Unexpected transit type: 1
+12-30 19:01:33.746  1121  1170 V WindowManagerShell:  animated by com.android.wm.shell.keyguard.KeyguardTransitionHandler@258decc
+12-30 19:01:33.748  1400  1400 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=13 effectiveUid=10239 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.Unlo
+12-30 19:01:33.754  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=true
+12-30 19:01:33.777  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:33.783  1121  1121 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=0.0, transitionState=STARTED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 19:01:34.413   666  1185 I ActivityTaskManager: Activity requesting to dismiss Keyguard: ActivityRecord{229426343 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.lock.UnlockActivity t13}
+12-30 19:01:34.414  1121  6438 D DismissCallbackRegistry: Adding callback: com.android.internal.policy.IKeyguardDismissCallback$Stub$Proxy@64a4f57
+12-30 19:01:34.463  1121  1121 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=LOCKSCREEN, to=UNDEFINED, value=1.0, transitionState=FINISHED, ownerName=LockscreenSceneTransitionInteractor (startTransitionToUndefined)) (manual)
+12-30 19:01:34.467  1121  1281 I SceneFramework: Overlay change requested: bouncer (shown), reason: request to unlock device while authentication required, original reason for request: KeyguardService.dismiss
+12-30 19:01:34.575  3484  3484 D InputMethodManager: mNextServedView=com.android.internal.policy.DecorView{bd7f208 V.E...... R....... 0,0-648,1440}[UnlockActivity],focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@ed80526,displayId=0,temporaryDet
+12-30 19:01:34.575  3484  3484 D InputMethodManager: mServedView=com.android.internal.policy.DecorView{bd7f208 V.E...... R....... 0,0-648,1440}[UnlockActivity],focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@ed80526,displayId=0,temporaryDetach=
+12-30 19:01:34.879  1121  1121 D KeyguardService: Finish IRemoteAnimationRunner.
+12-30 19:01:34.890  1121  1538 D KeyguardService: setOccluded(true)
+12-30 19:01:34.890  1121  1538 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(true)
+12-30 19:01:35.125  3484  3484 D InputMethodManager: mServedView=com.android.internal.policy.DecorView{bd7f208 V.E...... R....... 0,0-648,1440 aid=1073741824}[UnlockActivity],focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@ed80526,displayId=0,t
+12-30 19:01:36.698  1121  1121 I DeviceUnlockedInteractor: unlocking due to "BouncerInput"
+12-30 19:01:36.723   666  2309 E BiometricScheduler: Current operation is null,no need to start watchdog
+12-30 19:01:36.732  1121  1121 D KeyguardViewMediator: keyguardDone: 0
+12-30 19:01:36.732  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - false animRunning - false
+12-30 19:01:36.732  1121  1121 D KeyguardViewMediator: OnHideAnimationFinished.run(0)
+12-30 19:01:36.732  1121  1121 D KeyguardViewMediator: tryKeyguardDone: pendingForUser - NO_KEYGUARD_DONE_PENDING, animRan - true animRunning - false
+12-30 19:01:36.787   666  1014 D BiometricDeferredQueue: Fingerprint addPendingLockoutResetForUser: 0
+12-30 19:01:36.796   666  1014 D BiometricDeferredQueue: Processing pending resetLockouts(Generic)
+12-30 19:01:36.796   666  1014 D BiometricDeferredQueue: Resetting biometric lockout for user: 0
+12-30 19:01:36.797   666  1014 D BiometricService: resetLockout(userId=0, hat=present)
+12-30 19:01:36.806  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 19:01:36.806  1121  1170 D ShellDesktopMode: onKeyguardLockedStateChanged: isKeyguardLocked=false
+12-30 19:01:36.806  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:36.995  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=true occluded=false
+12-30 19:01:37.006  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=false keyguardShowing=true dreamingOrInPreview=false
+12-30 19:01:37.015  1121  1121 D WindowManagerLsVis: #endKeyguardGoingAwayAnimation() called when isKeyguardGoingAway=false. Short-circuiting.
+12-30 19:01:37.019  1121  1170 D WindowManagerShell: onKeyguardVisibilityChanged: visible=false occluded=false
+12-30 19:01:37.025  1121  1295 D Bubbles : handleKeyguardOrDreamChange isUnlockedShade=true keyguardShowing=false dreamingOrInPreview=false
+12-30 19:01:37.041  1121  1121 D ViewFlipper: updateRunning() mVisible=false, mStarted=false, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=3000, view=com.android.keyguard.KeyguardSecurityViewFlipper{4e21a25 V.E...... ......I
+12-30 19:01:37.081  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 19:01:37.082  1121  1170 D WindowManagerShell: onKeyguardOccludingTaskChanged displayId=0 taskId=-1
+12-30 19:01:37.741  1121  1460 D KeyguardService: setOccluded(false)
+12-30 19:01:37.741  1121  1460 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(false)
+12-30 19:01:38.397  3484  3484 D VRI[UnlockActivity]: visibilityChanged oldVisibility=true newVisibility=false
