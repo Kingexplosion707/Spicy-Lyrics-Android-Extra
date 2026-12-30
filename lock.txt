@@ -1,0 +1,14 @@
+Success
+Night mode: yes
+Success
+TotalTime: 9742
+WaitTime: 9749
+google/sdk_gphone16k_x86_64/emu64xa16k:CANARY/ZP11.260717.005/15938131:userdebug/dev-keys
+     SceneContainerFlag enabled:true
+        com.android.systemui.scene.ui.view.SceneWindowRootView{d6094bd IFE...... ......ID 0,0-1080,2400 #7f0a0797 app:id
+Pin set to '1234'
+[18:00:11] 7 the change to this app's always-on display, by the clock
+recording 1 from about 1798653614.977
+recording 2 from about 1798653648.740
+recording 3 from about 1798653680.594
+tools/emulator/lock-aod.sh: line 29: logs: command not found

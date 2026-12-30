@@ -1,0 +1,14 @@
+--- beginning of main
+18:00:52.183 I/LockLog ( 3741): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:00:52.673 I/LockLog ( 3741):   win id=0 type=3 layer=1 focus=false active=false Rect(0, 0 - 648, 82) title=null root=com.android.systemui lock=3 has=[] ids=[]
+18:00:52.673 I/LockLog ( 3741):   win id=7 type=1 layer=0 focus=false active=false Rect(0, 0 - 648, 1440) title=Home root=null lock=3 has=null ids=[]
+18:00:52.674 I/LockLog ( 3741): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:00:52.896 I/LockLog ( 3741):   win id=3 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=3 has=[] ids=[scene_wi
+18:00:52.935 I/LockLog ( 3741): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+18:00:53.067 I/LockLog ( 3741): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:53.103 I/LockLog ( 3741): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:53.112 I/LockLog ( 3741): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:54.710 I/LockLog ( 3741): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+18:00:55.582 I/LockLog ( 3741):   win id=3 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title= root=com.android.systemui lock=3 has=[] ids=[scene_wi
+18:00:55.863 I/LockLog ( 3741): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+18:00:56.802 I/LockLog ( 3741):   win id=13 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Spicy Lyrics Plus Debug root=com.behnoud.spicylyrics.
