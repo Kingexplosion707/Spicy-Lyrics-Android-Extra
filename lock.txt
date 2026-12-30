@@ -1,0 +1,28 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3670
+WaitTime: 3692
+Pin set to '1234'
+[03:38:21] 4 what comes over it
+[03:38:27] locked again | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:38:22.685 I/LockLog ( 3205): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:38:34] ringing | PANEL_THERE   mCurrentFocus=Window{33c97b7 u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 03:38:28.866 I/LockLog ( 3205): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:38:39] after the call | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:38:34.478 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+  tapped '542|1318|85x85|Camera / Off'
+[03:38:49] camera | PANEL_THERE   mCurrentFocus=Window{fa9eb6b u0 com.android.camera2/com.android.camera.SecureCameraActivity} | 12-30 03:38:46.621 I/LockLog ( 3205): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:38:54] after the camera | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:38:49.876 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:39:02] emergency dialer | PANEL_THERE   mCurrentFocus=Window{af53338 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 03:38:55.385 I/LockLog ( 3205): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:39:06] after it | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:39:03.492 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:39:10] power menu | PANEL_THERE   mCurrentFocus=Window{43dd059 u0 GlobalActionsDialogLite} | 12-30 03:39:08.801 I/LockLog ( 3205): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:39:14] after it | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:39:10.505 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:39:27] timer ringing | PANEL_THERE   mCurrentFocus=Window{33eabfa u0 com.google.android.deskclock/com.android.deskclock.timer.gastown.ui.GastownExpiredTimersActivity} | 12-30 03:39:10.505 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:39:32] after it | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:39:29.419 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:39:37] pull from the top | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:39:36.207 I/LockLog ( 3205): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[03:39:41] after it | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:39:38.471 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:39:44] volume | PANEL_THERE   mCurrentFocus=Window{f4466bc u0 NotificationShade} | 12-30 03:39:38.471 I/LockLog ( 3205): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
+12-30 03:37:38.466 I/agvb    ( 1823): (REDACTED) #FCF: Demo mode check status : %s
+12-30 03:38:14.385 I/Demo    ( 3205): turnLockOn true
+12-30 03:38:20.532 I/Demo    ( 3205): lock=true running=true stand=true crashes=
+12-30 03:39:07.449 I/Demo    ( 3205): global true
