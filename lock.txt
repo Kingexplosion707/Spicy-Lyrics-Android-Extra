@@ -1,0 +1,42 @@
+Success
+Night mode: yes
+Success
+TotalTime: 6259
+WaitTime: 6263
+Pin set to '1234'
+[03:53:27] a fingerprint
+Dumping for sensorId: 0, provider: FingerprintProvider
+Fps state: 0
+{"service":"FingerprintProvider\/default","prints":[{"id":0,"count":0,"accept":0,"reject":0,"acquire":0,"lockout":0,"permanentLockout":0,"acceptCrypto":0,"rejectCrypto":0,"acquireCrypto":0}]}
+HAL deaths since last reboot: 0
+---AuthSessionCoordinator logs begin---
+
+Permanent Lockouts
+
+---AuthSessionCoordinator logs end  ---
+Dump of BiometricScheduler BiometricScheduler
+Type: 3
+Current operation: null
+-- Re-enter your PIN|Enter your PIN to continue|
+-- Set up Pixel Imprint|Use your fingerprint to unlock your device or verify it’s you, like when you sign in to apps or approve a purchase|How it works|Pixel Impri
+   pressed MORE
+-- How it works|Pixel Imprint creates a unique model of your fingerprint to verify it’s you. To create this fingerprint model during setup, you will take images of
+   pressed I AGREE
+-- Touch the sensor|It’s on the back of your phone. Use your index finger.|DO IT LATER|
+-- Lift, then touch again|Put your finger on the sensor and lift after you feel a vibration|DO IT LATER|
+-- Lift, then touch again|Keep lifting your finger to add the different parts of your fingerprint|Lift finger, then touch sensor again|DO IT LATER|
+-- Fingerprint added|Now you can use your fingerprint to unlock your phone or verify it’s you, like when you sign in to apps or approve a purchase|ADD ANOTHER|DONE
+   pressed DONE
+[03:54:15] CONTROL: without the panel, before | no_panel   mCurrentFocus=Window{1aadbc2 u0 NotificationShade} | 
+[03:54:20] CONTROL: after the finger | no_panel   mCurrentFocus=Window{755ea2c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 
+{"service":"FingerprintProvider\/default","prints":[{"id":0,"count":1,"accept":1,"reject":0,"acquire":1,"lockout":0,"permanentLockout":0,"acceptCrypto":0,"rejectCrypto":0,"acquireCrypto":0}]}
+[03:54:35] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{1aadbc2 u0 NotificationShade} | 12-30 03:54:31.810 I/LockLog ( 3003): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:54:43] after the right finger | PANEL_THERE   mCurrentFocus=Window{755ea2c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:54:40.244 I/LockLog ( 3003): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:54:55] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{1aadbc2 u0 NotificationShade} | 12-30 03:54:48.674 I/LockLog ( 3003): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+OK
+[03:55:03] then the right one | PANEL_THERE   mCurrentFocus=Window{755ea2c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:55:00.624 I/LockLog ( 3003): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:55:12] always-on | PANEL_THERE   mCurrentFocus=Window{d997bd1 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 03:55:09.770 I/LockLog ( 3003): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[03:55:17] panel out of it | PANEL_THERE   mCurrentFocus=Window{1aadbc2 u0 NotificationShade} | 12-30 03:55:12.273 I/LockLog ( 3003): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:55:25] finger after that | PANEL_THERE   mCurrentFocus=Window{755ea2c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:55:22.086 I/LockLog ( 3003): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
