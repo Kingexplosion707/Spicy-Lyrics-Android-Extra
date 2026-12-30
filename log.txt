@@ -1,0 +1,10 @@
+[02:34:22] a fingerprint
+[02:35:57] CONTROL: without the panel, before | no_panel   mCurrentFocus=Window{8c9879f u0 NotificationShade} | 
+[02:36:01] CONTROL: after the finger | no_panel   mCurrentFocus=Window{8c9879f u0 NotificationShade} | 
+[02:36:17] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{8c9879f u0 NotificationShade} | 12-30 02:36:13.150 I/LockLog ( 3539): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:36:21] after the right finger | PANEL_THERE   mCurrentFocus=Window{8c9879f u0 NotificationShade} | 12-30 02:36:13.150 I/LockLog ( 3539): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:36:33] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{8c9879f u0 NotificationShade} | 12-30 02:36:27.095 I/LockLog ( 3539): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:36:37] then the right one | PANEL_THERE   mCurrentFocus=Window{8c9879f u0 NotificationShade} | 12-30 02:36:27.095 I/LockLog ( 3539): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:36:46] always-on | no_panel   mCurrentFocus=Window{7b42f0 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:36:42.065 I/LockLog ( 3539): Dark -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:36:50] panel out of it | no_panel   mCurrentFocus=Window{7b42f0 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:36:42.065 I/LockLog ( 3539): Dark -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:36:53] finger after that | no_panel   mCurrentFocus=Window{7b42f0 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:36:42.065 I/LockLog ( 3539): Dark -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
