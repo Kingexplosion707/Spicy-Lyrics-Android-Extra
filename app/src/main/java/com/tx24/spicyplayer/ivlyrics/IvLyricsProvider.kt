@@ -12,16 +12,28 @@ import com.tx24.spicyplayer.network.data.SourceReleaseChannel
 import com.tx24.spicyplayer.network.data.providers.IvLine
 import com.tx24.spicyplayer.network.data.providers.IvLyricsDocument
 import com.tx24.spicyplayer.network.data.providers.IvSyllable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kr.ivlis.ivlyricsandroid.SpicyBridge
+import kotlin.coroutines.resume
 
 /**
  * ivLyrics' own lookup as one source: its sources (LRCLIB, Open Lyrics, lrc.red, LyricsPlus,
- * Unison) with its community syncs laid over them, through [SpicyBridge.lookUp].
+ * Unison) with its community syncs laid over them. [lookUp] is [SpicyBridge.lookUp]: it tells its
+ * answer when it has one, and hands back how to give it up.
  */
-internal class IvLyricsProvider(context: Context) : com.tx24.spicyplayer.network.data.RemoteLyricsProvider {
-    private val app = context.applicationContext
+internal class IvLyricsProvider(
+    private val supported: Boolean,
+    private val lookUp: (LyricsLookupRequest, SpicyBridge.Answer) -> Runnable,
+) : com.tx24.spicyplayer.network.data.RemoteLyricsProvider {
+    constructor(context: Context) : this(SpicyBridge.supported(), context.applicationContext.let { app ->
+        { request, answer ->
+            SpicyBridge.lookUp(app, request.title, request.artist, request.album, request.durationSeconds * 1_000L,
+                request.spotifyTrackId, TIMEOUT_MS, answer)
+        }
+    })
 
     override val descriptor = LyricsSourceDescriptor(
         id = ID, displayName = "ivLyrics", defaultPriority = 115,
@@ -30,13 +42,18 @@ internal class IvLyricsProvider(context: Context) : com.tx24.spicyplayer.network
     )
 
     override suspend fun fetch(request: LyricsLookupRequest): ProviderResult = withContext(Dispatchers.IO) {
-        if (!SpicyBridge.supported()) {
+        if (!supported) {
             return@withContext ProviderResult.Unavailable(ProviderFailureCategory.CLIENT_REQUEST, "Needs Android 8")
         }
+        // A search ends only when all it asked have: cancelled (the song is over, or another source
+        // had its lyrics), this one must not hold it up. It isn't waited for on a thread to be
+        // interrupted: Android's preferences, read as it's set up, swallow an interrupt.
         val found = runCatching {
-            SpicyBridge.lookUp(app, request.title, request.artist, request.album, request.durationSeconds * 1_000L,
-                request.spotifyTrackId, TIMEOUT_MS)
-        }.getOrNull() ?: return@withContext ProviderResult.Miss
+            suspendCancellableCoroutine { waiting ->
+                val lookup = lookUp(request) { waiting.resume(it) }
+                waiting.invokeOnCancellation { lookup.run() }
+            }
+        }.onFailure { if (it is CancellationException) throw it }.getOrNull() ?: return@withContext ProviderResult.Miss
         val lines = found.lines.map { line ->
             IvLine(line.text, line.startMs, line.endMs, line.syllables.map { IvSyllable(it.text, it.startMs, it.endMs) }, line.background, line.singer)
         }
