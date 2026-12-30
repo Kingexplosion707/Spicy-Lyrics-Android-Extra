@@ -1,7 +1,7 @@
 name: Emulator look
 on:
   push:
-    branches: [claude/one-panel-explore]
+    branches: [claude/live-chips-explore]
 permissions:
   contents: write
 jobs:
