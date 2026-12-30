@@ -1,0 +1,31 @@
+[02:44:12] == switched on with the control centre off, as the app starts
+[02:44:30]     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3e8b114 
+[02:44:39] == with the control centre
+[02:44:46] pull 1: OURS_OPEN
+[02:44:50] pull 2: OURS_OPEN
+[02:44:53] pull 3: OURS_OPEN
+[02:44:55] after:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3e8b114 
+[02:44:59] over home: OURS_OPEN
+[02:45:02] opened another way: ours_closed   mCurrentFocus=Window{e94211f u0 NotificationShade}     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3e8b114 
+[02:45:06] and its tiles: OURS_OPEN
+[02:45:08] == the lock screen
+[02:45:23]     mDisabled1=0x920000     [2] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3e8b114 
+[02:45:23] == a call
+[02:45:40] == the camera
+[02:45:48] == the emergency dialer
+[02:45:53] == System UI restarts
+[02:46:10]     mDisabled1=0x920000     [1] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3e8b114 
+[02:46:13] still opens: OURS_OPEN
+[02:46:14] == only while lyrics show
+[02:46:16] none show:     mDisabled1=0x0 
+[02:46:30] with a song:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@3e8b114 
+[02:46:52] == the app dies
+[02:46:54]     mDisabled1=0x0 
+[02:47:10] started again:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@334f4cc 
+[02:47:10] == switched off
+[02:47:12]     mDisabled1=0x0 
+[02:47:15] == Shizuku stops first
+[02:47:17] on:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@aa0588e 
+[02:47:20] off, no Shizuku:     mDisabled1=0x920000     [3] userId=0 what1=0x00920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@aa0588e 
+[02:47:26] Shizuku back:     mDisabled1=0x0 
+[02:47:26] == the setting
