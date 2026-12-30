@@ -23,6 +23,7 @@ tap "Pause"; sleep 6; m() { adb shell dumpsys gfxinfo $P reset > /dev/null; a=$(
 demo --es do set --es lockPanelBack Black; sleep 3; m "paused, black" 61-black; demo --es do set --ez shadeSeconds false --es shadeSeek Bar; sleep 2; m "paused, plain bar" 62-bar
 demo --es do set --ez shadeDuoLyrics false; sleep 2; m "paused, no lyrics" 63-nolyrics; demo --es do set --ez lockPanelNotes false; sleep 2; m "and no notifications" 64-nonotes
 adb shell dumpsys gfxinfo $P reset > /dev/null; sleep 6; adb shell dumpsys gfxinfo $P | grep -E "^Window:|Stats since|Total frames|ViewRootImpl|/com|lock screen" | head -20; adb shell dumpsys activity processes $P | grep -i -m3 "wallpaper\|overlay"
+demo --es do set --ez shadeDuoLyrics true; tap "Play"; sleep 1; sw 540 2270 540 1300 180; sleep 6; adb shell input text 1234; adb shell input keyevent 66; sleep 6; m "unlocked, at home, playing" 65-home; power 4; power 4
 note "10 a stuck main thread, then crashes"
 adb logcat -c; demo --es do hang & sleep 9; ok "stuck: Android's own is back" 40-stuck; adb logcat -d | grep -E "Process.*$P.*(died|has died)|LockGuard|am_proc_died" | tail -3; sleep 12; demo --es do lockstate; adb logcat -d -s Demo:I | tail -2; ok "after a restart" 41-restart
 demo --es do crash; sleep 14; demo --es do lockstate; adb logcat -d -s Demo:I | tail -1; ok "after crashes" 42-crashed; adb shell settings get secure enabled_accessibility_services
