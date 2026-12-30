@@ -1,0 +1,13 @@
+[18:11:36] 1 wake
+[18:11:40] off: --------- beginning of main
+12-30 18:11:36.686 I/LockLog ( 3628): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:11:36.811 I/LockLog ( 3628): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[18:11:43] woken | PANEL_THERE   mCurrentFocus=Window{2a2fe7d u0 NotificationShade} | 12-30 18:11:41.207 I/LockLog ( 3628): a look took 743 ms
+[18:11:57] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[18:12:01] let go | PANEL_THERE   mCurrentFocus=Window{2a2fe7d u0 NotificationShade} | 12-30 18:11:53.691 I/LockLog ( 3628): a look took 259 ms
+[18:12:05] asking | PANEL_THERE   mCurrentFocus=Window{2a2fe7d u0 NotificationShade} | 12-30 18:12:03.129 I/LockLog ( 3628): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[18:12:09] cancelled | PANEL_THERE   mCurrentFocus=Window{2a2fe7d u0 NotificationShade} | 12-30 18:12:07.935 I/LockLog ( 3628): a look took 415 ms
+[18:12:18] unlocked | PANEL_THERE   mCurrentFocus=Window{e54ddee u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 18:12:16.789 I/LockLog ( 3628): a look took 809 ms
+[18:12:19] 3 a notification opened needs the PIN
+[18:12:28] asked for it | PANEL_THERE   mCurrentFocus=Window{2a2fe7d u0 NotificationShade} | 12-30 18:12:27.918 I/LockLog ( 3628): a look took 105 ms
+[18:12:33] opened | PANEL_THERE   mCurrentFocus=Window{7bb3c64 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity} | 12-30 18:12:31.753 I/LockLog ( 3628): a look took 114 ms
