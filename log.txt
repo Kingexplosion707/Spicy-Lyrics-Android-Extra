@@ -1,0 +1,13 @@
+[03:45:03] 1 wake
+[03:45:07] off: --------- beginning of main
+12-30 03:45:03.336 I/LockLog ( 3189): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:45:03.681 I/LockLog ( 3189): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:45:10] woken | PANEL_THERE   mCurrentFocus=Window{12c7cb8 u0 NotificationShade} | 12-30 03:45:06.466 I/LockLog ( 3189): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:45:29] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[03:45:35] let go | PANEL_THERE   mCurrentFocus=Window{12c7cb8 u0 NotificationShade} | 12-30 03:45:06.466 I/LockLog ( 3189): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:45:40] asking | PANEL_THERE   mCurrentFocus=Window{12c7cb8 u0 NotificationShade} | 12-30 03:45:37.941 I/LockLog ( 3189): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:45:45] cancelled | PANEL_THERE   mCurrentFocus=Window{12c7cb8 u0 NotificationShade} | 12-30 03:45:41.262 I/LockLog ( 3189): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:45:56] unlocked | PANEL_THERE   mCurrentFocus=Window{50ea840 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:45:53.483 I/LockLog ( 3189): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:45:57] 3 a notification opened needs the PIN
+[03:46:08] asked for it | PANEL_THERE   mCurrentFocus=Window{12c7cb8 u0 NotificationShade} | 12-30 03:46:05.532 I/LockLog ( 3189): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+[03:46:15] opened | PANEL_THERE   mCurrentFocus=Window{87cf0f5 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity} | 12-30 03:46:10.663 I/LockLog ( 3189): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
