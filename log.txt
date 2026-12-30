@@ -1,0 +1,4 @@
+[17:47:47] plain: wake
+[17:47:56] plain: by the always-on display
+[17:49:41] scene: wake
+[17:49:49] scene: by the always-on display
