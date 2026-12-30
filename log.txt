@@ -1,0 +1,58 @@
+[01:54:02] 1 wake
+[01:54:07] off: 
+[01:54:11] woken | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:54:06.818 I/LockLog ( 3040): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:54:31] 2 half a swipe, let go, then a swipe, cancelled, then the PIN
+[01:54:33] let go | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:54:31.121 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:37] asking | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:54:31.121 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:40] cancelled | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:54:31.121 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:46] unlocked | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:54:31.121 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:47] 3 a notification opened needs the PIN
+[01:54:54]   NOT THERE: Course schedule
+[01:54:54] asked for it | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:54:52.845 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:54:59] opened | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:54:52.845 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:55:00] 4 what comes over it
+[01:55:07] locked again | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:55:05.875 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:55:15] ringing | PANEL_THERE   mCurrentFocus=null | 12-30 01:55:09.762 I/LockLog ( 5128): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, alwaysOn=false)
+[01:55:23] after the call | PANEL_THERE   mCurrentFocus=Window{6fcc6 u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 01:55:09.762 I/LockLog ( 5128): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, alwaysOn=false)
+[01:55:26]   NOT THERE: Camera
+[01:55:29] camera | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:55:22.437 I/LockLog ( 5128): Shown -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:32] after the camera | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:55:22.437 I/LockLog ( 5128): Shown -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:38] emergency dialer | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:55:22.437 I/LockLog ( 5128): Shown -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:45] after it | no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:55:43.372 I/LockLog ( 5128): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:55:48] power menu | PANEL_THERE   mCurrentFocus=Window{f3091f u0 ActionsDialog} | 12-30 01:55:47.100 I/LockLog ( 5128): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, alwaysOn=false)
+[01:55:54] after it | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:55:51.447 I/LockLog ( 5128): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:07] timer ringing | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:04.030 I/LockLog ( 5128): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:17] after it | no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:13.984 I/LockLog ( 5128): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, alwaysOn=false)
+[01:56:23] pull from the top | no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:17.543 I/LockLog ( 5128): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, alwaysOn=false)
+[01:56:27] after it | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:24.256 I/LockLog ( 5128): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:29] volume | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:24.256 I/LockLog ( 5128): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:34] 5 privacy
+[01:56:40] private ones said | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:35.991 I/LockLog ( 5128): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:48] none | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:43.634 I/LockLog ( 5128): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:56:49] 6 looks
+[01:56:58] Colours | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:56:53.577 I/LockLog ( 5128): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:57:05] Black | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:57:01.063 I/LockLog ( 5128): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:57:11] Picture | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:57:07.507 I/LockLog ( 5128): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:57:17] Auto | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:57:13.903 I/LockLog ( 5128): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+[01:57:18] 7 this app's always-on display
+[01:57:31] always-on: no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} 12-30 01:57:25.490 I/LockLog ( 5128): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+12-30 01:57:26.063 I/LockLog ( 5128): Dark -> Gone LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=true)
+12-30 01:57:26.602 I/LockLog ( 5128): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=false)
+12-30 01:57:26.669 I/LockLog ( 5128): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:57:34] tapped away | PANEL_THERE   mCurrentFocus=Window{4cd8c82 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:57:26.669 I/LockLog ( 5128): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:57:45] always-on again | no_panel   mCurrentFocus=Window{4cd8c82 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:57:41.445 I/LockLog ( 5128): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:57:48] off for real | PANEL_THERE   mCurrentFocus=Window{c53018a u0 NotificationShade} | 12-30 01:57:46.998 I/LockLog ( 5128): Clear -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, alwaysOn=false)
+[01:57:51] woken | no_panel   mCurrentFocus=Window{4cd8c82 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:57:47.585 I/LockLog ( 5128): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:58:06] timed out to always-on | no_panel   mCurrentFocus=Window{4cd8c82 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 01:57:47.585 I/LockLog ( 5128): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=false, alwaysOn=true)
+[01:58:16] unlocked out of it | no_panel   mCurrentFocus=Window{6f731b4 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 01:58:09.312 I/LockLog ( 5128): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, alwaysOn=false)
+[01:58:21] 8 cost: screen off, then on and still, 20 s each
+[01:58:47] off: 0 ticks of 2000
+[01:59:12] on, playing: 14 ticks; Total frames rendered: 1;50th percentile: 450ms;90th percentile: 450ms;Number Slow UI thread: 1;Number Slow issue draw commands: 1;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[01:59:13]   NOT THERE: Pause
+[01:59:36] on, paused: 12 ticks; Total frames rendered: 2;50th percentile: 113ms;90th percentile: 113ms;Number Slow UI thread: 1;Number Slow issue draw commands: 2;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[01:59:36] 9 sideways and back
+[01:59:36] 10 a stuck main thread, then crashes
+[01:59:45] stuck: Android's own is back | no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} | 
+[01:59:58] after a restart | no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} | 
+[02:00:13] after crashes | no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} | 
+[02:00:16] Android's own PIN screen | no_panel   mCurrentFocus=Window{c53018a u0 NotificationShade} | 
