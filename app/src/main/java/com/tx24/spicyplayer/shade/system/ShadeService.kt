@@ -128,6 +128,7 @@ class ShadeService : AccessibilityService() {
     /** Windows change in bursts; one look after each is enough. */
     private fun checkSoon() {
         lockedLooks = 0
+        movingLooks = 0
         if (main.hasCallbacks28(check)) return
         main.postDelayed(check, CHECK_MS)
     }
@@ -145,7 +146,7 @@ class ShadeService : AccessibilityService() {
         val all = runCatching { windows }.getOrDefault(emptyList())
         val bar = statusBarShown(panel, all)
         val shade = phoneShade(all)
-        return Seen(locked = false, pinned = pinned(), statusBar = bar, home = !bar && home(all), phoneShade = shade, shadeMoving = !bar && !shade && shadeMoving(all))
+        return Seen(locked = false, pinned = pinned(), statusBar = bar, home = !bar && home(all), phoneShade = shade, shadeMoving = !shade && shadeMoving(panel, all))
     }
 
     /** Whether the home screen is in front: some launchers hide the status bar, and a pull there is still meant for a panel. */
@@ -168,12 +169,10 @@ class ShadeService : AccessibilityService() {
         if (keepout.covered || seen.pinned) strip?.hide() else strip?.show()
         // Ours covers the bar while it's open, and the phone's own does on its way down: that's no app
         // hiding it, and taken for one, that panel would be shut before it could be the cue for ours.
-        if (panel.onScreen && !seen.statusBar) Unit
-        else if (seen.shadeMoving && movingLooks++ < MOVING_LOOKS) main.postDelayed(check, MOVING_MS)
-        else {
-            movingLooks = 0
-            strip?.barShown(seen.statusBar || seen.home)
-        }
+        val again = seen.shadeMoving && movingLooks++ < MOVING_LOOKS
+        // One look may come before that panel is all there, and nothing else tells when it is.
+        if (again) main.postDelayed(check, MOVING_MS)
+        if (seen.statusBar || !panel.onScreen && !again) strip?.barShown(seen.statusBar || seen.home)
         val shade = seen.phoneShade
         val now = SystemClock.uptimeMillis()
         if (letThroughSince > 0) {
@@ -194,14 +193,15 @@ class ShadeService : AccessibilityService() {
         if (!panel.isOpen) panel.open()
     }
 
-    /** System UI's own window over the status bar, without the focus (yet): its panel coming or going. */
-    private fun shadeMoving(all: List<AccessibilityWindowInfo>): Boolean {
+    /** System UI's own window over the status bar and on below it, not (yet) the open panel: it's coming or going. */
+    private fun shadeMoving(panel: ShadeController, all: List<AccessibilityWindowInfo>): Boolean {
+        val tallest = panel.barHeight() * 3 / 2
         val bounds = Rect()
         return runCatching {
             all.any { window ->
                 if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM) return@any false
                 window.getBoundsInScreen(bounds)
-                bounds.top <= 0 && bounds.width() >= resources.displayMetrics.widthPixels * 0.9f && window.root?.packageName == SYSTEM_UI
+                bounds.top <= 0 && bounds.height() > tallest && bounds.width() >= panel.screenWidth * 0.9f && window.root?.packageName == SYSTEM_UI
             }
         }.getOrDefault(false)
     }

@@ -150,13 +150,15 @@ internal object PhoneBar {
         code = number
     }
 
-    // StatusBarManager's own numbers. Calls keep their chip, and the camera and microphone dot is
-    // no part of this: Android draws it elsewhere and lets nothing hide it.
+    // StatusBarManager's own numbers. The camera and microphone dot is no part of this: Android
+    // draws it elsewhere and lets nothing hide it.
     private const val DISABLE_EXPAND = 0x00010000
     private const val DISABLE_NOTIFICATION_ICONS = 0x00020000
     private const val DISABLE_SYSTEM_INFO = 0x00100000
     private const val DISABLE_CLOCK = 0x00800000
-    private const val HIDDEN = DISABLE_NOTIFICATION_ICONS or DISABLE_SYSTEM_INFO or DISABLE_CLOCK
+    /** A call's timer, and the other things under way that Android shows there. */
+    private const val DISABLE_ONGOING_CHIP = 0x04000000
+    private const val HIDDEN = DISABLE_NOTIFICATION_ICONS or DISABLE_SYSTEM_INFO or DISABLE_CLOCK or DISABLE_ONGOING_CHIP
     /** Who Android sees asking: Shizuku passes the call on as its shell. */
     private const val SHELL = "com.android.shell"
     /**
