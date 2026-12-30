@@ -1,0 +1,58 @@
+Success
+Night mode: yes
+Success
+TotalTime: 5137
+WaitTime: 5150
+google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A3/16571990:userdebug/dev-keys
+17
+37.0
+     SceneContainerFlag enabled:false
+Pin set to '1234'
+[18:11:40] a fingerprint
+Dumping for sensorId: 0, provider: FingerprintProvider
+Fps state: 0
+{"service":"FingerprintProvider\/default","prints":[{"id":0,"count":0,"accept":0,"reject":0,"acquire":0,"lockout":0,"permanentLockout":0,"acceptCrypto":0,"rejectCrypto":0,"acquireCrypto":0}]}
+HAL deaths since last reboot: 0
+---AuthSessionCoordinator logs begin---
+
+Permanent Lockouts
+
+---AuthSessionCoordinator logs end  ---
+Dump of BiometricScheduler BiometricScheduler
+Type: 3
+Current operation: null
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+-- Enter your device PIN|Your PIN verifies it's you|
+[18:13:17] CONTROL: without the panel, before | no_panel   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:11:36.734 I/LockLog ( 3817): a look took 88 ms
+[18:13:21] CONTROL: after the finger | no_panel   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:11:36.734 I/LockLog ( 3817): a look took 88 ms
+{"service":"FingerprintProvider\/default","prints":[{"id":0,"count":0,"accept":0,"reject":0,"acquire":0,"lockout":0,"permanentLockout":0,"acceptCrypto":0,"rejectCrypto":0,"acquireCrypto":0}]}
+[18:13:37] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:13:34.491 I/LockLog ( 3817): a look took 520 ms
+[18:13:45] after the right finger | PANEL_THERE   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:13:34.491 I/LockLog ( 3817): a look took 520 ms
+[18:13:57] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:13:52.269 I/LockLog ( 3817): a look took 444 ms
+OK
+[18:14:06] then the right one | PANEL_THERE   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:13:52.269 I/LockLog ( 3817): a look took 444 ms
+[18:14:15] always-on | PANEL_THERE   mCurrentFocus=Window{2ee6645 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 18:14:13.517 I/LockLog ( 3817): a look took 173 ms
+[18:14:20] panel out of it | PANEL_THERE   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:14:19.458 I/LockLog ( 3817): a look took 222 ms
+[18:14:29] finger after that | PANEL_THERE   mCurrentFocus=Window{f264bb3 u0 NotificationShade} | 12-30 18:14:19.458 I/LockLog ( 3817): a look took 222 ms
+taken away by Android: 0
+crashes: 0
