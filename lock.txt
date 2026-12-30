@@ -1,0 +1,28 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4369
+WaitTime: 4376
+Pin set to '1234'
+[02:55:42] 4 what comes over it
+[02:55:48] locked again | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:55:44.947 I/LockLog ( 3569): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:55:58] ringing | no_panel   mCurrentFocus=Window{906073e u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 02:55:53.614 I/LockLog ( 3569): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[02:56:05] after the call | no_panel   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:56:03.373 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+  tapped '542|1318|85x85|Camera / Off'
+[02:56:17] camera | PANEL_THERE   mCurrentFocus=Window{bcfd670 u0 com.android.camera2/com.android.camera.SecureCameraActivity} | 12-30 02:56:03.373 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:56:24] after the camera | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:56:22.414 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:56:34] emergency dialer | no_panel   mCurrentFocus=Window{a5132f8 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 02:56:29.833 I/LockLog ( 3569): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[02:56:38] after it | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:56:35.594 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:56:42] power menu | no_panel   mCurrentFocus=Window{236f4aa u0 GlobalActionsDialogLite} | 12-30 02:56:40.964 I/LockLog ( 3569): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[02:56:46] after it | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:56:42.750 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:57:00] timer ringing | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:56:42.750 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:57:05] after it | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:57:02.711 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:57:10] pull from the top | no_panel   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:57:09.864 I/LockLog ( 3569): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[02:57:15] after it | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:57:12.680 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:57:19] volume | PANEL_THERE   mCurrentFocus=Window{1d12f1 u0 NotificationShade} | 12-30 02:57:12.680 I/LockLog ( 3569): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
+12-30 02:54:19.569 I/agvb    ( 1852): (REDACTED) #FCF: Demo mode check status : %s
+12-30 02:55:36.386 I/Demo    ( 3569): turnLockOn true
+12-30 02:55:42.686 I/Demo    ( 3569): lock=true running=true stand=true crashes=
+12-30 02:56:39.662 I/Demo    ( 3569): global true
