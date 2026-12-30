@@ -1,0 +1,9 @@
+--- beginning of main
+17:48:07.423 I/LockLog ( 3233): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:07.609 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:08.107 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+17:48:08.651 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:48:08.692 I/LockLog ( 3233): Dark -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+17:48:08.693 I/LockLog ( 3233): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:10.672 I/LockLog ( 3233): Shown -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+17:48:14.015 I/LockLog ( 3233):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=-1 has=[] ids=[leg

@@ -1,0 +1,16 @@
+--- beginning of main
+17:48:38.045 I/LockLog ( 3233): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:38.317 I/LockLog ( 3233):   win id=7 type=3 layer=1 focus=false active=false Rect(0, 0 - 648, 82) title=null root=com.android.systemui lock=8 has=[] ids=[]
+17:48:38.317 I/LockLog ( 3233):   win id=3 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Home root=null lock=8 has=null ids=[]
+17:48:38.321 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:48:38.358 I/LockLog ( 3233): 
+17:48:38.415 I/LockLog ( 3233):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=8 has=[legacy_wind
+17:48:38.609 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+17:48:38.680 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:48:38.732 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+17:48:39.067 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+17:48:41.080 I/LockLog ( 3233): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+17:48:41.547 I/LockLog ( 3233): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+17:48:43.161 I/LockLog ( 3233):   win id=7 type=3 layer=1 focus=false active=false Rect(0, 0 - 648, 82) title=null root=com.android.systemui lock=8 has=[] ids=[stat
+17:48:43.170 I/LockLog ( 3233):   win id=13 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Spicy Lyrics Plus Debug root=com.behnoud.spicylyrics.
+17:48:44.799 I/LockLog ( 3233):   win id=13 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Spicy Lyrics Plus Debug root=com.behnoud.spicylyrics.

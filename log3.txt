@@ -1,0 +1,15 @@
+--- beginning of main
+17:49:10.396 I/LockLog ( 3233): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:49:10.656 I/LockLog ( 3233): 
+17:49:10.664 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+17:49:10.821 I/LockLog ( 3233):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=8 has=[legacy_wind
+17:49:11.151 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+17:49:11.280 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+17:49:11.284 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+17:49:11.288 I/LockLog ( 3233): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+17:49:13.849 I/LockLog ( 3233): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+17:49:13.927 I/LockLog ( 3233):   win id=8 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=8 has=[] ids=[lega
+17:49:14.103 I/LockLog ( 3233): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+17:49:15.303 I/LockLog ( 3233):   win id=7 type=3 layer=1 focus=false active=false Rect(0, -49 - 648, 31) title=null root=com.android.systemui lock=8 has=[] ids=[st
+17:49:15.303 I/LockLog ( 3233):   win id=15 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Spicy Lyrics Plus Debug root=com.behnoud.spicylyrics.
+17:49:16.429 I/LockLog ( 3233):   win id=15 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Spicy Lyrics Plus Debug root=com.behnoud.spicylyrics.
