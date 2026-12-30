@@ -1,6 +1,7 @@
 package com.tx24.spicyplayer.shade.lock
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Region
@@ -47,7 +48,7 @@ internal class LockWindow(
         if (root != null) return true
         val windowOwner = ComposeWindowOwner()
         val frame = Root(context).apply {
-            visibility = View.INVISIBLE
+            setBackgroundColor(Color.BLACK)
             addView(ComposeView(context).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                 setContent(content)
@@ -58,6 +59,7 @@ internal class LockWindow(
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, UNTOUCHED, PixelFormat.TRANSLUCENT,
         ).apply {
+            alpha = 0f
             gravity = Gravity.TOP
             title = "Spicy Lyrics lock screen"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) setFitInsetsTypes(0)
@@ -75,7 +77,12 @@ internal class LockWindow(
         }.getOrElse { destroy(); false }
     }
 
-    /** Goes over to [next] at once; what's drawn in it fades by itself. */
+    /**
+     * Goes over to [next] at once; what's drawn in it fades by itself. Not to be seen, it isn't
+     * hidden but clear, with black drawn in it: a hidden window has its surface taken away, and may
+     * not get to draw again before the screen is off, or while the always-on display is being put
+     * together, which is just when it has to be there. Clear, it's left out of what's put on screen.
+     */
     fun take(next: LockStance) {
         if (next == stance) return
         if (next != LockStance.Gone && !prepare()) return
@@ -84,14 +91,15 @@ internal class LockWindow(
         if (next != LockStance.Shown) frame.stayOn(false)
         val p = params ?: return
         owner?.setActive(next == LockStance.Shown)
-        val alpha = if (next == LockStance.Clear) 0f else 1f
+        // Black in every stance but the one where the panel draws its own.
+        frame.setBackgroundColor(if (next == LockStance.Shown) Color.TRANSPARENT else Color.BLACK)
+        val alpha = if (next == LockStance.Clear || next == LockStance.Gone) 0f else 1f
         val flags = if (next == LockStance.Shown) TOUCHED else UNTOUCHED
         if (p.alpha != alpha || p.flags != flags) {
             p.alpha = alpha
             p.flags = flags
             runCatching { windows.updateViewLayout(frame, p) }
         }
-        frame.visibility = if (next == LockStance.Gone) View.INVISIBLE else View.VISIBLE
     }
 
     /** Still to be seen, but no longer in the way of a finger: on its way out. */
@@ -178,9 +186,10 @@ internal class LockWindow(
     private companion object {
         /** One touch often follows another. */
         const val SETTLED_MS = 1_500L
-        const val TOUCHED = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
-        const val UNTOUCHED = TOUCHED or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        const val ALWAYS = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        const val TOUCHED = ALWAYS or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+        /** Nor told of touches elsewhere: it's there, clear, while the phone is in use. */
+        const val UNTOUCHED = ALWAYS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
     }
 }
