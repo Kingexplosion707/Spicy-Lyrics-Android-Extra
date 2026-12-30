@@ -348,6 +348,7 @@ internal class LockStand(private val service: ShadeService, private val settings
             val found = runCatching {
                 val locked = keyguard?.isKeyguardLocked == true
                 val seen = if (locked) runCatching { service.windows }.getOrDefault(emptyList()) else emptyList()
+                if (locked) probe(seen)
                 val covered = locked && (LockRules.covered(seen.map(::seen)) || seen.isEmpty() && service.keptOut || audio?.mode == AudioManager.MODE_RINGTONE)
                 Triple(locked, covered, locked && lockScreenBusy(seen))
             }
@@ -395,6 +396,22 @@ internal class LockStand(private val service: ShadeService, private val settings
             focused = w.isFocused, large = large,
             lockScreen = !app && w.isFocused && large && isLockScreen(w),
         )
+    }
+
+    private var probed = ""
+    private fun probe(all: List<AccessibilityWindowInfo>) {
+        val r = Rect()
+        val said = all.joinToString("\n") { w ->
+            w.getBoundsInScreen(r)
+            val root = runCatching { w.root }.getOrNull()
+            val ids = mutableListOf<String>()
+            if (w.type == AccessibilityWindowInfo.TYPE_SYSTEM && root != null) {
+                val queue = ArrayDeque(listOf(root)); var n = 0
+                while (queue.isNotEmpty() && n++ < 60) { val it = queue.removeFirst(); it.viewIdResourceName?.let { id -> ids += id.substringAfter('/') + if (it.isVisibleToUser) "" else "-" }; for (i in 0 until it.childCount) it.getChild(i)?.let(queue::add) }
+            }
+            "  win id=${w.id} type=${w.type} layer=${w.layer} focus=${w.isFocused} active=${w.isActive} $r title=${w.title} root=${root?.packageName} lock=$lockScreenId has=${root?.let { q -> LOCK_VIEWS.filter { id -> q.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$id").isNotEmpty() } }} ids=$ids"
+        }
+        if (said != probed) { probed = said; said.lines().forEach { android.util.Log.i("LockLog", it) } }
     }
 
     /** Which of Android's windows its lock screen is, once it has been told by what's in it. */
