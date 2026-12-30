@@ -1,0 +1,65 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4431
+WaitTime: 4457
+  send-disable-flag FLAG...
+    Send zero or more disable flags (parsed individually) to StatusBarManager
+    Valid options:
+        <blank>             - equivalent to "none"
+        none                - re-enables all components
+        search              - disable search
+        home                - disable naviagation home
+        recents             - disable recents/overview
+        notification-peek   - disable notification peeking
+        statusbar-expansion - disable status bar expansion
+        system-icons        - disable system icons appearing in status bar
+        clock               - disable clock appearing in status bar
+        notification-icons  - disable notification icons from status bar
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:30:10] before 1: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:30:22] before 2: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:30:34] before 3: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:30:48] round 1, pulled while off, 1: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:30:59] round 1, pulled while off, 2: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:31:13] round 2, pulled while off, 1: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:31:24] round 2, pulled while off, 2: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:31:39] round 3, pulled while off, 1: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:31:50] round 3, pulled while off, 2: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:32:06] after locking: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:32:20] again: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+[02:32:51] 20 s later: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
