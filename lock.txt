@@ -1,0 +1,42 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4781
+WaitTime: 4901
+Pin set to '1234'
+[03:54:16] a fingerprint
+Dumping for sensorId: 0, provider: FingerprintProvider
+Fps state: 0
+{"service":"FingerprintProvider\/default","prints":[{"id":0,"count":0,"accept":0,"reject":0,"acquire":0,"lockout":0,"permanentLockout":0,"acceptCrypto":0,"rejectCrypto":0,"acquireCrypto":0}]}
+HAL deaths since last reboot: 0
+---AuthSessionCoordinator logs begin---
+
+Permanent Lockouts
+
+---AuthSessionCoordinator logs end  ---
+Dump of BiometricScheduler BiometricScheduler
+Type: 3
+Current operation: null
+-- Re-enter your PIN|Enter your PIN to continue|
+-- Set up Pixel Imprint|Use your fingerprint to unlock your device or verify it’s you, like when you sign in to apps or approve a purchase|How it works|Pixel Impri
+   pressed MORE
+-- How it works|Pixel Imprint creates a unique model of your fingerprint to verify it’s you. To create this fingerprint model during setup, you will take images of
+   pressed I AGREE
+-- Touch the sensor|It’s on the back of your phone. Use your index finger.|DO IT LATER|
+-- Lift, then touch again|Put your finger on the sensor and lift after you feel a vibration|DO IT LATER|
+-- Lift, then touch again|Keep lifting your finger to add the different parts of your fingerprint|Lift finger, then touch sensor again|DO IT LATER|
+-- Fingerprint added|Now you can use your fingerprint to unlock your phone or verify it’s you, like when you sign in to apps or approve a purchase|ADD ANOTHER|DONE
+   pressed DONE
+[03:55:07] CONTROL: without the panel, before | no_panel   mCurrentFocus=Window{1dca8a3 u0 NotificationShade} | 
+[03:55:13] CONTROL: after the finger | no_panel   mCurrentFocus=Window{3637912 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 
+{"service":"FingerprintProvider\/default","prints":[{"id":0,"count":1,"accept":1,"reject":0,"acquire":1,"lockout":0,"permanentLockout":0,"acceptCrypto":0,"rejectCrypto":0,"acquireCrypto":0}]}
+[03:55:28] locked, before the finger | PANEL_THERE   mCurrentFocus=Window{1dca8a3 u0 NotificationShade} | 12-30 03:55:25.140 I/LockLog ( 3233): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:55:37] after the right finger | PANEL_THERE   mCurrentFocus=Window{3637912 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:55:34.924 I/LockLog ( 3233): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:55:50] after a wrong finger | PANEL_THERE   mCurrentFocus=Window{1dca8a3 u0 NotificationShade} | 12-30 03:55:43.648 I/LockLog ( 3233): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+OK
+[03:55:58] then the right one | PANEL_THERE   mCurrentFocus=Window{3637912 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:55:54.075 I/LockLog ( 3233): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:56:08] always-on | PANEL_THERE   mCurrentFocus=Window{1dca8a3 u0 NotificationShade} | 12-30 03:56:05.520 I/LockLog ( 3233): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+[03:56:14] panel out of it | PANEL_THERE   mCurrentFocus=Window{1dca8a3 u0 NotificationShade} | 12-30 03:56:09.482 I/LockLog ( 3233): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:56:24] finger after that | PANEL_THERE   mCurrentFocus=Window{3637912 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} | 12-30 03:56:22.165 I/LockLog ( 3233): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 0
