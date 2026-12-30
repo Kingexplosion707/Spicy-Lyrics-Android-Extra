@@ -1,0 +1,113 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3324
+WaitTime: 3455
+[17:53:20] uid 10234
+public abstract boolean android.app.INotificationManager.appCanBePromoted(java.lang.String,int) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.areBubblesAllowed(java.lang.String) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.areBubblesEnabled(android.os.UserHandle) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.canBePromoted(java.lang.String) throws android.os.RemoteException
+public abstract int android.app.INotificationManager.getBubblePreferenceForPackage(java.lang.String,int) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.hasSentValidBubble(java.lang.String,int) throws android.os.RemoteException
+public abstract void android.app.INotificationManager.setBubblesAllowed(java.lang.String,int,int) throws android.os.RemoteException
+public abstract void android.app.INotificationManager.setCanBePromoted(java.lang.String,int,boolean,boolean) throws android.os.RemoteException
+OPSTR_POST_PROMOTED_NOTIFICATIONS = android:post_promoted_notifications
+OP_POST_PROMOTED_NOTIFICATIONS = 163
+setting SEARCH_NUM_PROMOTED_SOURCES
+setting SEARCH_PROMOTED_SOURCE_DEADLINE_MILLIS
+[17:53:27] c0-none | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow  | 
+[17:53:32] c1-live | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: default; time=+4s697ms ago  |     NotificationRecord(0x06ee0065: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:53:36] c2-text | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: default; time=+4s516ms ago  |     NotificationRecord(0x0e5b6fef: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:53:38] == the app op, by package
+[17:53:41] c3-op | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: ignore; time=+4s903ms ago  |     NotificationRecord(0x0fe56406: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:53:45] c4-op-reposted | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: ignore; time=+3s838ms ago  |     NotificationRecord(0x0db672af: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:53:48] c5-back | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: default; time=+6s743ms ago  |     NotificationRecord(0x0db672af: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:53:52] c6-back-reposted | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: default; time=+3s835ms ago  |     NotificationRecord(0x06855ce9: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:53:52] == the app op, by uid
+[17:53:55] c7-uid | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: ignore POST_PROMOTED_NOTIFICATIONS: default; time=+6s710ms ago  |     NotificationRecord(0x06855ce9: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:53:59] c8-uid-reposted | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: ignore POST_PROMOTED_NOTIFICATIONS: default; time=+10s626ms ago; rejectTime=+3s848ms ago  |     NotificationRecord(0x0d7f83c9: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:54:05] c9-uid-back | op: POST_PROMOTED_NOTIFICATIONS: default; time=+16s691ms ago; rejectTime=+3s975ms ago  |     NotificationRecord(0x0c0232b7: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:54:05] == Android's own switch
+canBePromoted com.behnoud.spicylyrics.debug -> java.lang.SecurityException: Package com.behnoud.spicylyrics.debug is not owned by uid 2000
+appCanBePromoted com.behnoud.spicylyrics.debug 10234 -> true
+[17:54:08] c10-switch | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: ignore POST_PROMOTED_NOTIFICATIONS: default; time=+20s285ms ago; rejectTime=+7s569ms ago  |     NotificationRecord(0x0c0232b7: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:54:12] c11-switch-reposted | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: ignore POST_PROMOTED_NOTIFICATIONS: default; time=+24s269ms ago; rejectTime=+3s917ms ago  |     NotificationRecord(0x082225ac: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+appCanBePromoted com.behnoud.spicylyrics.debug 10234 -> false
+[17:54:16] c12-switch-back | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: default; time=+27s497ms ago; rejectTime=+7s145ms ago  |     NotificationRecord(0x082225ac: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+[17:54:20] c13-switch-back-reposted | op: Uid mode: POST_PROMOTED_NOTIFICATIONS: allow POST_PROMOTED_NOTIFICATIONS: default; time=+3s853ms ago; rejectTime=+11s56ms ago  |     NotificationRecord(0x0ad14a7d: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=n
+Uid mode: COARSE_LOCATION: foreground
+FINE_LOCATION: ignore
+READ_CONTACTS: ignore
+WRITE_CONTACTS: ignore
+READ_CALL_LOG: ignore
+WRITE_CALL_LOG: ignore
+READ_CALENDAR: ignore
+WRITE_CALENDAR: ignore
+CALL_PHONE: ignore
+READ_SMS: ignore
+RECEIVE_SMS: ignore
+RECEIVE_MMS: ignore
+RECEIVE_WAP_PUSH: ignore
+SEND_SMS: ignore
+CAMERA: foreground
+RECORD_AUDIO: foreground
+READ_PHONE_STATE: ignore
+ADD_VOICEMAIL: ignore
+USE_SIP: ignore
+PROCESS_OUTGOING_CALLS: ignore
+BODY_SENSORS: ignore
+READ_CELL_BROADCASTS: ignore
+READ_EXTERNAL_STORAGE: ignore
+WRITE_EXTERNAL_STORAGE: ignore
+GET_ACCOUNTS: ignore
+READ_PHONE_NUMBERS: ignore
+ANSWER_PHONE_CALLS: ignore
+ACCEPT_HANDOVER: ignore
+ACTIVITY_RECOGNITION: ignore
+READ_MEDIA_AUDIO: ignore
+READ_MEDIA_VIDEO: ignore
+READ_MEDIA_IMAGES: ignore
+ACCESS_MEDIA_LOCATION: ignore
+UWB_RANGING: ignore
+BLUETOOTH_ADVERTISE: ignore
+NEARBY_WIFI_DEVICES: ignore
+READ_MEDIA_VISUAL_USER_SELECTED: ignore
+USE_FULL_SCREEN_INTENT: allow
+READ_HEART_RATE: ignore
+READ_SKIN_TEMPERATURE: ignore
+RANGING: ignore
+READ_OXYGEN_SATURATION: ignore
+POST_PROMOTED_NOTIFICATIONS: allow
+READ_BLOOD_PRESSURE: ignore
+READ_HEART_RATE_VARIABILITY: ignore
+READ_RESPIRATORY_RATE: ignore
+READ_VO2_MAX: ignore
+WRITE_SETTINGS: allow
+SYSTEM_ALERT_WINDOW: allow
+BIND_ACCESSIBILITY_SERVICE: allow; time=+42s678ms ago
+RECEIVE_SENSITIVE_NOTIFICATIONS: ignore; rejectTime=+1m28s315ms ago
+POST_PROMOTED_NOTIFICATIONS: default; time=+3s913ms ago; rejectTime=+11s116ms ago
+    NotificationRecord(0x0ad14a7d: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10234: Notification(channel=live shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|PROMOTED_ONGOING color=0x00000000 vis=PRIVATE))
+      flags=ONGOING_EVENT|ONLY_ALERT_ONCE|PROMOTED_ONGOING
+      originalFlags=ONGOING_EVENT|ONLY_ALERT_ONCE|PROMOTED_ONGOING
+                android.requestPromotedOngoing=Boolean (true)
+  send-disable-flag FLAG...
+    Send zero or more disable flags (parsed individually) to StatusBarManager
+     flag
+     media-ttt-chip-sender
+     media-ttt-chip-receiver
+autofill_service_search_uri=https://play.google.com/store/apps/collection/promotion_30029f7_autofillservices_apps
+facelock_liveliness_recognition_threshold=2.2
+print_service_search_uri=https://play.google.com/store/apps/collection/promotion_3000abc_print_services
+crashes: 2
+12-30 17:54:05.612 E/AndroidRuntime( 5083): FATAL EXCEPTION: main
+12-30 17:54:08.533 I/adbd    (  525): adbd service requested 'shell,v2,raw:am broadcast -n com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.DemoReceiver --es do live'
+12-30 17:54:08.549 I/ActivityManager(  669): Broadcasting: Intent { flg=0x400000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.DemoReceiver (has extras) }
+12-30 17:54:08.551 I/ActivityManager(  669): Enqueued broadcast Intent { flg=0x400000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.DemoReceiver (has extras) }: 0
+12-30 17:54:08.555 I/Demo    ( 3532): live: can post Success(false)
+12-30 17:54:12.865 E/AndroidRuntime( 5160): FATAL EXCEPTION: main
+12-30 17:54:15.739 I/adbd    (  525): adbd service requested 'shell,v2,raw:am broadcast -n com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.DemoReceiver --es do live'
+12-30 17:54:15.753 I/ActivityManager(  669): Broadcasting: Intent { flg=0x400000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.DemoReceiver (has extras) }
+12-30 17:54:15.754 I/ActivityManager(  669): Enqueued broadcast Intent { flg=0x400000 cmp=com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.DemoReceiver (has extras) }: 0
+12-30 17:54:15.757 I/Demo    ( 3532): live: can post Success(true)
