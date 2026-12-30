@@ -1,0 +1,23 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4971
+WaitTime: 5011
+Pin set to '1234'
+[03:29:13] 5 privacy
+[03:29:19] private ones said | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:29:14.531 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:29:27] none | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:29:21.158 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:29:35] back to hidden | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:29:21.158 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:29:36] 6 looks
+[03:29:44] Colours | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:29:21.158 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:29:52] Black | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:29:21.158 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:30:00] Picture | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:29:21.158 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:30:08] Auto | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:29:21.158 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:30:09] touches keep it on
+[03:30:34] 15 s of touches | PANEL_THERE   mCurrentFocus=Window{be67eab u0 NotificationShade} | 12-30 03:30:14.067 I/LockLog ( 3281): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:31:00] and 25 s later:   mWakefulness=Asleep
+taken away by Android: 0
+crashes: 0
+12-30 03:27:53.723 I/agvb    ( 1904): (REDACTED) #FCF: Demo mode check status : %s
+12-30 03:29:06.004 I/Demo    ( 3281): turnLockOn true
+12-30 03:29:12.197 I/Demo    ( 3281): lock=true running=true stand=true crashes=

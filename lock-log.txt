@@ -1,0 +1,17 @@
+12-30 03:27:53.723 I/agvb    ( 1904): (REDACTED) #FCF: Demo mode check status : %s
+12-30 03:28:04.523 E/AppHibernationService(  671): Package com.behnoud.spicylyrics.debug is not installed for user 0
+12-30 03:28:04.523 E/AppHibernationService(  671): Package com.behnoud.spicylyrics.debug is not installed for any user
+12-30 03:28:31.349 E/ActivityManager(  671): ANR in com.behnoud.spicylyrics.debug (com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity)
+12-30 03:28:31.349 E/ActivityManager(  671): Reason: Input dispatching timed out (91b78f4 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity is not responding. Waited 5000ms for FocusEvent(hasFocus=true)).
+12-30 03:28:31.349 E/ActivityManager(  671): Parent: com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity
+12-30 03:28:31.349 E/ActivityManager(  671):   76% 3281/com.behnoud.spicylyrics.debug: 0% user + 76% kernel / faults: 1 minor
+12-30 03:28:53.790 E/ActivityManager(  671): Reason: Input dispatching timed out (f1fc0b3 Application Not Responding: com.behnoud.spicylyrics.debug is not responding. Waited 5000ms for FocusEvent(hasFocus=true)).
+12-30 03:28:53.790 E/ActivityManager(  671):   57% 3281/com.behnoud.spicylyrics.debug: 15% user + 41% kernel / faults: 25414 minor 40 major
+12-30 03:28:53.790 E/ActivityManager(  671):   35% 3281/com.behnoud.spicylyrics.debug: 0% user + 35% kernel / faults: 10 minor
+12-30 03:29:04.717 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|2|null|10234
+12-30 03:29:04.748 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|3|null|10234
+12-30 03:29:04.793 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|4|null|10234
+12-30 03:29:04.849 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|5|null|10234
+12-30 03:29:05.006 E/NotifAttentionHelper(  671): Muting recently noisy 0|com.behnoud.spicylyrics.debug|7|null|10234
+12-30 03:29:06.004 I/Demo    ( 3281): turnLockOn true
+12-30 03:29:12.197 I/Demo    ( 3281): lock=true running=true stand=true crashes=
