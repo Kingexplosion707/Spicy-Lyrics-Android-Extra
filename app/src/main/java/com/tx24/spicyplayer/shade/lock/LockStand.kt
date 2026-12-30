@@ -350,6 +350,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     private fun settle() {
         val before = window.stance
         val next = LockRules.stance(facts)
+        android.util.Log.i("LockLog", "$before -> $next $facts")
         guard.up = next != LockStance.Gone
         LockCovering.on = next != LockStance.Gone && next != LockStance.Clear
         if (next == before && !leaving) return

@@ -36,6 +36,12 @@ class DemoReceiver : BroadcastReceiver() {
             }.apply()
             "on" -> Log.i("Demo", "turnOn " + ShadeService.turnOn(app))
             "off" -> ShadeService.turnOff(app)
+            "lockon" -> Log.i("Demo", "turnLockOn " + ShadeService.turnLockOn(app))
+            "lockoff" -> ShadeService.turnLockOff(app)
+            "lockstate" -> Log.i("Demo", "lock=" + prefs.getBoolean("lockPanel", false) + " running=" + (ShadeService.running != null) + " stand=" + (com.tx24.spicyplayer.shade.lock.LockStand.running != null) + " crashes=" + prefs.getString("lockCrashes", ""))
+            "hang" -> Thread.sleep(60_000)
+            "global" -> Log.i("Demo", "global " + ShadeService.running?.performGlobalAction(intent.getIntExtra("n", 6)))
+            "aod" -> { prefs.edit().putBoolean(com.tx24.spicyplayer.aod.AlwaysOnService.PREF_ENABLED, intent.getBooleanExtra("on", true)).commit(); com.tx24.spicyplayer.aod.AlwaysOnService.sync(app) }
             "show" -> Log.i("Demo", "show " + ShadeService.show())
             "crash" -> throw IllegalStateException("demo crash")
             "state" -> Log.i("Demo", "on=" + prefs.getBoolean("shadeOn", false) + " allowed=" + ShadeService.allowed(app) + " running=" + (ShadeService.running != null) + " crashes=" + prefs.getString("shadeCrashes", ""))
@@ -56,7 +62,7 @@ class DemoReceiver : BroadcastReceiver() {
             if (said.isNotBlank() && n.isVisibleToUser) Log.i("Node", "${r.centerX()}|${r.centerY()}|${r.width()}x${r.height()}|$said")
             for (i in 0 until n.childCount) walk(n.getChild(i))
         }
-        ShadeService.running?.windows?.filter { it.title?.contains("control centre") == true }?.forEach { walk(it.root) }
+        ShadeService.running?.windows?.filter { it.title?.contains("Spicy Lyrics") == true }?.forEach { walk(it.root) }
     }
 
     private fun song(c: Context) {
