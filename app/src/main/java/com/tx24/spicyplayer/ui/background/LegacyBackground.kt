@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.tx24.spicyplayer.ui.components.drawnSoft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
@@ -91,13 +92,15 @@ fun LegacyBackground(
         }
         val grade = remember(feel.colours) { legacyFilter(feel.colours) }
 
-        Canvas(Modifier.matchParentSize()) {
+        Canvas(Modifier.matchParentSize().drawnSoft()) {
             drawRect(Color.Black)
             val images = layers ?: return@Canvas
             val motion = legacyMotion(progress)
             for (layer in images) {
                 val box = layer.box
                 withTransform({
+                    // The layers are measured out on the page.
+                    scale(size.width / w, size.height / h, Offset.Zero)
                     // translate3d(%, %) of the layer's own box, then scale about its centre.
                     translate(box.width() * motion.translateX, box.height() * motion.translateY)
                     scale(motion.scale, motion.scale, Offset(box.centerX(), box.centerY()))

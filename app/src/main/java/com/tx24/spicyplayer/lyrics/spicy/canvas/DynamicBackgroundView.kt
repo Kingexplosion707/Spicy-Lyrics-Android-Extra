@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import com.tx24.spicyplayer.ui.background.BackgroundFeel
+import com.tx24.spicyplayer.ui.components.drawnSoft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -80,7 +81,7 @@ fun DynamicBackgroundView(
     }
 
     // The redraw is triggered by both rotationAngle and textureUpdateTrigger
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(modifier = modifier.fillMaxSize().drawnSoft()) {
         val trigger = textureUpdateTrigger // Observe trigger
         val progress = transitionProgress.value // Observe progress
         bgRenderer.colours = latestFeel.colours

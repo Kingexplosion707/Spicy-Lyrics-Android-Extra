@@ -35,6 +35,7 @@ Modified by Behnoud.
 ### Lighter on the phone (December 2026)
 - The status bar lyrics draw each line's text and glow once and keep them as a picture; a frame only moves the fill along, and between words, lines and songs the bar asks for no frames at all. The next line is laid out ahead of its turn.
 - The Canvas behind the always-on display, and behind the lyrics screen with Canvas blur under 100%, is blurred at a quarter of the size and stretched back (`stretchedBlur`), as the wallpaper's already was. The always-on lyrics draw at most 60 frames a second.
+- The Legacy background, and the default one on Android 12 and older, are drawn at a quarter of the size and stretched (`drawnSoft`). They're soft all over, so they look the same, with about a third as many pixels for the graphics chip to fill.
 - The timeline, the floating window's song card and scrolling titles redraw as often as they visibly move instead of every frame, and the edge visualizer's line is one rounded rectangle to the GPU instead of a path of hundreds of points.
 
 - The whole phone lagging while music played, found in a recording of one: the light round the edge was painted by the processor, five pictures as large as the screen for each of its frames, and since Android draws all of an app's windows on one thread, the control centre, the notifications and the status bar lyrics waited behind it. The light is now one sheet the graphics chip draws by itself (`EdgeMesh`), with softer glow and the same styles.
