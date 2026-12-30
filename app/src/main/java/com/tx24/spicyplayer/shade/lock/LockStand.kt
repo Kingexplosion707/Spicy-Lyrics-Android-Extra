@@ -304,12 +304,18 @@ internal class LockStand(private val service: ShadeService, private val settings
     private var lookWaits = false
     private val changedLook = Runnable { lookWaits = false; look() }
 
+    private var emergencyAt = Long.MIN_VALUE / 2
+
     /** A window came or went. */
     fun windowsChanged(event: AccessibilityEvent) {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.packageName?.toString() == service.packageName) return
         if (!facts.locked && facts.light != ScreenLight.On) return
         // An emergency call waits for nothing, not even a look.
-        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && facts.locked && event.className?.contains("Emergency") == true) facts = facts.copy(covered = true)
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && facts.locked && event.className?.contains("Emergency") == true) {
+            emergencyAt = SystemClock.uptimeMillis()
+            facts = facts.copy(covered = true)
+            main.postDelayed(relook, EMERGENCY_MS + 50)
+        }
         // A screen of an app's: looked at now. Of the rest there can be many a second, and one look soon does for all.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) look()
         if (lookWaits) return
@@ -349,7 +355,9 @@ internal class LockStand(private val service: ShadeService, private val settings
                 looking = false
                 lookedAt = SystemClock.uptimeMillis()
                 if (ended) return@post
-                found.onSuccess { (locked, covered, asking) -> looked(locked && !goingAway && unlockedAt < began, covered, asking) }
+                // Android's list of windows can be a moment behind the emergency call it told of.
+                val emergency = SystemClock.uptimeMillis() - emergencyAt < EMERGENCY_MS
+                found.onSuccess { (locked, covered, asking) -> looked(locked && !goingAway && unlockedAt < began, covered || emergency, asking) }
                 if (lookAgain) { lookAgain = false; look() }
             }
         }
@@ -466,7 +474,7 @@ internal class LockStand(private val service: ShadeService, private val settings
     private fun leave() {
         if (leaving) return
         // Nothing but black, or not even that: there's nothing to fade.
-        if (window.stance != LockStance.Shown || !model.open) { motion?.cancel(); rest(); window.take(LockStance.Gone); return }
+        if (window.stance != LockStance.Shown || !model.open) { motion?.cancel(); gone(); return }
         leaving = true
         window.letGo()
         val quick = facts.covered || facts.alwaysOn
@@ -475,10 +483,17 @@ internal class LockStand(private val service: ShadeService, private val settings
             animate(there, 0f, animationSpec = tween(if (quick) 90 else LEAVE_MS)) { value, _ -> there = value }
             if (!leaving) return@launch
             leaving = false
-            rest()
-            window.take(LockStance.Gone)
-            there = 1f
+            gone()
         }
+    }
+
+    /** Clear, and black again in what's drawn there: that's what comes up first the next time. */
+    private fun gone() {
+        rest()
+        window.take(LockStance.Gone)
+        there = 1f
+        shown = 0f
+        lift = 0f
     }
 
     // ---- The app's always-on display ---------------------------------------------------------------
@@ -974,6 +989,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         /** Android's own always-on display has taken over, or the screen is off, by this long after. */
         private const val GOING_OFF_MS = 900L
         private const val LOOK_MS = 30L
+        private const val EMERGENCY_MS = 2_500L
         /** While things keep changing over the lock screen, as a notification's progress does. */
         private const val LOOK_EVERY_MS = 250L
         /** After the screen comes on or the sensor is touched, the lock is asked after every [OFTEN_MS] for [SOON_MS], then every [SELDOM_MS]. */
