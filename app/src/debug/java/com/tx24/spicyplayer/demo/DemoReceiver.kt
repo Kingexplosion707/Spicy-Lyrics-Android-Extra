@@ -52,6 +52,8 @@ class DemoReceiver : BroadcastReceiver() {
             "many" -> many(app, intent.getIntExtra("n", 6))
             "song" -> song(app)
             "notes" -> notes(app)
+            "live" -> live(app, i.getStringExtra("text"))
+            "unlive" -> app.getSystemService(NotificationManager::class.java).cancel(70)
             "replied" -> Log.i("Demo", "reply: " + RemoteInput.getResultsFromIntent(intent)?.getCharSequence("text"))
         }
     }
@@ -113,6 +115,18 @@ class DemoReceiver : BroadcastReceiver() {
         val b = Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)
         Canvas(b).apply { drawColor(color); drawText(letter, 60f, 84f, Paint().apply { textSize = 68f; textAlign = Paint.Align.CENTER; this.color = Color.WHITE; isAntiAlias = true }) }
         return Icon.createWithBitmap(b)
+    }
+
+    /** A live update as a delivery app would post it: an icon and nothing else in its chip, or a word with [text]. */
+    private fun live(c: Context, text: String?) {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("live", "Live demo", NotificationManager.IMPORTANCE_DEFAULT))
+        val open = PendingIntent.getActivity(c, 7, Intent(android.provider.Settings.ACTION_SETTINGS), PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(c, "live").setSmallIcon(R.drawable.ic_tile_overlay).setContentTitle("Your ride is close").setContentText("Arriving soon")
+            .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
+            .addExtras(android.os.Bundle().apply { putBoolean("android.requestPromotedOngoing", true); text?.let { putString("android.shortCriticalText", it) } }).build()
+        nm.notify(70, n)
+        Log.i("Demo", "live: can post ${runCatching { nm.javaClass.getMethod("canPostPromotedNotifications").invoke(nm) }}")
     }
 
     private fun notes(c: Context) {

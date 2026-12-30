@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [tapthen]
+        script: [chips]
         image: ["system-images;android-36;google_apis;x86_64", "system-images;android-37.0;google_apis;x86_64"]
     steps:
       - uses: actions/checkout@v7
@@ -54,4 +54,4 @@ jobs:
         run: |
           mkdir -p out && cp -f emulator.log out/ 2>/dev/null || true
           cd out && git init -q && git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Emulator results" --allow-empty
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/look10-${{ strategy.job-index }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/claude/look12-${{ strategy.job-index }}"
