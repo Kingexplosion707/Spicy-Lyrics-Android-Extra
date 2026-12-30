@@ -1,0 +1,14 @@
+[02:30:27] nothing switched 1: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:30:42] nothing switched 2: notifications NotificationShade, tiles no, a pull NotificationShade | mDisabled1=0x0
+[02:31:00] nothing switched 3: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:31:11] nothing switched 4: notifications NotificationShade, tiles no, a pull NotificationShade | mDisabled1=0x0
+[02:31:27] nothing switched 5: notifications NotificationShade, tiles no, a pull NotificationShade | mDisabled1=0x0
+[02:31:41] nothing switched 6: notifications NotificationShade, tiles no, a pull NotificationShade | mDisabled1=0x0
+[02:31:57] nothing switched 7: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:32:12] nothing switched 8: notifications no, tiles NotificationShade, a pull no | mDisabled1=0x0
+[02:32:26] nothing switched 9: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:32:38] nothing switched 10: notifications NotificationShade, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:32:51] nothing switched 11: notifications no, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:33:05] nothing switched 12: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:33:17] nothing switched 13: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:33:28] nothing switched 14: notifications NotificationShade, tiles no, a pull NotificationShade | mDisabled1=0x0

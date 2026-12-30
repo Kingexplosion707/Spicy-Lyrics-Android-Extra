@@ -1,0 +1,14 @@
+      mExpandedFraction=0.0
+      mExpansionDragDownAmountPx=0.0
+      mPanelClosedOnDown=true
+      mHasLayoutedSinceDown=true
+--
+      mTracking=false
+      mTrackingPointer=-1
+      mExpanded=false
+      mFullyExpanded=false
+--
+      mExpandedVisible=true
+      mDisplayMetrics=DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+      mStackScroller: [(0,0)(1080,2316) 1080x2316] scroll 0,0 translationX 0.0
+      mInteractingWindows=1
