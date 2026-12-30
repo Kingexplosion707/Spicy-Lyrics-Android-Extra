@@ -35,6 +35,11 @@ import timber.log.Timber
 internal object PhoneBar {
     private var app: Context? = null
     private val handler by lazy { Handler(HandlerThread("Phone status bar", Process.THREAD_PRIORITY_DISPLAY).apply { start() }.looper) }
+    /**
+     * For live updates. Switching them takes programs of Android's shell for every app that has
+     * them, and a pull waits for [handler] to keep the phone's own panel shut: not behind those.
+     */
+    private val liveHandler by lazy { Handler(HandlerThread("Live updates", Process.THREAD_PRIORITY_BACKGROUND).apply { start() }.looper) }
     private val main = Handler(Looper.getMainLooper())
     private val token: IBinder = Binder()
 
@@ -46,11 +51,12 @@ internal object PhoneBar {
     /** What Android was last told, and the number of the call that tells it: 0 before it's known, -1 where there's none. */
     @Volatile private var told = 0
     @Volatile private var code = 0
-    private var askedAt = 0L
+    @Volatile private var askedAt = 0L
 
     /** The numbers of the calls for live updates, as [code]. */
-    private var setLive = 0
-    private var mayLive = 0
+    @Volatile private var setLive = 0
+    @Volatile private var mayLive = 0
+    /** From here on, all but [liveHidden] is [liveHandler]'s only. */
     private var live: LiveUpdates? = null
     /** What [live] was last asked for; null when that has to be looked at again. */
     @Volatile private var liveHidden: Boolean? = null
@@ -65,12 +71,16 @@ internal object PhoneBar {
     /** Told when [bare] changes; main thread. */
     var onBare: (() -> Unit)? = null
 
-    private val tell = Runnable { tellAndroid(); followLive() }
+    private val tell = Runnable { tellAndroid(); liveHandler.post(follow) }
+    private val follow = Runnable { followLive() }
     private val liveBack = Runnable { if (!wantsLiveHidden()) showLive() }
     // One of an app before this one may still have been switching them on.
     private val liveAgain = Runnable { if (liveHidden == true) live?.hide() }
     // Shizuku is there, or back: whatever couldn't be said while it was away is said now.
-    private val back = Shizuku.OnBinderReceivedListener { handler.post { askedAt = 0; liveRefusedAt = 0; liveHidden = null; tell.run() } }
+    private val back = Shizuku.OnBinderReceivedListener {
+        liveHandler.post { liveRefusedAt = 0; liveHidden = null }
+        handler.post { askedAt = 0; tell.run() }
+    }
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key -> if (key == null || key == HideBar.PREF || key == HideBar.LIVE_PREF) read(prefs) }
 
     /** Follows the setting from now on, and sets it again. Main thread. */
@@ -91,7 +101,8 @@ internal object PhoneBar {
     private fun read(prefs: SharedPreferences) {
         hide = HideBar.entries.firstOrNull { it.name == prefs.getString(HideBar.PREF, null) } ?: HideBar.Off
         hideLive = prefs.getBoolean(HideBar.LIVE_PREF, true)
-        handler.post { liveRefusedAt = 0; tell.run() }
+        liveHandler.post { liveRefusedAt = 0 }
+        handler.post(tell)
     }
 
     /** The lyrics came up in the status bar, or went. */
@@ -105,7 +116,7 @@ internal object PhoneBar {
     fun posted(note: StatusBarNotification?) {
         if (liveHidden != true || note == null || Build.VERSION.SDK_INT < 36 || note.notification.flags and LiveUpdates.FLAG == 0) return
         val app = note.packageName to note.uid
-        handler.post { if (liveHidden == true) live?.hide(app) }
+        liveHandler.post { if (liveHidden == true) live?.hide(app) }
     }
 
     /** Keeps the phone's own panel shut from now on, or frees it in [after] ms. Any thread; it returns at once. */
@@ -161,6 +172,7 @@ internal object PhoneBar {
      * What this Android numbers the call: only the shell's helper may look it up, so it's asked once
      * for every version of Android and remembered.
      */
+    @Synchronized
     private fun learn() {
         val context = app ?: return
         if (!ShadeShell.ready || askedAt > 0 && SystemClock.uptimeMillis() - askedAt < ASK_AGAIN_MS) return
@@ -180,25 +192,25 @@ internal object PhoneBar {
     private fun followLive() {
         val want = wantsLiveHidden()
         if (liveRefusedAt > 0 && SystemClock.uptimeMillis() - liveRefusedAt < ASK_AGAIN_MS) return
-        if (want == liveHidden) { handler.removeCallbacks(liveBack); return }
+        if (want == liveHidden) { liveHandler.removeCallbacks(liveBack); return }
         if (want) hideThem()
         else if (hideLive && hide == HideBar.Lyrics && liveHidden == true) {
-            handler.removeCallbacks(liveBack)
-            handler.postDelayed(liveBack, LIVE_BACK_MS)
+            liveHandler.removeCallbacks(liveBack)
+            liveHandler.postDelayed(liveBack, LIVE_BACK_MS)
         } else showLive()
     }
 
     private fun hideThem() {
-        handler.removeCallbacks(liveBack)
+        liveHandler.removeCallbacks(liveBack)
         val live = reachLive() ?: return
         if (!live.hide()) { liveRefusedAt = SystemClock.uptimeMillis(); return }
         liveHidden = true
-        for (wait in LIVE_AGAIN_MS) handler.postDelayed(liveAgain, wait)
+        for (wait in LIVE_AGAIN_MS) liveHandler.postDelayed(liveAgain, wait)
     }
 
     private fun showLive() {
-        handler.removeCallbacks(liveBack)
-        handler.removeCallbacks(liveAgain)
+        liveHandler.removeCallbacks(liveBack)
+        liveHandler.removeCallbacks(liveAgain)
         // Nothing written down: nothing to ask of anyone.
         if (live?.any ?: LiveUpdates.leftOff(app ?: return)) {
             val live = reachLive() ?: return
