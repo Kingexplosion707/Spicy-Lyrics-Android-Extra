@@ -1,0 +1,7 @@
+[18:25:38] 7 the change to this app's always-on display, by the clock
+[18:25:56] tapped
+[18:26:10] 9 s after the tap | 12-30 18:26:09.159 I/LockLog ( 5490): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[18:26:39] tapped
+[18:26:51] 9 s after the tap | 12-30 18:26:43.186 I/LockLog ( 5490): a look took 926 ms
+[18:27:19] tapped
+[18:27:31] 9 s after the tap | 12-30 18:27:22.747 I/LockLog ( 5490): a look took 387 ms
