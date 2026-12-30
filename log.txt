@@ -1,0 +1,18 @@
+[17:53:31] uid 10216
+[17:53:38] c0-none | op:  | 
+[17:53:44] c1-live | op:  |     NotificationRecord(0x07116867: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:53:49] c2-text | op:  |     NotificationRecord(0x0e2d85f2: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:53:51] == the app op, by package
+[17:53:54] c3-op | op:  |     NotificationRecord(0x06aacb3a: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:53:58] c4-op-reposted | op:  |     NotificationRecord(0x0efbf416: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:01] c5-back | op:  |     NotificationRecord(0x0efbf416: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:05] c6-back-reposted | op:  |     NotificationRecord(0x0978d104: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:05] == the app op, by uid
+[17:54:08] c7-uid | op:  |     NotificationRecord(0x0978d104: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:12] c8-uid-reposted | op:  |     NotificationRecord(0x0ef9661e: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:18] c9-uid-back | op:  |     NotificationRecord(0x07dee84a: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:18] == Android's own switch
+[17:54:21] c10-switch | op:  |     NotificationRecord(0x07dee84a: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:25] c11-switch-reposted | op:  |     NotificationRecord(0x009f0aac: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:28] c12-switch-back | op:  |     NotificationRecord(0x009f0aac: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
+[17:54:32] c13-switch-back-reposted | op:  |     NotificationRecord(0x09b88517: pkg=com.behnoud.spicylyrics.debug user=UserHandle{0} id=70 tag=null importance=3 key=0|com.behnoud.spicylyrics.debug|70|null|10216: Notification(channel=live shortcut=null contentView=n
