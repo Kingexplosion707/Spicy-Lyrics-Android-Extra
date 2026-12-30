@@ -1,0 +1,34 @@
+--------- beginning of main
+12-30 18:01:10.906 I/LockLog ( 3658): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:10.981 I/LockLog ( 3658):   win id=4 type=3 layer=1 focus=false active=false Rect(0, 0 - 648, 82) title=null root=com.android.systemui lock=-1 has=[] ids=[]
+12-30 18:01:10.982 I/LockLog ( 3658):   win id=5 type=1 layer=0 focus=false active=false Rect(0, 0 - 648, 1440) title=Home root=null lock=-1 has=null ids=[]
+12-30 18:01:11.001 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:11.176 I/LockLog ( 3658):   win id=0 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=-1 has=[] ids=[scene_window_root, notification_stack_scroller-, element:lockscreen, keyguard_carrier_text, device_entry_icon_view-, keyguard_indication_area, date, device_entry_icon_fg-, keyguard_indication_text_bottom]
+12-30 18:01:11.182 I/LockLog ( 3658):   win id=0 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=0 has=[] ids=[scene_window_root, notification_stack_scroller-, element:lockscreen, keyguard_carrier_text, device_entry_icon_view-, keyguard_indication_area, date, device_entry_icon_fg-, keyguard_indication_text_bottom]
+12-30 18:01:11.503 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+12-30 18:01:11.644 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:11.669 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 18:01:11.706 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 18:01:13.954 I/LockLog ( 3658): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+12-30 18:01:14.686 I/LockLog ( 3658):   win id=0 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=0 has=[] ids=[scene_window_root, element:lockscreen, keyguard_carrier_text, device_entry_icon_view-, keyguard_indication_area, date, device_entry_icon_fg-, keyguard_indication_text_bottom-]
+12-30 18:01:14.946 I/LockLog ( 3658): Clear -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:14.951 I/LockLog ( 3658): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:14.952 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:17.375 I/LockLog ( 3658): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:20.970 I/LockLog ( 3658):   win id=10 type=4 layer=1 focus=false active=false Rect(0, 0 - 648, 1440) title=Spicy Lyrics lock screen root=com.behnoud.spicylyrics.debug lock=0 has=[] ids=[]
+12-30 18:01:20.970 I/LockLog ( 3658):   win id=0 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=0 has=[] ids=[scene_window_root, element:lockscreen, keyguard_carrier_text, device_entry_icon_view-, keyguard_indication_area, date, device_entry_icon_fg-, keyguard_indication_text_bottom-]
+12-30 18:01:22.013 I/LockLog ( 3658): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:22.172 I/LockLog ( 3658):   win id=0 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=0 has=[] ids=[scene_window_root, element:lockscreen, keyguard_carrier_text, device_entry_icon_view-, keyguard_indication_area, date, device_entry_icon_fg-, keyguard_indication_text_bottom-]
+12-30 18:01:22.605 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+12-30 18:01:22.647 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:22.651 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 18:01:22.811 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 18:01:24.293 I/LockLog ( 3658):   win id=0 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=0 has=[] ids=[scene_window_root, notification_stack_scroller-]
+12-30 18:01:24.402 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+12-30 18:01:24.515 I/LockLog ( 3658): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+12-30 18:01:25.712 I/LockLog ( 3658):   win id=14 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Spicy Lyrics Plus Debug root=com.behnoud.spicylyrics.debug lock=0 has=[] ids=[]
+12-30 18:01:26.069 I/LockLog ( 3658): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+12-30 18:01:26.609 I/LockLog ( 3658): Clear -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:26.615 I/LockLog ( 3658): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+12-30 18:01:26.726 I/LockLog ( 3658):   win id=0 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=0 has=[] ids=[scene_window_root, element:lockscreen, keyguard_carrier_text, device_entry_icon_view-, keyguard_indication_area, date, device_entry_icon_fg-, keyguard_indication_text_bottom-]
+12-30 18:01:26.765 I/LockLog ( 3658): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
