@@ -1,0 +1,60 @@
+12-30 03:06:54.640   682  2086 D BiometricUtils: isEncrypted: false isLockdown: false
+12-30 03:06:54.643  1095  1095 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 03:06:54.644   682  1054 D BiometricScheduler: [Added] {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.systemui, cookie=0, requestId=3, userI
+12-30 03:06:54.644   682  1054 D BiometricScheduler: [Polled] {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.systemui, cookie=0, requestId=3, user
+12-30 03:06:54.644   682  1054 D BiometricScheduler: [Started] {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.systemui, cookie=0, requestId=3, use
+12-30 03:06:54.644   682  1054 D BiometricStateCallback: State updated from 0 to 2, client {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.systemui
+12-30 03:06:54.649   682  1054 D Biometrics/AuthenticationClient: Requesting auth for com.android.systemui
+12-30 03:06:54.649  1095  1234 D BiometricStatusRepositoryImpl: authenticationState updated: Started(biometricSourceType=FINGERPRINT, requestReason=DeviceEntryAuthentication)
+12-30 03:06:54.650   682  1054 V BiometricSchedulerOperation: started: {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.systemui, cookie=0, requestI
+12-30 03:06:59.332  1095  1095 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 03:06:59.353  1095  1319 D KeyguardViewMediator: updateActivityLockScreenState(true, false, handleShowInner)
+12-30 03:06:59.532  1095  1095 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SHOW
+12-30 03:07:00.540  1095  1095 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 03:07:00.593   682   767 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 03:07:00.593   682   767 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 1
+12-30 03:07:00.593   682   767 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 1
+12-30 03:07:00.945   682  1205 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 03:07:00.958   682  1205 D BiometricService/PreAuthInfo: Package: com.google.android.gms Sensor ID: 0 Modality: 2 User id: 0 Status: 1
+12-30 03:07:00.958   682  1205 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 1
+12-30 03:07:00.960   682  2081 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=32768
+12-30 03:07:00.960   682  2081 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 1 AuthenticatorStatus: 1
+12-30 03:07:01.415  1095  1095 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 03:07:01.415  1095  1095 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 03:07:01.416  1095  1095 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 03:07:01.416  1095  1095 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 03:07:01.417  1095  1095 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 03:07:01.417  1095  1095 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 03:07:03.486   682   699 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 03:07:03.486   682   699 D BiometricService/PreAuthInfo: Package: com.google.android.gms Sensor ID: 0 Modality: 2 User id: 0 Status: 1
+12-30 03:07:03.486   682   699 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 1
+12-30 03:07:03.487   682   699 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=32768
+12-30 03:07:03.487   682   699 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 1 AuthenticatorStatus: 1
+12-30 03:07:03.683  1095  1483 D BiometricStatusRepositoryImpl: authenticationState updated: Acquired(biometricSourceType=FINGERPRINT, requestReason=DeviceEntryAuthentication, acquiredInfo=0)
+12-30 03:07:03.684   682  1054 V Biometrics/AcquisitionClient: Acquired: 0 0, shouldSend: true
+12-30 03:07:03.684   682  1054 V BiometricLogger: Authentication latency: -1
+12-30 03:07:03.684   682  1054 W BiometricFrameworkStatsLogger: found a negative latency : -1
+12-30 03:07:03.685   682  1054 V Biometrics/AuthenticationClient: onAuthenticated(true), ID:1, Owner: com.android.systemui, isBP: false, listener: com.android.server.biometrics.sensors.ClientMonitorCallbackConverter@e9d8
+12-30 03:07:03.685   682  1054 W Biometrics/AuthenticationClient: Allowing background authentication, this is allowed only for platform or test invocations
+12-30 03:07:03.686   682  1054 D Biometrics/AuthenticationClient: addAuthToken succeeded
+12-30 03:07:03.686   682  1054 D BiometricStateCallback: Client finished, state updated to 0, client {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.androi
+12-30 03:07:03.686   682  1054 D BiometricSchedulerOperation: [Finished / destroy]: {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.systemui, cooki
+12-30 03:07:03.687   682  1054 D BiometricScheduler: [Finishing] {[11] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.android.systemui, cookie=0, requestId=3, u
+12-30 03:07:03.687  1095  1483 D BiometricStatusRepositoryImpl: authenticationState updated: Succeeded(biometricSourceType=FINGERPRINT, isStrongBiometric=true, requestReason=DeviceEntryAuthentication, userId=0)
+12-30 03:07:03.687   682  1054 D BiometricScheduler: No operations, returning to idle
+12-30 03:07:03.687  1095  1483 D BiometricStatusRepositoryImpl: authenticationState updated: Stopped(biometricSourceType=FINGERPRINT, requestReason=NotRunning)
+12-30 03:07:03.689  1095  1095 D BouncerMessageAuditLogger: bouncerMessage: BouncerMessageModel(message=Message(message=null, messageResId=2131953195, colorState=null, formatterArgs=null, animate=false), secondaryMessage
+12-30 03:07:03.691  1095  1095 D KeyguardViewMediator: keyguardDone
+12-30 03:07:03.691  1095  1095 D KeyguardViewMediator: tryKeyguardDone: pending - false, animRan - false animRunning - false
+12-30 03:07:03.691  1095  1095 D KeyguardViewMediator: mHideAnimationFinishedRunnable#run
+12-30 03:07:03.691  1095  1095 D KeyguardViewMediator: tryKeyguardDone: pending - false, animRan - true animRunning - false
+12-30 03:07:03.693  1095  1095 D KeyguardViewMediator: keyguardGoingAway requested for userId: 0
+12-30 03:07:05.453  1095  1095 D KeyguardViewMediator: handleStartKeyguardExitAnimation startTime=0 fadeoutDuration=0
+12-30 03:07:05.458  1095  1095 D KeyguardViewMediator: KeyguardViewMediator queue processing message: START_KEYGUARD_EXIT_ANIM
+12-30 03:07:05.970  1095  1095 D KeyguardViewMediator: exitKeyguardAndFinishSurfaceBehindRemoteAnimation
+12-30 03:07:06.563  1095  1095 D KeyguardViewMediator: onKeyguardExitRemoteAnimationFinished#hideKeyguardViewAfterRemoteAnimation
+12-30 03:07:06.566  1095  1319 D KeyguardViewMediator: updateActivityLockScreenState(false, false, onKeyguardExitFinished: exitKeyguardAndFinishSurfaceBehindRemoteAnimation)
+12-30 03:07:06.618  1095  1234 D KeyguardViewMediator: setOccluded(false)
+12-30 03:07:06.624   682   699 E BiometricScheduler: Current operation is null,no need to start watchdog
+12-30 03:07:07.056  1095  1095 D KeyguardViewMediator: handleSetOccluded(false)
+12-30 03:07:07.056  1095  1095 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
