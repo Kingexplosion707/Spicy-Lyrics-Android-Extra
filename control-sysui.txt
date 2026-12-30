@@ -1,0 +1,60 @@
+12-30 03:40:30.437   665  1276 D BiometricService/PreAuthInfo: Package: com.android.settings Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 03:40:30.438   665  1276 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 03:40:30.555  1135  1135 V SystemUIBootTiming: StartServices com.android.systemui.biometrics.BiometricNotificationService took to complete: 10ms
+12-30 03:40:30.563  1135  1135 D BouncerMessageAuditLogger: bouncerMessage: BouncerMessageModel(message=null, secondaryMessage=null)
+12-30 03:40:30.563  1135  1135 V SystemUIBootTiming: StartServices com.android.systemui.bouncer.domain.interactor.BouncerMessageAuditLogger took to complete: 1ms
+12-30 03:40:30.563  1135  1135 V SystemUIBootTiming: StartServices com.android.systemui.bouncer.domain.startable.BouncerStartable took to complete: 0ms
+12-30 03:40:30.564  1135  1135 V SystemUIBootTiming: StartServices com.android.systemui.bouncer.log.BouncerLoggerStartable took to complete: 0ms
+12-30 03:40:30.993  1135  1368 D KeyguardViewMediator: updateActivityLockScreenState(false, false, setupLocked - keyguard service enabled)
+12-30 03:40:31.009  1135  1135 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.KeyguardViewMediator took to complete: 23ms
+12-30 03:40:31.034  1135  1135 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromAlternateBouncerTransitionInteractor@ae10944
+12-30 03:40:31.035  1135  1135 D KeyguardTransitionCoreStartable: Started com.android.systemui.keyguard.domain.interactor.FromPrimaryBouncerTransitionInteractor@6e63cdc
+12-30 03:40:31.036  1135  1135 D AlternateBouncerViewBinder: alternateBouncerWindowRequired=false
+12-30 03:40:31.036  1135  1135 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.ui.binder.AlternateBouncerViewBinder took to complete: 0ms
+12-30 03:40:31.072  1135  1135 D BiometricStatusRepositoryImpl: authenticationState updated: Idle(biometricSourceType=null, requestReason=NotRunning)
+12-30 03:40:31.091  1135  1135 V SystemUIBootTiming: StartServices com.android.systemui.keyguard.ui.view.AlternateBouncerWindowViewBinder took to complete: 0ms
+12-30 03:40:31.434  1135  1135 D DLObserver: add listener: com.android.systemui.statusbar.phone.StatusBarKeyguardViewManager$3@5903aec
+12-30 03:40:31.434  1135  1135 D StatusBarKeyguardViewManager: canShowAlternateBouncer turned false, maybe try hiding the alternate bouncer if it is already visible
+12-30 03:40:31.625  1135  1135 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=1)
+12-30 03:40:31.625  1135  1135 D BiometricsRepositoryImpl: isFaceAuthSupportedInCurrentPosture value changed to: true
+12-30 03:40:31.627  1135  1135 D BiometricsRepositoryImpl: isNonStrongBiometricAllowed changed for current user: true
+12-30 03:40:31.665  1135  1135 D AlternateBouncerInteractor: canShowAlternateBouncer changed to false
+12-30 03:40:32.413  1135  1135 D KeyguardViewMediator: onSimStateChanged(subId=-1, slotId=0,state=UNKNOWN), keyguardShowing: false
+12-30 03:40:32.413  1135  1135 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SYSTEM_READY
+12-30 03:40:32.930  1135  1135 D KeyguardViewMediator: KeyguardViewMediator queue processing message: BOOT_INTERACTOR
+12-30 03:40:32.932  1135  1135 D KeyguardViewMediator: onSimStateChanged(subId=1, slotId=0,state=READY), keyguardShowing: false
+12-30 03:40:35.229  1135  1273 D BiometricsRepositoryImpl: onStrongAuthRequiredChanged for userId: 0, flag value: 0
+12-30 03:40:35.421   665   689 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.biometrics.BiometricService
+12-30 03:40:35.421   665   689 V ActivityManagerTiming: OnBootPhase_1000_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 03:40:36.271   665   695 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.biometrics.BiometricService
+12-30 03:40:36.271   665   695 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 03:40:37.035  1135  1135 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
+12-30 03:40:37.155  1135  1135 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+12-30 03:40:38.826  1135  1273 W Looper  : Slow delivery took 1034ms SysUiBg app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.keyguard.KeyguardUpdateMonitor$$ExternalSyntheticLambda
+12-30 03:40:57.863   665   695 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.BiometricService
+12-30 03:40:57.863   665   695 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 03:41:04.637   665  3818 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.BiometricService
+12-30 03:41:04.637   665  3818 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-30 03:41:05.458  1401  1465 D BiometricsIssueCtr: Skip for {0}: no lockscreen set
+12-30 03:41:05.536   665  2527 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=15
+12-30 03:41:05.538   665  2527 D BiometricService/PreAuthInfo: Package: com.android.settings Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 03:41:05.540   665  2527 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 03:41:05.725   665  2118 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=15
+12-30 03:41:05.735   665  2118 D BiometricService/PreAuthInfo: Package: com.android.settings Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 03:41:05.735   665  2118 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 03:41:09.432   665  1393 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=32768
+12-30 03:41:09.433   665  1393 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 1 AuthenticatorStatus: 9
+12-30 03:41:12.767   665   749 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=32768
+12-30 03:41:12.768   665   749 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 1 AuthenticatorStatus: 9
+12-30 03:41:17.289   665  1223 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 03:41:25.974   665  1228 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 03:41:35.190   665  2064 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 03:43:21.234  1135  1135 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_GOING_TO_SLEEP
+12-30 03:43:22.958  1135  1135 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_FINISHED_GOING_TO_SLEEP
+12-30 03:43:22.981  1135  1368 D KeyguardViewMediator: updateActivityLockScreenState(true, false, handleShowInner)
+12-30 03:43:23.003   665   665 D BiometricService: Sensor ID(0), oemStrength: 15, updatedStrength: 15, modality 2, state: 0, cookie: 0, sensorId 0, hasEnrollments: false cannot participate in Keystore operations
+12-30 03:43:23.017  1135  1135 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SHOW
+12-30 03:43:23.227   665  2028 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-30 03:43:23.228   665  2028 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-30 03:43:23.228   665  2028 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-30 03:43:26.245  1135  1135 D KeyguardViewMediator: KeyguardViewMediator queue processing message: NOTIFY_STARTED_WAKING_UP
