@@ -53,6 +53,8 @@ internal object PhoneBar {
     private var live: LiveUpdates? = null
     /** What [live] was last asked for; null when that has to be looked at again. */
     @Volatile private var liveHidden: Boolean? = null
+    /** When Android last wouldn't, so it isn't asked again at every touch. */
+    private var liveRefusedAt = 0L
 
     /** Android still has something switched off that isn't wanted any more, and can't be told: Shizuku has stopped. */
     val stuck: Boolean get() = told != 0 && told and wanted().inv() != 0 && !ShadeShell.ready
@@ -67,7 +69,7 @@ internal object PhoneBar {
     // One of an app before this one may still have been switching them on.
     private val liveAgain = Runnable { if (liveHidden == true) live?.hide() }
     // Shizuku is there, or back: whatever couldn't be said while it was away is said now.
-    private val back = Shizuku.OnBinderReceivedListener { handler.post { askedAt = 0; liveHidden = null; tell.run() } }
+    private val back = Shizuku.OnBinderReceivedListener { handler.post { askedAt = 0; liveRefusedAt = 0; liveHidden = null; tell.run() } }
     private val changed = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key -> if (key == null || key == HideBar.PREF || key == HideBar.LIVE_PREF) read(prefs) }
 
     /** Follows the setting from now on, and sets it again. Main thread. */
@@ -88,7 +90,7 @@ internal object PhoneBar {
     private fun read(prefs: SharedPreferences) {
         hide = HideBar.entries.firstOrNull { it.name == prefs.getString(HideBar.PREF, null) } ?: HideBar.Off
         hideLive = prefs.getBoolean(HideBar.LIVE_PREF, true)
-        handler.post(tell)
+        handler.post { liveRefusedAt = 0; tell.run() }
     }
 
     /** The lyrics came up in the status bar, or went. */
@@ -174,6 +176,7 @@ internal object PhoneBar {
     /** Live updates go with what's in the bar, if that's wanted. Between songs they stay away a little longer, since every app is told each time. */
     private fun followLive() {
         val want = wantsLiveHidden()
+        if (liveRefusedAt > 0 && SystemClock.uptimeMillis() - liveRefusedAt < ASK_AGAIN_MS) return
         if (want == liveHidden) { handler.removeCallbacks(liveBack); return }
         if (want) hideThem()
         else if (hideLive && hide == HideBar.Lyrics && liveHidden == true) {
@@ -184,7 +187,8 @@ internal object PhoneBar {
 
     private fun hideThem() {
         handler.removeCallbacks(liveBack)
-        if (reachLive()?.hide() != true) return
+        val live = reachLive() ?: return
+        if (!live.hide()) { liveRefusedAt = SystemClock.uptimeMillis(); return }
         liveHidden = true
         for (wait in LIVE_AGAIN_MS) handler.postDelayed(liveAgain, wait)
     }
@@ -193,7 +197,10 @@ internal object PhoneBar {
         handler.removeCallbacks(liveBack)
         handler.removeCallbacks(liveAgain)
         // Nothing written down: nothing to ask of anyone.
-        if (live?.any ?: LiveUpdates.leftOff(app ?: return)) { if (reachLive()?.back() != true) return }
+        if (live?.any ?: LiveUpdates.leftOff(app ?: return)) {
+            val live = reachLive() ?: return
+            if (!live.back()) { liveRefusedAt = SystemClock.uptimeMillis(); return }
+        }
         liveHidden = false
     }
 
