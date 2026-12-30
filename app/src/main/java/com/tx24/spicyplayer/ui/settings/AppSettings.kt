@@ -779,6 +779,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var islandBehaviour by string("islandBehaviour", "Always")
     /** Hide the status bar clock while the status bar lyrics show (needs Shizuku once). */
     var overlayHideClock by boolean("overlayHideClock", false)
+    /** Hide Android's own status bar, always or while the lyrics show in it (needs Shizuku running). */
+    internal var overlayHideBar by enum("overlayHideBar", com.tx24.spicyplayer.overlay.HideBar.Off)
     /** A floating button that opens the quick settings (the song's and the output's delay). */
     var quickSettingsButton by boolean("quickSettingsButton", true)
     /**

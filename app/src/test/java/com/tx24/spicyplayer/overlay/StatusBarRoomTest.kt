@@ -111,4 +111,10 @@ class StatusBarRoomTest {
             assertTrue("$main $wanted", height + rows.sum() * 1.2f <= 140.01f || rows.isEmpty())
         }
     }
+
+    @Test fun `the phone's own status bar hides always, or only while lyrics show in it`() {
+        assertEquals(listOf(false, false), listOf(false, true).map(HideBar.Off::hides))
+        assertEquals(listOf(false, true), listOf(false, true).map(HideBar.Lyrics::hides))
+        assertEquals(listOf(true, true), listOf(false, true).map(HideBar.Always::hides))
+    }
 }

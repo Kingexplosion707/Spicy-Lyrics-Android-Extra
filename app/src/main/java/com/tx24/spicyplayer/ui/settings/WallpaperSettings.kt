@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,14 +25,18 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.AutoAwesomeMotion
 import androidx.compose.material.icons.rounded.ViewHeadline
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Vibration
 import com.tx24.spicyplayer.playback.LyricsNotificationService
 import com.tx24.spicyplayer.edge.EdgeEverywhere
+import com.tx24.spicyplayer.overlay.HideBar
 import com.tx24.spicyplayer.overlay.LyricsOverlayService
 import com.tx24.spicyplayer.overlay.OverlaySize
 import com.tx24.spicyplayer.overlay.OverlayStyle
 import com.tx24.spicyplayer.overlay.OverlayColor
+import com.tx24.spicyplayer.overlay.PhoneBar
 import com.tx24.spicyplayer.overlay.StatusBarClock
+import com.tx24.spicyplayer.shade.system.ShadeShell
 import androidx.compose.material.icons.rounded.ViewDay
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -56,6 +61,8 @@ import android.os.Build
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.platform.LocalContext
@@ -255,6 +262,7 @@ internal fun LyricsOverlaySection(settings: AppSettings) {
             }
             HideClockRow(settings)
         }
+        if (inStatusBar || settings.overlayHideBar != HideBar.Off) HideBarRow(settings)
         SettingRow(
             label = "Lyrics colour",
             description = "The lyrics' colour in the overlay. From the cover takes it from the song's art.",
@@ -446,6 +454,46 @@ private fun HideClockRow(settings: AppSettings) {
                 }
             })
         }
+    }
+}
+
+/** Hide Android's own status bar, so the lyrics have it to themselves: through Shizuku, for as long as this app runs. */
+@Composable
+private fun HideBarRow(settings: AppSettings) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var look by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) { look++; onPauseOrDispose { } }
+    val ready = remember(look) { ShadeShell.ready }
+    val hide = settings.overlayHideBar
+    SettingRow(
+        label = "Hide Android's status bar",
+        description = when {
+            hide == HideBar.Off && PhoneBar.stuck -> "Shizuku has stopped, so Android's status bar comes back when Shizuku runs again or this app restarts."
+            hide == HideBar.Off && !ready -> "Hides the clock, notification icons, signal and battery, so your lyrics have the space. Needs Shizuku running."
+            hide == HideBar.Off -> "Hides the clock, notification icons, signal and battery, so your lyrics have the space."
+            ShadeShell.refused -> "Shizuku turned Spicy Lyrics down before. Allow it in Shizuku's own list of apps."
+            !ready -> "Waiting for Shizuku. The status bar hides once it runs and allows Spicy Lyrics."
+            hide == HideBar.Lyrics -> "Hidden while the lyrics show in it, and back when they stop. The camera and microphone dot still shows."
+            else -> "Hidden everywhere: in every app, at home and on the lock screen. ${if (Build.VERSION.SDK_INT >= 37) "Android still shows the camera and microphone dot, a call's timer and live updates." else "Only the camera and microphone dot still shows."} It comes back when you switch this off, or if the app stops."
+        },
+        icon = Icons.Rounded.VisibilityOff,
+    ) {
+        SpicySelect(
+            value = hide.name,
+            options = HideBar.entries.map { it.name },
+            labels = HideBar.entries.map { it.label },
+            onChange = { picked ->
+                settings.overlayHideBar = HideBar.valueOf(picked)
+                scope.launch {
+                    if (settings.overlayHideBar != HideBar.Off && !ShadeShell.ready && ShadeShell.running && !ShadeShell.refused) StatusBarClock.requestShizukuPermission()
+                    PhoneBar.start(context)
+                    look++
+                    delay(400)
+                    look++
+                }
+            },
+        )
     }
 }
 
