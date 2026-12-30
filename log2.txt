@@ -1,0 +1,40 @@
+--- beginning of main
+18:26:02.770 I/LockLog ( 3315): a look took 517 ms
+18:26:03.770 I/LockLog ( 3315): a look took 999 ms
+18:26:13.088 I/LockLog ( 3315): a look took 91 ms
+18:26:13.089 I/LockLog ( 3315): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:26:13.526 I/LockLog ( 3315): a look took 169 ms
+18:26:13.526 I/LockLog ( 3315): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:16.946 I/LockLog ( 3315): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:17.390 I/LockLog ( 3315): a look took 267 ms
+18:26:17.663 I/LockLog ( 3315): a look took 152 ms
+18:26:18.122 I/LockLog ( 3315): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+18:26:18.365 I/LockLog ( 3315): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:26:19.896 I/LockLog ( 3315): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:26:20.204 I/LockLog ( 3315): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:26:21.377 I/LockLog ( 3315): a look took 1174 ms
+18:26:21.377 I/LockLog ( 3315): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+18:26:22.005 I/LockLog ( 3315): a look took 274 ms
+18:26:22.846 I/LockLog ( 3315): a look took 141 ms
+18:26:22.951 I/LockLog ( 3315): a look took 105 ms
+18:26:23.420 I/LockLog ( 3315): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+18:26:26.235 I/LockLog ( 3315): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:36.169 I/LockLog ( 6043): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:36.908 I/LockLog ( 6043): a look took 626 ms
+18:26:39.448 I/LockLog ( 6043): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+18:26:40.270 I/LockLog ( 6043): a look took 429 ms
+18:26:40.684 I/LockLog ( 6043): a look took 414 ms
+18:26:45.524 I/LockLog ( 6043): a look took 402 ms
+18:26:45.525 I/LockLog ( 6043): Gone -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:55.086 I/LockLog ( 6043): a look took 135 ms
+18:26:55.086 I/LockLog ( 6043): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:26:55.787 I/LockLog ( 6043): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:58.212 I/LockLog ( 6043): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:58.816 I/LockLog ( 6043): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+18:26:58.933 I/LockLog ( 6043): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:26:58.972 I/LockLog ( 6043): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:26:59.006 I/LockLog ( 6043): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:26:59.782 I/LockLog ( 6043): a look took 776 ms
+18:26:59.782 I/LockLog ( 6043): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+18:27:00.726 I/LockLog ( 6043): a look took 217 ms
+18:27:01.643 I/LockLog ( 6043): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
