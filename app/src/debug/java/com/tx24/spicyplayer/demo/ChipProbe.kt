@@ -29,7 +29,9 @@ object ChipProbe {
                 val may = methods.first { it.name == "appCanBePromoted" }
                 println(context.packageManager.getInstalledPackages(android.content.pm.PackageManager.GET_PERMISSIONS)
                     .filter { it.requestedPermissions?.contains("android.permission.POST_PROMOTED_NOTIFICATIONS") == true }
-                    .joinToString(" ") { it.packageName.substringAfterLast('.') + "=" + runCatching { may.invoke(nm, it.packageName, it.applicationInfo!!.uid) }.getOrElse { e -> (e.cause ?: e).toString() } })
+                    .joinToString(" ") { it.packageName.substringAfterLast('.') + "=" + runCatching { may.invoke(nm, it.packageName, it.applicationInfo!!.uid) }.getOrElse { e -> (e.cause ?: e).toString() } +
+                        "/" + Runtime.getRuntime().exec(arrayOf("sh", "-c", "cmd appops get --uid ${it.packageName} POST_PROMOTED_NOTIFICATIONS")).inputStream.bufferedReader().readText().let { o -> if ("Uid mode" in o) o.substringAfterLast(": ").trim().take(7) else "none" } +
+                        "/" + runCatching { android.content.pm.PackageManager::class.java.methods.first { m -> m.name == "getPermissionFlags" }.invoke(context.packageManager, "android.permission.POST_PROMOTED_NOTIFICATIONS", it.packageName, android.os.Process.myUserHandle()) }.getOrElse { "?" } })
             }
             else -> {
                 val m = methods.first { it.name == args[0] }

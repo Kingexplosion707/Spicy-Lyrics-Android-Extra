@@ -23,6 +23,7 @@ setup; adb push app-debug.apk /data/local/tmp/probe.apk > /dev/null
 # One that the user had switched off, and one switched off and on again.
 probe list; fake; home; demo --es do live; sleep 3; say l0-before
 C=$(probe all | tr ' ' '\n' | tr -d '\r' | grep -v debug | head -1); note "another app: $C"
+OTHER=$(adb shell pm list packages | tr -d '\r' | grep -m1 -E "dialer|deskclock" | cut -d: -f2); note "one the user switched off, by hand: "; adb shell cmd appops get --uid $OTHER POST_PROMOTED_NOTIFICATIONS
 note "== Always"; set --es overlayHideBar Always; sleep 3; say l1-always
 adb shell cmd statusbar expand-notifications; sleep 2; pic l2-shade; adb shell cmd statusbar collapse; sleep 1
 demo --es do live --es text "5 min"; sleep 3; say l3-posted-again; adb shell am start -a android.intent.action.DIAL > /dev/null; sleep 3; say l4-dialer; home
