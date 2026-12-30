@@ -1,0 +1,8 @@
+12-30 02:54:31.402 I/agvb    ( 1906): (REDACTED) #FCF: Demo mode check status : %s
+12-30 02:55:01.286 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|2|null|10234
+12-30 02:55:01.435 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|3|null|10234
+12-30 02:55:01.619 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|4|null|10234
+12-30 02:55:01.627 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|5|null|10234
+12-30 02:55:01.646 E/NotifAttentionHelper(  669): Muting recently noisy 0|com.behnoud.spicylyrics.debug|7|null|10234
+12-30 02:55:04.921 I/Demo    ( 3416): turnLockOn true
+12-30 02:55:11.136 I/Demo    ( 3416): lock=true running=true stand=true crashes=
