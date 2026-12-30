@@ -33,5 +33,5 @@ demo --es do song; open_app; home; settings_app; sleep 3; note "with a song: $(h
 note "== the app dies"; adb shell am force-stop $P; sleep 2; note "$(held)"; bar b16-dead; open_app; fake; sleep 2; note "started again: $(held)"
 note "== switched off"; set --es overlayHideBar Off; note "$(held)"; home; bar b17-off
 note "== Shizuku stops first"; set --es overlayHideBar Always; sleep 1; note "on: $(held)"; adb shell pkill -f FakeShizuku; sleep 1; set --es overlayHideBar Off; note "off, no Shizuku: $(held)"; fake; sleep 2; note "Shizuku back: $(held)"
-note "== the setting"; set --es overlayStyle StatusBar; demo --es do page --es page Overlay; sleep 5; pic b18-page; adb shell input keyevent 4
+note "== the setting"; set --es overlayStyle StatusBar; demo --es do page --es page FloatingLyrics; sleep 5; pic b18-page; adb shell input keyevent 4
 echo "crashes: $(adb logcat -d | grep -c 'FATAL EXCEPTION')"; adb logcat -d -v time | grep -E "FATAL|AndroidRuntime|W/Shade" | tail -30
