@@ -266,7 +266,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         if (facts.light != ScreenLight.On || window.stance != LockStance.Shown) return
         asks.execute {
             val locked = keyguard?.isKeyguardLocked == true
-            val opened = locked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && keyguard?.isDeviceLocked == false
+            val opened = locked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && !keyguard.isDeviceLocked
             main.post {
                 if (ended) return@post
                 if (opened != open) { open = opened; readNotes() }
