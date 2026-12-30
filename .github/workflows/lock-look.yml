@@ -29,9 +29,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [lock-wake, lock-over, lock-aod]
-        scene: ["", "1"]
-        image: ["system-images;android-37.0;google_apis;x86_64"]
+        script: [lock-probe, lock-wake, lock-over, lock-aod]
+        scene: ["1"]
+        image: ["system-images;android-38.0-beta2;google_apis_ps16k;x86_64", "system-images;android-CANARY;google_apis_ps16k;x86_64", "system-images;android-37.2;google_apis;x86_64"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7

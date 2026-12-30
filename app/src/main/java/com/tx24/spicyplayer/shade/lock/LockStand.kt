@@ -423,8 +423,17 @@ internal class LockStand(private val service: ShadeService, private val settings
     /** Android's lock screen among its windows. [asker]'s only. */
     private val lockScreen = LockScreenWindow()
 
+    private var oldLock = -1
     private fun isLockScreen(w: AccessibilityWindowInfo): Boolean {
         val root by lazy(LazyThreadSafetyMode.NONE) { rootOf(w) }
+        // What build 293 did, to see it fail.
+        if (prefs.getBoolean("oldLock", false)) {
+            if (w.id == oldLock) return true
+            val top = root ?: return oldLock == -1
+            val it = top.packageName == SYSTEM_UI && LOCK_VIEWS.any { id -> top.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/$id").isNotEmpty() }
+            if (it) oldLock = w.id
+            return it
+        }
         return lockScreen.isIt(
             window = w.id,
             title = w.title?.toString(),
