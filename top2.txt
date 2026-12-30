@@ -1,0 +1,17 @@
+Threads: 2577 total,  15 running, 2562 sleeping,   0 stopped,   0 zombie
+  Mem:  4006176K total,  3781028K used,   225148K free,    33744K buffers
+ Swap:  3004628K total,   358924K used,  2645704K free,  2040940K cached
+400%cpu  20%user   3%nice 210%sys 148%idle   0%iow   8%irq   0%sirq 308%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 5318 media        10 -10  11G  43M  28M R 55.0   1.0   0:10.34 sh.h264.decoder android.hardware.media.c2-service-goldfish
+ 5270 u0_a234      20   0  16G 415M 148M R 30.0  10.6   0:03.12 MotionCoverGL   com.behnoud.spicylyrics.debug
+ 3856 u0_a234      16  -4  16G 415M 148M R 30.0  10.6   0:26.49 RenderThread    com.behnoud.spicylyrics.debug
+  575 system       -3  -8  10G  16M  11M S 27.5   0.4   0:24.54 binder:485_2    android.hardware.graphics.composer3-service.ranchu
+ 1471 u0_a198      16  -4  16G 220M 135M R 25.0   5.6   0:21.42 RenderThread    com.google.android.apps.nexuslauncher
+ 5900 shell        20   0  10G 7.1M 4.4M R 20.0   0.1   0:00.08 top             top
+ 1465 u0_a189      16  -4  16G 293M 173M S 12.5   7.4   0:12.50 RenderThread    com.android.systemui
+  554 system       -3  -8  10G  40M  24M S 12.5   1.0   0:36.02 RenderEngine    surfaceflinger
+  531 system       16  -4  10G  13M 8.0M R  5.0   0.3   0:02.10 binder:529_1    android.hardware.graphics.allocator-service.ranchu
+  495 system       20   0  10G 7.2M 6.3M S  5.0   0.1   0:02.02 android.hardwar android.hardware.sensors-service.multihal
+ 5284 u0_a234       4 -16  16G 415M 148M S  2.5  10.6   0:00.83 ExoPlayer:Playb com.behnoud.spicylyrics.debug
+ 3264 u0_a234      29   9  16G 415M 148M R  2.5  10.6   0:04.92 Jit thread pool com.behnoud.spicylyrics.debug
