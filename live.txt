@@ -1,0 +1,81 @@
+Success
+Night mode: yes
+Success
+TotalTime: 5304
+WaitTime: 5316
+app-debug.apk: 1 file pushed, 0 skipped. 94.3 MB/s (141157267 bytes in 1.428s)
+public abstract boolean android.app.INotificationManager.appCanBePromoted(java.lang.String,int) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.areBubblesAllowed(java.lang.String) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.areBubblesEnabled(android.os.UserHandle) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.canBePromoted(java.lang.String) throws android.os.RemoteException
+public abstract int android.app.INotificationManager.getBubblePreferenceForPackage(java.lang.String,int) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.hasSentValidBubble(java.lang.String,int) throws android.os.RemoteException
+public abstract void android.app.INotificationManager.setBubblesAllowed(java.lang.String,int,int) throws android.os.RemoteException
+public abstract void android.app.INotificationManager.setCanBePromoted(java.lang.String,int,boolean,boolean) throws android.os.RemoteException
+setting SEARCH_NUM_PROMOTED_SOURCES
+setting SEARCH_PROMOTED_SOURCE_DEADLINE_MILLIS
+[17:53:34] l0-before | debug=false/none/0  | watch: 
+[17:53:37] another app: 
+tr: write error: Broken pipe
+[17:53:37] one the user switched off, by hand: 
+Error: Unknown operation string: POST_PROMOTED_NOTIFICATIONS
+[17:53:37] == Always
+[17:53:45] l1-always | debug=false/none/0  | watch: 
+[17:53:55] l3-posted-again | debug=false/none/0  | watch: 
+[17:54:01] l4-dialer | debug=false/none/0  | watch: 
+[17:54:02] == the switch for it
+[17:54:08] l5-shown | debug=false/none/0  | watch: 
+[17:54:13] l6-hidden | debug=false/none/0  | watch: 
+[17:54:13] == off
+[17:54:19] l7-off | debug=false/none/0  | watch: 
+[17:54:19] == the app is ended while it's on
+[17:54:24] l8-on | debug=false/none/0  | watch: 
+[17:54:30] l9-ended | debug=false/none/0  | watch: 
+[17:54:54] l10-again | debug=false/none/0  | watch: 
+[17:54:54] == Shizuku stops, then the app
+[17:54:59] l11-no-shizuku | debug=false/none/0  | watch: 
+[17:55:37] l12-ended | debug=false/none/0  | watch: 
+[17:56:05] l13-again | debug=false/none/0  | watch: 
+[17:56:05] == only while lyrics show
+[17:56:20] l14-no-lyrics | debug=false/none/0  | watch: 
+Warning: Activity not started, its current task has been brought to the front
+[17:56:37] l15-lyrics | debug=false/none/0  | watch: 
+[17:56:48] l16-always | debug=false/none/0  | watch: 
+[17:56:48] == updated
+Success
+[17:56:57] l17-updated | debug=false/none/0  | watch: 
+[17:57:18] l18-running | debug=false/none/0  | watch: 
+[17:57:18] == removed
+Success
+[17:57:24] removed |   | watch:  | mark: 
+crashes: 0
+12-30 17:56:20.441 I/AndroidRuntime( 6149): VM exiting with result code 0.
+12-30 17:56:36.041 D/AndroidRuntime( 6329): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 17:56:36.049 I/AndroidRuntime( 6329): Using default boot image
+12-30 17:56:36.049 I/AndroidRuntime( 6329): Leaving lock profiling enabled
+12-30 17:56:37.482 D/AndroidRuntime( 6329): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 17:56:37.658 I/AndroidRuntime( 6329): VM exiting with result code 0.
+12-30 17:56:46.417 D/AndroidRuntime( 6375): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 17:56:46.420 I/AndroidRuntime( 6375): Using default boot image
+12-30 17:56:46.420 I/AndroidRuntime( 6375): Leaving lock profiling enabled
+12-30 17:56:48.089 D/AndroidRuntime( 6375): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 17:56:48.244 I/AndroidRuntime( 6375): VM exiting with result code 0.
+12-30 17:56:56.784 D/AndroidRuntime( 6512): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 17:56:56.787 I/AndroidRuntime( 6512): Using default boot image
+12-30 17:56:56.787 I/AndroidRuntime( 6512): Leaving lock profiling enabled
+12-30 17:56:57.603 D/AndroidRuntime( 6512): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 17:56:57.659 I/AndroidRuntime( 6512): VM exiting with result code 0.
+12-30 17:56:58.307 D/AndroidRuntime( 6541): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 17:56:58.310 I/AndroidRuntime( 6541): Using default boot image
+12-30 17:56:58.310 I/AndroidRuntime( 6541): Leaving lock profiling enabled
+12-30 17:56:59.119 D/AndroidRuntime( 6541): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 17:57:16.800 D/AndroidRuntime( 6610): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 17:57:16.803 I/AndroidRuntime( 6610): Using default boot image
+12-30 17:57:16.803 I/AndroidRuntime( 6610): Leaving lock profiling enabled
+12-30 17:57:18.280 D/AndroidRuntime( 6610): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 17:57:18.343 I/AndroidRuntime( 6610): VM exiting with result code 0.
+12-30 17:57:23.821 D/AndroidRuntime( 6711): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 17:57:23.824 I/AndroidRuntime( 6711): Using default boot image
+12-30 17:57:23.824 I/AndroidRuntime( 6711): Leaving lock profiling enabled
+12-30 17:57:24.633 D/AndroidRuntime( 6711): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 17:57:24.682 I/AndroidRuntime( 6711): VM exiting with result code 0.

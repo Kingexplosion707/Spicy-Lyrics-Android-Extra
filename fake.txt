@@ -1,0 +1,37 @@
+sent: Bundle[EMPTY_PARCEL]
+sent: Bundle[EMPTY_PARCEL]
+helper wanted true
+helper let go
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+sent: Bundle[EMPTY_PARCEL]
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+sent: Bundle[EMPTY_PARCEL]
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+the app ended
+sent: Bundle[EMPTY_PARCEL]
+process sh -c exec 3<&0
+me="$1.$$"
+echo "$me" > /data/local/tmp/.spicy_live
+mine() { [ "$(cat /data/local/tmp/.spicy_live 2>/dev/null)" = "$me" ]; }
+(
+  all=
+  while re
+the app ended
