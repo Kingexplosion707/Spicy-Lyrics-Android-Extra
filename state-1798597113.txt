@@ -1,0 +1,19 @@
+    legacyShadeExpansion: 0.0
+    legacyShadeTracking: false
+    lockscreenShadeExpansion: 0.0
+    qsExpansion: 0.0
+--
+      mExpandedFraction=0.0
+      mExpandedHeight=0.0
+      mExpansionDragDownAmountPx=0.0
+      mExpanding=false
+--
+      mTracking=false
+      mTrackingPointer=0
+      mTransitionToFullShadePosition=0
+      mTransitioningToFullShadeProgress=0.0
+--
+      mExpandedVisible=false
+      mDisplayMetrics=DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+      mStackScroller: [(0,0)(1080,2316) 1080x2316] scroll 0,0 translationX 0.0
+      mInteractingWindows=0
