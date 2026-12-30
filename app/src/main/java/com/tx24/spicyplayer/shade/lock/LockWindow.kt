@@ -1,0 +1,169 @@
+package com.tx24.spicyplayer.shade.lock
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.Region
+import android.os.Build
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.FrameLayout
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.tx24.spicyplayer.ui.ComposeWindowOwner
+import kotlin.math.abs
+
+/**
+ * The lock panel's own window, over Android's lock screen, which stays up and locked under it. It
+ * never takes the focus, so keys, the screen's timeout and Android's own fingerprint and face go on
+ * as they would without it, and touches on the fingerprint sensor go through a hole in it. Main thread only.
+ */
+internal class LockWindow(
+    private val context: Context,
+    /** A touch went through to Android's lock screen. */
+    private val onOutside: () -> Unit,
+    /** Pulled down from the top edge. */
+    private val onTopPull: () -> Unit,
+    private val content: @Composable () -> Unit,
+) {
+    private val windows = context.getSystemService(WindowManager::class.java)
+    private var root: Root? = null
+    private var owner: ComposeWindowOwner? = null
+    private var params: WindowManager.LayoutParams? = null
+    var stance = LockStance.Gone
+        private set
+    val view: View? get() = root
+    /** The fingerprint sensor, in this window's px, where the phone has one under the screen. */
+    var hole: Rect? = null
+        set(value) { if (field != value) { field = value; root?.cut() } }
+    /** From how high up a pull counts as one from the top edge, px. */
+    var topEdge = 0
+
+    /** Puts it together without showing it. False when Android won't have the window. */
+    fun prepare(): Boolean {
+        if (root != null) return true
+        val windowOwner = ComposeWindowOwner()
+        val frame = Root(context).apply {
+            visibility = View.INVISIBLE
+            addView(ComposeView(context).apply {
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                setContent(content)
+            })
+        }
+        windowOwner.attach(frame)
+        val p = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, UNTOUCHED, PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP
+            title = "Spicy Lyrics lock screen"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) setFitInsetsTypes(0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        return runCatching {
+            root = frame
+            owner = windowOwner
+            params = p
+            windows.addView(frame, p)
+            true
+        }.getOrElse { destroy(); false }
+    }
+
+    /** Goes over to [next] at once; what's drawn in it fades by itself. */
+    fun take(next: LockStance) {
+        if (next == stance) return
+        if (next != LockStance.Gone && !prepare()) return
+        stance = next
+        val frame = root ?: return
+        val p = params ?: return
+        owner?.setActive(next == LockStance.Shown)
+        val alpha = if (next == LockStance.Clear) 0f else 1f
+        val flags = if (next == LockStance.Shown) TOUCHED else UNTOUCHED
+        if (p.alpha != alpha || p.flags != flags) {
+            p.alpha = alpha
+            p.flags = flags
+            runCatching { windows.updateViewLayout(frame, p) }
+        }
+        frame.visibility = if (next == LockStance.Gone) View.INVISIBLE else View.VISIBLE
+    }
+
+    /** Still to be seen, but no longer in the way of a finger: on its way out. */
+    fun letGo() {
+        val p = params ?: return
+        if (p.flags == UNTOUCHED) return
+        p.flags = UNTOUCHED
+        root?.let { runCatching { windows.updateViewLayout(it, p) } }
+    }
+
+    fun destroy() {
+        val frame = root
+        root = null
+        params = null
+        stance = LockStance.Gone
+        owner?.destroy()
+        owner = null
+        if (frame != null) runCatching { windows.removeView(frame) }
+    }
+
+    private inner class Root(context: Context) : FrameLayout(context) {
+        private var fromTop = false
+        private var pulled = false
+        private var downX = 0f
+        private var downY = 0f
+
+        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+            super.onLayout(changed, left, top, right, bottom)
+            if (changed) cut()
+        }
+
+        /** Leaves the fingerprint sensor out of what this window takes touches on. */
+        fun cut() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || width == 0) return
+            val surface = rootSurfaceControl ?: return
+            surface.setTouchableRegion(hole?.let { Region(0, 0, width, height).apply { op(it, Region.Op.DIFFERENCE) } })
+        }
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            post(::cut)
+        }
+
+        /** A pull from the top edge is Android's; everything else is the panel's. */
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_OUTSIDE -> { onOutside(); return true }
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    fromTop = event.y <= topEdge
+                    pulled = false
+                }
+                MotionEvent.ACTION_MOVE -> if (fromTop && !pulled) {
+                    val down = event.y - downY
+                    val far = 24 * resources.displayMetrics.density
+                    if (down > far && down > abs(event.x - downX)) {
+                        pulled = true
+                        val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+                        super.dispatchTouchEvent(cancel)
+                        cancel.recycle()
+                        onTopPull()
+                    }
+                }
+            }
+            return if (pulled) true else super.dispatchTouchEvent(event)
+        }
+    }
+
+    private companion object {
+        const val TOUCHED = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+        const val UNTOUCHED = TOUCHED or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+    }
+}

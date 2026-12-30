@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -31,6 +32,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tx24.spicyplayer.shade.ClockWeight
@@ -44,7 +46,7 @@ import com.tx24.spicyplayer.shade.tiles.TileSize
  * player, and the notifications in their stacks. Sideways, the clock and the music sit beside them.
  */
 @Composable
-internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets, closing: NestedScrollConnection) {
+internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets, closing: NestedScrollConnection, lock: DuoLock? = null) {
     val look = LocalShadeLook.current
     val list = rememberLazyListState()
     BackToTop(model, list)
@@ -56,7 +58,8 @@ internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlot
         val wide = maxWidth > maxHeight
         // Sideways there's no room for them.
         val corners = duo.corners && !wide
-        val foot = insets.bottom + if (corners) 92.dp else 40.dp
+        val sensor = lock?.sensorTop?.takeIf { !wide }
+        val foot = maxOf(insets.bottom + if (corners) 92.dp else 40.dp, sensor?.let { maxHeight - it + 12.dp } ?: 0.dp)
         Row(Modifier.widthIn(max = if (wide) 1000.dp else 520.dp).fillMaxSize().padding(horizontal = model.tune.side.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             if (wide) Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = insets.top + 8.dp, bottom = foot), verticalArrangement = Arrangement.spacedBy(look.gap)) {
                 BigClock(model, actions, 0.8f)
@@ -79,15 +82,19 @@ internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlot
                 if (model.showHistory) piece("history", at, model, pull) { HistoryCard(model, slots, actions) }
             }
         }
-        // The list goes dark under the corner buttons, so what passes behind them doesn't fight with them.
-        if (corners) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(insets.bottom + 128.dp).background(if (look.dark) UNDER_DARK else UNDER_LIGHT))
+        // The list goes dark under the corner buttons and the sensor, so what passes behind them doesn't fight with them.
+        if (corners || sensor != null) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(foot + 36.dp).background(if (look.dark) UNDER_DARK else UNDER_LIGHT))
         if (corners) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 40.dp, end = 40.dp, bottom = insets.bottom + 26.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Corner(TileId.Flashlight, model, actions)
             Corner(TileId.Camera, model, actions)
         }
-        Handle(actions, pull, Modifier.align(Alignment.BottomCenter).fillMaxWidth(if (corners) 0.42f else 1f).height(insets.bottom + 40.dp))
+        Handle(actions, pull, Modifier.align(Alignment.BottomCenter).fillMaxWidth(if (corners) 0.42f else 1f).height(insets.bottom + 40.dp), if (lock != null) "Unlock" else "Close")
     }
 }
+
+/** What's different with the notifications as the lock screen: how far down the fingerprint sensor starts, where it's under the screen. */
+@Immutable
+internal class DuoLock(val sensorTop: Dp?)
 
 private val UNDER_DARK = Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000), Color(0xE0000000)))
 private val UNDER_LIGHT = Brush.verticalGradient(listOf(Color(0x00FFFFFF), Color(0xB3FFFFFF), Color(0xE0FFFFFF)))

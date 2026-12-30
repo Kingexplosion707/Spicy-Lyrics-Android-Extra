@@ -39,6 +39,12 @@ internal object AodFingerprint {
         return context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
     }
 
+    /** [supported], and a finger or face is set up to unlock with. */
+    fun usable(context: Context): Boolean = supported(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && runCatching {
+        context.getSystemService(android.hardware.biometrics.BiometricManager::class.java)
+            ?.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK) == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+    }.getOrDefault(false)
+
     /** Whether the spot has been found (through Shizuku or by touch), not guessed. */
     fun found(context: Context): Boolean = prefs(context).contains(PREF_X)
 

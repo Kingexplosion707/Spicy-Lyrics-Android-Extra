@@ -1,6 +1,8 @@
 package com.tx24.spicyplayer.shade.notes
 
 import com.tx24.spicyplayer.shade.NoteOrder
+import com.tx24.spicyplayer.shade.lock.LockNotes
+import com.tx24.spicyplayer.shade.lock.OnLock
 
 /** The kinds notifications are sorted into, in the order they show. */
 enum class NoteKind(val label: String) {
@@ -58,6 +60,12 @@ data class ShadeNote(
     val picture: Boolean = false,
     /** Android ranks it this high: 0 is the top. */
     val rank: Int = Int.MAX_VALUE,
+    /** What a locked screen may show of it, and what it says there where that's not everything ([LockNotes]). */
+    val onLock: OnLock = OnLock.Private,
+    val lockTitle: String? = null,
+    val lockText: String? = null,
+    /** Shown without the picture of whose it is. */
+    val faceless: Boolean = false,
 )
 
 /** Notifications from one app (or conversation) shown as one card, the newest first. */

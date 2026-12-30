@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.FormatPaint
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
@@ -94,6 +95,8 @@ internal fun ShadeContent(settings: AppSettings) {
             SubPageRow(SettingsPage.ShadeDuo, Icons.Rounded.Splitscreen, "The dividing line, the music wallpaper, lyrics and player")
             GroupDivider()
         }
+        SubPageRow(SettingsPage.ShadeLock, Icons.Rounded.Lock, "Your notifications as the phone's lock screen")
+        GroupDivider()
         SubPageRow(SettingsPage.ShadeLook, Icons.Rounded.FormatPaint, "Colours, glass, blur, corners and letters")
         GroupDivider()
         SubPageRow(SettingsPage.ShadeLayout, Icons.Rounded.ViewAgenda, "What shows, in which order, and the room it takes")
@@ -145,18 +148,18 @@ internal fun ShadeContent(settings: AppSettings) {
 }
 
 @Composable
-private fun Permission(label: String, description: String, icon: ImageVector, granted: Boolean, onAllow: () -> Unit) {
+internal fun Permission(label: String, description: String, icon: ImageVector, granted: Boolean, onAllow: () -> Unit) {
     SettingRow(label = label, description = description, icon = icon) {
         SpicyButton(if (granted) "Allowed" else "Allow", onClick = onAllow)
     }
 }
 
-private fun open(context: Context, intent: Intent) {
+internal fun open(context: Context, intent: Intent) {
     runCatching { context.startActivity(intent) }
 }
 
 /** Android's accessibility list, scrolled to this app where the phone can. */
-private fun openAccessibility(context: Context) {
+internal fun openAccessibility(context: Context) {
     val details = Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS").putExtra(Intent.EXTRA_COMPONENT_NAME, ShadeService.component(context).flattenToString())
     if (runCatching { context.startActivity(details) }.isFailure) open(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 }

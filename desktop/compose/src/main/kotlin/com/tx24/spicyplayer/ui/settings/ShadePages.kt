@@ -11,6 +11,9 @@ internal fun ShadeLooksContent(settings: AppSettings) {}
 internal fun ShadeDuoContent(settings: AppSettings) {}
 
 @Composable
+internal fun ShadeLockContent(settings: AppSettings) {}
+
+@Composable
 internal fun ShadeLookContent(settings: AppSettings) {}
 
 @Composable

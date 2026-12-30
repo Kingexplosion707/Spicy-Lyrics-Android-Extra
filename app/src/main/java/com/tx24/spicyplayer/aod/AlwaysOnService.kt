@@ -29,6 +29,7 @@ import com.tx24.spicyplayer.playback.IN_BETWEEN_STATES
 import com.tx24.spicyplayer.playback.PlayerFilter
 import com.tx24.spicyplayer.playback.SessionAccessService
 import com.tx24.spicyplayer.power.SaverRule
+import com.tx24.spicyplayer.shade.lock.LockStand
 
 /**
  * The lyrics as the always-on display. When the screen turns off (its timeout, or the power
@@ -198,6 +199,9 @@ class AlwaysOnService : Service() {
     }
 
     private fun showDisplay() {
+        // The lock panel makes way for it before Android turns the screen on.
+        LockStand.alwaysOnDisplay(true)
+        main.postDelayed(checkShown, CAME_UP_MS)
         val intent = Intent(this, AlwaysOnActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
         val started = Settings.canDrawOverlays(this) && runCatching { startActivity(intent) }.isSuccess
@@ -215,6 +219,9 @@ class AlwaysOnService : Service() {
             .build()
         runCatching { getSystemService(NotificationManager::class.java)?.notify(LAUNCH_NOTIFICATION_ID, launcher) }
     }
+
+    /** It never came up (Android held it back): the lock panel needn't wait for it. */
+    private val checkShown = Runnable { if (!AlwaysOnActivity.showing) LockStand.alwaysOnDisplay(false) }
 
     private fun statusNotification() = NotificationCompat.Builder(this, CHANNEL_ID)
         .setSmallIcon(R.drawable.app_glyph)
@@ -265,6 +272,7 @@ class AlwaysOnService : Service() {
         /** How long it waits for the phone to come out of a pocket or be turned over. */
         private const val MAX_WAIT_MS = 30 * 60_000L
         private const val LAUNCH_NOTIFICATION_TIMEOUT_MS = 5_000L
+        private const val CAME_UP_MS = 4_000L
 
         fun enabled(context: Context): Boolean =
             context.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean(PREF_ENABLED, false)

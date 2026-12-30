@@ -172,6 +172,16 @@
                 android:resource="@xml/shade_service" />
         </service>
 
+        <!-- Asks Android to unlock, from the lock screen panel: a black screen under Android's own PIN screen. -->
+        <activity
+            android:name="com.tx24.spicyplayer.shade.lock.UnlockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=".unlock"
+            android:showWhenLocked="true"
+            android:theme="@style/Theme.SpicyLyricsMobile.Black" />
+
         <!-- The live wallpaper: the now-playing screen as the home screen wallpaper. -->
         <service
             android:name="com.tx24.spicyplayer.wallpaper.SpicyWallpaperService"
