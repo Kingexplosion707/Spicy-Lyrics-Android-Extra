@@ -108,9 +108,10 @@ internal object PhoneBar {
     private fun wanted(): Int = (if (panelHeld) DISABLE_EXPAND else 0) or (if (hide.hides(lyrics)) HIDDEN else 0)
 
     private fun tellAndroid() {
+        // Known before it's first needed, so the first pull is no different.
+        if (code == 0) learn()
         val want = wanted()
         if (want == told) return
-        if (code == 0) learn()
         if (code <= 0 || !ShadeShell.ready) return
         val data = Parcel.obtain()
         val reply = Parcel.obtain()

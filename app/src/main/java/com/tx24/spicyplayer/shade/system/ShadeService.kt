@@ -50,6 +50,8 @@ class ShadeService : AccessibilityService() {
     /** Opening the phone's own shade on request: it's left alone until it has been and gone. */
     private var letThroughSince = 0L
     private var letThroughSeen = false
+    /** How often in a row the phone's own panel was seen on its way. */
+    private var movingLooks = 0
     /** Told to close the phone's shade just now; it takes a moment to go. */
     private var dismissedAt = 0L
 
@@ -114,7 +116,7 @@ class ShadeService : AccessibilityService() {
     private val looker = Dispatchers.IO.limitedParallelism(1).asExecutor()
 
     /** What one look at the phone's windows finds. */
-    private class Seen(val locked: Boolean, val pinned: Boolean = false, val statusBar: Boolean = true, val home: Boolean = false, val phoneShade: Boolean = false)
+    private class Seen(val locked: Boolean, val pinned: Boolean = false, val statusBar: Boolean = true, val home: Boolean = false, val phoneShade: Boolean = false, val shadeMoving: Boolean = false)
 
     /** Windows change in bursts; one look after each is enough. */
     private fun checkSoon() {
@@ -134,7 +136,8 @@ class ShadeService : AccessibilityService() {
         if (locked()) return Seen(locked = true)
         val all = runCatching { windows }.getOrDefault(emptyList())
         val bar = statusBarShown(panel, all)
-        return Seen(locked = false, pinned = pinned(), statusBar = bar, home = !bar && home(all), phoneShade = phoneShade(all))
+        val shade = phoneShade(all)
+        return Seen(locked = false, pinned = pinned(), statusBar = bar, home = !bar && home(all), phoneShade = shade, shadeMoving = !bar && !shade && shadeMoving(all))
     }
 
     /** Whether the home screen is in front: some launchers hide the status bar, and a pull there is still meant for a panel. */
@@ -151,7 +154,13 @@ class ShadeService : AccessibilityService() {
             return
         }
         if (keepout.covered || seen.pinned) strip?.hide() else strip?.show()
-        strip?.barShown(seen.statusBar || seen.home)
+        // The phone's own panel on its way down covers the bar too: that's no app hiding it, and
+        // taken for one, the panel would be shut before it could be the cue for ours.
+        if (seen.shadeMoving && movingLooks++ < MOVING_LOOKS) main.postDelayed(check, MOVING_MS)
+        else {
+            movingLooks = 0
+            strip?.barShown(seen.statusBar || seen.home)
+        }
         val shade = seen.phoneShade
         val now = SystemClock.uptimeMillis()
         if (letThroughSince > 0) {
@@ -170,6 +179,18 @@ class ShadeService : AccessibilityService() {
         dismissedAt = now
         closePhoneShade()
         if (!panel.isOpen) panel.open()
+    }
+
+    /** System UI's own window over the status bar, without the focus (yet): its panel coming or going. */
+    private fun shadeMoving(all: List<AccessibilityWindowInfo>): Boolean {
+        val bounds = Rect()
+        return runCatching {
+            all.any { window ->
+                if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM) return@any false
+                window.getBoundsInScreen(bounds)
+                bounds.top <= 0 && bounds.width() >= resources.displayMetrics.widthPixels * 0.9f && window.root?.packageName == SYSTEM_UI
+            }
+        }.getOrDefault(false)
     }
 
     private fun checkLater() { main.postDelayed(check, LET_THROUGH_MS) }
@@ -305,6 +326,9 @@ class ShadeService : AccessibilityService() {
         private const val CHECK_MS = 40L
         private const val WARM_UP_MS = 2_500L
         private const val DISMISS_MS = 700L
+        /** The phone's own panel coming or going: looked at again this soon, this many times. */
+        private const val MOVING_MS = 120L
+        private const val MOVING_LOOKS = 10
         private const val LET_THROUGH_MS = 1_500L
         /** The control centre is out of the way this long after it's told to close. */
         private const val AFTER_CLOSE_MS = 260L
