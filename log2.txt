@@ -1,0 +1,36 @@
+--- beginning of main
+18:26:20.341 I/LockLog ( 3291): a look took 613 ms
+18:26:20.341 I/LockLog ( 3291): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:26:20.873 I/LockLog ( 3291): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:23.250 I/LockLog ( 3291): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:24.922 I/LockLog ( 3291): a look took 330 ms
+18:26:25.442 I/LockLog ( 3291): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+18:26:25.983 I/LockLog ( 3291): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:26:26.114 I/LockLog ( 3291): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:26:27.952 I/LockLog ( 3291): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:26:30.557 I/LockLog ( 3291): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+18:26:30.878 I/LockLog ( 3291): a look took 2926 ms
+18:26:30.878 I/LockLog ( 3291): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+18:26:31.627 I/LockLog ( 3291): a look took 582 ms
+18:26:32.383 I/LockLog ( 3291): a look took 107 ms
+18:26:34.006 I/LockLog ( 3291): Clear -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:46.025 I/LockLog ( 6125): a look took 223 ms
+18:26:46.025 I/LockLog ( 6125): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:48.984 I/LockLog ( 6125): a look took 2667 ms
+18:26:52.010 I/LockLog ( 6125): a look took 639 ms
+18:26:52.220 I/LockLog ( 6125): a look took 210 ms
+18:26:55.737 I/LockLog ( 6125): Shown -> Gone LockFacts(on=true, locked=false, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:26:58.696 I/LockLog ( 6125): a look took 116 ms
+18:26:58.779 I/LockLog ( 6125): a look took 83 ms
+18:27:05.802 I/LockLog ( 6125): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:27:07.665 I/LockLog ( 6125): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+18:27:10.045 I/LockLog ( 6125): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+18:27:10.197 I/LockLog ( 6125): a look took 112 ms
+18:27:10.592 I/LockLog ( 6125): a look took 141 ms
+18:27:10.630 I/LockLog ( 6125): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=true, alwaysOn=false)
+18:27:11.164 I/LockLog ( 6125): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:27:11.194 I/LockLog ( 6125): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:27:11.223 I/LockLog ( 6125): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:27:13.509 I/LockLog ( 6125): a look took 2286 ms
+18:27:13.509 I/LockLog ( 6125): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=true, alwaysOn=false)
+18:27:13.965 I/LockLog ( 6125): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
