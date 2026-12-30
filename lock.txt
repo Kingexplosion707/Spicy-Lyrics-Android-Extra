@@ -1,0 +1,33 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3827
+WaitTime: 3853
+Pin set to '1234'
+[02:34:34] 8 cost: screen off, then on and still, 20 s each
+[02:35:00] off: 0 ticks of 2000
+[02:35:27] on, playing: 2625 ticks; Total frames rendered: 129;50th percentile: 300ms;90th percentile: 400ms;Number Slow UI thread: 128;Number Slow issue draw commands: 128;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+  tapped '324|795|95x95|Pause'
+[02:35:47] paused: 566 ticks of 1000; Total frames rendered: 135;50th percentile: 150ms;90th perce
+[02:36:02] paused, black: 576 ticks of 1000; Total frames rendered: 162;50th percentile: 129ms;90th perce
+[02:36:16] paused, plain bar: 469 ticks of 1000; Total frames rendered: 131;50th percentile: 125ms;90th perce
+    demo com.behnoud.spicylyrics.debug/demo/2 (userId=0)
+      ownerPid=3522, ownerUid=10234, userId=0
+      package=com.behnoud.spicylyrics.debug
+      launchIntent=null
+[02:36:16] 10 a stuck main thread, then crashes
+[02:36:25] stuck: Android's own is back | PANEL_THERE   mCurrentFocus=Window{e5a5399 u0 NotificationShade} | 12-30 02:36:23.325 I/LockLog ( 5351): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 02:36:21.889   670  1612 I ActivityManager: Process com.behnoud.spicylyrics.debug (pid 3522) has died: fg  BFGS
+--------- beginning of main
+12-30 02:36:36.611  5351  5351 I Demo    : lock=true running=true stand=true crashes=1798598181863
+[02:36:37] after a restart | PANEL_THERE   mCurrentFocus=Window{e5a5399 u0 NotificationShade} | 12-30 02:36:23.325 I/LockLog ( 5351): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 02:36:50.927  5463  5463 I Demo    : lock=false running=false stand=false crashes=1798598181863,1798598196901
+[02:36:52] after crashes | no_panel   mCurrentFocus=Window{e5a5399 u0 NotificationShade} | 12-30 02:36:23.325 I/LockLog ( 5351): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+null
+[02:36:55] Android's own PIN screen | no_panel   mCurrentFocus=Window{e5a5399 u0 NotificationShade} | 12-30 02:36:23.325 I/LockLog ( 5351): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+taken away by Android: 0
+crashes: 1
+12-30 02:36:36.611 I/Demo    ( 5351): lock=true running=true stand=true crashes=1798598181863
+12-30 02:36:36.898 E/AndroidRuntime( 5351): java.lang.RuntimeException: Unable to start receiver com.tx24.spicyplayer.demo.DemoReceiver
+12-30 02:36:36.898 E/AndroidRuntime( 5351): 	at com.tx24.spicyplayer.demo.DemoReceiver.onReceive(DemoReceiver.kt:46)
+12-30 02:36:50.927 I/Demo    ( 5463): lock=false running=false stand=false crashes=1798598181863,1798598196901
