@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -230,11 +232,23 @@ internal fun closing(model: ShadeModel, pull: ShadePull): NestedScrollConnection
     }
 }
 
+/**
+ * A list of the panel's, with the rows ahead of a scroll made ready in the time between frames. By
+ * itself Compose looks one row ahead, which a hard flick outruns: the rest would be put together
+ * in the middle of a frame.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun rememberShadeListState(): LazyListState = rememberLazyListState(ReadyRows)
+
+@OptIn(ExperimentalFoundationApi::class)
+private val ReadyRows = LazyLayoutCacheWindow(ahead = 360.dp, behind = 120.dp)
+
 /** The list itself, for one layout or the other. */
 @Composable
 private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
-    val list = rememberLazyListState()
-    val controls = rememberLazyListState()
+    val list = rememberShadeListState()
+    val controls = rememberShadeListState()
     BackToTop(model, list, controls)
     LaunchedEffect(model.editing, model.page) { if (model.editing) { list.animateScrollToItem(0); controls.animateScrollToItem(0) } }
     val nested = closing(model, pull)

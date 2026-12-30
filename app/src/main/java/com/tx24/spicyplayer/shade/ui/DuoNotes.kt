@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -48,7 +47,7 @@ import com.tx24.spicyplayer.shade.tiles.TileSize
 @Composable
 internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets, closing: NestedScrollConnection, lock: DuoLock? = null) {
     val look = LocalShadeLook.current
-    val list = rememberLazyListState()
+    val list = rememberShadeListState()
     BackToTop(model, list)
     val duo = model.tune.duo
     val face = model.player
