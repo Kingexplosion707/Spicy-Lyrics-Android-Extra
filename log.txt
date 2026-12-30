@@ -1,0 +1,29 @@
+[18:05:14] l0-before | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/0  | watch: 
+[18:05:17] another app: googlequicksearchbox=true/none/0
+[18:05:17] one the user switched off, by hand: 
+[18:05:33] == Always
+[18:05:40] l1-always | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:05:48] l3-posted-again | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:05:52] l4-dialer | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:05:54] == the switch for it
+[18:05:59] l5-shown | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:06:04] l6-hidden | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:06:04] == off
+[18:06:09] l7-off | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:06:09] == the app is ended while it's on
+[18:06:16] l8-on | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:06:21] l9-ended | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:06:42] l10-again | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:06:42] == Shizuku stops, then the app
+[18:06:47] l11-no-shizuku | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:07:25] l12-ended | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:07:51] l13-again | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:07:51] == only while lyrics show
+[18:08:06] l14-no-lyrics | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:08:22] l15-lyrics | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:08:29] l16-always | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:08:41] == updated
+[18:08:51] l17-updated | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:09:11] l18-running | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:09:11] == removed
+[18:09:17] removed | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0  | watch:  | mark: 

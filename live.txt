@@ -1,0 +1,83 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3789
+WaitTime: 3794
+app-debug.apk: 1 file pushed, 0 skipped. 158.7 MB/s (141157247 bytes in 0.848s)
+public abstract boolean android.app.INotificationManager.appCanBePromoted(java.lang.String,int) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.areBubblesAllowed(java.lang.String) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.areBubblesEnabled(android.os.UserHandle) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.canBePromoted(java.lang.String) throws android.os.RemoteException
+public abstract int android.app.INotificationManager.getBubblePreferenceForPackage(java.lang.String,int) throws android.os.RemoteException
+public abstract boolean android.app.INotificationManager.hasSentValidBubble(java.lang.String,int) throws android.os.RemoteException
+public abstract void android.app.INotificationManager.setBubblesAllowed(java.lang.String,int,int) throws android.os.RemoteException
+public abstract void android.app.INotificationManager.setCanBePromoted(java.lang.String,int,boolean,boolean) throws android.os.RemoteException
+OPSTR_POST_PROMOTED_NOTIFICATIONS = android:post_promoted_notifications
+OP_POST_PROMOTED_NOTIFICATIONS = 163
+setting SEARCH_NUM_PROMOTED_SOURCES
+setting SEARCH_PROMOTED_SOURCE_DEADLINE_MILLIS
+[18:05:14] l0-before | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/0  | watch: 
+[18:05:17] another app: googlequicksearchbox=true/none/0
+[18:05:17] one the user switched off, by hand: 
+No operations.
+Default mode: default
+[18:05:33] == Always
+[18:05:40] l1-always | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:05:48] l3-posted-again | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:05:52] l4-dialer | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:05:54] == the switch for it
+[18:05:59] l5-shown | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:06:04] l6-hidden | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:06:04] == off
+[18:06:09] l7-off | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:06:09] == the app is ended while it's on
+[18:06:16] l8-on | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:06:21] l9-ended | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:06:42] l10-again | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:06:42] == Shizuku stops, then the app
+[18:06:47] l11-no-shizuku | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:07:25] l12-ended | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:07:51] l13-again | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:07:51] == only while lyrics show
+[18:08:06] l14-no-lyrics | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+Warning: Activity not started, its current task has been brought to the front
+[18:08:22] l15-lyrics | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:08:29] l16-always | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:08:41] == updated
+Success
+[18:08:51] l17-updated | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
+[18:09:11] l18-running | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:09:11] == removed
+Success
+[18:09:17] removed | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0  | watch:  | mark: 
+crashes: 0
+12-30 18:08:06.236 I/AndroidRuntime( 6261): VM exiting with result code 0.
+12-30 18:08:21.778 D/AndroidRuntime( 6468): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:08:21.780 I/AndroidRuntime( 6468): Using default boot image
+12-30 18:08:21.780 I/AndroidRuntime( 6468): Leaving lock profiling enabled
+12-30 18:08:22.465 D/AndroidRuntime( 6468): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 18:08:22.546 I/AndroidRuntime( 6468): VM exiting with result code 0.
+12-30 18:08:28.670 D/AndroidRuntime( 6543): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:08:28.672 I/AndroidRuntime( 6543): Using default boot image
+12-30 18:08:28.672 I/AndroidRuntime( 6543): Leaving lock profiling enabled
+12-30 18:08:29.356 D/AndroidRuntime( 6543): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 18:08:29.437 I/AndroidRuntime( 6543): VM exiting with result code 0.
+12-30 18:08:51.222 D/AndroidRuntime( 6782): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:08:51.225 I/AndroidRuntime( 6782): Using default boot image
+12-30 18:08:51.225 I/AndroidRuntime( 6782): Leaving lock profiling enabled
+12-30 18:08:51.913 D/AndroidRuntime( 6782): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 18:08:51.991 I/AndroidRuntime( 6782): VM exiting with result code 0.
+12-30 18:08:52.650 D/AndroidRuntime( 6821): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:08:52.652 I/AndroidRuntime( 6821): Using default boot image
+12-30 18:08:52.652 I/AndroidRuntime( 6821): Leaving lock profiling enabled
+12-30 18:08:53.336 D/AndroidRuntime( 6821): Calling main entry com.tx24.spicyplayer.demo.FakeShizuku
+12-30 18:09:10.413 D/AndroidRuntime( 6924): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:10.415 I/AndroidRuntime( 6924): Using default boot image
+12-30 18:09:10.415 I/AndroidRuntime( 6924): Leaving lock profiling enabled
+12-30 18:09:11.103 D/AndroidRuntime( 6924): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 18:09:11.183 I/AndroidRuntime( 6924): VM exiting with result code 0.
+12-30 18:09:16.416 D/AndroidRuntime( 7072): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:16.418 I/AndroidRuntime( 7072): Using default boot image
+12-30 18:09:16.418 I/AndroidRuntime( 7072): Leaving lock profiling enabled
+12-30 18:09:17.110 D/AndroidRuntime( 7072): Calling main entry com.tx24.spicyplayer.demo.ChipProbe
+12-30 18:09:17.178 I/AndroidRuntime( 7072): VM exiting with result code 0.
