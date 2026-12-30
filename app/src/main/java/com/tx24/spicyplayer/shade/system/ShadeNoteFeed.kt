@@ -158,7 +158,11 @@ internal object ShadeNoteFeed {
 
     /** The stricter of what the notification asks for and what's set for its channel. Another profile's always counts as private. */
     private fun onLock(sbn: StatusBarNotification, rank: NotificationListenerService.Ranking?): OnLock {
-        val set = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rank?.lockscreenVisibilityOverride else null
+        val set = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> rank?.lockscreenVisibilityOverride
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> rank?.channel?.lockscreenVisibility
+            else -> null
+        }
         val asked = listOf(sbn.notification.visibility, set?.takeIf { it != NotificationListenerService.Ranking.VISIBILITY_NO_OVERRIDE } ?: Notification.VISIBILITY_PUBLIC)
         return when {
             Notification.VISIBILITY_SECRET in asked -> OnLock.Secret
