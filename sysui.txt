@@ -1,0 +1,15 @@
+12-30 03:08:45.176  1080  1080 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromLockscreenTransitionInteractor(#listenForLockscreenToPrimaryBouncerDragging), from=LOCKSCREEN, to=PRIMARY_BOUNCER, manual)
+12-30 03:08:45.176  1080  1080 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=LOCKSCREEN, to=PRIMARY_BOUNCER, value=0.0, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor(#listenForLockscreenToPrimaryBouncerDragging
+12-30 03:08:45.180  1080  1080 I PrimaryBouncerInteractor: Show primary bouncer requested, reason: StatusBarKeyguardViewManager#onPanelExpansionChanged
+12-30 03:08:45.186  1080  1080 D KeyguardBouncerRepositoryImpl: Keyguard Bouncer is showing
+12-30 03:08:45.331  1080  1080 D KeyguardViewMediator: KeyguardViewMediator queue processing message: KEYGUARD_DONE_DRAWING
+12-30 03:08:45.515  1080  1080 D KeyguardViewMediator: KeyguardViewMediator queue processing message: KEYGUARD_DONE_DRAWING
+12-30 03:08:45.528  1080  1080 D KeyguardViewMediator: KeyguardViewMediator queue processing message: KEYGUARD_DONE_DRAWING
+12-30 03:08:45.605  1080  1080 D KeyguardViewMediator: KeyguardViewMediator queue processing message: KEYGUARD_DONE_DRAWING
+12-30 03:08:45.721  1080  1080 D KeyguardTransitionRepository: (Internal) Setting current transition info: TransitionInfo(ownerName=FromLockscreenTransitionInteractor (on behalf of FromPrimaryBouncerInteractor), from=PRIMARY_BOUNCER, to=LOCKSCREEN, animated)
+12-30 03:08:45.721  1080  1080 I KeyguardTransitionRepository: Transition still active: TransitionStep(from=LOCKSCREEN, to=PRIMARY_BOUNCER, value=0.014012575, transitionState=RUNNING, ownerName=FromLockscreenTransitionInteractor(#listenForLockscreenToPrimaryBo
+12-30 03:08:45.721  1080  1080 I KeyguardTransitionRepository: CANCELED transition: TransitionStep(from=LOCKSCREEN, to=PRIMARY_BOUNCER, value=0.014012575, transitionState=CANCELED, ownerName=FromLockscreenTransitionInteractor(#listenForLockscreenToPrimaryBounc
+12-30 03:08:45.721  1080  1080 I KeyguardTransitionRepository: STARTED transition: TransitionStep(from=PRIMARY_BOUNCER, to=LOCKSCREEN, value=0.9859874, transitionState=STARTED, ownerName=FromLockscreenTransitionInteractor (on behalf of FromPrimaryBouncerIntera
+12-30 03:08:45.728  1080  1080 D KeyguardBouncerRepositoryImpl: Keyguard Bouncer is hiding.
+12-30 03:08:45.729  1080  1080 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=com.android.systemui.statusbar.phone.StatusBarKeyguardViewManager$2@372d967
+12-30 03:08:45.968  1080  1080 I KeyguardTransitionRepository: FINISHED transition: TransitionStep(from=PRIMARY_BOUNCER, to=LOCKSCREEN, value=1.0, transitionState=FINISHED, ownerName=FromLockscreenTransitionInteractor (on behalf of FromPrimaryBouncerInteractor

@@ -1,0 +1,14 @@
+[03:05:23] 8 cost: screen off, then on and still, 20 s each
+[03:05:50] off: 0 ticks of 2000
+[03:06:16] on, playing: 1611 ticks; Total frames rendered: 126;50th percentile: 350ms;90th percentile: 500ms;Number Slow UI thread: 118;Number Slow issue draw commands: 126;50th gpu percentile: 4950ms;90th gpu percentile: 4950ms;
+[03:06:36] paused: 49 ticks of 1000; Total frames rendered: 7;50th percentile: 300ms;90th percent
+[03:06:49] paused, black: 8 ticks of 1000; Total frames rendered: 0;50th percentile: 4950ms;90th percen
+[03:07:01] paused, plain bar: 16 ticks of 1000; Total frames rendered: 1;50th percentile: 250ms;90th percent
+[03:07:14] paused, no lyrics: 5 ticks of 1000; Total frames rendered: 0;50th percentile: 4950ms;90th percen
+[03:07:26] and no notifications: 2 ticks of 1000; Total frames rendered: 0;50th percentile: 4950ms;90th percen
+[03:07:59] unlocked, at home, playing: 1 ticks of 1000; Total frames rendered: 0;50th percentile: 4950ms;90th percen
+[03:08:07] 10 a stuck main thread, then crashes
+[03:08:17] stuck: Android's own is back | no_panel   mCurrentFocus=Window{da6f563 u0 NotificationShade} | 
+[03:08:30] after a restart | PANEL_THERE   mCurrentFocus=Window{da6f563 u0 NotificationShade} | 12-30 03:08:17.734 I/LockLog ( 6107): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:08:44] after crashes | no_panel   mCurrentFocus=Window{da6f563 u0 NotificationShade} | 12-30 03:08:17.734 I/LockLog ( 6107): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[03:08:47] Android's own PIN screen | no_panel   mCurrentFocus=Window{da6f563 u0 NotificationShade} | 12-30 03:08:17.734 I/LockLog ( 6107): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
