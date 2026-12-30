@@ -726,7 +726,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Words -> SettingsSkeleton(rows = 4)
         SettingsPage.Looks -> SettingsSkeleton(rows = 6)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
-        SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
+        SettingsPage.BatterySaver -> SettingsSkeleton(rows = 14)
         SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 14)
         SettingsPage.OverlayLook -> SettingsSkeleton(rows = 11)
         SettingsPage.OverlayTouch -> SettingsSkeleton(rows = 8)

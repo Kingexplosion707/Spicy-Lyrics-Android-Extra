@@ -42,6 +42,7 @@ Modified by Behnoud.
 - The live wallpaper draws at most 60 frames a second, with its lyrics, videos and light on the same ones; before, each asked for its own, up to what the screen can show. **Frames a second** (Settings → Device → Live wallpaper) makes that 30 or as many as the screen shows, and power saving has **Fewer frames**.
 - What's behind the control centre leaves the drawing to it: the wallpaper, the edge light, the lyrics over other apps and the lyrics screen draw less while it moves and rest under it once it's open (`ShadeCover`). It asks for the screen's fastest rate for itself, and the lyrics in its player draw as often as on the lyrics screen. A Canvas or animated cover is no longer drawn into a screen nobody can see.
 - The floating and the status bar lyrics rest with the screen off and under the lock screen too. While music kept the phone awake they went on moving as if the screen were on, up to 67 times a second in a test, for nobody.
+- While the phone is hot, the app eases off by itself. From the moment Android slows the phone down until it has been cool for a minute, the wallpaper and the edge light move at 30 frames a second and the lyrics at 60 (Android 10 and later; **Draw less until it cools down** in Settings → Device → Battery saver).
 - What the app asks the player and Android for while music plays no longer holds up what's being drawn. The player's last word is kept instead of read back (Spotify sends dozens of updates at every song change), the regular look at the player, the lyrics' notification and the haptics' are done from another thread and only when something changed, and the always-on display gathers notifications only while it's up.
 - Hearing a song for the haptics takes a tenth of the work: the phone's decoder is handed hundreds of pieces of the song at a time (Android 15 and later), on a thread that gives way to anything being drawn. A minute of sound took a Pixel 10 11 seconds of processor time and takes 0.8 now.
 - A Flipper Zero that isn't around is looked for gently: two looks at full power, then lighter ones up to a minute apart that only wake the app for a Flipper. Before, the radio listened at full power more than a third of the time, all day, and Android was asked the name of every device it heard. **Look again** in the notification looks at once.
@@ -272,6 +273,7 @@ Modified by Behnoud.
 ### Battery saver (`power/`)
 - Settings → Device → Battery saver: while the phone's battery saver is on, the always-on display, the lyrics overlay, the lyrics notification and the background haptics rest (each its own switch, all on by default) and come back by themselves after.
 - On the lyrics screen it can also let the screen time out despite Keep the screen on, draw at 60 Hz despite Smoother motion, and turn on low performance mode.
+- **Draw less until it cools down**, on the same page, does its part for a hot phone (`PhoneHeat`).
 
 ### Also
 - A lyrics notification (the line being sung) for dynamic-island apps and Live Updates.

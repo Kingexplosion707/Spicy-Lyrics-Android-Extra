@@ -170,7 +170,7 @@ class LyricsActivity : ComponentActivity() {
             }
         }
         // With the control centre over it, it leaves the drawing to the panel: one thread does both.
-        val pace = FramePace { ShadeCover.step(0L) }
+        val pace = FramePace { ShadeCover.step(com.tx24.spicyplayer.power.PhoneHeat.front(0L)) }
         window.decorView.paced(pace)
         setContent(window.decorView.pacedComposition(pace, lifecycle)) {
             val settings = remember { AppSettings(getSharedPreferences("ui", Context.MODE_PRIVATE)) }

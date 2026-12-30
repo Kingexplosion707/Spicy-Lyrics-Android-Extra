@@ -6,6 +6,7 @@ import androidx.compose.material.icons.rounded.Battery3Bar
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.DeviceThermostat
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Layers
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.rounded.StayCurrentPortrait
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.runtime.Composable
 import com.tx24.spicyplayer.edge.EdgeEverywhere
+import com.tx24.spicyplayer.power.PhoneHeat
 import com.tx24.spicyplayer.power.rememberBatterySaverOn
 import com.tx24.spicyplayer.ui.components.SettingRow
 import com.tx24.spicyplayer.ui.components.SettingsSection
@@ -36,7 +38,8 @@ internal fun batterySaverSummary(settings: AppSettings, saverOn: Boolean): Strin
 
 /**
  * Settings → Device → Battery saver: what the phone's battery saver turns off in the app. Each
- * feature stays switched on, rests while the battery saver is on, and comes back after.
+ * feature stays switched on, rests while the battery saver is on, and comes back after. And what
+ * a hot phone slows down.
  */
 @Composable
 internal fun BatterySaverContent(settings: AppSettings) {
@@ -151,6 +154,21 @@ internal fun BatterySaverContent(settings: AppSettings) {
             onCheckedChange = { settings.saverLowPerformance = it },
             description = "Stills the background and cover and turns off blur and glow while it's on.",
             icon = Icons.Rounded.Speed,
+        )
+    }
+    val hot = PhoneHeat.hot ?: return
+    SettingsSection("When the phone is hot") {
+        ToggleRow(
+            label = "Draw less until it cools down",
+            checked = settings.easeOffWhenHot,
+            onCheckedChange = { settings.easeOffWhenHot = it },
+            description = if (hot && settings.easeOffWhenHot) {
+                "It's hot now: the wallpaper and edge light move at 30 frames a second and the lyrics at 60."
+            } else {
+                "Android slows a hot phone down. The wallpaper and edge light then move at 30 frames a second and the lyrics at 60, so it's quick again sooner."
+            },
+            icon = Icons.Rounded.DeviceThermostat,
+            searchDescription = "Heat, hot, warm, thermal, lag: fewer frames for the wallpaper, edge light and lyrics until the phone has cooled down.",
         )
     }
 }

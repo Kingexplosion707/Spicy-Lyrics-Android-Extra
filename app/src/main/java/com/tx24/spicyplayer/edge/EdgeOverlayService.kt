@@ -34,6 +34,7 @@ import com.tx24.spicyplayer.R
 import com.tx24.spicyplayer.aod.AlwaysOnActivity
 import com.tx24.spicyplayer.haptics.BatterySaverReceiver
 import com.tx24.spicyplayer.playback.BackgroundSession
+import com.tx24.spicyplayer.power.PhoneHeat
 import com.tx24.spicyplayer.power.SaverRule
 import com.tx24.spicyplayer.shade.ShadeCover
 import com.tx24.spicyplayer.ui.settings.AppSettings
@@ -333,7 +334,7 @@ class EdgeOverlayService : Service() {
 
     private fun onFrame(now: Long) {
         if (!drawing || ShadeCover.covers) return
-        if (lastFrame != 0L && now - lastFrame < ShadeCover.step(frames.stepNs)) {
+        if (lastFrame != 0L && now - lastFrame < ShadeCover.step(PhoneHeat.behind(frames.stepNs))) {
             Choreographer.getInstance().postFrameCallback(frame)
             return
         }

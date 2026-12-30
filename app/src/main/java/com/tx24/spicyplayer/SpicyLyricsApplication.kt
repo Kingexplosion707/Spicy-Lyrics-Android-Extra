@@ -22,6 +22,7 @@ class SpicyLyricsApplication : Application() {
         com.tx24.spicyplayer.haptics.HapticGate.watch = { com.tx24.spicyplayer.power.Posture.acquire(app) }
         com.tx24.spicyplayer.haptics.HapticGate.unwatch = { com.tx24.spicyplayer.power.Posture.release() }
         com.tx24.spicyplayer.power.FlipToPause.init(this)
+        com.tx24.spicyplayer.power.PhoneHeatWatch.start(this)
         runCatching { kr.ivlis.ivlyricsandroid.SpicyBridge.init(this) }
         com.tx24.spicyplayer.musicassistant.SpicyMusicAssistant.install(this)
         // Android's status bar stays hidden only while this process says so, so it's said each time it starts.

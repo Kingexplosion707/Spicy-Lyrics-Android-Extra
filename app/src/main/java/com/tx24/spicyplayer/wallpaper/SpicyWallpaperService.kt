@@ -670,7 +670,7 @@ class SpicyWallpaperService : WallpaperService() {
         private fun createHost(holder: SurfaceHolder, width: Int, height: Int) {
             if (width <= 0 || height <= 0) return
             val created = runCatching {
-                val pace = FramePace { ShadeCover.step(frames.stepNs) }
+                val pace = FramePace { ShadeCover.step(com.tx24.spicyplayer.power.PhoneHeat.behind(frames.stepNs)) }
                 WallpaperHost(app, holder.surface, width, height, app.resources.displayMetrics.densityDpi, pace) {
                     UnlockMotion(ui.unlockStyle, ui.locked, ui.unlockPlays) {
                         WallpaperContent(

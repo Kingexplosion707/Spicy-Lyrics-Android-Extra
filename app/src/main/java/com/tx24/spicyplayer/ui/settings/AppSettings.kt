@@ -586,6 +586,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var saverStopsListening by boolean("saverStopsListening", true)
     var saverStopsHeardAudio by boolean("saverStopsHeardAudio", true)
     var saverStopsFetchAhead by boolean("saverStopsFetchAhead", true)
+    /** Fewer frames while the phone is hot ([com.tx24.spicyplayer.power.PhoneHeat]). */
+    var easeOffWhenHot by boolean(com.tx24.spicyplayer.power.PhoneHeat.PREF, true)
     /** Save battery all the time, or below this battery level (%) while not charging (0: never). */
     var saverAlways by boolean(com.tx24.spicyplayer.haptics.PREF_SAVER_ALWAYS, false)
     var saverBelowPercent by int(com.tx24.spicyplayer.haptics.PREF_SAVER_BELOW, 0, 0..50)

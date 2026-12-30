@@ -52,3 +52,4 @@ platform/QuietWork.kt
 platform/ServiceNote.kt
 power/Posture.kt
 power/FlipToPause.kt
+power/PhoneHeatWatch.kt
