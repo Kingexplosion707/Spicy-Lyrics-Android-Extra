@@ -1,0 +1,33 @@
+Success
+Night mode: yes
+Success
+TotalTime: 5354
+WaitTime: 5366
+google/sdk_gphone64_x86_64/emu64xa:17/CE4A.260930.018/17096306:userdebug/dev-keys
+17
+37.2
+     SceneContainerFlag enabled:true
+        com.android.systemui.scene.ui.view.SceneWindowRootView{2fbb98d I.E...... ......ID 0,0-1080,2400 #7f0a07a4 app:id
+Pin set to '1234'
+[18:11:38] 4 what comes over it
+[18:11:44] locked again | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:11:42.705 I/LockLog ( 3371): a look took 516 ms
+[18:11:50] ringing | PANEL_THERE   mCurrentFocus=Window{6c283a2 u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 18:11:45.755 I/LockLog ( 3371): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[18:11:55] after the call | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:11:52.936 I/LockLog ( 3371): a look took 449 ms
+  tapped '542|1318|85x85|Camera / Off'
+[18:12:04] camera | PANEL_THERE   mCurrentFocus=Window{f2b61e1 u0 com.android.camera2/com.android.camera.SecureCameraActivity} | 12-30 18:12:02.346 I/LockLog ( 3371): a look took 128 ms
+[18:12:09] after the camera | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:12:07.893 I/LockLog ( 3371): a look took 397 ms
+[18:12:18] emergency dialer | PANEL_THERE   mCurrentFocus=Window{5c2a792 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 18:12:11.443 I/LockLog ( 3371): a look took 84 ms
+[18:12:22] after it | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:12:19.352 I/LockLog ( 3371): a look took 139 ms
+[18:12:25] power menu | PANEL_THERE   mCurrentFocus=Window{c19ccea u0 GlobalActionsDialogLite} | 12-30 18:12:23.967 I/LockLog ( 3371): a look took 306 ms
+[18:12:28] after it | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:12:25.506 I/LockLog ( 3371): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[18:12:41] timer ringing | PANEL_THERE   mCurrentFocus=Window{95b4abc u0 com.google.android.deskclock/com.android.deskclock.timer.ExpiredTimersActivity} | 12-30 18:12:41.039 I/LockLog ( 3371): a look took 458 ms
+[18:12:46] after it | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:12:43.738 I/LockLog ( 3371): a look took 203 ms
+[18:12:50] pull from the top | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:12:49.273 I/LockLog ( 3371): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=true, coming=false, alwaysOn=false)
+[18:12:54] after it | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:12:51.777 I/LockLog ( 3371): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[18:12:57] volume | PANEL_THERE   mCurrentFocus=Window{853ef89 u0 NotificationShade} | 12-30 18:12:56.898 I/LockLog ( 3371): a look took 213 ms
+taken away by Android: 0
+crashes: 0
+12-30 18:10:28.915 I/aokt    ( 1802): (REDACTED) #FCF: Demo mode check status : %s
+12-30 18:11:32.026 I/Demo    ( 3371): turnLockOn true
+12-30 18:11:38.153 I/Demo    ( 3371): lock=true running=true stand=true crashes=
+12-30 18:12:22.714 I/Demo    ( 3371): global true
