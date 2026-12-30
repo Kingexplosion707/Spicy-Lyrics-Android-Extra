@@ -28,6 +28,8 @@ Modified by Behnoud.
 ### Lock screen (December 2026)
 - Control centre → Lock screen, off by default: the iPhone-style notification panel as the phone's lock screen, with the clock, the notifications the phone allows there, the music, a flashlight and the camera. Android keeps the PIN, the fingerprint, the face and the Emergency button. It comes up out of this app's always-on display and out of the phone's own, and steps aside for calls, alarms, the camera and the power menu.
 - Fixed: the power button on the always-on display could bring the display straight back instead of turning the screen off, when Android paused it before saying that the screen went off.
+- Fixed: a tap on the lyrics of the always-on display did nothing; it leaves for the lock screen now, as a tap beside them does.
+- Paused lyrics come to rest within a second or so everywhere they show. The line being sung used to go on being drawn for up to a minute by less than anyone could see.
 
 ### Lighter on the phone (December 2026)
 - The status bar lyrics draw each line's text and glow once and keep them as a picture; a frame only moves the fill along, and between words, lines and songs the bar asks for no frames at all. The next line is laid out ahead of its turn.
