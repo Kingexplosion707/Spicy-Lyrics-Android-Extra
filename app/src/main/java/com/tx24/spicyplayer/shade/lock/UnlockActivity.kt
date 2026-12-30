@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -45,12 +46,34 @@ class UnlockActivity : ComponentActivity() {
         val keyguard = getSystemService(KeyguardManager::class.java)
         if (stand == null || keyguard?.isKeyguardLocked != true) return done(keyguard?.isKeyguardLocked != true)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return done(false)
-        keyguard.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+        window.decorView.postDelayed(ask, SETTLED_MS)
+    }
+
+    /**
+     * Android puts its lock screen back to its start as something comes up over it, a PIN screen
+     * already asked for included (`StatusBarKeyguardViewManager.setOccluded`): so it's asked once
+     * this is up, and once more where that wasn't late enough.
+     */
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        if (asked && !requested) { window.decorView.removeCallbacks(ask); window.decorView.postDelayed(ask, UP_MS) }
+    }
+
+    private val ask = Runnable { request() }
+    private var requested = false
+    private var tries = 0
+
+    private fun request() {
+        if (done || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        requested = true
+        tries++
+        val at = SystemClock.uptimeMillis()
+        fun refused() { if (tries < TRIES && SystemClock.uptimeMillis() - at < AT_ONCE_MS) window.decorView.postDelayed(ask, AGAIN_MS) else done(false) }
+        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
             override fun onDismissSucceeded() = done(true)
-            override fun onDismissCancelled() = done(false)
-            override fun onDismissError() = done(false)
+            override fun onDismissCancelled() = refused()
+            override fun onDismissError() = refused()
         })
-        // In the next frame: this is on screen by then, and Android's question on its way over it.
         window.decorView.postOnAnimation { if (!done) LockStand.running?.asking() }
     }
 
@@ -70,5 +93,15 @@ class UnlockActivity : ComponentActivity() {
         // Taken away by Android, with the question unanswered.
         if (!done) { done = true; LockStand.running?.answered(false) }
         super.onDestroy()
+    }
+
+    private companion object {
+        /** Up by now, where Android doesn't say so itself. */
+        const val SETTLED_MS = 500L
+        const val UP_MS = 60L
+        const val TRIES = 3
+        /** Gone sooner than a person would have it go. */
+        const val AT_ONCE_MS = 800L
+        const val AGAIN_MS = 220L
     }
 }
