@@ -44,7 +44,9 @@ internal class LiveUpdates(private val app: Context, private val setCode: Int, p
     fun hide(one: Pair<String, Int>? = null) = attempt {
         // Nobody on watch is no reason not to: this app puts them back itself when it next runs.
         if (watch?.let { runCatching { it.alive() }.getOrDefault(false) } != true) runCatching { startWatch() }.onFailure { Timber.tag("Shade").w(it, "no watch for live updates") }
-        for ((pkg, uid) in listOfNotNull(one).ifEmpty { askers() }) switches.mute(pkg, uid)
+        val done = listOfNotNull(one).ifEmpty { askers() }.map { (pkg, uid) -> runCatching { switches.mute(pkg, uid) } }
+        // One app Android won't have switched is no reason to leave the others.
+        if (done.isNotEmpty() && done.all { it.isFailure }) done.first().getOrThrow()
     }
 
     /** All of them back as they were. */
