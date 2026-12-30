@@ -1,0 +1,118 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3835
+WaitTime: 3961
+Lock screen disabled set to false
+Failed to write while dumping service window: Broken pipe
+Failed to write while dumping service window: Broken pipe
+[02:57:46] home: strip back after 320 ms
+Failed to write while dumping service window: Broken pipe
+Failed to write while dumping service window: Broken pipe
+[02:57:51] home: strip back after 539 ms
+Failed to write while dumping service window: Broken pipe
+Failed to write while dumping service window: Broken pipe
+[02:57:57] home: strip back after 739 ms
+Failed to write while dumping service window: Broken pipe
+Failed to write while dumping service window: Broken pipe
+[02:58:02] home: strip back after 585 ms
+Failed to write while dumping service window: Broken pipe
+Failed to write while dumping service window: Broken pipe
+[02:58:07] home: strip back after 268 ms
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:58:16] without Shizuku, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:58:28] without Shizuku, 0.7 s after: OURS_OPEN, the phone's own came 1, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:58:39] without Shizuku, 1.0 s after: OURS_OPEN, the phone's own came 1, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:58:50] without Shizuku, 1.5 s after: OURS_OPEN, the phone's own came 1, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:59:01] without Shizuku, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:59:11] without Shizuku, 0.7 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:59:21] without Shizuku, 1.0 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:59:32] without Shizuku, 1.5 s after: OURS_OPEN, the phone's own came 0, still there 0
+Success
+tr: write error: Broken pipe
+[02:59:43] without Shizuku, a launcher that hides the bar, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[02:59:53] without Shizuku, a launcher that hides the bar, 0.7 s after: OURS_OPEN, the phone's own came 0, still there 0
+tr: write error: Broken pipe
+[03:00:03] without Shizuku, a launcher that hides the bar, 1.0 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:00:13] without Shizuku, a launcher that hides the bar, 1.5 s after: OURS_OPEN, the phone's own came 1, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:00:23] without Shizuku, a launcher that hides the bar, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:00:33] without Shizuku, a launcher that hides the bar, 0.7 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:00:43] without Shizuku, a launcher that hides the bar, 1.0 s after: OURS_OPEN, the phone's own came 1, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:00:54] without Shizuku, a launcher that hides the bar, 1.5 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:01:09] with Shizuku, a launcher that hides the bar, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:01:19] with Shizuku, a launcher that hides the bar, 0.7 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:01:29] with Shizuku, a launcher that hides the bar, 1.0 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:01:39] with Shizuku, a launcher that hides the bar, 1.5 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:01:49] with Shizuku, a launcher that hides the bar, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:01:59] with Shizuku, a launcher that hides the bar, 0.7 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:02:09] with Shizuku, a launcher that hides the bar, 1.0 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:02:20] with Shizuku, a launcher that hides the bar, 1.5 s after: OURS_OPEN, the phone's own came 0, still there 0
+Success
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:02:31] with Shizuku, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:02:42] with Shizuku, 0.7 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:02:52] with Shizuku, 1.0 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:03:03] with Shizuku, 1.5 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:03:13] with Shizuku, 0.4 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:03:23] with Shizuku, 0.7 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:03:34] with Shizuku, 1.0 s after: OURS_OPEN, the phone's own came 0, still there 0
+Failed to write while dumping service window: Broken pipe
+tr: write error: Broken pipe
+[03:03:45] with Shizuku, 1.5 s after: OURS_OPEN, the phone's own came 0, still there 0
+crashes: 0
