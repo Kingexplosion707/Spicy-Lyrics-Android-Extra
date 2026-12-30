@@ -28,5 +28,14 @@ setup() {
   adb shell cmd package compile -m speed -f $P | tail -1
   demo --es do set --ez introDone true; [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36 ] && demo --es do set --ez shadeCanvas false --es shadeStyle MaterialYou; adb shell settings put secure immersive_mode_confirmations confirmed
   adb shell am start -W -n $P/com.tx24.spicyplayer.MainActivity | grep -i time; sleep 25
+  [ -n "$SCENE" ] && scene
+}
+# Android's lock screen drawn the new way, as on the Pixel's Android 17 beta.
+scene() {
+  adb root > /dev/null; sleep 4; timeout 60 adb wait-for-device
+  adb shell aflags enable com.android.systemui.scene_container 2>&1 | tail -1
+  adb reboot; sleep 10; timeout 100 adb wait-for-device; for i in $(seq 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 20
+  adb shell input keyevent 82; adb shell am start -W -n $P/com.tx24.spicyplayer.MainActivity | grep -i time; sleep 15
+  adb shell dumpsys activity service com.android.systemui/.SystemUIService | grep -iE "SceneContainerFlag|scene_window_root" | head -5
 }
 logs() { echo "taken away by Android: $(adb logcat -d | grep -c "InputManagerService.*transferTouch")"; adb logcat -d -v time | grep -E "Demo +|FATAL|ShadeLog|E/AndroidRuntime|E/.*spicy" | tail -150 > out/$1.txt; echo "crashes: $(grep -c 'FATAL EXCEPTION' out/$1.txt)"; grep Demo out/$1.txt | tail -40; }

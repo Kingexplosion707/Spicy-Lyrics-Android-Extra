@@ -71,4 +71,45 @@ object LockRules {
             Kind.Other -> false
         }
     }
+
+    /** What it was, for the log: which kind of window [covered] went by. */
+    fun coveredBy(windows: List<Seen>): Kind? = windows.firstOrNull { covered(listOf(it)) }?.kind
+
+    /** On Android's lock screen, by the names of what's on it: it's asking for the PIN, or its own panel is down. */
+    fun busy(names: Set<String>): Boolean = names.any { it in BUSY }
+
+    /**
+     * Names in the lock screen that Android draws with Compose (the "scene container", in the
+     * Android 17 betas). They're no views, so they can't be looked up: only met on the way through.
+     */
+    private val BUSY = setOf("bouncer_root", "bouncer_text_entry", "pin_pad_grid", "quick_settings_panel", "expanded_qs_scroll_view", "qs_footer_actions", "shade_header_root")
+}
+
+/**
+ * Which of Android's windows its lock screen is. It's one window for as long as the phone runs,
+ * so once told apart it's known by its number. It must not be missed: a window of Android's with
+ * the focus that isn't the lock screen is something over it, and the panel goes.
+ */
+class LockScreenWindow {
+    var id = NONE
+        private set
+
+    /**
+     * Whether window [window] is the lock screen. [title] is Android's name for it, where it gives
+     * one; [root] the id of the view all of it is in; [marks] looks for views only the lock screen
+     * has. With none of those to go by it's what has the focus [justOn] the screen: whatever else
+     * was open there went as the screen went off.
+     */
+    fun isIt(window: Int, title: String?, root: () -> String?, marks: () -> Boolean, justOn: Boolean): Boolean {
+        if (window == id) return true
+        val it = title == TITLE || root() in ROOTS || marks() || id == NONE && justOn
+        if (it) id = window
+        return it
+    }
+
+    companion object {
+        const val NONE = -1
+        const val TITLE = "NotificationShade"
+        val ROOTS = setOf("scene_window_root", "legacy_window_root")
+    }
 }
