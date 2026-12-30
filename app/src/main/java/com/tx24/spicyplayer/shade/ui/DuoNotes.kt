@@ -83,7 +83,7 @@ internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlot
             }
         }
         // The list goes dark under the corner buttons and the sensor, so what passes behind them doesn't fight with them.
-        if (corners || sensor != null) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(foot + 36.dp).background(if (look.dark) UNDER_DARK else UNDER_LIGHT))
+        if (corners || sensor != null) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(foot + 36.dp).background(if (lock != null) UNDER_LOCK else if (look.dark) UNDER_DARK else UNDER_LIGHT))
         if (corners) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 40.dp, end = 40.dp, bottom = insets.bottom + 26.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Corner(TileId.Flashlight, model, actions)
             Corner(TileId.Camera, model, actions)
@@ -97,6 +97,7 @@ internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlot
 internal class DuoLock(val sensorTop: Dp?)
 
 private val UNDER_DARK = Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000), Color(0xE0000000)))
+private val UNDER_LOCK = Brush.verticalGradient(0f to Color.Transparent, 0.42f to Color(0xC8000000), 1f to Color(0xF2000000))
 private val UNDER_LIGHT = Brush.verticalGradient(listOf(Color(0x00FFFFFF), Color(0xB3FFFFFF), Color(0xE0FFFFFF)))
 
 @Composable

@@ -125,7 +125,7 @@ internal class LockStage(private val stand: LockStand, private val settings: App
             ) else if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             if (url != null) MotionCoverVideo(
                 url = url, visible = open, onFailed = { if (url == stand.canvasUrl) stand.canvasFailed() else failed = url },
-                modifier = Modifier.fillMaxSize().stretchedBlur(CANVAS_BLUR_PX), cropFromTop = 0.5f, held = !open,
+                modifier = Modifier.fillMaxSize().stretchedBlur(CANVAS_BLUR_PX), cropFromTop = 0.5f, held = !open || !stand.live.playing,
             )
             // Enough shade for white words on any picture.
             if (song || picture != null) Box(Modifier.fillMaxSize().graphicsLayer { alpha = (settings.shadeDim / 100f).coerceIn(0f, 1.6f) * SHADE }.background(Color.Black))

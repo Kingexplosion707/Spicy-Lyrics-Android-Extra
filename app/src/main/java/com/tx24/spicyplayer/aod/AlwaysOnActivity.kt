@@ -357,10 +357,14 @@ class AlwaysOnActivity : ComponentActivity() {
             ?.modeId
     }.getOrNull()
 
+    /** It's on screen, and Android has finished bringing it up: the lock panel's black can go. */
+    private val drawn = Runnable { LockStand.alwaysOnDisplay(true, drawn = true) }
+
     override fun onResume() {
         super.onResume()
         shownState.value = true
         LockStand.alwaysOnDisplay(true)
+        handler.postDelayed(drawn, DRAWN_MS)
         watchPosture()
         watchHours()
         if (autoBrightness) {
@@ -377,6 +381,7 @@ class AlwaysOnActivity : ComponentActivity() {
 
     /** The lock panel, where it's on, is up in the same frame, so Android's lock screen doesn't show in between. */
     override fun finish() {
+        handler.removeCallbacks(drawn)
         LockStand.alwaysOnDisplay(false)
         super.finish()
     }
@@ -384,7 +389,8 @@ class AlwaysOnActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         shownState.value = false
-        LockStand.alwaysOnDisplay(false)
+        handler.removeCallbacks(drawn)
+        LockStand.alwaysOnCovered()
         light.stop()
         stopWatchingPosture()
         stopWatchingHours()
@@ -536,6 +542,8 @@ class AlwaysOnActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay
 
     companion object {
+        /** Android's own move as a screen comes up over the lock screen. */
+        private const val DRAWN_MS = 600L
         /** Another app opening this as its screensaver ([screensaver]). */
         const val ACTION_SHOW_AOD = "com.behnoud.spicylyrics.action.SHOW_AOD"
         /** Compose state, so the lyrics rest while it's paused and pick up when it's back. Main thread. */

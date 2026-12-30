@@ -212,7 +212,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     private fun light(): ScreenLight = when (displays?.getDisplay(Display.DEFAULT_DISPLAY)?.state) {
         Display.STATE_OFF, Display.STATE_UNKNOWN, null -> ScreenLight.Off
         Display.STATE_ON, Display.STATE_VR ->
-            if (power?.isInteractive != false) ScreenLight.On else if (SystemClock.uptimeMillis() - offAt < GOING_OFF_MS) ScreenLight.Off else ScreenLight.Dozing
+            if (power?.isInteractive != false) ScreenLight.On
+            else if (turnedOff && SystemClock.uptimeMillis() - offAt >= GOING_OFF_MS) ScreenLight.Dozing else ScreenLight.Off
         else -> ScreenLight.Dozing
     }
 
@@ -419,14 +420,28 @@ internal class LockStand(private val service: ShadeService, private val settings
 
     // ---- The app's always-on display ---------------------------------------------------------------
 
-    /** The always-on display is coming up, or has gone; told in the frame in which it goes, so nothing shows between them. */
-    fun alwaysOn(up: Boolean) {
-        if (!up && facts.alwaysOn && facts.light == ScreenLight.On) since = SystemClock.uptimeMillis()
-        val next = facts.copy(alwaysOn = up)
-        if (up || !facts.alwaysOn) { facts = next; return }
+    /**
+     * The always-on display is coming up ([up]), is there ([drawn]), or has gone; that's told in the
+     * frame in which it goes, so nothing shows between them.
+     */
+    fun alwaysOn(up: Boolean, drawn: Boolean = false) {
+        if (up) {
+            if (!facts.alwaysOn) facts = if (drawn) facts.copy(coming = false, alwaysOn = true) else facts.copy(coming = true)
+            return
+        }
+        if (!facts.alwaysOn && !facts.coming) return
+        if (facts.light == ScreenLight.On) since = SystemClock.uptimeMillis()
+        val next = facts.copy(coming = false, alwaysOn = false)
         // It was over the lock screen itself until now, so nothing else was.
         facts = next.copy(light = light(), locked = keyguard?.isKeyguardLocked == true, covered = false)
         if (window.stance == LockStance.Shown) arrive()
+    }
+
+    /** Something came up over the always-on display, or it's going anyway: what it was is looked at before the panel is back. */
+    fun alwaysOnCovered() {
+        if (!facts.alwaysOn && !facts.coming) return
+        facts = facts.copy(coming = false, alwaysOn = false, covered = true)
+        lookSoon()
     }
 
     // ---- Unlocking ---------------------------------------------------------------------------------
@@ -849,8 +864,11 @@ internal class LockStand(private val service: ShadeService, private val settings
         var running: LockStand? = null
             private set
 
-        /** The app's always-on display says it's on its way ([up]) or has gone. */
-        fun alwaysOnDisplay(up: Boolean) { running?.alwaysOn(up) }
+        /** The app's always-on display says it's on its way ([up]), on screen ([drawn]), or gone. */
+        fun alwaysOnDisplay(up: Boolean, drawn: Boolean = false) { running?.alwaysOn(up, drawn) }
+
+        /** It's no longer in front, without having gone by itself. */
+        fun alwaysOnCovered() { running?.alwaysOnCovered() }
 
         private const val SYSTEM_UI = "com.android.systemui"
         /** Views only Android's lock screen and shade hold, by its layouts in Android 12 to 17. */

@@ -33,6 +33,11 @@ class LockPanelTest {
         assertEquals(LockStance.Clear, LockRules.stance(locked.copy(light = ScreenLight.Dozing)))
     }
 
+    @Test fun `it's black until the app's always-on display is there`() {
+        for (light in ScreenLight.entries) assertEquals(LockStance.Dark, LockRules.stance(locked.copy(light = light, coming = true)))
+        assertEquals(LockStance.Gone, LockRules.stance(locked.copy(coming = true, covered = true)))
+    }
+
     @Test fun `it gives way to anything over the lock screen, to the PIN, and to the app's always-on display`() {
         for (light in ScreenLight.entries) {
             assertEquals(LockStance.Gone, LockRules.stance(locked.copy(light = light, covered = true)))
