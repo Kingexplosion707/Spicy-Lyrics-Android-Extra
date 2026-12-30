@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.Parcel
 import android.os.Process
 import android.os.SystemClock
+import android.service.notification.StatusBarNotification
 import com.tx24.spicyplayer.shade.system.ShadeHelper
 import com.tx24.spicyplayer.shade.system.ShadeShell
 import kotlinx.coroutines.runBlocking
@@ -100,9 +101,11 @@ internal object PhoneBar {
         if (hide == HideBar.Lyrics) handler.post(tell)
     }
 
-    /** An app posted a notification that Android shows as a live update: one that wasn't known to ask for them. Any thread. */
-    fun liveUpdate(pkg: String, uid: Int) {
-        if (liveHidden == true) handler.post { if (liveHidden == true) live?.hide(pkg to uid) }
+    /** An app posted a notification: one that Android shows as a live update is from an app that wasn't known to ask for them. Any thread. */
+    fun posted(note: StatusBarNotification?) {
+        if (liveHidden != true || note == null || Build.VERSION.SDK_INT < 36 || note.notification.flags and LiveUpdates.FLAG == 0) return
+        val app = note.packageName to note.uid
+        handler.post { if (liveHidden == true) live?.hide(app) }
     }
 
     /** Keeps the phone's own panel shut from now on, or frees it in [after] ms. Any thread; it returns at once. */
