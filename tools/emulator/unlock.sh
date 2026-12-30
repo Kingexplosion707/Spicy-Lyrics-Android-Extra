@@ -8,13 +8,16 @@ seen() { adb shell logcat -b events -d | grep -c notification_panel_revealed; }
 stock() { adb shell dumpsys window | tr -d '\r' | grep -m1 mCurrentFocus | grep -c "NotificationShade"; }
 home() { adb shell input keyevent 3; sleep 1.5; }
 unlocks() { # name
-  local o=0 left=0; adb shell logcat -b events -c; for wait in 0 0.1 0.2 0.3 0.5 0 0.1 0.2 0.3 0.5; do
-  adb shell input keyevent 26; sleep 1.5; adb shell input keyevent 224; sleep 1
-  adb shell "wm dismiss-keyguard; sleep $wait; input swipe 700 5 710 500 60; sleep 0.2; input swipe 700 5 710 1400 90"; sleep 2.5
-  [ "$(ours)" = OURS_OPEN ] && o=$((o+1)); left=$((left+$(stock))); closeit; closeit; adb shell cmd statusbar collapse; sleep 0.8; done
-  note "$1: 10 unlocks, ours open after $o, the phone's own came $(seen) times and was still there $left times"; }
+  for wait in 0.4 0.7 1.0 1.5 0.4 0.7 1.0 1.5; do
+  adb shell input keyevent 26; sleep 1.5; adb shell input keyevent 224; sleep 1; adb shell logcat -b events -c
+  # The clock starts once the lock screen has gone.
+  adb shell "wm dismiss-keyguard; until dumpsys window | grep -q 'isKeyguardShowing=false'; do :; done; sleep $wait; input swipe 700 5 710 500 60; sleep 0.2; input swipe 700 5 710 1400 90"; sleep 2.5
+  note "$1, $wait s after: $(ours), the phone's own came $(seen), still there $(stock)"; closeit; closeit; adb shell cmd statusbar collapse; sleep 0.8; done; }
+back() { # name: ms from the lock screen being gone to the strip being there
+  for k in 1 2 3 4 5; do adb shell input keyevent 26; sleep 1.5; adb shell input keyevent 224; sleep 1
+  note "$1: $(adb shell "wm dismiss-keyguard; until dumpsys window | grep -q 'isKeyguardShowing=false'; do :; done; a=\$(date +%s%3N); until dumpsys window windows | grep -q 'Spicy Lyrics status bar'; do :; done; b=\$(date +%s%3N); echo strip back after \$((b-a)) ms" | tr -d '\r')"; sleep 1; done; }
 setup; adb shell locksettings set-disabled false; adb shell svc power stayon false
-demo --es do on; sleep 5; home; unlocks "without Shizuku"
+demo --es do on; sleep 5; home; back "home"; unlocks "without Shizuku"
 OLD=$(adb shell cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN | tail -1 | tr -d '\r'); adb shell cmd package set-home-activity $P/com.tx24.spicyplayer.demo.BareHome; home; unlocks "without Shizuku, a launcher that hides the bar"
 fake; sleep 2; unlocks "with Shizuku, a launcher that hides the bar"; adb shell cmd package set-home-activity $OLD; home; unlocks "with Shizuku"
 echo "crashes: $(adb logcat -d | grep -c 'FATAL EXCEPTION')"
