@@ -1,0 +1,17 @@
+Threads: 1713 total,  22 running, 1691 sleeping,   0 stopped,   0 zombie
+  Mem:  4001488K total,  3831864K used,   169624K free,    43628K buffers
+ Swap:   750272K total,    48700K used,   701572K free,  2246316K cached
+400%cpu  20%user   0%nice 124%sys 119%idle   0%iow   2%irq   0%sirq 136%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 6239 mediacodec   10 -10  11G  70M  31M S 35.5   0.4   0:04.44 oid.avc.decoder media.swcodec
+ 1420 u0_a198      10 -10  14G 300M 188M R 35.5   1.9   0:11.18 RenderThread    com.android.systemui
+  499 system       -3  -8  10G  17M  11M S 30.5   0.1   0:23.92 binder:493_1    android.hardware.graphics.composer3-service.ranchu
+ 4039 u0_a239      16  -4  14G 412M 150M R 25.4   2.6   0:32.27 RenderThread    com.behnoud.spicylyrics.debug
+  595 system       -3  -8  11G  53M  41M R 15.2   0.3   0:24.37 RenderEngine    surfaceflinger
+ 1488 u0_a200      16  -4  14G 226M 149M S 13.5   1.4   0:09.68 RenderThread    com.google.android.apps.nexuslauncher
+ 1132 u0_a198      10 -10  14G 300M 188M S 10.1   1.9   0:04.70 ndroid.systemui com.android.systemui
+ 7011 shell        20   0  10G 7.0M 4.8M R  8.4   0.0   0:00.04 top             top
+ 3560 u0_a239      20   0  14G 412M 150M R  8.4   2.6   0:07.97 icylyrics.debug com.behnoud.spicylyrics.debug
+ 6176 u0_a239       4 -16  14G 414M 150M R  3.3   2.6   0:00.70 ExoPlayer:Playb com.behnoud.spicylyrics.debug
+ 6130 u0_a239      20   0  14G 414M 150M R  3.3   2.6   0:01.71 MotionCoverGL   com.behnoud.spicylyrics.debug
+  588 system       20   0  11G  53M  41M S  3.3   0.3   0:00.44 binder:513_1    surfaceflinger
