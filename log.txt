@@ -1,0 +1,15 @@
+[18:11:36] 4 what comes over it
+[18:11:42] locked again | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:11:41.961 I/LockLog ( 4726): a look took 1298 ms
+[18:11:51] ringing | PANEL_THERE   mCurrentFocus=Window{9f4aa8f u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 18:11:47.832 I/LockLog ( 4726): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[18:11:57] after the call | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:11:55.529 I/LockLog ( 4726): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[18:12:09] camera | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:12:08.668 I/LockLog ( 4726): a look took 206 ms
+[18:12:14] after the camera | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:12:08.668 I/LockLog ( 4726): a look took 206 ms
+[18:12:24] emergency dialer | PANEL_THERE   mCurrentFocus=Window{f2d36c3 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 18:12:19.520 I/LockLog ( 4726): a look took 1875 ms
+[18:12:28] after it | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:12:27.016 I/LockLog ( 4726): a look took 246 ms
+[18:12:32] power menu | PANEL_THERE   mCurrentFocus=Window{f3c4434 u0 GlobalActionsDialogLite} | 12-30 18:12:31.605 I/LockLog ( 4726): a look took 777 ms
+[18:12:35] after it | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:12:33.603 I/LockLog ( 4726): a look took 214 ms
+[18:12:49] timer ringing | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:12:33.603 I/LockLog ( 4726): a look took 214 ms
+[18:12:55] after it | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:12:53.514 I/LockLog ( 4726): a look took 106 ms
+[18:13:00] pull from the top | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:12:59.469 I/LockLog ( 4726): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[18:13:04] after it | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:13:02.943 I/LockLog ( 4726): a look took 141 ms
+[18:13:08] volume | PANEL_THERE   mCurrentFocus=Window{f7bdc81 u0 NotificationShade} | 12-30 18:13:02.943 I/LockLog ( 4726): a look took 141 ms

@@ -1,0 +1,30 @@
+12-30 18:10:23.120 I/agvb    ( 1932): (REDACTED) #FCF: Demo mode check status : %s
+12-30 18:10:29.598 E/AppHibernationService(  663): Package com.behnoud.spicylyrics.debug is not installed for user 0
+12-30 18:10:29.598 E/AppHibernationService(  663): Package com.behnoud.spicylyrics.debug is not installed for any user
+12-30 18:10:54.657 E/ActivityManager(  663): ANR in com.behnoud.spicylyrics.debug (com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity)
+12-30 18:10:54.657 E/ActivityManager(  663): Reason: Input dispatching timed out (4db020c com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity is not responding. Waited 5000ms for FocusEvent(hasFocus=true)).
+12-30 18:10:54.657 E/ActivityManager(  663): Parent: com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.MainActivity
+12-30 18:10:54.657 E/ActivityManager(  663):   128% 3295/com.behnoud.spicylyrics.debug: 118% user + 10% kernel / faults: 6242 minor 21 major
+12-30 18:11:26.634 E/WindowOrganizerController(  663): Attempting to externally change a non-organized container: Task{b5f90c2 #9 type=standard A=10234:com.behnoud.spicylyrics.debug}={handlePackageUpdate:false,} playercount=2 taskorg=android.window.ITaskOrganizer$Stub$Proxy@38c70f3
+12-30 18:11:28.724 E/NotifAttentionHelper(  663): Muting recently noisy 0|com.behnoud.spicylyrics.debug|2|null|10234
+12-30 18:11:28.730 E/NotifAttentionHelper(  663): Muting recently noisy 0|com.behnoud.spicylyrics.debug|3|null|10234
+12-30 18:11:28.859 E/NotifAttentionHelper(  663): Muting recently noisy 0|com.behnoud.spicylyrics.debug|4|null|10234
+12-30 18:11:28.899 E/NotifAttentionHelper(  663): Muting recently noisy 0|com.behnoud.spicylyrics.debug|5|null|10234
+12-30 18:11:28.943 E/NotifAttentionHelper(  663): Muting recently noisy 0|com.behnoud.spicylyrics.debug|7|null|10234
+12-30 18:11:29.977 I/Demo    ( 4726): turnLockOn true
+12-30 18:11:36.418 I/Demo    ( 4726): lock=true running=true stand=true crashes=
+12-30 18:12:02.407 E/ActivityTaskManager(  663): Activity start ONLY allowed by BAL_ALLOW_NON_APP_VISIBLE_WINDOW uid has non-app visible window {2032=1}: [callingPackage: com.behnoud.spicylyrics.debug; callingPackageTargetSdk: 36; callingUid: 10234; callingPid: 4726; appSwitchState: 2; callingUidHasVisibleActivity: false; callingUidHasVisibleNotPinnedActivity: false; callingUidHasNonAppVisibleWindow: true; callingUidProcState: BOUND_FOREGROUND_SERVICE; isCallingUidPersistentSystemProcess: false; allowBalExemptionForSystemProcess: false; intent: Intent { act=android.media.action.STILL_IMAGE_CAMERA_SECURE flg=0x10000000 xflg=0x4 cmp=com.android.camera2/com.android.camera.SecureCameraActivity }; callerApp: ProcessRecord{665584c 4726:com.behnoud.spicylyrics.debug/u0a234}; inVisibleTask: false; balAllowedByPiCreator: BSP.ALLOW_BAL; resultIfPiCreatorAllowsBal: BAL_ALLOW_NON_APP_VISIBLE_WINDOW; callerStartMode: MODE_BACKGROUND_ACTIVITY_START_SYSTEM_DEFINED; hasRealCaller: true; isCallForResult: false; isPendingIntent: false; autoOptInReason: notPendingIntent; realCallingPackage: com.behnoud.spicylyrics.debug; realCallingPackageTargetSdk: 36; realCallingUid: 10234; realCallingPid: 4726; realCallingUidHasVisibleActivity: false; realCallingUidHasVisibleNotPinnedActivity: false; realCallingUidHasNonAppVisibleWindow: true; realCallingUidProcState: BOUND_FOREGROUND_SERVICE; isRealCallingUidPersistentSystemProcess: false; originatingPendingIntent: null; realCallerApp: ProcessRecord{665584c 4726:com.behnoud.spicylyrics.debug/u0a234}; realInVisibleTask: false; balAllowedByPiSender: BSP.ALLOW_BAL; resultIfPiSenderAllowsBal: BAL_ALLOW_NON_APP_VISIBLE_WINDOW; realCallerStartMode: MODE_BACKGROUND_ACTIVITY_START_SYSTEM_DEFINED; balDontBringExistingBackgroundTaskStackToFg: true]
+12-30 18:12:05.198 E/AndroidRuntime( 3517): FATAL EXCEPTION: CaptureModule.mCameraHandler
+12-30 18:12:05.198 E/AndroidRuntime( 3517): Process: com.android.camera2, PID: 3517
+12-30 18:12:05.198 E/AndroidRuntime( 3517): java.lang.IllegalArgumentException: surfaceTexture must not be null
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.view.Surface.<init>(Surface.java:388)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at com.android.camera.CaptureModule$17.onCameraOpened(CaptureModule.java:1493)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at com.android.camera.one.v2.Camera2OneCameraOpenerImpl$1.onOpened(Camera2OneCameraOpenerImpl.java:188)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.hardware.camera2.impl.CameraDeviceImpl$ClientStateCallback$4.run(CameraDeviceImpl.java:388)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.os.Handler.handleCallback(Handler.java:1095)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.os.Looper.loopOnce(Looper.java:296)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.os.Looper.loop(Looper.java:397)
+12-30 18:12:05.198 E/AndroidRuntime( 3517): 	at android.os.HandlerThread.run(HandlerThread.java:139)
+12-30 18:12:29.435 I/Demo    ( 4726): global true
