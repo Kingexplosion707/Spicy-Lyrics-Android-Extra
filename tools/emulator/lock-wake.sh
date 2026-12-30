@@ -22,7 +22,7 @@ rec wake; power 3; power 3; cut_ wake
 note "2 half a swipe, let go, then a swipe, cancelled, then the PIN"
 M="adb shell input motionevent"; $M DOWN 324 1300; for y in 1280 1260 1240 1220; do $M MOVE 324 $y; done; pic 02-half; $M UP 324 1220; sleep 1.5; ok "let go" 03-letgo
 sw 540 2270 540 1300 180; sleep 2.5; ok "asking" 04-pin; adb shell input keyevent 4; sleep 2.5; ok "cancelled" 05-cancelled
-sw 540 2270 540 1300 180; sleep 2.5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked" 06-unlocked; locked
+sw 540 2270 540 1300 180; sleep 5; adb shell input text 1234; adb shell input keyevent 66; sleep 3; ok "unlocked" 06-unlocked; locked
 note "3 a notification opened needs the PIN"
 power; power 3; tap "Your order is on its way" 50 2.5; ok "asked for it" 07-note-pin; adb shell input text 1234; adb shell input keyevent 66; sleep 4; ok "opened" 08-note-open; adb shell input keyevent 3; sleep 1
 adb logcat -d | grep -E "Keyguard|Biometric|Bouncer|UnlockActivity" | tail -500 | cut -c1-260 > out/sysui.txt; # 
