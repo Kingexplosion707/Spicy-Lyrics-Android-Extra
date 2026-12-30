@@ -181,15 +181,20 @@ internal class LockStand(private val service: ShadeService, private val settings
             },
             ContextCompat.RECEIVER_EXPORTED,
         )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ringing = AudioManager.OnModeChangedListener { lookSoon(0) }.also { audio?.addOnModeChangedListener(service.mainExecutor, it) }
         main.postDelayed({ if (!ended) { readHeader(); window.prepare(); place() } }, WARM_UP_MS)
         lookSoon(0)
         running = this
     }
 
     private var ended = false
+    /** A call starts to ring before its screen is up. */
+    private var ringing: AudioManager.OnModeChangedListener? = null
 
     fun end() {
         ended = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ringing?.let { audio?.removeOnModeChangedListener(it) }
+        ringing = null
         if (running === this) running = null
         prefs.unregisterOnSharedPreferenceChangeListener(settingsChanged)
         displays?.unregisterDisplayListener(display)
