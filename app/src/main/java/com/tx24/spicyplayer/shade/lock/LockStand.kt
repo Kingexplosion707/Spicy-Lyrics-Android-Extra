@@ -373,6 +373,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     }
 
     private fun looked(locked: Boolean, covered: Boolean, busy: Boolean) {
+        // The power button locks the phone a moment before Android tells that the screen is going off: nothing comes up on it then, only to be seen again as it comes on.
+        if (facts.light == ScreenLight.On && power?.isInteractive == false) wentOff()
         // Never black on a screen that's on, should Android not have told of that.
         if (facts.light != ScreenLight.On && light() == ScreenLight.On) { turnedOff = false; facts = facts.copy(light = ScreenLight.On, locked = locked) }
         // With the screen off nothing is over the lock screen to be seen: an app still listed is the one there before it locked.
