@@ -302,6 +302,14 @@ class LyricsAnimator(
         return value
     }
 
+    /** The song hasn't moved since the last frame: it's paused. */
+    private var standing = false
+    private var lastTimeMs = Long.MIN_VALUE
+
+    /** Steps a spring of the line being sung. With the song paused it comes to rest, so there's nothing left to draw. */
+    private fun SpringSimulation.follow(deltaTime: Float, within: Float): Float =
+        if (standing) settle(deltaTime, within, within * REST_SPEED) else step(deltaTime)
+
     /** Blur is recomputed only when the active line index changes (reference Blurring_LastLine). */
     private var blurringLastLine: Int = -1
     private var blurAmounts = FloatArray(0)
@@ -388,6 +396,8 @@ class LyricsAnimator(
             letGo()
         }
 
+        standing = currentTimeMs == lastTimeMs
+        lastTimeMs = currentTimeMs
         val processedPosition = currentTimeMs.toDouble() -
             if (config.isBloom) BloomMotion.POSITION_SHIFT_MS else 0.0
 
@@ -500,7 +510,7 @@ class LyricsAnimator(
                                 SpringSimulation(lineGlowSpline.at(0f), lineGlowTuning)
                             }
                             spring.setGoal(lineGlowSpline.at(pct))
-                            lineGlow = spring.step(deltaTime)
+                            lineGlow = spring.follow(deltaTime, REST_GLOW)
                         }
                     }
                     ElementState.NotSung -> lineGradient = if (config.isBloom || line.untimed) 100f else -20f
@@ -569,7 +579,7 @@ class LyricsAnimator(
                             SpringSimulation(lineGlowSpline.at(0f), lineGlowTuning)
                         }
                         spring.setGoal(lineGlowSpline.at(pct))
-                        lineGlow = spring.step(deltaTime)
+                        lineGlow = spring.follow(deltaTime, REST_GLOW)
                     }
                     ElementState.NotSung -> { lineGradient = -20f; lineGlow = 0f }
                     ElementState.Sung -> { lineGradient = 100f; lineGlow = 0f }
@@ -884,9 +894,9 @@ class LyricsAnimator(
         springs.scale.setGoal(targetScale)
         springs.yOffset.setGoal(targetYOffset)
         springs.glow.setGoal(targetGlow)
-        val currentScale = springs.scale.step(deltaTime)
-        val currentYOffset = springs.yOffset.step(deltaTime)
-        val currentGlow = springs.glow.step(deltaTime)
+        val currentScale = springs.scale.follow(deltaTime, REST_POSE)
+        val currentYOffset = springs.yOffset.follow(deltaTime, REST_POSE)
+        val currentGlow = springs.glow.follow(deltaTime, REST_GLOW)
 
         val isLetterGroup = word.isLetterGroup && word.letters.isNotEmpty()
         val letterStates = if (isLetterGroup) {
@@ -1194,9 +1204,9 @@ class LyricsAnimator(
                 s.glow.setGoal(glowSpline.at(t))
                 LetterAnimState(
                     gradientPosition = gradient,
-                    scale = s.scale.step(deltaTime),
-                    yOffset = s.yOffset.step(deltaTime),
-                    glow = s.glow.step(deltaTime),
+                    scale = s.scale.follow(deltaTime, REST_POSE),
+                    yOffset = s.yOffset.follow(deltaTime, REST_POSE),
+                    glow = s.glow.follow(deltaTime, REST_GLOW),
                 )
             }
         }
@@ -1247,9 +1257,9 @@ class LyricsAnimator(
 
             LetterAnimState(
                 gradientPosition = targetGradient,
-                scale = s.scale.step(deltaTime),
-                yOffset = s.yOffset.step(deltaTime),
-                glow = s.glow.step(deltaTime),
+                scale = s.scale.follow(deltaTime, REST_POSE),
+                yOffset = s.yOffset.follow(deltaTime, REST_POSE),
+                glow = s.glow.follow(deltaTime, REST_GLOW),
             )
         }
     }
@@ -1327,7 +1337,7 @@ class LyricsAnimator(
             springs.glow.setGoal(sample(dotGlowSpline))
             springs.opacity.setGoal(sample(dotOpacitySpline))
 
-            fun moved(spring: SpringSimulation) = if (finalize) spring.toRest(deltaTime, REST_DOT) else spring.step(deltaTime)
+            fun moved(spring: SpringSimulation) = if (finalize) spring.toRest(deltaTime, REST_DOT) else spring.follow(deltaTime, REST_DOT)
 
             WordAnimState(
                 scale = moved(springs.scale),

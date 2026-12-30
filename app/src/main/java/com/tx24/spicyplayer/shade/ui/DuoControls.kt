@@ -169,11 +169,11 @@ private fun Top(model: ShadeModel, actions: ShadeActions, modifier: Modifier) {
 
 /** The line at the bottom edge: pushed up, it takes the panel with it. */
 @Composable
-internal fun Handle(actions: ShadeActions, pull: ShadePull, modifier: Modifier) {
+internal fun Handle(actions: ShadeActions, pull: ShadePull, modifier: Modifier, label: String = "Close") {
     val now by rememberUpdatedState(pull)
     val look = LocalShadeLook.current
     Box(
-        modifier.semantics { contentDescription = "Close" }.upright(
+        modifier.semantics { contentDescription = label }.upright(
             onStart = {},
             onMove = { by -> if (by < 0f || now.progress < 1f) now.drag(-by) },
             onEnd = { velocity -> now.release(velocity) },

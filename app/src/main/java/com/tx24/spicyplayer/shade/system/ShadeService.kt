@@ -24,6 +24,7 @@ import com.tx24.spicyplayer.overlay.PhoneBar
 import com.tx24.spicyplayer.overlay.StatusBarClock
 import com.tx24.spicyplayer.shade.Latch
 import com.tx24.spicyplayer.shade.ShadeGuard
+import com.tx24.spicyplayer.shade.lock.LockStand
 import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.ui.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
@@ -76,17 +77,13 @@ class ShadeService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         val prefs = getSharedPreferences("ui", MODE_PRIVATE)
-        if (!prefs.getBoolean("shadeOn", false)) {
-            // Left switched on in Android's settings with the feature off: hand the access back.
+        if (!wanted(this)) {
+            // Left switched on in Android's settings with both features off: hand the access back.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) disableSelf()
             return
         }
         running = this
-        val settings = AppSettings(prefs)
-        val panel = ShadeController(this, settings)
-        controller = panel
-        PhoneBar.start(this)
-        strip = ShadeStrip(this, settings, panel)
+        prefs.registerOnSharedPreferenceChangeListener(switched)
         ContextCompat.registerReceiver(
             this, screen,
             IntentFilter().apply {
@@ -97,13 +94,51 @@ class ShadeService : AccessibilityService() {
             },
             ContextCompat.RECEIVER_EXPORTED,
         )
-        refreshStrip()
-        // Put together ahead of the first pull, once whatever is going on now has settled.
-        main.postDelayed({ controller?.warmUp() }, WARM_UP_MS)
+        listening = true
+        sync()
     }
 
+    private var listening = false
+    /** The notifications as the lock screen, where that's switched on. */
+    private var lock: LockStand? = null
+    private val switched = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == null || key == "shadeOn" || key == LOCK) main.post(::sync) }
+
+    /** Has the control centre and the lock panel running, each while it's switched on. */
+    private fun sync() {
+        if (running !== this) return
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        val shadeOn = prefs.getBoolean("shadeOn", false)
+        if (shadeOn && controller == null) {
+            val settings = AppSettings(prefs)
+            val panel = ShadeController(this, settings)
+            controller = panel
+            PhoneBar.start(this)
+            strip = ShadeStrip(this, settings, panel)
+            refreshStrip()
+            // Put together ahead of the first pull, once whatever is going on now has settled.
+            main.postDelayed({ controller?.warmUp() }, WARM_UP_MS)
+        } else if (!shadeOn && controller != null) stopShade()
+        val lockOn = prefs.getBoolean(LOCK, false)
+        if (lockOn && lock == null) lock = LockStand(this, AppSettings(prefs)).also { it.start() }
+        else if (!lockOn) { lock?.end(); lock = null }
+    }
+
+    private fun stopShade() {
+        strip?.end()
+        strip = null
+        // Shizuku stopped while the phone's panel was held shut: this process ending is what frees it. The settings are on disk by then.
+        if (controller != null) PhoneBar.freePanel(stuck = { Handler(Looper.getMainLooper()).postDelayed({ Process.killProcess(Process.myPid()) }, STUCK_MS) })
+        latched = Latch(awake = latched.awake)
+        controller?.destroy()
+        controller = null
+    }
+
+    /** An Emergency screen or Oneiro's cover is up. */
+    val keptOut: Boolean get() = keepout.covered
+
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (controller == null) return
+        lock?.windowsChanged(event)
+        if (controller == null && lock == null) return
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 val pkg = event.packageName?.toString() ?: return
@@ -304,6 +339,7 @@ class ShadeService : AccessibilityService() {
         super.onConfigurationChanged(newConfig)
         controller?.configurationChanged()
         strip?.place()
+        lock?.configurationChanged()
     }
 
     override fun onInterrupt() = Unit
@@ -321,14 +357,12 @@ class ShadeService : AccessibilityService() {
     private fun stopAll() {
         if (running === this) running = null
         main.removeCallbacksAndMessages(null)
-        if (controller != null) runCatching { unregisterReceiver(screen) }
-        strip?.end()
-        strip = null
-        // Shizuku stopped while the phone's panel was held shut: this process ending is what frees it. The settings are on disk by then.
-        if (controller != null) PhoneBar.freePanel(stuck = { Handler(Looper.getMainLooper()).postDelayed({ Process.killProcess(Process.myPid()) }, STUCK_MS) })
-        latched = Latch()
-        controller?.destroy()
-        controller = null
+        if (listening) runCatching { unregisterReceiver(screen) }
+        listening = false
+        getSharedPreferences("ui", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(switched)
+        stopShade()
+        lock?.end()
+        lock = null
     }
 
     private fun Handler.hasCallbacks28(r: Runnable): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && hasCallbacks(r)
@@ -340,6 +374,13 @@ class ShadeService : AccessibilityService() {
             private set
 
         const val PREF_CRASHES = "shadeCrashes"
+        /** The `ui` setting behind Settings → Control centre → Lock screen, and its crashes. */
+        const val LOCK = "lockPanel"
+        const val LOCK_CRASHES = "lockCrashes"
+
+        /** Either of the two things the service does is switched on. */
+        private fun wanted(context: Context): Boolean =
+            context.getSharedPreferences("ui", MODE_PRIVATE).let { it.getBoolean("shadeOn", false) || it.getBoolean(LOCK, false) }
         private const val SYSTEM_UI = "com.android.systemui"
         /** Views only the open shade holds, by its layouts in Android 12 to 17. */
         private val SHADE_VIEWS = listOf("quick_settings_panel", "shared_notification_container", "notification_stack_scroller", "qs_frame")
@@ -378,6 +419,21 @@ class ShadeService : AccessibilityService() {
          */
         fun turnOn(context: Context): Boolean {
             context.getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("shadeOn", true).remove(PREF_CRASHES).apply()
+            return allow(context)
+        }
+
+        /** The same for the lock panel, by itself or beside the control centre. */
+        fun turnLockOn(context: Context): Boolean {
+            context.getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(LOCK, true).remove(LOCK_CRASHES).apply()
+            return allow(context)
+        }
+
+        fun turnLockOff(context: Context) {
+            context.getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(LOCK, false).apply()
+            handBack(context)
+        }
+
+        private fun allow(context: Context): Boolean {
             if (allowed(context)) return true
             if (!StatusBarClock.canWrite(context)) return false
             return runCatching {
@@ -393,14 +449,24 @@ class ShadeService : AccessibilityService() {
         /** Switches the feature off and gives its access back; the phone's own shade answers again at once. */
         fun turnOff(context: Context) {
             context.getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("shadeOn", false).apply()
-            running?.let { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) it.disableSelf() }
+            handBack(context)
+        }
+
+        /** Gives the access back once nothing needs it. */
+        private fun handBack(context: Context) {
+            if (!wanted(context)) running?.let { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) it.disableSelf() }
         }
 
         /** The app is going down with a crash: noted while the control centre is on, and switched off when it keeps happening. */
         fun noteCrash(context: Context) {
             val prefs = context.getSharedPreferences("ui", MODE_PRIVATE)
-            if (!prefs.getBoolean("shadeOn", false)) return
             val now = System.currentTimeMillis()
+            if (prefs.getBoolean(LOCK, false)) {
+                // The lock panel goes first: Android's own lock screen matters more than the control centre.
+                val crashes = ShadeGuard.record(prefs.getString(LOCK_CRASHES, "").orEmpty(), now)
+                prefs.edit().putString(LOCK_CRASHES, crashes).apply { if (ShadeGuard.tripped(crashes, now)) putBoolean(LOCK, false) }.commit()
+            }
+            if (!prefs.getBoolean("shadeOn", false)) return
             val crashes = ShadeGuard.record(prefs.getString(PREF_CRASHES, "").orEmpty(), now)
             val edit = prefs.edit().putString(PREF_CRASHES, crashes)
             if (ShadeGuard.tripped(crashes, now)) {
@@ -412,9 +478,9 @@ class ShadeService : AccessibilityService() {
         }
 
         /** It switched itself off after crashing, and hasn't been switched on since. */
-        fun trippedOff(context: Context): Boolean {
+        fun trippedOff(context: Context, on: String = "shadeOn", crashes: String = PREF_CRASHES): Boolean {
             val prefs = context.getSharedPreferences("ui", MODE_PRIVATE)
-            return !prefs.getBoolean("shadeOn", false) && prefs.getString(PREF_CRASHES, "").orEmpty().split(',').count { it.isNotBlank() } >= ShadeGuard.LIMIT
+            return !prefs.getBoolean(on, false) && prefs.getString(crashes, "").orEmpty().split(',').count { it.isNotBlank() } >= ShadeGuard.LIMIT
         }
     }
 }

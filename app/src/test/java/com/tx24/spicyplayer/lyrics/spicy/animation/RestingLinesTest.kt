@@ -63,6 +63,25 @@ class RestingLinesTest {
     }
 
     @Test
+    fun `the line being sung comes to rest while the song is paused`() {
+        for (config in configs) for (type in listOf(LyricsType.Syllable, LyricsType.Line)) for (at in listOf(5250L, 5700L)) {
+            val animator = animator(config)
+            animator.play(0, at, type)
+            fun stand(frames: Int): List<LineAnimState> {
+                var states = emptyList<LineAnimState>()
+                repeat(frames) {
+                    nanos += 16_000_000L
+                    clock.sendFrame(nanos)
+                    states = animator.animate(lines, at, 0.016f, lyricsType = type)
+                }
+                return states
+            }
+            val paused = stand(300)
+            assertEquals("$type at $at under $config", paused, stand(1))
+        }
+    }
+
+    @Test
     fun `a resting line is worked out again after a seek`() {
         for (config in configs) {
             val animator = animator(config)
