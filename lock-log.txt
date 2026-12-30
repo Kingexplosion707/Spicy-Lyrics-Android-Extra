@@ -1,0 +1,9 @@
+12-30 18:59:52.561 I/aply    ( 1834): (REDACTED) #FCF: Demo mode check status : %s
+12-30 19:00:53.298 E/NotifAttentionHelper(  661): Muting recently noisy 0|com.behnoud.spicylyrics.debug|2|null|10239
+12-30 19:00:53.409 E/NotifAttentionHelper(  661): Muting recently noisy 0|com.behnoud.spicylyrics.debug|3|null|10239
+12-30 19:00:53.417 E/NotifAttentionHelper(  661): Muting recently noisy 0|com.behnoud.spicylyrics.debug|4|null|10239
+12-30 19:00:53.470 E/NotifAttentionHelper(  661): Muting recently noisy 0|com.behnoud.spicylyrics.debug|5|null|10239
+12-30 19:00:53.621 E/NotifAttentionHelper(  661): Muting recently noisy 0|com.behnoud.spicylyrics.debug|7|null|10239
+12-30 19:00:56.522 I/Demo    ( 3260): turnLockOn true
+12-30 19:01:02.901 I/Demo    ( 3260): lock=true running=true stand=true crashes=
+12-30 19:01:52.012 I/Demo    ( 3260): global true

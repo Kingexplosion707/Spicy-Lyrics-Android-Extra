@@ -1,0 +1,15 @@
+[19:01:02] 4 what comes over it
+[19:01:08] locked again | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:01:07.870 I/LockLog ( 3260): a look took 573 ms
+[19:01:16] ringing | PANEL_THERE   mCurrentFocus=Window{41ec53f u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 19:01:16.592 I/LockLog ( 3260): a look took 163 ms
+[19:01:23] after the call | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:01:21.244 I/LockLog ( 3260): a look took 207 ms
+[19:01:34] camera | PANEL_THERE   mCurrentFocus=Window{a84dcf0 u0 com.android.camera2/com.android.camera.SecureCameraActivity} | 12-30 19:01:34.295 I/LockLog ( 3260): a look took 337 ms
+[19:01:38] after the camera | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:01:36.806 I/LockLog ( 3260): a look took 200 ms
+[19:01:47] emergency dialer | PANEL_THERE   mCurrentFocus=Window{2d3ade1 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 19:01:40.966 I/LockLog ( 3260): a look took 178 ms
+[19:01:51] after it | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:01:50.215 I/LockLog ( 3260): a look took 114 ms
+[19:01:54] power menu | PANEL_THERE   mCurrentFocus=Window{fbe603 u0 GlobalActionsDialogLite} | 12-30 19:01:53.763 I/LockLog ( 3260): a look took 381 ms
+[19:01:57] after it | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:01:55.793 I/LockLog ( 3260): a look took 137 ms
+[19:02:10] timer ringing | PANEL_THERE   mCurrentFocus=Window{c9b0bb u0 com.google.android.deskclock/com.android.deskclock.timer.ExpiredTimersActivity} | 12-30 19:02:10.284 I/LockLog ( 3260): a look took 541 ms
+[19:02:15] after it | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:02:14.628 I/LockLog ( 3260): a look took 230 ms
+[19:02:20] pull from the top | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:02:20.066 I/LockLog ( 3260): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=true, coming=false, alwaysOn=false)
+[19:02:24] after it | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:02:23.046 I/LockLog ( 3260): a look took 84 ms
+[19:02:27] volume | PANEL_THERE   mCurrentFocus=Window{f1d3ec8 u0 NotificationShade} | 12-30 19:02:26.723 I/LockLog ( 3260): a look took 264 ms
