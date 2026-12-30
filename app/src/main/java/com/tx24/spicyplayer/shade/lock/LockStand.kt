@@ -230,6 +230,8 @@ internal class LockStand(private val service: ShadeService, private val settings
      * Android's lock screen isn't seen on the way. The phone may lock now, or in a few seconds.
      */
     private fun wentOff() {
+        // Told late: it's back on already.
+        if (power?.isInteractive == true) return lookSoon(0)
         since = SystemClock.uptimeMillis()
         rest()
         motion?.cancel()
@@ -256,7 +258,8 @@ internal class LockStand(private val service: ShadeService, private val settings
         turnedOff = false
         since = SystemClock.uptimeMillis()
         main.removeCallbacks(relook)
-        facts = facts.copy(light = ScreenLight.On)
+        // It may have locked a while after it went off.
+        facts = facts.copy(light = ScreenLight.On, locked = keyguard?.isKeyguardLocked == true)
         look()
         pollLock()
     }
@@ -305,6 +308,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     }
 
     private fun looked(locked: Boolean, covered: Boolean, busy: Boolean) {
+        // Never black on a screen that's on, should Android not have told of that.
+        if (facts.light != ScreenLight.On && light() == ScreenLight.On) { turnedOff = false; facts = facts.copy(light = ScreenLight.On, locked = locked) }
         // With the screen off nothing is over the lock screen to be seen: an app still listed is the one there before it locked.
         var next = facts.copy(locked = locked, covered = covered && facts.light == ScreenLight.On)
         // Android's own panel or PIN screen, which a touch on the sensor's place can bring up too.
@@ -357,14 +362,19 @@ internal class LockStand(private val service: ShadeService, private val settings
     private fun settle() {
         val before = window.stance
         val next = LockRules.stance(facts)
+<<<<<<< HEAD
         android.util.Log.i("LockLog", "$before -> $next $facts")
         guard.up = next != LockStance.Gone
+=======
+        guard.up = next == LockStance.Shown || next == LockStance.Dark
+>>>>>>> claude/lock-panel
         LockCovering.on = next != LockStance.Gone && next != LockStance.Clear
         if (next == before && !leaving) return
         if (next == LockStance.Gone) return leave()
         if (leaving) { leaving = false; motion?.cancel(); shown = if (model.open) 1f else 0f; lift = 0f }
         there = 1f
-        if (before == LockStance.Gone) { place(); shown = 0f; lift = 0f }
+        if (before == LockStance.Gone) place()
+        if (before != LockStance.Shown && !model.open) { shown = 0f; lift = 0f }
         window.take(next)
         if (next == LockStance.Shown) pollLock() else rest()
     }

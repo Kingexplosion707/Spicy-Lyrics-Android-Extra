@@ -23,7 +23,7 @@ data class LockFacts(
 enum class LockStance {
     /** Not there at all. */
     Gone,
-    /** There with nothing to see, while Android's always-on display shows. */
+    /** There with nothing to see, while an always-on display shows. */
     Clear,
     /** Black, with the screen off: the first thing there as it comes on, so the phone's own lock screen isn't. */
     Dark,
@@ -33,12 +33,14 @@ enum class LockStance {
 /** When the lock panel is up. Plain Kotlin, so it's tested without a phone. */
 object LockRules {
     fun stance(facts: LockFacts): LockStance = when {
-        !facts.on || !facts.locked || facts.aside || facts.alwaysOn -> LockStance.Gone
-        facts.coming -> LockStance.Dark
-        facts.covered -> LockStance.Gone
-        facts.light == ScreenLight.On -> LockStance.Shown
+        !facts.on || facts.aside -> LockStance.Gone
+        // Kept at hand under the always-on display, to be there in the very frame in which that goes.
+        facts.alwaysOn -> LockStance.Clear
+        // Off, locked or on its way there: black, whatever was on screen before.
+        facts.coming || facts.light == ScreenLight.Off -> LockStance.Dark
+        !facts.locked || facts.covered -> LockStance.Gone
         facts.light == ScreenLight.Dozing -> LockStance.Clear
-        else -> LockStance.Dark
+        else -> LockStance.Shown
     }
 
     /** One of the phone's windows, as an accessibility service is told of it. */
