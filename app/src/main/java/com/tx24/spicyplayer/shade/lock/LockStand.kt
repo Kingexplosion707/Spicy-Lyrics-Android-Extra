@@ -240,6 +240,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         there = 1f
         turnedOff = true
         offAt = since
+        open = false
         main.removeCallbacks(relight)
         main.postDelayed(relight, GOING_OFF_MS + 20)
         // Android's PIN screen, and its own panel, go with the screen.
@@ -278,7 +279,7 @@ internal class LockStand(private val service: ShadeService, private val settings
             val opened = locked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && !keyguard.isDeviceLocked
             main.post {
                 if (ended) return@post
-                if (opened != open) { open = opened; readNotes() }
+                if (opened != open) { open = opened; hideNotes(); readNotes() }
                 // By the finger: Android is on its way out, and tells of that only once it has gone.
                 if (opened && !facts.aside && SystemClock.uptimeMillis() - throughAt < FINGER_MS) { throughAt = 0L; stepAside() }
                 if (!locked) facts = facts.copy(locked = false)
@@ -392,6 +393,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         ShadeNoteFeed.onChanged = notesTold
         startPlayer()
         readHeader()
+        hideNotes()
         readNotes()
         startTorch()
         backdropNow()
@@ -727,23 +729,47 @@ internal class LockStand(private val service: ShadeService, private val settings
     private val notesTold: () -> Unit = { main.post { if (!ended && model.open) { main.removeCallbacks(notesSoon); main.postDelayed(notesSoon, 60) } } }
     private val notesSoon = Runnable { if (model.open) readNotes() }
 
+    private var readAgain = false
+    /** What [notes] were allowed to say when they were read. */
+    private var notesUnder: LockPrivacy? = null
+
+    /** One read at a time, and another after it where something changed meanwhile: started over each time, a busy phone would never finish one. */
     private fun readNotes() {
-        notesJob?.cancel()
+        if (notesJob?.isActive == true) { readAgain = true; return }
         notesJob = scope.launch {
-            if (!settings.lockPanelNotes) { notes = emptyList(); model.notesAllowed = true; return@launch sort() }
-            val before = art
-            val opened = open
-            val read = withContext(Dispatchers.IO) {
-                ShadeNoteFeed.read(service, model.player == null, before)?.let { (all, pictures) ->
-                    all.forEach { ShadeNoteFeed.appIcon(service, it.pkg); if (settings.shadeNoteTint) ShadeNoteFeed.appColour(service, it.pkg) }
-                    LockNotes.of(all, privacy(opened), HIDDEN) to pictures
+            do {
+                readAgain = false
+                if (!settings.lockPanelNotes) { notes = emptyList(); model.notesAllowed = true; sort(); continue }
+                val before = art
+                val opened = open
+                val withMedia = model.player == null
+                var under: LockPrivacy? = null
+                val read = withContext(Dispatchers.IO) {
+                    under = privacy(opened)
+                    ShadeNoteFeed.read(service, withMedia, before)?.let { (all, pictures) ->
+                        all.forEach { ShadeNoteFeed.appIcon(service, it.pkg); if (settings.shadeNoteTint) ShadeNoteFeed.appColour(service, it.pkg) }
+                        LockNotes.of(all, under!!, HIDDEN) to pictures
+                    }
                 }
-            }
-            model.notesAllowed = read != null
-            notes = read?.first.orEmpty()
-            art = read?.second.orEmpty()
-            sort()
+                // Locked, or told to say less, while it was being read.
+                if (under != privacy(open)) readAgain = true
+                if (under?.saysMoreThan(privacy(open)) == true) { hideNotes(); continue }
+                model.notesAllowed = read != null
+                notes = read?.first.orEmpty()
+                art = read?.second.orEmpty()
+                notesUnder = under
+                sort()
+            } while (readAgain)
         }
+    }
+
+    /** What was read when more could be said isn't shown for even a moment. */
+    private fun hideNotes() {
+        if (notesUnder?.saysMoreThan(privacy(open)) != true) return
+        notesUnder = null
+        if (notes.isEmpty()) return
+        notes = emptyList()
+        sort()
     }
 
     /** What Android's own lock screen is set to show; what can't be read counts as no. */

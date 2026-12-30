@@ -15,7 +15,11 @@ data class LockPrivacy(
     val silent: Boolean = true,
     /** Unlocked already, by a face or a trusted place, though the lock screen is still up. */
     val open: Boolean = false,
-)
+) {
+    /** Whether something read under this could be there that [now] keeps back. */
+    fun saysMoreThan(now: LockPrivacy): Boolean =
+        open && !now.open || shows && !now.shows || says && !now.says || silent && !now.silent
+}
 
 /** The notifications as Android's own lock screen would show them, no more. */
 object LockNotes {
