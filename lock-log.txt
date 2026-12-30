@@ -1,0 +1,10 @@
+12-30 18:38:17.416 I/aply    ( 1870): (REDACTED) #FCF: Demo mode check status : %s
+12-30 18:38:34.208 E/AppHibernationService(  672): Package com.behnoud.spicylyrics.debug is not installed for user 0
+12-30 18:38:34.250 E/AppHibernationService(  672): Package com.behnoud.spicylyrics.debug is not installed for any user
+12-30 18:39:34.372 E/NotifAttentionHelper(  672): Muting recently noisy 0|com.behnoud.spicylyrics.debug|2|null|10239
+12-30 18:39:34.405 E/NotifAttentionHelper(  672): Muting recently noisy 0|com.behnoud.spicylyrics.debug|3|null|10239
+12-30 18:39:34.423 E/NotifAttentionHelper(  672): Muting recently noisy 0|com.behnoud.spicylyrics.debug|4|null|10239
+12-30 18:39:34.430 E/NotifAttentionHelper(  672): Muting recently noisy 0|com.behnoud.spicylyrics.debug|5|null|10239
+12-30 18:39:34.667 E/NotifAttentionHelper(  672): Muting recently noisy 0|com.behnoud.spicylyrics.debug|7|null|10239
+12-30 18:39:35.597 I/Demo    ( 3325): turnLockOn true
+12-30 18:39:41.701 I/Demo    ( 3325): lock=true running=true stand=true crashes=

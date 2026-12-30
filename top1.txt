@@ -1,0 +1,17 @@
+Threads: 1754 total,  26 running, 1728 sleeping,   0 stopped,   0 zombie
+  Mem:  4001488K total,  3920000K used,    81488K free,    32840K buffers
+ Swap:   750272K total,    39016K used,   711256K free,  2403604K cached
+400%cpu  35%user   6%nice 127%sys  16%idle   0%iow  12%irq   6%sirq 231%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 4253 u0_a221      20   0  14G 312M 226M S  167   1.9   0:00.01 CredManRegistra com.google.android.gms
+ 4708 u0_a221      20   0  14G 312M 226M S  128   1.9   0:00.24 -Executor] idle com.google.android.gms
+ 4663 u0_a221      30  10  14G 312M 226M S 61.2   1.9   0:00.01 NearbyDiscovery com.google.android.gms
+ 4551 u0_a221      20   0  14G 312M 226M S 59.1   1.9   0:00.00 ThreadPoolForeg com.google.android.gms
+ 4695 u0_a221      20   0  14G 312M 226M S 48.9   1.9   0:00.00 arch_disk_io_2  com.google.android.gms
+ 4404 u0_a221      20   0  14G 312M 226M S 48.9   1.9   0:00.00 pool-716-thread com.google.android.gms
+  626 system       -3  -8  11G  16M  10M R 40.8   0.1   0:19.72 binder:496_2    android.hardware.graphics.composer3-service.ranchu
+ 5281 u0_a221      30  10  14G 312M 226M S 38.7   1.9   0:00.00 AsyncTask #1    com.google.android.gms
+ 4720 u0_a221      20   0  14G 312M 226M S 38.7   1.9   0:00.00 ernal.Finalizer com.google.android.gms
+ 5101 u0_a221      20   0  14G 312M 226M S 36.7   1.9   0:00.00 pool-1255-threa com.google.android.gms
+ 5191 u0_a221      30  10  14G 312M 226M S 32.6   1.9   0:00.00 glide-active-re com.google.android.gms
+ 5168 u0_a221      30  10  14G 312M 226M S 32.6   1.9   0:00.14 Measurement Wor com.google.android.gms

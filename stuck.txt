@@ -1,0 +1,400 @@
+12-30 18:40:10.167 I/Choreographer( 1154): Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:10.218 I/HWUI    ( 1154): Davey! duration=2530ms; Flags=0, FrameTimelineVsyncId=25765, IntendedVsync=170237797039, Vsync=172104463631, InputEventId=0, HandleInputStart=172120864340, AnimationStart=172120903569, PerformTraversalsStart=172154604865, DrawStart=172681367920, FrameDeadline=17
+12-30 18:40:10.568 W/Looper  ( 1154): Slow dispatch took 42ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.keyguard.KeyguardTransitionHandler$1$$0@d0a498b m=0
+12-30 18:40:11.541 I/HWUI    ( 1154): Davey! duration=1035ms; Flags=0, FrameTimelineVsyncId=26308, IntendedVsync=172137796963, Vsync=172887796933, InputEventId=0, HandleInputStart=172928118857, AnimationStart=172928119537, PerformTraversalsStart=172946329332, DrawStart=172948351641, FrameDeadline=17
+12-30 18:40:11.793 I/HWUI    ( 1154): Davey! duration=1249ms; Flags=0, FrameTimelineVsyncId=26418, IntendedVsync=172937804497, Vsync=173237804467, InputEventId=0, HandleInputStart=173244001824, AnimationStart=173244002836, PerformTraversalsStart=173261585376, DrawStart=173261771559, FrameDeadline=17
+12-30 18:40:11.814 I/Choreographer( 1154): Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:12.102 W/LockPanel( 3325): no answer for 6000 ms: ending, so Android's lock screen is back
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.graphics.HardwareRenderer.nSetStopped(Native Method)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.graphics.HardwareRenderer.setStopped(HardwareRenderer.java:684)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.view.ViewRootImpl.setWindowStopped(ViewRootImpl.java:3227)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.view.WindowManagerGlobal.setStoppedState(WindowManagerGlobal.java:799)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.Activity.performStop(Activity.java:9829)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.ActivityThread.callActivityOnStop(ActivityThread.java:6765)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.ActivityThread.performStopActivityInner(ActivityThread.java:6744)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.ActivityThread.handleStopActivity(ActivityThread.java:6808)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.servertransaction.TransactionExecutor.performLifecycleSequence(TransactionExecutor.java:290)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.servertransaction.TransactionExecutor.cycleToPath(TransactionExecutor.java:254)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.servertransaction.TransactionExecutor.executeLifecycleItem(TransactionExecutor.java:226)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:144)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:115)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2967)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.os.Handler.dispatchMessageImpl(Handler.java:147)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.os.Handler.dispatchMessage(Handler.java:131)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.os.Looper.loopOnce(Looper.java:289)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.os.Looper.loop(Looper.java:382)
+12-30 18:40:12.102 W/LockPanel( 3325):     at android.app.ActivityThread.main(ActivityThread.java:9991)
+12-30 18:40:12.102 W/LockPanel( 3325):     at java.lang.reflect.Method.invoke(Native Method)
+12-30 18:40:12.102 W/LockPanel( 3325):     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+12-30 18:40:12.102 W/LockPanel( 3325):     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1009)
+12-30 18:40:12.431 I/HWUI    ( 1154): Davey! duration=922ms; Flags=0, FrameTimelineVsyncId=26495, IntendedVsync=173254463585, Vsync=173471130243, InputEventId=0, HandleInputStart=173476785778, AnimationStart=173476786664, PerformTraversalsStart=173485327586, DrawStart=173485497866, FrameDeadline=173
+12-30 18:40:12.569 I/Choreographer( 1154): Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:12.689 I/HWUI    ( 1154): Davey! duration=1248ms; Flags=0, FrameTimelineVsyncId=26623, IntendedVsync=173487796909, Vsync=174521130201, InputEventId=0, HandleInputStart=174540178841, AnimationStart=174540179913, PerformTraversalsStart=174540893760, DrawStart=174541141928, FrameDeadline=17
+12-30 18:40:13.144 I/ActivityManager(  672): Process com.behnoud.spicylyrics.debug (pid 3325) has died: fg   +50 FGS 
+12-30 18:40:13.162 I/Zygote  (  464): Process 3325 exited due to signal 9 (Killed)
+12-30 18:40:13.177 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/apps/uid_10239/pid_3325
+12-30 18:40:13.207 W/ActivityManager(  672): Scheduling restart of crashed service com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.system.ShadeService in 1491ms for connection
+12-30 18:40:13.207 W/ActivityManager(  672): Scheduling restart of crashed service com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.playback.SessionAccessService in 11491ms for connection
+12-30 18:40:13.207 W/ActivityManager(  672): Scheduling restart of crashed service com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnService in 21491ms for start-requested
+12-30 18:40:13.310 W/Looper  ( 1154): Slow dispatch took 56ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=android.window.TaskOrganizer$1$$1@a632312 m=0
+12-30 18:40:13.383 W/Looper  ( 1154): Slow delivery took 48ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@f024ce0 m=0
+12-30 18:40:13.384 W/Looper  ( 1154): Slow dispatch took 74ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@f024ce0 m=0
+12-30 18:40:13.394 I/Zygote  (  464): Process 6058 exited cleanly (0)
+12-30 18:40:13.400 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6058
+12-30 18:40:13.426 I/HWUI    ( 1154): Davey! duration=1417ms; Flags=0, FrameTimelineVsyncId=26919, IntendedVsync=174554463533, Vsync=175287796837, InputEventId=0, HandleInputStart=175295417449, AnimationStart=175295418276, PerformTraversalsStart=175418785506, DrawStart=175421299526, FrameDeadline=17
+12-30 18:40:13.442 D/Zygote  (  464): Forked child process 6085
+12-30 18:40:13.447 W/ActivityManager(  672): Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-30 18:40:13.450 I/libprocessgroup( 6085): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6085
+12-30 18:40:13.461 I/Zygote  ( 6085): Process 6085 created for com.google.android.nfc
+12-30 18:40:13.520 W/ActivityManager(  672): Slow operation: 125ms so far, now at startProcess: done updating battery stats
+12-30 18:40:13.521 W/ActivityManager(  672): Slow operation: 125ms so far, now at startProcess: building log message
+12-30 18:40:13.521 W/ActivityManager(  672): Slow operation: 125ms so far, now at startProcess: starting to update pids map
+12-30 18:40:13.522 W/ActivityManager(  672): Slow operation: 126ms so far, now at startProcess: done updating pids map
+12-30 18:40:13.704 W/Looper  ( 1154): Slow delivery took 50ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.bubbles.BubbleController$BubblesImpl$$11@3cc5e5e m=0
+12-30 18:40:14.403 D/Zygote  (  464): Forked child process 6103
+12-30 18:40:14.410 I/libprocessgroup( 6103): Created cgroup /sys/fs/cgroup/apps/uid_10211/pid_6103
+12-30 18:40:14.419 I/Zygote  ( 6103): Process 6103 created for com.google.android.rkpdapp
+12-30 18:40:14.576 D/Zygote  (  464): Forked child process 6122
+12-30 18:40:14.583 I/libprocessgroup( 6122): Created cgroup /sys/fs/cgroup/apps/uid_10163/pid_6122
+12-30 18:40:14.589 I/Zygote  ( 6122): Process 6122 created for com.google.android.settings.intelligence
+12-30 18:40:14.709 D/Zygote  (  464): Forked child process 6137
+12-30 18:40:14.710 I/ActivityManager(  672): Start proc 6137:com.behnoud.spicylyrics.debug/u0a239 for bound-service {com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.shade.system.ShadeService}
+12-30 18:40:14.713 I/libprocessgroup( 6137): Created cgroup /sys/fs/cgroup/apps/uid_10239/pid_6137
+12-30 18:40:14.720 I/Zygote  ( 6137): Process 6137 created for com.behnoud.spicylyrics.debug
+12-30 18:40:14.870 D/Zygote  (  464): Forked child process 6157
+12-30 18:40:14.872 I/libprocessgroup( 6157): Created cgroup /sys/fs/cgroup/system/uid_1000/pid_6157
+12-30 18:40:14.883 I/Zygote  ( 6157): Process 6157 created for com.android.settings
+12-30 18:40:15.516 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:40:16.017 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:40:16.355 I/LockPanel( 6137): Gone -> Shown: locked=true light=On covered=false aside=false coming=false alwaysOn=false
+12-30 18:40:16.905 I/Zygote  (  464): Process 6085 exited cleanly (0)
+12-30 18:40:16.913 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6085
+12-30 18:40:16.936 D/Zygote  (  464): Forked child process 6211
+12-30 18:40:16.938 I/libprocessgroup( 6211): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6211
+12-30 18:40:16.943 I/Zygote  ( 6211): Process 6211 created for com.google.android.nfc
+12-30 18:40:17.453 I/HWUI    ( 6137): Davey! duration=897ms; Flags=1, FrameTimelineVsyncId=27478, IntendedVsync=179271130011, Vsync=179421130005, InputEventId=0, HandleInputStart=179433573517, AnimationStart=179433574646, PerformTraversalsStart=179447358128, DrawStart=180059009340, FrameDeadline=179
+12-30 18:40:17.502 I/Choreographer( 6137): Skipped 46 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:18.941 I/HWUI    ( 1154): Davey! duration=704ms; Flags=0, FrameTimelineVsyncId=28035, IntendedVsync=180687796621, Vsync=180687796621, InputEventId=0, HandleInputStart=180698698472, AnimationStart=180698699285, PerformTraversalsStart=180728192703, DrawStart=180728321513, FrameDeadline=180
+12-30 18:40:18.971 I/Choreographer( 1154): Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:19.288 I/HWUI    ( 1154): Davey! duration=891ms; Flags=0, FrameTimelineVsyncId=28065, IntendedVsync=181004463275, Vsync=181687796581, InputEventId=0, HandleInputStart=181698574613, AnimationStart=181698575635, PerformTraversalsStart=181701976900, DrawStart=181712258879, FrameDeadline=181
+12-30 18:40:19.362 I/Choreographer( 6137): Skipped 110 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:20.069 I/Zygote  (  464): Process 6211 exited cleanly (0)
+12-30 18:40:20.075 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6211
+12-30 18:40:20.081 D/Zygote  (  464): Forked child process 6246
+12-30 18:40:20.083 I/libprocessgroup( 6246): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6246
+12-30 18:40:20.088 I/Zygote  ( 6246): Process 6246 created for com.google.android.nfc
+12-30 18:40:20.351 I/HWUI    ( 6137): Davey! duration=3559ms; Flags=0, FrameTimelineVsyncId=27535, IntendedVsync=179454463337, Vsync=180221129973, InputEventId=0, HandleInputStart=180226253881, AnimationStart=180226255240, PerformTraversalsStart=180268656827, DrawStart=181196322151, FrameDeadline=18
+12-30 18:40:20.466 I/HWUI    ( 6137): Davey! duration=1942ms; Flags=0, FrameTimelineVsyncId=27900, IntendedVsync=180237796639, Vsync=182071129899, InputEventId=0, HandleInputStart=182086010267, AnimationStart=182086011452, PerformTraversalsStart=182097678420, DrawStart=182098006865, FrameDeadline=18
+12-30 18:40:23.175 I/Zygote  (  464): Process 6246 exited cleanly (0)
+12-30 18:40:23.175 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6246
+12-30 18:40:23.183 D/Zygote  (  464): Forked child process 6264
+12-30 18:40:23.185 I/libprocessgroup( 6264): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6264
+12-30 18:40:23.188 I/Zygote  ( 6264): Process 6264 created for com.google.android.nfc
+12-30 18:40:24.285 I/LockPanel( 6137): Shown -> Gone: locked=false light=On covered=false aside=false coming=false alwaysOn=false
+12-30 18:40:24.758 I/Choreographer( 1154): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:25.200 I/HWUI    ( 1154): Davey! duration=791ms; Flags=0, FrameTimelineVsyncId=28375, IntendedVsync=186921129705, Vsync=187471129683, InputEventId=0, HandleInputStart=187483784586, AnimationStart=187483785071, PerformTraversalsStart=187505271014, DrawStart=187506251644, FrameDeadline=187
+12-30 18:40:25.329 I/HWUI    ( 1154): Davey! duration=756ms; Flags=0, FrameTimelineVsyncId=28375, IntendedVsync=186921129705, Vsync=187471129683, InputEventId=0, HandleInputStart=187483784586, AnimationStart=187483785071, PerformTraversalsStart=187505271014, DrawStart=187545637063, FrameDeadline=187
+12-30 18:40:25.593 W/Looper  ( 1154): Slow dispatch took 32ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@acb02e7 m=0
+12-30 18:40:26.001 W/Looper  ( 1154): Slow delivery took 74ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.windowdecor.common.WindowDecorationGestureExclusionTracker$exclusionListener$1$onSystemGestureExclusionChanged$1@77457f m=0
+12-30 18:40:26.131 I/HWUI    ( 6137): Davey! duration=1776ms; Flags=0, FrameTimelineVsyncId=28412, IntendedVsync=187054463033, Vsync=187287796357, InputEventId=0, HandleInputStart=187304350837, AnimationStart=187304351959, PerformTraversalsStart=187306022893, DrawStart=187306540576, FrameDeadline=18
+12-30 18:40:26.283 I/Zygote  (  464): Process 6264 exited cleanly (0)
+12-30 18:40:26.285 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6264
+12-30 18:40:26.299 D/Zygote  (  464): Forked child process 6315
+12-30 18:40:26.304 I/libprocessgroup( 6315): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6315
+12-30 18:40:26.318 I/Zygote  ( 6315): Process 6315 created for com.google.android.nfc
+12-30 18:40:29.519 I/Zygote  (  464): Process 6315 exited cleanly (0)
+12-30 18:40:29.519 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6315
+12-30 18:40:29.527 D/Zygote  (  464): Forked child process 6336
+12-30 18:40:29.529 I/libprocessgroup( 6336): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6336
+12-30 18:40:29.532 I/Zygote  ( 6336): Process 6336 created for com.google.android.nfc
+12-30 18:40:32.623 I/Zygote  (  464): Process 6336 exited cleanly (0)
+12-30 18:40:32.641 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6336
+12-30 18:40:32.648 D/Zygote  (  464): Forked child process 6374
+12-30 18:40:32.652 I/libprocessgroup( 6374): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6374
+12-30 18:40:32.664 I/Zygote  ( 6374): Process 6374 created for com.google.android.nfc
+12-30 18:40:35.145 I/Choreographer( 1154): Skipped 79 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:35.237 I/Choreographer( 1418): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:35.244 I/HWUI    ( 1154): Davey! duration=1197ms; Flags=1, FrameTimelineVsyncId=29710, IntendedVsync=196371129327, Vsync=196437795991, InputEventId=0, HandleInputStart=196448232739, AnimationStart=196448233430, PerformTraversalsStart=196595579655, DrawStart=197029290809, FrameDeadline=19
+12-30 18:40:35.483 I/HWUI    ( 1154): Davey! duration=1368ms; Flags=0, FrameTimelineVsyncId=29747, IntendedVsync=196537795987, Vsync=197854462601, InputEventId=0, HandleInputStart=197869507974, AnimationStart=197869508568, PerformTraversalsStart=197901389488, DrawStart=197901478970, FrameDeadline=19
+12-30 18:40:35.551 I/LockPanel( 6137): Gone -> Shown: locked=true light=On covered=false aside=false coming=false alwaysOn=false
+12-30 18:40:35.770 I/Choreographer( 1154): Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:36.072 I/Zygote  (  464): Process 6374 exited cleanly (0)
+12-30 18:40:36.486 W/ActivityManager(  672): Slow operation: 412ms so far, now at startProcess: asking zygote to start proc
+12-30 18:40:36.500 D/Zygote  (  464): Forked child process 6571
+12-30 18:40:36.505 I/libprocessgroup( 6571): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6571
+12-30 18:40:36.513 W/ActivityManager(  672): Slow operation: 439ms so far, now at startProcess: returned from zygote!
+12-30 18:40:36.513 W/ActivityManager(  672): Slow operation: 440ms so far, now at startProcess: done updating battery stats
+12-30 18:40:36.513 W/ActivityManager(  672): Slow operation: 440ms so far, now at startProcess: building log message
+12-30 18:40:36.513 W/ActivityManager(  672): Slow operation: 440ms so far, now at startProcess: starting to update pids map
+12-30 18:40:36.520 I/Zygote  ( 6571): Process 6571 created for com.google.android.nfc
+12-30 18:40:36.585 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6374
+12-30 18:40:36.657 W/ActivityManager(  672): Slow operation: 583ms so far, now at startProcess: done updating pids map
+12-30 18:40:36.981 I/Choreographer( 6137): Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:37.322 I/HWUI    ( 1154): Davey! duration=2915ms; Flags=0, FrameTimelineVsyncId=29747, IntendedVsync=196537795987, Vsync=197854462601, InputEventId=0, HandleInputStart=197869507974, AnimationStart=197869508568, PerformTraversalsStart=197901389488, DrawStart=197973018775, FrameDeadline=19
+12-30 18:40:37.719 I/HWUI    ( 1154): Davey! duration=2406ms; Flags=0, FrameTimelineVsyncId=29963, IntendedVsync=197871129267, Vsync=198487795909, InputEventId=0, HandleInputStart=198493875245, AnimationStart=198493876540, PerformTraversalsStart=198657733986, DrawStart=199526225736, FrameDeadline=19
+12-30 18:40:37.742 I/Choreographer( 1154): Skipped 117 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:37.990 D/Zygote  (  464): Forked child process 6625
+12-30 18:40:38.002 I/libprocessgroup( 6625): Created cgroup /sys/fs/cgroup/apps/uid_10182/pid_6625
+12-30 18:40:38.003 W/ActivityManager(  672): Slow operation: 221ms so far, now at startProcess: returned from zygote!
+12-30 18:40:38.015 I/Zygote  ( 6625): Process 6625 created for com.google.android.apps.photos
+12-30 18:40:38.073 W/ActivityManager(  672): Slow operation: 291ms so far, now at startProcess: done updating battery stats
+12-30 18:40:38.074 W/ActivityManager(  672): Slow operation: 291ms so far, now at startProcess: building log message
+12-30 18:40:38.074 W/ActivityManager(  672): Slow operation: 291ms so far, now at startProcess: starting to update pids map
+12-30 18:40:38.084 W/ActivityManager(  672): Slow operation: 302ms so far, now at startProcess: done updating pids map
+12-30 18:40:38.136 I/Choreographer(  672): Skipped 47 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:38.206 I/HWUI    ( 1154): Davey! duration=2864ms; Flags=0, FrameTimelineVsyncId=29963, IntendedVsync=197871129267, Vsync=198487795909, InputEventId=0, HandleInputStart=198493875245, AnimationStart=198493876540, PerformTraversalsStart=198657733986, DrawStart=200253004121, FrameDeadline=19
+12-30 18:40:38.501 W/Looper  (  672): Slow dispatch took 159ms main app=system_server main=true group=FOREGROUND h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$0@d33560a m=0
+12-30 18:40:38.637 I/HWUI    ( 6137): Davey! duration=2828ms; Flags=0, FrameTimelineVsyncId=30219, IntendedVsync=198504462575, Vsync=198754462565, InputEventId=0, HandleInputStart=198780962941, AnimationStart=198780964501, PerformTraversalsStart=198781614350, DrawStart=198781697777, FrameDeadline=19
+12-30 18:40:38.804 I/HWUI    ( 1154): Davey! duration=2997ms; Flags=0, FrameTimelineVsyncId=30205, IntendedVsync=198504462575, Vsync=200454462497, InputEventId=0, HandleInputStart=200466722568, AnimationStart=200466723333, PerformTraversalsStart=200513828959, DrawStart=200545545754, FrameDeadline=20
+12-30 18:40:38.844 I/LockPanel( 6137): Shown -> Dark: locked=true light=Off covered=false aside=false coming=false alwaysOn=false
+12-30 18:40:38.923 I/HWUI    ( 6137): Davey! duration=1232ms; Flags=0, FrameTimelineVsyncId=30322, IntendedVsync=198787795897, Vsync=199687795861, InputEventId=0, HandleInputStart=199708556614, AnimationStart=199708557922, PerformTraversalsStart=199708558575, DrawStart=199708636805, FrameDeadline=20
+12-30 18:40:39.066 I/Choreographer( 1154): Skipped 79 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:39.073 I/HWUI    ( 1154): Davey! duration=2664ms; Flags=0, FrameTimelineVsyncId=30205, IntendedVsync=198504462575, Vsync=200454462497, InputEventId=0, HandleInputStart=200466722568, AnimationStart=200466723333, PerformTraversalsStart=200513828959, DrawStart=201006019276, FrameDeadline=20
+12-30 18:40:39.341 I/HWUI    ( 1154): Davey! duration=1485ms; Flags=0, FrameTimelineVsyncId=30395, IntendedVsync=200471129163, Vsync=201787795777, InputEventId=0, HandleInputStart=201789760329, AnimationStart=201789760914, PerformTraversalsStart=201810343560, DrawStart=201811360689, FrameDeadline=20
+12-30 18:40:39.497 W/Looper  ( 1154): Slow dispatch took 41ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$3@2111cc4 m=0
+12-30 18:40:39.498 W/Looper  ( 1154): Slow delivery took 47ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=android.window.TaskOrganizer$1$$4@ba527ad m=0
+12-30 18:40:39.892 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:40:39.893 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:40:40.305 I/Zygote  (  464): Process 6571 exited cleanly (0)
+12-30 18:40:40.317 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6571
+12-30 18:40:40.350 D/Zygote  (  464): Forked child process 6660
+12-30 18:40:40.353 I/libprocessgroup( 6660): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6660
+12-30 18:40:40.364 I/Zygote  ( 6660): Process 6660 created for com.google.android.nfc
+12-30 18:40:40.523 I/Choreographer( 6137): Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:40.664 I/HWUI    ( 6137): Davey! duration=874ms; Flags=1, FrameTimelineVsyncId=31045, IntendedVsync=202271129091, Vsync=202521129081, InputEventId=0, HandleInputStart=202530751810, AnimationStart=202530753153, PerformTraversalsStart=202530753792, DrawStart=202978984389, FrameDeadline=202
+12-30 18:40:40.858 I/Choreographer( 1154): Skipped 63 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:41.272 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:40:41.272 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:40:41.309 I/Choreographer( 6137): Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:41.345 I/HWUI    ( 6137): Davey! duration=1267ms; Flags=0, FrameTimelineVsyncId=31234, IntendedVsync=202554469979, Vsync=203237803244, InputEventId=0, HandleInputStart=203247466556, AnimationStart=203247467665, PerformTraversalsStart=203288924609, DrawStart=203307192534, FrameDeadline=20
+12-30 18:40:41.561 I/HWUI    ( 6137): Davey! duration=834ms; Flags=0, FrameTimelineVsyncId=31234, IntendedVsync=202554469979, Vsync=203237803244, InputEventId=0, HandleInputStart=203247466556, AnimationStart=203247467665, PerformTraversalsStart=203288924609, DrawStart=203350829974, FrameDeadline=202
+12-30 18:40:41.623 I/Choreographer( 1154): Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:41.901 I/HWUI    ( 1154): Davey! duration=1614ms; Flags=0, FrameTimelineVsyncId=31213, IntendedVsync=202521129081, Vsync=203571128976, InputEventId=0, HandleInputStart=203581807940, AnimationStart=203581808466, PerformTraversalsStart=203615808854, DrawStart=203618209875, FrameDeadline=20
+12-30 18:40:42.109 I/HWUI    ( 1154): Davey! duration=1725ms; Flags=0, FrameTimelineVsyncId=31213, IntendedVsync=202521129081, Vsync=203571128976, InputEventId=0, HandleInputStart=203581807940, AnimationStart=203581808466, PerformTraversalsStart=203615808854, DrawStart=203807080202, FrameDeadline=20
+12-30 18:40:42.146 I/Choreographer( 1154): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:42.181 I/HWUI    ( 1154): Davey! duration=929ms; Flags=0, FrameTimelineVsyncId=31377, IntendedVsync=203587795705, Vsync=204337795675, InputEventId=0, HandleInputStart=204349856399, AnimationStart=204349857269, PerformTraversalsStart=204359748823, DrawStart=204369454552, FrameDeadline=204
+12-30 18:40:42.270 I/HWUI    ( 1154): Davey! duration=1197ms; Flags=0, FrameTimelineVsyncId=31377, IntendedVsync=203587795705, Vsync=204337795675, InputEventId=0, HandleInputStart=204349856399, AnimationStart=204349857269, PerformTraversalsStart=204359748823, DrawStart=204710143684, FrameDeadline=20
+12-30 18:40:42.461 I/LockPanel( 6137): Dark -> Clear: locked=true light=On covered=false aside=false coming=false alwaysOn=true
+12-30 18:40:42.623 I/HWUI    ( 1154): Davey! duration=741ms; Flags=0, FrameTimelineVsyncId=31601, IntendedVsync=204354462341, Vsync=204854462321, InputEventId=0, HandleInputStart=204874903463, AnimationStart=204874904752, PerformTraversalsStart=204880319043, DrawStart=204880540569, FrameDeadline=204
+12-30 18:40:42.644 W/Looper  ( 1154): Slow dispatch took 72ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.keyguard.KeyguardTransitionHandler$1$$0@db69cd2 m=0
+12-30 18:40:43.631 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6660
+12-30 18:40:43.631 I/Zygote  (  464): Process 6660 exited cleanly (0)
+12-30 18:40:43.639 D/Zygote  (  464): Forked child process 6680
+12-30 18:40:43.641 I/libprocessgroup( 6680): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6680
+12-30 18:40:43.644 I/Zygote  ( 6680): Process 6680 created for com.google.android.nfc
+12-30 18:40:45.886 I/LockPanel( 6137): Clear -> Shown: locked=true light=On covered=false aside=false coming=false alwaysOn=false
+12-30 18:40:46.467 W/Looper  ( 1154): Slow delivery took 48ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@6b4f7eb m=0
+12-30 18:40:46.467 W/Looper  ( 1154): Slow dispatch took 137ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@6b4f7eb m=0
+12-30 18:40:46.716 W/system_server(  672): Long monitor contention with owner android.anim (695) at void com.android.server.wm.WindowAnimator.lambda$new$1(android.view.Choreographer$FrameData)(WindowAnimator.java:122) waiters=4 in int com.android.server.wm.ActivityTaskManagerService.getLastResumedAc
+12-30 18:40:46.716 W/system_server(  672): Long monitor contention with owner android.anim (695) at void com.android.server.wm.WindowAnimator.lambda$new$1(android.view.Choreographer$FrameData)(WindowAnimator.java:122) waiters=7 in void com.android.server.wm.BLASTSyncEngine$SyncGroup$1CommitCallback.
+12-30 18:40:46.717 W/system_server(  672): Long monitor contention with owner android.anim (695) at void com.android.server.wm.WindowAnimator.lambda$new$1(android.view.Choreographer$FrameData)(WindowAnimator.java:122) waiters=8 in void com.android.server.wm.RecentTasks.loadRecentTasksIfNeeded(int) f
+12-30 18:40:46.717 W/system_server(  672): Long monitor contention with owner android.anim (695) at void com.android.server.wm.WindowAnimator.lambda$new$1(android.view.Choreographer$FrameData)(WindowAnimator.java:122) waiters=5 in android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.Ac
+12-30 18:40:46.719 W/system_server(  672): Long monitor contention with owner android.anim (695) at void com.android.server.wm.WindowAnimator.lambda$new$1(android.view.Choreographer$FrameData)(WindowAnimator.java:122) waiters=1 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.and
+12-30 18:40:46.729 W/Looper  ( 1154): Slow dispatch took 262ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$1@a2edd88 m=0
+12-30 18:40:46.769 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6680
+12-30 18:40:46.770 I/Zygote  (  464): Process 6680 exited cleanly (0)
+12-30 18:40:46.788 D/Zygote  (  464): Forked child process 6713
+12-30 18:40:46.792 I/libprocessgroup( 6713): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6713
+12-30 18:40:46.802 I/Zygote  ( 6713): Process 6713 created for com.google.android.nfc
+12-30 18:40:46.947 I/Choreographer( 6137): Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:47.537 I/HWUI    ( 6137): Davey! duration=1017ms; Flags=0, FrameTimelineVsyncId=32611, IntendedVsync=209004462155, Vsync=209654462129, InputEventId=0, HandleInputStart=209671998470, AnimationStart=209671999745, PerformTraversalsStart=209672002291, DrawStart=209672596028, FrameDeadline=20
+12-30 18:40:48.230 I/HWUI    ( 1154): Davey! duration=1461ms; Flags=1, FrameTimelineVsyncId=32639, IntendedVsync=209104462151, Vsync=209187795481, InputEventId=0, HandleInputStart=209191021847, AnimationStart=209191022424, PerformTraversalsStart=209565096680, DrawStart=209842740377, FrameDeadline=20
+12-30 18:40:48.444 I/HWUI    ( 1154): Davey! duration=1797ms; Flags=1, FrameTimelineVsyncId=32639, IntendedVsync=209104462151, Vsync=209187795481, InputEventId=0, HandleInputStart=209191021847, AnimationStart=209191022424, PerformTraversalsStart=209565096680, DrawStart=210737162648, FrameDeadline=20
+12-30 18:40:48.447 I/HWUI    ( 1418): Davey! duration=764ms; Flags=0, FrameTimelineVsyncId=33085, IntendedVsync=210054462113, Vsync=210287795437, InputEventId=0, HandleInputStart=210316300696, AnimationStart=210316301638, PerformTraversalsStart=210318088807, DrawStart=210318232285, FrameDeadline=210
+12-30 18:40:49.017 W/Looper  ( 1154): Slow dispatch took 42ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.keyguard.KeyguardTransitionHandler$1$$0@f295359 m=0
+12-30 18:40:49.592 I/HWUI    ( 1154): Davey! duration=837ms; Flags=0, FrameTimelineVsyncId=33363, IntendedVsync=211021128741, Vsync=211471128723, InputEventId=0, HandleInputStart=211490340718, AnimationStart=211490341253, PerformTraversalsStart=211491985341, DrawStart=211497238835, FrameDeadline=211
+12-30 18:40:50.020 I/Choreographer( 6137): Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-30 18:40:50.426 I/HWUI    ( 1154): Davey! duration=1013ms; Flags=0, FrameTimelineVsyncId=33772, IntendedVsync=211704462047, Vsync=212054462033, InputEventId=0, HandleInputStart=212194381674, AnimationStart=212194382959, PerformTraversalsStart=212205076663, DrawStart=212205318491, FrameDeadline=21
+12-30 18:40:51.066 I/Zygote  (  464): Process 6713 exited cleanly (0)
+12-30 18:40:51.074 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6713
+12-30 18:40:51.076 I/HWUI    ( 1154): Davey! duration=921ms; Flags=0, FrameTimelineVsyncId=34048, IntendedVsync=212454462017, Vsync=212837795335, InputEventId=0, HandleInputStart=212853428424, AnimationStart=212853429083, PerformTraversalsStart=212867496310, DrawStart=212867592126, FrameDeadline=213
+12-30 18:40:51.078 D/Zygote  (  464): Forked child process 6731
+12-30 18:40:51.084 I/libprocessgroup( 6731): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6731
+12-30 18:40:51.108 I/Zygote  ( 6731): Process 6731 created for com.google.android.nfc
+12-30 18:40:51.134 D/Zygote  (  464): Forked child process 6735
+12-30 18:40:51.139 I/libprocessgroup( 6735): Created cgroup /sys/fs/cgroup/apps/uid_10201/pid_6735
+12-30 18:40:51.154 I/Zygote  ( 6735): Process 6735 created for com.google.android.apps.wallpaper
+12-30 18:40:51.267 I/HWUI    ( 1154): Davey! duration=705ms; Flags=0, FrameTimelineVsyncId=34134, IntendedVsync=212871128667, Vsync=213154461989, InputEventId=0, HandleInputStart=213169609845, AnimationStart=213169610331, PerformTraversalsStart=213170413228, DrawStart=213170752372, FrameDeadline=213
+12-30 18:40:54.462 I/Zygote  (  464): Process 6731 exited cleanly (0)
+12-30 18:40:54.463 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6731
+12-30 18:40:54.486 D/Zygote  (  464): Forked child process 6793
+12-30 18:40:54.489 I/libprocessgroup( 6793): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6793
+12-30 18:40:54.492 I/Zygote  ( 6793): Process 6793 created for com.google.android.nfc
+12-30 18:40:57.758 I/Zygote  (  464): Process 6793 exited cleanly (0)
+12-30 18:40:57.759 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6793
+12-30 18:40:57.768 D/Zygote  (  464): Forked child process 6810
+12-30 18:40:57.771 I/libprocessgroup( 6810): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6810
+12-30 18:40:57.775 I/Zygote  ( 6810): Process 6810 created for com.google.android.nfc
+12-30 18:40:59.516 I/LockPanel( 6137): Shown -> Gone: locked=true light=On covered=false aside=true coming=false alwaysOn=false
+12-30 18:41:00.118 I/Choreographer( 1154): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:00.372 I/HWUI    ( 1154): Davey! duration=728ms; Flags=0, FrameTimelineVsyncId=35420, IntendedVsync=222321141916, Vsync=222837808531, InputEventId=0, HandleInputStart=222843012287, AnimationStart=222843012849, PerformTraversalsStart=222847768568, DrawStart=222849747560, FrameDeadline=222
+12-30 18:41:00.992 I/Zygote  (  464): Process 6810 exited cleanly (0)
+12-30 18:41:00.997 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6810
+12-30 18:41:01.013 D/Zygote  (  464): Forked child process 6845
+12-30 18:41:01.017 I/libprocessgroup( 6845): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6845
+12-30 18:41:01.022 I/Zygote  ( 6845): Process 6845 created for com.google.android.nfc
+12-30 18:41:04.193 I/Zygote  (  464): Process 6845 exited cleanly (0)
+12-30 18:41:04.193 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6845
+12-30 18:41:04.200 D/Zygote  (  464): Forked child process 6861
+12-30 18:41:04.202 I/libprocessgroup( 6861): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6861
+12-30 18:41:04.204 I/Zygote  ( 6861): Process 6861 created for com.google.android.nfc
+12-30 18:41:06.538 W/Looper  ( 1154): Slow dispatch took 162ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@758ab50 m=0
+12-30 18:41:06.562 W/Looper  ( 1154): Slow delivery took 148ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$1@4d38149 m=0
+12-30 18:41:07.270 I/Zygote  (  464): Process 6861 exited cleanly (0)
+12-30 18:41:07.272 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6861
+12-30 18:41:07.287 D/Zygote  (  464): Forked child process 6907
+12-30 18:41:07.290 I/libprocessgroup( 6907): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6907
+12-30 18:41:07.293 I/Zygote  ( 6907): Process 6907 created for com.google.android.nfc
+12-30 18:41:10.432 I/Zygote  (  464): Process 6907 exited cleanly (0)
+12-30 18:41:10.432 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6907
+12-30 18:41:10.445 D/Zygote  (  464): Forked child process 6928
+12-30 18:41:10.450 I/libprocessgroup( 6928): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6928
+12-30 18:41:10.453 I/Zygote  ( 6928): Process 6928 created for com.google.android.nfc
+12-30 18:41:13.515 I/Zygote  (  464): Process 6928 exited cleanly (0)
+12-30 18:41:13.515 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6928
+12-30 18:41:13.531 D/Zygote  (  464): Forked child process 6948
+12-30 18:41:13.534 I/libprocessgroup( 6948): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_6948
+12-30 18:41:13.538 I/Zygote  ( 6948): Process 6948 created for com.google.android.nfc
+12-30 18:41:16.567 I/Choreographer( 1154): Skipped 105 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:16.784 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_6948
+12-30 18:41:16.799 D/Zygote  (  464): Forked child process 7171
+12-30 18:41:16.799 I/Zygote  (  464): Process 6948 exited cleanly (0)
+12-30 18:41:16.809 I/libprocessgroup( 7171): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7171
+12-30 18:41:16.823 I/Zygote  ( 7171): Process 7171 created for com.google.android.nfc
+12-30 18:41:16.858 I/HWUI    ( 1154): Davey! duration=1714ms; Flags=1, FrameTimelineVsyncId=37238, IntendedVsync=237521127681, Vsync=237537794347, InputEventId=0, HandleInputStart=237542861667, AnimationStart=237542862405, PerformTraversalsStart=237859910260, DrawStart=238014840711, FrameDeadline=23
+12-30 18:41:16.858 I/HWUI    ( 1154): Davey! duration=1612ms; Flags=1, FrameTimelineVsyncId=37238, IntendedVsync=237521127681, Vsync=237537794347, InputEventId=0, HandleInputStart=237542861667, AnimationStart=237542862405, PerformTraversalsStart=237859910260, DrawStart=239037137474, FrameDeadline=23
+12-30 18:41:16.985 I/LockPanel( 6137): Gone -> Shown: locked=true light=On covered=false aside=false coming=false alwaysOn=false
+12-30 18:41:17.550 I/HWUI    ( 1154): Davey! duration=2537ms; Flags=0, FrameTimelineVsyncId=37245, IntendedVsync=237537794347, Vsync=239287794277, InputEventId=0, HandleInputStart=239298008972, AnimationStart=239298009531, PerformTraversalsStart=239467517952, DrawStart=239468532703, FrameDeadline=23
+12-30 18:41:17.630 I/Choreographer( 1154): Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:17.983 I/HWUI    ( 1154): Davey! duration=2576ms; Flags=0, FrameTimelineVsyncId=37245, IntendedVsync=237537794347, Vsync=239287794277, InputEventId=0, HandleInputStart=239298008972, AnimationStart=239298009531, PerformTraversalsStart=239467517952, DrawStart=239583366974, FrameDeadline=23
+12-30 18:41:17.996 I/Choreographer(  672): Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:18.084 W/Looper  (  672): Slow dispatch took 172ms main app=system_server main=true group=FOREGROUND h=com.android.server.power.Notifier$NotifierHandler c=com.android.server.power.Notifier$$2@efde602 m=0
+12-30 18:41:18.084 W/Looper  (  672): Slow delivery took 295ms main app=system_server main=true group=FOREGROUND h=com.android.server.power.Notifier$NotifierHandler c=com.android.server.power.Notifier$ScreenTimeoutPolicyListenersContainer$$0@5bbbb13 m=0
+12-30 18:41:18.464 I/HWUI    ( 6137): Davey! duration=1362ms; Flags=0, FrameTimelineVsyncId=37567, IntendedVsync=239821138691, Vsync=239854472023, InputEventId=0, HandleInputStart=239858157843, AnimationStart=239858158816, PerformTraversalsStart=240207423753, DrawStart=240207797760, FrameDeadline=24
+12-30 18:41:18.512 I/LockPanel( 6137): Shown -> Dark: locked=true light=Off covered=false aside=false coming=false alwaysOn=false
+12-30 18:41:18.595 I/HWUI    ( 6137): Davey! duration=1225ms; Flags=0, FrameTimelineVsyncId=37582, IntendedVsync=239854460921, Vsync=240254460905, InputEventId=0, HandleInputStart=240265030807, AnimationStart=240265031684, PerformTraversalsStart=240836035858, DrawStart=240836105168, FrameDeadline=24
+12-30 18:41:18.755 I/HWUI    ( 1154): Davey! duration=1823ms; Flags=0, FrameTimelineVsyncId=37514, IntendedVsync=239371127607, Vsync=240337794235, InputEventId=0, HandleInputStart=240364861993, AnimationStart=240364862901, PerformTraversalsStart=240410661958, DrawStart=240672973040, FrameDeadline=24
+12-30 18:41:18.860 I/Choreographer( 1154): Skipped 70 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:18.882 I/HWUI    ( 1154): Davey! duration=2182ms; Flags=0, FrameTimelineVsyncId=37514, IntendedVsync=239371127607, Vsync=240337794235, InputEventId=0, HandleInputStart=240364861993, AnimationStart=240364862901, PerformTraversalsStart=240410661958, DrawStart=241473029885, FrameDeadline=24
+12-30 18:41:19.141 I/HWUI    ( 1154): Davey! duration=1355ms; Flags=0, FrameTimelineVsyncId=37748, IntendedVsync=240404460899, Vsync=241571127519, InputEventId=0, HandleInputStart=241586705141, AnimationStart=241586705846, PerformTraversalsStart=241599347516, DrawStart=241600077145, FrameDeadline=24
+12-30 18:41:19.274 I/LockPanel( 6137): Dark -> Gone: locked=true light=On covered=true by null aside=false coming=false alwaysOn=false
+12-30 18:41:19.275 I/LockPanel( 6137): Gone -> Shown: locked=true light=On covered=false aside=false coming=false alwaysOn=false
+12-30 18:41:19.283 I/LockPanel( 6137): Shown -> Dark: locked=true light=On covered=false aside=false coming=true alwaysOn=false
+12-30 18:41:19.331 W/Looper  ( 1154): Slow dispatch took 42ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$1@7419515 m=0
+12-30 18:41:19.470 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:41:19.474 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:41:19.985 I/Choreographer( 1154): Skipped 48 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:19.992 W/Looper  ( 1154): Slow delivery took 41ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@2f2ed85 m=0
+12-30 18:41:20.007 I/Choreographer( 6137): Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:20.559 I/Choreographer( 1154): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:20.625 I/Choreographer( 6137): Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:20.642 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:41:20.643 W/ActivityManager(  672): Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10239, TargetPkg: com.behnoud.spicylyrics.debug
+12-30 18:41:20.677 I/HWUI    ( 6137): Davey! duration=1084ms; Flags=0, FrameTimelineVsyncId=38528, IntendedVsync=242037794167, Vsync=242721127473, InputEventId=0, HandleInputStart=242732884294, AnimationStart=242732886155, PerformTraversalsStart=242789926638, DrawStart=242805933073, FrameDeadline=24
+12-30 18:41:20.766 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7171
+12-30 18:41:20.770 I/Zygote  (  464): Process 7171 exited cleanly (0)
+12-30 18:41:20.819 D/Zygote  (  464): Forked child process 7221
+12-30 18:41:20.819 W/ActivityManager(  672): Slow operation: 67ms so far, now at startProcess: returned from zygote!
+12-30 18:41:20.820 W/ActivityManager(  672): Slow operation: 67ms so far, now at startProcess: done updating battery stats
+12-30 18:41:20.820 W/ActivityManager(  672): Slow operation: 67ms so far, now at startProcess: building log message
+12-30 18:41:20.820 W/ActivityManager(  672): Slow operation: 67ms so far, now at startProcess: starting to update pids map
+12-30 18:41:20.820 W/ActivityManager(  672): Slow operation: 67ms so far, now at startProcess: done updating pids map
+12-30 18:41:20.825 I/libprocessgroup( 7221): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7221
+12-30 18:41:20.832 I/Zygote  ( 7221): Process 7221 created for com.google.android.nfc
+12-30 18:41:20.957 I/HWUI    ( 6137): Davey! duration=1249ms; Flags=0, FrameTimelineVsyncId=38528, IntendedVsync=242037794167, Vsync=242721127473, InputEventId=0, HandleInputStart=242732884294, AnimationStart=242732886155, PerformTraversalsStart=242789926638, DrawStart=242961389937, FrameDeadline=24
+12-30 18:41:21.231 I/HWUI    ( 1154): Davey! duration=768ms; Flags=0, FrameTimelineVsyncId=38637, IntendedVsync=242721127473, Vsync=242754460805, InputEventId=0, HandleInputStart=242767420753, AnimationStart=242767421304, PerformTraversalsStart=242796320924, DrawStart=242827583198, FrameDeadline=242
+12-30 18:41:21.290 I/Choreographer( 1154): Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:21.405 I/HWUI    ( 1154): Davey! duration=729ms; Flags=0, FrameTimelineVsyncId=38665, IntendedVsync=242771127471, Vsync=243271127451, InputEventId=0, HandleInputStart=243293732314, AnimationStart=243293733447, PerformTraversalsStart=243302533331, DrawStart=243342881405, FrameDeadline=243
+12-30 18:41:21.917 I/LockPanel( 6137): Dark -> Clear: locked=true light=On covered=false aside=false coming=false alwaysOn=true
+12-30 18:41:21.918 I/HWUI    ( 1154): Davey! duration=1260ms; Flags=0, FrameTimelineVsyncId=38665, IntendedVsync=242771127471, Vsync=243271127451, InputEventId=0, HandleInputStart=243293732314, AnimationStart=243293733447, PerformTraversalsStart=243302533331, DrawStart=243824259048, FrameDeadline=24
+12-30 18:41:22.134 I/HWUI    ( 1154): Davey! duration=1086ms; Flags=0, FrameTimelineVsyncId=38719, IntendedVsync=243287794117, Vsync=244004460755, InputEventId=0, HandleInputStart=244014155329, AnimationStart=244014155888, PerformTraversalsStart=244021194206, DrawStart=244026400555, FrameDeadline=24
+12-30 18:41:22.466 I/HWUI    ( 1154): Davey! duration=737ms; Flags=0, FrameTimelineVsyncId=38947, IntendedVsync=244021138523, Vsync=244404471841, InputEventId=0, HandleInputStart=244418563492, AnimationStart=244418564233, PerformTraversalsStart=244535060643, DrawStart=244539776966, FrameDeadline=244
+12-30 18:41:23.972 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7221
+12-30 18:41:23.972 I/Zygote  (  464): Process 7221 exited cleanly (0)
+12-30 18:41:23.986 D/Zygote  (  464): Forked child process 7237
+12-30 18:41:23.989 I/libprocessgroup( 7237): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7237
+12-30 18:41:23.993 I/Zygote  ( 7237): Process 7237 created for com.google.android.nfc
+12-30 18:41:27.029 I/LockPanel( 6137): Clear -> Shown: locked=true light=On covered=false aside=false coming=false alwaysOn=false
+12-30 18:41:27.167 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7237
+12-30 18:41:27.169 I/Zygote  (  464): Process 7237 exited cleanly (0)
+12-30 18:41:27.182 D/Zygote  (  464): Forked child process 7263
+12-30 18:41:27.185 I/libprocessgroup( 7263): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7263
+12-30 18:41:27.191 I/Zygote  ( 7263): Process 7263 created for com.google.android.nfc
+12-30 18:41:28.221 W/Looper  ( 1154): Slow dispatch took 532ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@4a7111f m=0
+12-30 18:41:28.221 W/Looper  ( 1154): Slow delivery took 339ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.sysui.ShellController$ShellInterfaceImpl$$12@f53ec6c m=0
+12-30 18:41:28.341 I/Choreographer(  672): Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:28.351 W/Looper  (  672): Slow dispatch took 541ms main app=system_server main=true group=FOREGROUND h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=com.android.server.accessibility.AccessibilityManagerService$SendWindowStateChangedEventRunnable@a1961d m=0
+12-30 18:41:28.351 W/Looper  (  672): Slow delivery took 551ms main app=system_server main=true group=FOREGROUND h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=com.android.internal.util.function.pooled.PooledLambdaImpl@fea7f9b m=0
+12-30 18:41:28.678 I/Choreographer( 6137): Skipped 72 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:29.152 I/HWUI    ( 6137): Davey! duration=1640ms; Flags=0, FrameTimelineVsyncId=40122, IntendedVsync=250187793841, Vsync=251387793793, InputEventId=0, HandleInputStart=251408357404, AnimationStart=251408359275, PerformTraversalsStart=251408360129, DrawStart=251408456679, FrameDeadline=25
+12-30 18:41:29.588 I/HWUI    ( 1154): Davey! duration=1431ms; Flags=1, FrameTimelineVsyncId=40279, IntendedVsync=250621127157, Vsync=250621127157, InputEventId=0, HandleInputStart=250632419409, AnimationStart=250632420043, PerformTraversalsStart=251172344619, DrawStart=251397479464, FrameDeadline=25
+12-30 18:41:29.604 I/HWUI    ( 1154): Davey! duration=1617ms; Flags=1, FrameTimelineVsyncId=40279, IntendedVsync=250621127157, Vsync=250621127157, InputEventId=0, HandleInputStart=250632419409, AnimationStart=250632420043, PerformTraversalsStart=251172344619, DrawStart=252137476013, FrameDeadline=25
+12-30 18:41:30.247 W/Looper  ( 1154): Slow dispatch took 37ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.keyguard.KeyguardTransitionHandler$1$$0@cd1681e m=0
+12-30 18:41:30.846 I/HWUI    ( 1154): Davey! duration=894ms; Flags=0, FrameTimelineVsyncId=40744, IntendedVsync=252321127089, Vsync=252771127071, InputEventId=0, HandleInputStart=252771634137, AnimationStart=252771634991, PerformTraversalsStart=252773551304, DrawStart=252773714635, FrameDeadline=252
+12-30 18:41:31.169 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7263
+12-30 18:41:31.181 D/Zygote  (  464): Forked child process 7286
+12-30 18:41:31.181 I/Zygote  (  464): Process 7263 exited cleanly (0)
+12-30 18:41:31.185 I/libprocessgroup( 7286): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7286
+12-30 18:41:31.192 I/Zygote  ( 7286): Process 7286 created for com.google.android.nfc
+12-30 18:41:31.211 W/ActivityManager(  672): Slow operation: 62ms so far, now at startProcess: done updating battery stats
+12-30 18:41:31.212 W/ActivityManager(  672): Slow operation: 62ms so far, now at startProcess: building log message
+12-30 18:41:31.212 W/ActivityManager(  672): Slow operation: 62ms so far, now at startProcess: starting to update pids map
+12-30 18:41:31.219 W/ActivityManager(  672): Slow operation: 70ms so far, now at startProcess: done updating pids map
+12-30 18:41:31.649 I/HWUI    ( 1154): Davey! duration=1057ms; Flags=0, FrameTimelineVsyncId=41174, IntendedVsync=252921127065, Vsync=253354460381, InputEventId=0, HandleInputStart=253356515391, AnimationStart=253356515869, PerformTraversalsStart=253587104189, DrawStart=253587344805, FrameDeadline=25
+12-30 18:41:32.171 I/HWUI    ( 1154): Davey! duration=861ms; Flags=0, FrameTimelineVsyncId=41444, IntendedVsync=253804460363, Vsync=254104460351, InputEventId=0, HandleInputStart=254120457272, AnimationStart=254120458065, PerformTraversalsStart=254131127025, DrawStart=254135248941, FrameDeadline=254
+12-30 18:41:32.607 I/HWUI    ( 1154): Davey! duration=722ms; Flags=0, FrameTimelineVsyncId=41488, IntendedVsync=254137793683, Vsync=254537793667, InputEventId=0, HandleInputStart=254551927090, AnimationStart=254551928442, PerformTraversalsStart=254559614287, DrawStart=254560158528, FrameDeadline=254
+12-30 18:41:35.315 I/Zygote  (  464): Process 7286 exited cleanly (0)
+12-30 18:41:35.315 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7286
+12-30 18:41:35.340 D/Zygote  (  464): Forked child process 7304
+12-30 18:41:35.345 I/libprocessgroup( 7304): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7304
+12-30 18:41:35.349 I/Zygote  ( 7304): Process 7304 created for com.google.android.nfc
+12-30 18:41:38.476 I/Zygote  (  464): Process 7304 exited cleanly (0)
+12-30 18:41:38.476 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7304
+12-30 18:41:38.483 D/Zygote  (  464): Forked child process 7320
+12-30 18:41:38.484 I/libprocessgroup( 7320): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7320
+12-30 18:41:38.487 I/Zygote  ( 7320): Process 7320 created for com.google.android.nfc
+12-30 18:41:40.428 W/Looper  ( 1154): Slow dispatch took 37ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@5af33c4 m=0
+12-30 18:41:40.742 I/LockPanel( 6137): Shown -> Gone: locked=true light=On covered=false aside=true coming=false alwaysOn=false
+12-30 18:41:41.381 I/Choreographer( 1154): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-30 18:41:41.594 I/Zygote  (  464): Process 7320 exited cleanly (0)
+12-30 18:41:41.598 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7320
+12-30 18:41:41.610 I/HWUI    ( 1154): Davey! duration=794ms; Flags=0, FrameTimelineVsyncId=42399, IntendedVsync=263321126649, Vsync=263504459975, InputEventId=0, HandleInputStart=263518066420, AnimationStart=263519750945, PerformTraversalsStart=263673980755, DrawStart=263705874993, FrameDeadline=263
+12-30 18:41:41.633 I/HWUI    ( 1154): Davey! duration=750ms; Flags=0, FrameTimelineVsyncId=42550, IntendedVsync=263521126641, Vsync=264104459951, InputEventId=0, HandleInputStart=264115579236, AnimationStart=264115579665, PerformTraversalsStart=264127180624, DrawStart=264128055786, FrameDeadline=264
+12-30 18:41:41.659 D/Zygote  (  464): Forked child process 7354
+12-30 18:41:41.660 W/ActivityManager(  672): Slow operation: 57ms so far, now at startProcess: returned from zygote!
+12-30 18:41:41.660 W/ActivityManager(  672): Slow operation: 58ms so far, now at startProcess: done updating battery stats
+12-30 18:41:41.661 W/ActivityManager(  672): Slow operation: 58ms so far, now at startProcess: building log message
+12-30 18:41:41.661 W/ActivityManager(  672): Slow operation: 58ms so far, now at startProcess: starting to update pids map
+12-30 18:41:41.662 W/ActivityManager(  672): Slow operation: 59ms so far, now at startProcess: done updating pids map
+12-30 18:41:41.665 I/libprocessgroup( 7354): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7354
+12-30 18:41:41.674 I/Zygote  ( 7354): Process 7354 created for com.google.android.nfc
+12-30 18:41:41.913 W/BlurChoreographer( 1154): Multiple blur values emitted in the same frame
+12-30 18:41:44.892 I/Zygote  (  464): Process 7354 exited cleanly (0)
+12-30 18:41:44.892 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7354
+12-30 18:41:44.898 D/Zygote  (  464): Forked child process 7370
+12-30 18:41:44.900 I/libprocessgroup( 7370): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7370
+12-30 18:41:44.902 I/Zygote  ( 7370): Process 7370 created for com.google.android.nfc
+12-30 18:41:47.500 W/Looper  ( 1154): Slow dispatch took 238ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$1@6c16bb4 m=0
+12-30 18:41:47.508 W/Looper  ( 1154): Slow delivery took 225ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$1@fc17e23 m=0
+12-30 18:41:48.028 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7370
+12-30 18:41:48.028 I/Zygote  (  464): Process 7370 exited cleanly (0)
+12-30 18:41:48.042 W/Looper  ( 1154): Slow dispatch took 63ms wmshell.main app=com.android.systemui main=false group=FOREGROUND h=android.os.Handler c=com.android.wm.shell.transition.RemoteTransitionHandler$1$$0@be38f20 m=0
+12-30 18:41:48.137 W/ActivityManager(  672): Slow operation: 118ms so far, now at startProcess: asking zygote to start proc
+12-30 18:41:48.161 D/Zygote  (  464): Forked child process 7416
+12-30 18:41:48.161 W/ActivityManager(  672): Slow operation: 143ms so far, now at startProcess: returned from zygote!
+12-30 18:41:48.162 W/ActivityManager(  672): Slow operation: 143ms so far, now at startProcess: done updating battery stats
+12-30 18:41:48.162 W/ActivityManager(  672): Slow operation: 143ms so far, now at startProcess: building log message
+12-30 18:41:48.162 W/ActivityManager(  672): Slow operation: 143ms so far, now at startProcess: starting to update pids map
+12-30 18:41:48.166 W/ActivityManager(  672): Slow operation: 147ms so far, now at startProcess: done updating pids map
+12-30 18:41:48.175 I/libprocessgroup( 7416): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7416
+12-30 18:41:48.186 I/Zygote  ( 7416): Process 7416 created for com.google.android.nfc
+12-30 18:41:51.349 I/Zygote  (  464): Process 7416 exited cleanly (0)
+12-30 18:41:51.349 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7416
+12-30 18:41:51.356 D/Zygote  (  464): Forked child process 7432
+12-30 18:41:51.358 I/libprocessgroup( 7432): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7432
+12-30 18:41:51.361 I/Zygote  ( 7432): Process 7432 created for com.google.android.nfc
+12-30 18:41:54.431 I/Zygote  (  464): Process 7432 exited cleanly (0)
+12-30 18:41:54.440 I/libprocessgroup(  672): Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7432
+12-30 18:41:54.449 D/Zygote  (  464): Forked child process 7463
+12-30 18:41:54.452 I/libprocessgroup( 7463): Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7463
+12-30 18:41:54.456 I/Zygote  ( 7463): Process 7463 created for com.google.android.nfc
