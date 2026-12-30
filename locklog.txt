@@ -1,0 +1,11 @@
+--------- beginning of main
+12-30 03:29:34.154 I/LockLog ( 3178): Gone -> Dark LockFacts(on=true, locked=false, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:29:34.579 I/LockLog ( 3178): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:29:36.045 I/LockLog ( 3178): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:30:09.346 I/LockLog ( 3178): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+12-30 03:30:13.694 I/LockLog ( 3178): Gone -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:30:24.764 I/LockLog ( 3178): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
+12-30 03:30:35.878 I/LockLog ( 3178): Gone -> Gone LockFacts(on=true, locked=true, light=Off, covered=false, aside=true, coming=false, alwaysOn=false)
+12-30 03:30:35.909 I/LockLog ( 3178): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:30:36.206 I/LockLog ( 3178): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+12-30 03:30:45.613 I/LockLog ( 3178): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
