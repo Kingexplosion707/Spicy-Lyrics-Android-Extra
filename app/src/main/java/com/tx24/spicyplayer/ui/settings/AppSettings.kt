@@ -716,6 +716,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shadeDuoCorners by boolean("shadeDuoCorners", true)
     var shadeDuoNames by boolean("shadeDuoNames", false)
     var shadeDuoPages by boolean("shadeDuoPages", true)
+    /** The notifications of the two panels as the phone's lock screen, over Android's own ([com.tx24.spicyplayer.shade.lock.LockStand]). */
+    var lockPanel by boolean("lockPanel", false)
+    var lockPanelBack by enum("lockPanelBack", com.tx24.spicyplayer.shade.lock.LockBack.Auto)
+    var lockPanelNotes by boolean("lockPanelNotes", true)
+    var lockPanelCorners by boolean("lockPanelCorners", true)
     /** Whole looks kept by the user ([com.tx24.spicyplayer.shade.ShadeLooks.encode]). */
     var shadeSaved1 by string("shadeSaved1", "")
     var shadeSaved2 by string("shadeSaved2", "")
