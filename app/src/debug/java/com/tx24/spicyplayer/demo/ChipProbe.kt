@@ -36,7 +36,7 @@ object ChipProbe {
             else -> {
                 val m = methods.first { it.name == args[0] }
                 val values: List<Any> = m.parameterTypes.mapIndexed { i, t -> val a = args[i + 1]; when (t) { Int::class.javaPrimitiveType -> a.toInt() as Any; Boolean::class.javaPrimitiveType -> a.toBoolean(); else -> a } }
-                println("${args.joinToString(" ")} -> " + runCatching { m.invoke(nm, *values.toTypedArray()) }.fold({ it.toString() }, { (it.cause ?: it).toString() }))
+                println("${args.joinToString(" ")} -> " + runCatching { m.invoke(nm, *values.toTypedArray()) }.fold({ "$it" }, { (it.cause ?: it).toString() }))
             }
         }
         System.exit(0)
