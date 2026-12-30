@@ -1,0 +1,12 @@
+[02:30:05] before 1: notifications no, tiles no, a pull NotificationShade | mDisabled1=0x0
+[02:30:20] before 2: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:30:31] before 3: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:30:46] round 1, pulled while off, 1: notifications no, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:30:57] round 1, pulled while off, 2: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:31:13] round 2, pulled while off, 1: notifications no, tiles NotificationShade, a pull NotificationShade | mDisabled1=0x0
+[02:31:24] round 2, pulled while off, 2: notifications NotificationShade, tiles NotificationShade, a pull no | mDisabled1=0x0
+[02:31:39] round 3, pulled while off, 1: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:31:50] round 3, pulled while off, 2: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:32:07] after locking: notifications NotificationShade, tiles no, a pull no | mDisabled1=0x0
+[02:32:21] again: notifications no, tiles no, a pull no | mDisabled1=0x0
+[02:32:52] 20 s later: notifications no, tiles no, a pull no | mDisabled1=0x0
