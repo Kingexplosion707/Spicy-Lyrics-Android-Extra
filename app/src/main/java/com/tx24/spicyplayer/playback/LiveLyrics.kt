@@ -49,7 +49,7 @@ internal class LiveLyrics(context: Context) {
         private set
     var translation by mutableStateOf<TranslationResult?>(null)
         private set
-    /** The lookup is done: [lyrics] null now means there are none. */
+    /** The lookup is done: [lyrics] null now means there are none. Until then they're the best so far. */
     var settled by mutableStateOf(false)
         private set
     var playing by mutableStateOf(false)
@@ -119,6 +119,11 @@ internal class LiveLyrics(context: Context) {
         translation = wording.translation
     }
 
+    private fun take(found: LyricsState.Ready?) {
+        if (wording.take(found)) showWritten()
+        onChange()
+    }
+
     private fun onTrack(next: BackgroundSession.Track?) {
         track = next
         playing = session.isPlaying
@@ -137,17 +142,18 @@ internal class LiveLyrics(context: Context) {
         job = scope.launch {
             val romanize = prefs.getBoolean("romanize", false)
             val result = withContext(Dispatchers.IO) {
-                lookup.lookUpUntilAnswered(next.request, romanize = romanize, next.spotifyId) {
+                lookup.lookUpUntilAnswered(
+                    next.request, romanize = romanize, next.spotifyId,
+                    onSoFar = { found -> withContext(Dispatchers.Main) { if (key == next.key) take(found.lyrics) } },
+                ) {
                     // None for now: the place shows as it does without lyrics while it's asked again.
                     withContext(Dispatchers.Main) { if (key == next.key) { settled = true; onChange() } }
                 }
             }
             if (key != next.key) return@launch
             val found = result as? BackgroundLyrics.Result.Found
-            wording.take(found?.lyrics)
-            showWritten()
             settled = true
-            onChange()
+            take(found?.lyrics)
             // The next songs in the queue, found and rendered while this one plays.
             if (!com.tx24.spicyplayer.power.SaverRule.FetchAhead.stopsNow(app, prefs)) lookup.prepareAhead({ session.upcoming(AHEAD) }, romanize)
             if (found == null) return@launch

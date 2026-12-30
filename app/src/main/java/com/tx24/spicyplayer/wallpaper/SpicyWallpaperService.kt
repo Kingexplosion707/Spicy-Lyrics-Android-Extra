@@ -429,7 +429,10 @@ class SpicyWallpaperService : WallpaperService() {
                 // Romanized on the device when the app romanizes, as the lyrics screen does.
                 val romanize = prefs.getBoolean("romanize", false)
                 val result = withContext(Dispatchers.IO) {
-                    lookup.lookUpUntilAnswered(track.request, romanize = romanize, track.spotifyId) {
+                    lookup.lookUpUntilAnswered(
+                        track.request, romanize = romanize, track.spotifyId,
+                        onSoFar = { found -> withContext(Dispatchers.Main) { if (currentKey == track.key) take(found.lyrics, null) } },
+                    ) {
                         withContext(Dispatchers.Main) {
                             if (currentKey == track.key) {
                                 lyricsNotice = LOOKUP_FAILED
@@ -440,15 +443,14 @@ class SpicyWallpaperService : WallpaperService() {
                     }
                 }
                 if (currentKey != track.key) return@launch
-                wording.take((result as? BackgroundLyrics.Result.Found)?.lyrics)
-                showWritten()
-                lyricsNotice = when (result) {
-                    is BackgroundLyrics.Result.Found -> null
-                    BackgroundLyrics.Result.None -> NO_LYRICS
-                    BackgroundLyrics.Result.Failed -> LOOKUP_FAILED
-                }
-                ui.notice = lyricsNotice
-                requestDraw()
+                take(
+                    (result as? BackgroundLyrics.Result.Found)?.lyrics,
+                    notice = when (result) {
+                        is BackgroundLyrics.Result.Found -> null
+                        BackgroundLyrics.Result.None -> NO_LYRICS
+                        BackgroundLyrics.Result.Failed -> LOOKUP_FAILED
+                    },
+                )
                 // Translated as the lyrics screen would (Translate automatically), from its cache
                 // when it has translated the song already.
                 if (result is BackgroundLyrics.Result.Found) {
@@ -462,6 +464,14 @@ class SpicyWallpaperService : WallpaperService() {
                     ui.translation = wording.translation
                 }
             }
+        }
+
+        /** Shows the song's lyrics (the best so far, or the answer), or [notice] in their place. */
+        private fun take(found: LyricsState.Ready?, notice: String?) {
+            if (wording.take(found)) showWritten()
+            lyricsNotice = notice
+            ui.notice = notice
+            requestDraw()
         }
 
         private fun showWritten() {

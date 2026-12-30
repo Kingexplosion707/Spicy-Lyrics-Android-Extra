@@ -159,12 +159,17 @@ class LyricsNotificationService : Service() {
         if (track == null) return
         lookupJob = scope.launch {
             val found = withContext(Dispatchers.IO) {
-                lookup.lookUpUntilAnswered(track.request, romanize = false, track.spotifyId) {}
+                lookup.lookUpUntilAnswered(
+                    track.request, romanize = false, track.spotifyId,
+                    onSoFar = { found -> withContext(Dispatchers.Main) { if (trackKey == track.key) take(found) } },
+                ) {}
             }
-            if (trackKey != track.key) return@launch
-            wording.take((found as? BackgroundLyrics.Result.Found)?.lyrics)
-            showWritten()
+            if (trackKey == track.key) take(found as? BackgroundLyrics.Result.Found)
         }
+    }
+
+    private fun take(found: BackgroundLyrics.Result.Found?) {
+        if (wording.take(found?.lyrics)) showWritten()
     }
 
     private fun showWritten() {

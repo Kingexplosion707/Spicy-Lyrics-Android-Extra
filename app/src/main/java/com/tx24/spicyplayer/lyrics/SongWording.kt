@@ -43,12 +43,17 @@ internal class SongWording(private val prefs: SharedPreferences, private val rew
     fun start() = prefs.registerOnSharedPreferenceChangeListener(settings)
     fun stop() = prefs.unregisterOnSharedPreferenceChangeListener(settings)
 
-    /** Takes a song's lyrics as they came, null for none; the last song's translation goes. */
-    fun take(lyrics: LyricsState.Ready?) {
+    /**
+     * Takes a song's lyrics as they came, null for none; the last song's translation goes. False for
+     * the ones it has already (the best so far, which turned out to be the answer): they stay as they are.
+     */
+    fun take(lyrics: LyricsState.Ready?): Boolean {
+        if (lyrics != null && lyrics === found) return false
         found = lyrics
         foundTranslation = null
         this.lyrics = lyrics?.let(prefs.lyricsWording()::write)
         translation = null
+        return true
     }
 
     /** Takes the translation of [of], unless other lyrics have been taken since. */

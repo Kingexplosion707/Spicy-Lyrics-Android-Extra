@@ -508,20 +508,32 @@ internal object NowPlayingHolder {
         val manual = manualSpotifyId
         lookupJob?.cancel()
         lookupJob = scope?.launch {
-            val result = lookup.lookUpUntilAnswered(request, romanize, manual) {
+            // The best this lookup had so far, once it shows.
+            var soFar: LyricsState.Ready? = null
+            val result = lookup.lookUpUntilAnswered(
+                request, romanize, manual,
+                onSoFar = { found ->
+                    if (songKey == key && (soFar != null || leads.isEmpty())) {
+                        soFar = found.lyrics
+                        takeReady(found.lyrics)
+                        lookedUpPlain = !romanize
+                        show()
+                    }
+                },
+            ) {
                 if (songKey == key && leads.isEmpty()) {
                     notice = LOOKUP_FAILED
                     show()
                 }
             }
-            if (songKey != key || leads.isNotEmpty()) return@launch
-            when (result) {
-                is BackgroundLyrics.Result.Found -> {
-                    take(result.lyrics)
-                    lookedUpPlain = !romanize
-                }
-                BackgroundLyrics.Result.None -> notice = NO_LYRICS
-                BackgroundLyrics.Result.Failed -> notice = LOOKUP_FAILED
+            val found = (result as? BackgroundLyrics.Result.Found)?.lyrics
+            // Lyrics that show already stay, unless better ones came than this lookup had so far.
+            if (songKey != key || (leads.isNotEmpty() && (soFar == null || found == null || found === soFar))) return@launch
+            if (found != null) {
+                takeReady(found)
+                lookedUpPlain = !romanize
+            } else {
+                notice = if (result == BackgroundLyrics.Result.None) NO_LYRICS else LOOKUP_FAILED
             }
             show()
         }
@@ -531,21 +543,26 @@ internal object NowPlayingHolder {
         when (lyrics) {
             is LyricsState.Ready -> {
                 lookupJob?.cancel()
-                screenOffLookup.clear()
-                wording?.take(lyrics)
-                leads = WidgetLines.leads((wording?.lyrics ?: lyrics).lines)
-                synced = lyrics.lyricsType != LyricsType.Static
-                credit = LyricsFooter(
-                    provenance = LyricsProvenance(lyrics.source ?: lyrics.provider),
-                    maker = lyrics.maker?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
-                    uploader = lyrics.uploader?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
-                ).miniCredit()?.text
-                lookedUpPlain = false
-                notice = if (leads.isEmpty()) NO_LYRICS else null
+                takeReady(lyrics)
             }
             is LyricsState.Error -> if (leads.isEmpty()) notice = NO_LYRICS
             else -> Unit
         }
+        shown = null
+    }
+
+    private fun takeReady(lyrics: LyricsState.Ready) {
+        screenOffLookup.clear()
+        wording?.take(lyrics)
+        leads = WidgetLines.leads((wording?.lyrics ?: lyrics).lines)
+        synced = lyrics.lyricsType != LyricsType.Static
+        credit = LyricsFooter(
+            provenance = LyricsProvenance(lyrics.source ?: lyrics.provider),
+            maker = lyrics.maker?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
+            uploader = lyrics.uploader?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
+        ).miniCredit()?.text
+        lookedUpPlain = false
+        notice = if (leads.isEmpty()) NO_LYRICS else null
         shown = null
     }
 
