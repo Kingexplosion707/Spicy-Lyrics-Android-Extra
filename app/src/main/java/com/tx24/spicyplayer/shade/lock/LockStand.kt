@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.os.HandlerCompat
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.aod.AlwaysOnActivity
 import com.tx24.spicyplayer.aod.AodFingerprint
@@ -93,7 +94,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     val model = ShadeModel().apply { duo = true; page = ShadePage.Notes; musicBehind = true }
     val live = LiveLyrics(service)
     val backdrop = ShadeBackdropPicture(service)
-    private val main = Handler(Looper.getMainLooper())
+    /** Not held back by frames waiting to be drawn: with the phone busy drawing, it would hear of the screen, a call or the Emergency dialer seconds late. */
+    private val main: Handler = HandlerCompat.createAsync(Looper.getMainLooper())
     private val prefs = service.getSharedPreferences("ui", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + AndroidUiDispatcher.Main)
     private val keyguard = service.getSystemService(KeyguardManager::class.java)
@@ -179,9 +181,9 @@ internal class LockStand(private val service: ShadeService, private val settings
                     Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED, VOLUME_CHANGED,
                 ).forEach(::addAction)
             },
-            ContextCompat.RECEIVER_EXPORTED,
+            null, main, ContextCompat.RECEIVER_EXPORTED,
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ringing = AudioManager.OnModeChangedListener { lookSoon(0) }.also { audio?.addOnModeChangedListener(service.mainExecutor, it) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ringing = AudioManager.OnModeChangedListener { lookSoon(0) }.also { audio?.addOnModeChangedListener({ task -> main.post(task) }, it) }
         main.postDelayed({ if (!ended) { readHeader(); window.prepare(); place() } }, WARM_UP_MS)
         lookSoon(0)
         running = this

@@ -7,6 +7,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
 import android.view.Display
+import androidx.core.os.HandlerCompat
 import timber.log.Timber
 
 /**
@@ -18,7 +19,7 @@ import timber.log.Timber
 internal class LockGuard(context: Context, private val onHang: () -> Unit) {
     private val thread = HandlerThread("lock-guard").apply { start() }
     private val own = Handler(thread.looper)
-    private val main = Handler(Looper.getMainLooper())
+    private val main = HandlerCompat.createAsync(Looper.getMainLooper())
     private val displays = context.getSystemService(DisplayManager::class.java)
     /** The panel is over the lock screen in some form. */
     @Volatile var up = false
