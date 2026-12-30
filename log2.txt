@@ -1,0 +1,13 @@
+--- beginning of main
+18:00:50.341 I/LockLog ( 3465):   win id=2 type=3 layer=1 focus=false active=false Rect(0, 0 - 648, 82) title=null root=com.android.systemui lock=1 has=[] ids=[]
+18:00:50.341 I/LockLog ( 3465):   win id=0 type=1 layer=0 focus=false active=false Rect(0, 0 - 648, 1440) title=Home root=null lock=1 has=null ids=[]
+18:00:50.375 I/LockLog ( 3465): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:50.677 I/LockLog ( 3465): Gone -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:51.409 I/LockLog ( 3465): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:51.945 I/LockLog ( 3465): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=false, alwaysOn=false)
+18:00:51.974 I/LockLog ( 3465): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:53.114 I/LockLog ( 3465): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+18:00:54.105 I/LockLog ( 3465): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+18:00:54.306 I/LockLog ( 3465):   win id=1 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=NotificationShade root=com.android.systemui lock=1 has
+18:00:56.416 I/LockLog ( 3465): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+18:00:57.513 I/LockLog ( 3465):   win id=13 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Spicy Lyrics Plus Debug root=com.behnoud.spicylyrics.
