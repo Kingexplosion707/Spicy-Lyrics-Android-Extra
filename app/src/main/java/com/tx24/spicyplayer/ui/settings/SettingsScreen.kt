@@ -204,6 +204,8 @@ internal enum class SettingsPage(
     Wallpaper("Live wallpaper", parent = Device),
     BatterySaver("Battery saver", parent = Device),
     StatusBarLyrics("Status bar lyrics", parent = Device),
+    OverlayLook("Overlay look", parent = Device),
+    OverlayTouch("Overlay touches", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
     ShadeLooks("Ready-made looks", parent = Shade),
@@ -608,6 +610,8 @@ private fun PageContent(
         SettingsPage.Wallpaper -> WallpaperSection(settings, titled = false)
         SettingsPage.BatterySaver -> BatterySaverContent(settings)
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
+        SettingsPage.OverlayLook -> OverlayLookContent(settings)
+        SettingsPage.OverlayTouch -> OverlayTouchContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
         SettingsPage.Shade -> ShadeContent(settings)
@@ -713,7 +717,7 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Theme -> SettingsSkeleton(rows = 4)
         SettingsPage.Sources -> SettingsSkeleton(rows = 10, cards = true)
         SettingsPage.MediaApps -> SettingsSkeleton(rows = 6)
-        SettingsPage.Device -> SettingsSkeleton(rows = 43)
+        SettingsPage.Device -> SettingsSkeleton(rows = 31)
         SettingsPage.FloatingLyrics -> SettingsSkeleton(rows = 8)
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
@@ -721,7 +725,9 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Looks -> SettingsSkeleton(rows = 6)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
         SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
-        SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)
+        SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 14)
+        SettingsPage.OverlayLook -> SettingsSkeleton(rows = 11)
+        SettingsPage.OverlayTouch -> SettingsSkeleton(rows = 8)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 18)
         SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 18)
         SettingsPage.Shade -> SettingsSkeleton(rows = 15)

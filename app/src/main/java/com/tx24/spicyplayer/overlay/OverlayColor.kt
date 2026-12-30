@@ -43,6 +43,16 @@ internal enum class OverlayColor(val label: String, val argb: Long?, /** A secon
     }
 }
 
+/** [songColor] as a deep shade, to put light lyrics on: black for a grey cover, or none. */
+internal fun songShade(cover: Bitmap?): Color {
+    val tone = cover?.let(::songColor)?.takeIf { it != Color.White } ?: return Color.Black
+    val hsv = FloatArray(3)
+    android.graphics.Color.RGBToHSV((tone.red * 255).toInt(), (tone.green * 255).toInt(), (tone.blue * 255).toInt(), hsv)
+    hsv[1] = (hsv[1] * 1.3f).coerceAtMost(0.8f)
+    hsv[2] = 0.32f
+    return Color(android.graphics.Color.HSVToColor(hsv))
+}
+
 /**
  * The cover's most colourful tone, brightened so it reads on dark backgrounds: the average of
  * its saturated pixels, at a light, vivid lightness. White for a grey cover.

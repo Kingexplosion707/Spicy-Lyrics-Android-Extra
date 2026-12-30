@@ -604,7 +604,14 @@ class AppSettings(private val prefs: SharedPreferences) {
     var overlayHideWhenPaused by boolean("overlayHideWhenPaused", true)
     var overlayLocked by boolean("overlayLocked", false)
     var overlayClickThrough by boolean("overlayClickThrough", false)
+    /** What a tap on the overlay does, two of them, and a swipe while it's locked in place. */
+    internal var overlayTap by enum("overlayTap", com.tx24.spicyplayer.overlay.OverlayTap.Nothing)
+    internal var overlayDoubleTap by enum("overlayDoubleTap", com.tx24.spicyplayer.overlay.OverlayTap.Nothing)
+    var overlaySwipe by boolean("overlaySwipe", false)
     var overlayBackdrop by boolean("overlayBackdrop", true)
+    /** The panel behind the lyrics in a deep shade of the song's colour instead of black, and how round it is, in dp. */
+    var overlayBackdropCover by boolean("overlayBackdropCover", false)
+    var overlayCorners by int("overlayCorners", 24, OVERLAY_CORNERS)
     internal var overlaySize by enum("overlaySize", com.tx24.spicyplayer.overlay.OverlaySize.Medium)
     var overlayWidth by int("overlayWidth", 94, 45..100)
     internal var overlayStyle by enum("overlayStyle", com.tx24.spicyplayer.overlay.OverlayStyle.Full)
@@ -617,6 +624,13 @@ class AppSettings(private val prefs: SharedPreferences) {
     var overlayBarEnd by int("overlayBarEnd", 88, BAR_EDGES)
     /** How far down the status bar lyrics are moved, in dp; under 0 is up. */
     var overlayBarDown by int("overlayBarDown", 0, BAR_DOWN)
+    /** Where a status bar line sits with all of it on one side of the camera or below it. */
+    internal var overlayBarAlign by enum("overlayBarAlign", com.tx24.spicyplayer.overlay.BarAlign.Left)
+    /** How dark the pill behind the status bar lyrics is, in percent; 0 without one. */
+    var overlayBarPill by int("overlayBarPill", 0, 0..100)
+    /** What the status bar shows between lines, and whether a song starts with its name. */
+    internal var overlayBarGap by enum("overlayBarGap", com.tx24.spicyplayer.overlay.BarGap.Note)
+    var overlayBarIntro by boolean("overlayBarIntro", false)
     /** The backing vocals, and the translation, as smaller rows under the status bar lyrics. */
     var overlayBarBacking by boolean("overlayBarBacking", true)
     var overlayBarTranslation by boolean("overlayBarTranslation", true)
@@ -995,6 +1009,7 @@ enum class ControlsHideDelay(val label: String, val millis: Long) {
 }
 
 /** What the status bar lyrics' size (percent), edges and height (dp) can be set to. */
+internal val OVERLAY_CORNERS = 0..40
 internal val BAR_SIZES = 50..175
 internal val BAR_EDGES = 0..200
 internal val BAR_DOWN = -20..80

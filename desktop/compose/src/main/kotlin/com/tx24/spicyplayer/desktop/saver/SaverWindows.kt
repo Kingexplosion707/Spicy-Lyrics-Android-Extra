@@ -60,6 +60,8 @@ import com.sun.jna.Pointer
 import com.tx24.spicyplayer.aod.AodClock
 import com.tx24.spicyplayer.desktop.platform.DesktopPlatform
 import com.tx24.spicyplayer.lyrics.rememberLyricsTint
+import com.tx24.spicyplayer.lyrics.SongPanels
+import com.tx24.spicyplayer.lyrics.keep
 import com.tx24.spicyplayer.lyrics.rememberSongTransition
 import com.tx24.spicyplayer.lyrics.spicy.canvas.StackBlur
 import com.tx24.spicyplayer.playback.LiveLyrics
@@ -253,20 +255,16 @@ private fun Lyrics(live: LiveLyrics, settings: AppSettings, modifier: Modifier) 
     )
     val tint = rememberLyricsTint(settings, track.cover)
     Box(modifier) {
-        transition.outgoing?.let { old ->
-            WallpaperLyrics(
-                lyrics = old.lyrics, translation = old.translation, settings = settings, positionMs = old::timeMs,
-                isPlaying = live.playing && old.runs, visible = { true }, durationMs = Long.MAX_VALUE / 4,
-                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = transition.outgoingAlpha() },
+        SongPanels(transition) { leaving ->
+            val shown = leaving?.lyrics ?: lyrics
+            if (shown != null && shown.lines.isNotEmpty()) WallpaperLyrics(
+                lyrics = shown, translation = if (leaving != null) leaving.translation else live.translation, settings = settings,
+                positionMs = if (leaving != null) leaving::timeMs else transition::timeMs,
+                isPlaying = live.playing && (leaving == null || leaving.runs), visible = { true }, durationMs = leaving.keep(track.durationMs),
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = transition.alpha(leaving) },
                 focusAnchorFraction = 0.42f, fontSizeScale = settings.lyricsScale(true), tint = tint, motion = settings.motionOnApp,
             )
         }
-        if (lyrics != null && lyrics.lines.isNotEmpty()) WallpaperLyrics(
-            lyrics = lyrics, translation = live.translation, settings = settings, positionMs = live::positionMs,
-            isPlaying = live.playing, visible = { true }, durationMs = track.durationMs,
-            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = transition.incomingAlpha() },
-            focusAnchorFraction = 0.42f, fontSizeScale = settings.lyricsScale(true), tint = tint, motion = settings.motionOnApp,
-        )
     }
 }
 

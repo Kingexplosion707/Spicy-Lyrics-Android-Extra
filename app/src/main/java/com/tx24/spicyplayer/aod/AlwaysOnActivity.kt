@@ -54,6 +54,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.tx24.spicyplayer.lyrics.SongPanels
+import com.tx24.spicyplayer.lyrics.keep
+import com.tx24.spicyplayer.lyrics.rememberSongTransition
 import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.LiveLyrics
 import com.tx24.spicyplayer.ui.components.stretchedBlur
@@ -879,7 +882,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AodLyrics(live: LiveL
     val track = live.track
     val lyrics = live.lyrics
     // The last song's lyrics fade out over the new song's on a song change.
-    val transition = com.tx24.spicyplayer.lyrics.rememberSongTransition(
+    val transition = rememberSongTransition(
         live.lyricsState, live.translation, track?.key, live::positionMs,
         settings.lyricsSongTransition, settings.lyricsHoldUntilFirstLine,
     )
@@ -887,33 +890,18 @@ private fun androidx.compose.foundation.layout.ColumnScope.AodLyrics(live: LiveL
     if (track != null && (outgoing != null || (lyrics != null && lyrics.lines.isNotEmpty()))) {
         val tint = com.tx24.spicyplayer.lyrics.rememberLyricsTint(settings, track.cover)
         Box(modifier.graphicsLayer { this.alpha = alpha }) {
-            if (outgoing != null) {
-                WallpaperLyrics(
-                        motion = settings.motionOnAod,
-                    lyrics = outgoing.lyrics,
-                    translation = outgoing.translation,
+            SongPanels(transition) { leaving ->
+                val shown = leaving?.lyrics ?: lyrics
+                if (shown != null && shown.lines.isNotEmpty()) WallpaperLyrics(
+                    motion = settings.motionOnAod,
+                    lyrics = shown,
+                    translation = if (leaving != null) leaving.translation else live.translation,
                     settings = settings,
-                    positionMs = outgoing::timeMs,
-                    isPlaying = live.playing && outgoing.runs,
+                    positionMs = if (leaving != null) leaving::timeMs else transition::timeMs,
+                    isPlaying = live.playing && (leaving == null || leaving.runs),
                     visible = { AlwaysOnActivity.showing },
-                    durationMs = Long.MAX_VALUE / 4,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = transition.outgoingAlpha() },
-                    focusAnchorFraction = 0.35f,
-                    maxFrameRate = AOD_MAX_FPS,
-                    tint = tint,
-                )
-            }
-            if (lyrics != null && lyrics.lines.isNotEmpty()) {
-                WallpaperLyrics(
-                        motion = settings.motionOnAod,
-                    lyrics = lyrics,
-                    translation = live.translation,
-                    settings = settings,
-                    positionMs = live::positionMs,
-                    isPlaying = live.playing,
-                    visible = { AlwaysOnActivity.showing },
-                    durationMs = track.durationMs,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = transition.incomingAlpha() },
+                    durationMs = leaving.keep(track.durationMs),
+                    modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = transition.alpha(leaving) },
                     focusAnchorFraction = 0.35f,
                     maxFrameRate = AOD_MAX_FPS,
                     tint = tint,

@@ -26,6 +26,7 @@ ui/share/PictureSaver.kt
 ui/settings/HapticsSettings.kt
 ui/settings/WallpaperSettings.kt
 ui/settings/StatusBarLyricsSettings.kt
+ui/settings/OverlaySettings.kt
 ui/settings/EdgeSettings.kt
 ui/settings/LaptopEdgeSettings.kt
 lyrics/spicy/canvas/kawarp/KawarpSnapshot.kt

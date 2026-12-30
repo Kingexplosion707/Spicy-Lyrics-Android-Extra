@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.LyricsActivity
@@ -101,7 +102,7 @@ class LyricsOverlayService : Service() {
         prefs = getSharedPreferences("ui", MODE_PRIVATE)
         createChannel()
         live = LiveLyrics(this).apply { onChange = { update() } }
-        window = LyricsOverlayWindow(this) {
+        window = LyricsOverlayWindow(this, ::act) {
             // They rest while the control centre is over them, as while they're hidden.
             OverlayContent(live, prefs, visible = { window.isShown && !ShadeCover.covers }, barSegments = { window.barSegments })
         }
@@ -156,6 +157,29 @@ class LyricsOverlayService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /** A tap or a swipe on the overlay. */
+    private fun act(what: OverlayTap) {
+        when (what) {
+            OverlayTap.Nothing -> Unit
+            OverlayTap.Lyrics -> runCatching { startActivity(lyricsScreen()) }
+            OverlayTap.PlayPause -> live.playPause()
+            OverlayTap.Next -> live.skipNext()
+            OverlayTap.Previous -> live.skipPrevious()
+            OverlayTap.Size -> OverlaySize.from(prefs).let { size ->
+                prefs.edit().putString(OverlaySize.PREF, OverlaySize.entries[(size.ordinal + 1) % OverlaySize.entries.size].name).apply()
+            }
+            OverlayTap.Hide -> {
+                userHidden = true
+                hiddenFor = live.track?.key
+                update()
+                Toast.makeText(this, "Lyrics hidden until the next song", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun lyricsScreen() =
+        Intent(this, LyricsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** Shows or hides the window for what plays now, and keeps the notification's buttons true. */
     private fun update() {
@@ -230,11 +254,7 @@ class LyricsOverlayService : Service() {
             ),
         )
         .setContentIntent(
-            PendingIntent.getActivity(
-                this, 0,
-                Intent(this, LyricsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            ),
+            PendingIntent.getActivity(this, 0, lyricsScreen(), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
         )
         .addAction(R.drawable.app_glyph, getString(if (window.isShown) R.string.lyrics_overlay_hide else R.string.lyrics_overlay_show), action(ACTION_TOGGLE, 1))
         .addAction(

@@ -274,6 +274,8 @@ internal fun MotionLyricsView(
         if (redirects != redirectsBefore) SpicyBridge.motionRedirect(holder.inner)
     }
     val playing by rememberUpdatedState(isPlaying)
+    val timeNow by rememberUpdatedState(currentTimeMs)
+    val visibleNow by rememberUpdatedState(visible)
     val shadeNow by rememberUpdatedState(shade)
     val fadeNow by rememberUpdatedState(fadeBottom)
     val onScreen = rememberOnScreen()
@@ -283,13 +285,13 @@ internal fun MotionLyricsView(
         // Not known yet: started again while the page rested, it has to be woken.
         var active: Boolean? = null
         while (true) {
-            val shown = visible() && onScreen()
+            val shown = visibleNow() && onScreen()
             if (shown != active) {
                 active = shown
                 SpicyBridge.motionActive(holder.inner, shown)
             }
             if (shown) {
-                SpicyBridge.motionPlayback(holder.inner, currentTimeMs(), playing)
+                SpicyBridge.motionPlayback(holder.inner, timeNow(), playing)
                 // Spicy's look, laid over the page again now and then (it may have reloaded).
                 if (tick < 16 || tick % 8 == 0) SpicyBridge.motionLook(holder.inner, shadeNow, fadeNow)
                 tick++
