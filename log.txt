@@ -1,0 +1,20 @@
+[02:57:49] e01-home |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:57:58] e02-dialer |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:58:02] e03-settings |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:58:06] e04-switcher |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:58:14] e05-sideways |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:58:21] e06-launcher-hiding-it |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:58:28] e07-ringing |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:58:36] e08-in-call |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:58:42] e09-in-call-app |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:59:06] e10-camera |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:59:14] e11-lock |     mDisabled1=0x5920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:59:19] e12-unlocked |     mDisabled1=0x4920000     [1] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:59:27] display: mScreenState=OFF
+[02:59:27] e13-always-on |     mDisabled1=0x5920000     [1] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:59:34] e14-our-panel |     mDisabled1=0x4920000     [1] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@dddb89f 
+[02:59:37] == a restart
+[03:00:16] app running: 1476
+[03:00:16] e15-restarted-no-Shizuku |     mDisabled1=0x0 
+[03:00:34] e16-Shizuku-back |     mDisabled1=0x4920000     [2] userId=0 what1=0x04920000 what2=0x00000000 pkg=com.android.shell token=android.os.BinderProxy@7d61946 
+[03:00:38] and the control centre: OURS_OPEN
