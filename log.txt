@@ -1,0 +1,9 @@
+[18:21:01] y0-no-lyrics | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/0  | watch: 
+[18:21:21] y1-lyrics1 | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:21:32] y1-lyrics2 | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:21:43] y1-lyrics3 | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:21:53] y1-lyrics4 | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:22:01] y2-paused | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:22:13] y3-later | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:22:22] y4-playing | googlequicksearchbox=false/ignore/1 egg=false/ignore/1 maps=false/ignore/1 debug=false/default/1  | watch: 
+[18:22:28] y5-ended | googlequicksearchbox=true/none/0 egg=true/none/0 maps=true/none/0 debug=true/default/1  | watch: 
