@@ -1,0 +1,87 @@
+Success
+Night mode: yes
+Success
+TotalTime: 4614
+WaitTime: 4629
+Lock screen disabled set to false
+[02:16:02] Shizuku 0; at rest:     mDisabled1=0x0 
+[02:16:39] over an app: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:17:15] over the home screen: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:17:15] == a tap, then a pull right after
+Warning: Activity not started, its current task has been brought to the front
+[02:17:20] gap 0: OURS_OPEN, the phone's own 0
+[02:17:28] gap 0.05: OURS_OPEN, the phone's own 0
+[02:17:37] gap 0.15: OURS_OPEN, the phone's own 1
+[02:17:46] gap 0.3: OURS_OPEN, the phone's own 0
+[02:17:48] == held while the finger is down
+[02:17:52] down:     mDisabled1=0x0 
+[02:17:53] moving:     mDisabled1=0x0 
+[02:17:56] after:     mDisabled1=0x0  OURS_OPEN
+[02:17:57] == opened another way: ours takes over
+tr: write error: Broken pipe
+[02:18:00] OURS_OPEN, stock focus no, seen 1
+tr: write error: Broken pipe
+[02:18:06] again 1: OURS_OPEN, stock focus no
+tr: write error: Broken pipe
+[02:18:10] again 2: OURS_OPEN, stock focus no
+[02:18:15] again 3: OURS_OPEN, stock focus no
+[02:18:17] == the phone's own, asked for by a hold on the bar
+tr: write error: Broken pipe
+[02:18:22] stock focus NotificationShade, seen 1, ours_closed
+[02:18:26] == an app that hides the bar for good
+[02:18:29] peek false:     mDisabled1=0x0 
+[02:18:31] first pull: ours_closed, the phone's own 1
+[02:18:32] second pull: OURS_OPEN, the phone's own 1
+[02:18:36] left:     mDisabled1=0x0 
+Warning: Activity not started, its current task has been brought to the front
+[02:18:39] peek true:     mDisabled1=0x0 
+[02:18:41] first pull: ours_closed, the phone's own 0
+[02:18:44] second pull: OURS_OPEN, the phone's own 0
+[02:18:47] left:     mDisabled1=0x0 
+[02:18:47] == a launcher that hides the bar
+Success
+  mCurrentFocus=Window{2789ea0 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.demo.BareHome}
+[02:18:51] at rest:     mDisabled1=0x0 
+[02:19:17] over that launcher: 8 pulls, ours came 8 times, the phone's own came 1 times
+[02:20:11] over that launcher, two quick pulls: 10 times, ours open after 10, the phone's own came 4 times
+[02:20:13] its own swipe down: OURS_OPEN
+Success
+[02:21:15] in a full-screen app, two quick pulls: 10 times, ours open after 10, the phone's own came 1 times
+[02:21:16] == the screen goes off in a full-screen app
+Warning: Activity not started, its current task has been brought to the front
+[02:21:20] before:     mDisabled1=0x0 
+[02:21:23] off:     mDisabled1=0x1000000 
+[02:21:25] on, locked:     mDisabled1=0x1000000  isKeyguardShowing=true
+[02:21:28] pulled on the lock screen: ours_closed, the phone's own 0
+[02:21:35] unlocked:     mDisabled1=0x0 
+Warning: Activity not started, its current task has been brought to the front
+[02:22:07] right after unlocking: 8 pulls, ours came 8 times, the phone's own came 0 times
+[02:22:07] == a message while it's held
+Warning: Activity not started, its current task has been brought to the front
+[02:22:12]     mDisabled1=0x0 
+[02:22:14] == the app is killed while it's held
+Warning: Activity not started, its current task has been brought to the front
+[02:22:18] held:     mDisabled1=0x0 
+[02:22:20] killed:     mDisabled1=0x0 
+[02:22:23] the phone's own answers: 1
+Warning: Activity not started, its current task has been brought to the front
+[02:22:42] back again: ours_closed
+[02:22:43] == switched off
+[02:22:47]     mDisabled1=0x0 
+[02:22:50] the phone's own answers: 0
+crashes: 0
+12-30 02:15:07.391 D/AndroidRuntime( 3112): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:15:07.402 I/AndroidRuntime( 3112): Using default boot image
+12-30 02:15:07.403 I/AndroidRuntime( 3112): Leaving lock profiling enabled
+12-30 02:15:07.720 D/AndroidRuntime( 3112): Calling main entry com.android.commands.svc.Svc
+12-30 02:15:07.761 D/AndroidRuntime( 3112): Shutting down VM
+12-30 02:21:19.946 D/AndroidRuntime( 7077): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:21:19.957 I/AndroidRuntime( 7077): Using default boot image
+12-30 02:21:19.957 I/AndroidRuntime( 7077): Leaving lock profiling enabled
+12-30 02:21:20.053 D/AndroidRuntime( 7077): Calling main entry com.android.commands.svc.Svc
+12-30 02:21:20.076 D/AndroidRuntime( 7077): Shutting down VM
+12-30 02:21:34.745 D/AndroidRuntime( 7179): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 02:21:34.747 I/AndroidRuntime( 7179): Using default boot image
+12-30 02:21:34.747 I/AndroidRuntime( 7179): Leaving lock profiling enabled
+12-30 02:21:34.819 D/AndroidRuntime( 7179): Calling main entry com.android.commands.svc.Svc
+12-30 02:21:34.827 D/AndroidRuntime( 7179): Shutting down VM
