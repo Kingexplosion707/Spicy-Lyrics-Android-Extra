@@ -292,7 +292,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         asks.execute {
             val locked = keyguard?.isKeyguardLocked == true
             val seen = if (locked) runCatching { service.windows }.getOrDefault(emptyList()) else emptyList()
-            val covered = locked && (LockRules.covered(seen.map(::seen)) || service.keptOut || audio?.mode == AudioManager.MODE_RINGTONE)
+            val covered = locked && (LockRules.covered(seen.map(::seen)) || seen.isEmpty() && service.keptOut || audio?.mode == AudioManager.MODE_RINGTONE)
             val asking = locked && lockScreenBusy(seen)
             main.post { if (!ended) looked(locked, covered, asking) }
         }
