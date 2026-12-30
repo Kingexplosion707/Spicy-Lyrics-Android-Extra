@@ -1,0 +1,28 @@
+Success
+Night mode: yes
+Success
+TotalTime: 3367
+WaitTime: 3966
+Pin set to '1234'
+[17:48:13] 4 what comes over it
+[17:48:18] locked again | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:48:17.896 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+[17:48:26] ringing | PANEL_THERE   mCurrentFocus=Window{c7a5cb1 u0 com.google.android.dialer/com.android.dialer.incall.activity.ui.InCallActivity} | 12-30 17:48:25.323 I/LockLog ( 3435):   win id=12 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Phone root=com.google.android.dialer lock=7 has=[] ids=[]
+[17:48:32] after the call | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:48:30.719 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+  tapped '542|1318|85x85|Camera / Off'
+[17:48:41] camera | PANEL_THERE   mCurrentFocus=Window{ae46391 u0 com.android.camera2/com.android.camera.SecureCameraActivity} | 12-30 17:48:38.545 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[] ids=[legacy_window_root]
+[17:48:47] after the camera | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:48:46.238 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+[17:48:57] emergency dialer | PANEL_THERE   mCurrentFocus=Window{f328636 u0 com.android.phone/com.android.phone.EmergencyDialer} | 12-30 17:48:51.282 I/LockLog ( 3435):   win id=15 type=1 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=Emergency Dialer root=com.android.phone lock=7 has=[] ids=[]
+[17:49:01] after it | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:48:59.674 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+[17:49:05] power menu | PANEL_THERE   mCurrentFocus=Window{f990ce u0 GlobalActionsDialogLite} | 12-30 17:49:04.280 I/LockLog ( 3435):   win id=16 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1402) title=Power menu root=com.android.systemui lock=7 has=[] ids=[global_actions_container, list, message, message, message, message]
+[17:49:08] after it | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:49:06.817 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+[17:49:22] timer ringing | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:49:06.817 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+[17:49:27] after it | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:49:27.335 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+[17:49:32] pull from the top | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:49:31.417 I/LockLog ( 3435): Gone -> Gone LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=false)
+[17:49:36] after it | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:49:34.957 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+[17:49:40] volume | PANEL_THERE   mCurrentFocus=Window{a3205d1 u0 NotificationShade} | 12-30 17:49:34.957 I/LockLog ( 3435):   win id=7 type=3 layer=0 focus=true active=true Rect(0, 0 - 648, 1440) title=null root=com.android.systemui lock=7 has=[legacy_window_root, keyguard_root_view, notification_stack_scroller, shared_notification_container] i
+taken away by Android: 0
+crashes: 0
+12-30 17:47:03.337 I/agvb    ( 1837): (REDACTED) #FCF: Demo mode check status : %s
+12-30 17:48:06.403 I/Demo    ( 3435): turnLockOn true
+12-30 17:48:12.486 I/Demo    ( 3435): lock=true running=true stand=true crashes=
+12-30 17:49:02.101 I/Demo    ( 3435): global true
