@@ -1,0 +1,154 @@
+18:48:12.570
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:12.672
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:12.800
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:12.890
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:12.983
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:13.068
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:13.167
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:13.244
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:13.323
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:13.439
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:13.512
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+18:48:13.634
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Dozing
+Failed to write while dumping service power: Broken pipe
+18:48:13.976
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Dozing
+Failed to write while dumping service power: Broken pipe
+18:48:14.407
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=ACCESSIBILITY_OVERLAY fmt=TRANSLUCENT alpha=0.0
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+    isOnScreen=true
+    isVisible=true
+    mAttrs={(0,0)(276x704) sim={adjust=pan} ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+      mDrawState=NO_SURFACE       mLastHidden=true
+  mWakefulness=Dozing
+Failed to write while dumping service power: Broken pipe

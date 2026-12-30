@@ -1,0 +1,17 @@
+Threads: 1760 total,  11 running, 1749 sleeping,   0 stopped,   0 zombie
+  Mem:  4001476K total,  3919292K used,    82184K free,    38604K buffers
+ Swap:   750272K total,    64208K used,   686064K free,  2277528K cached
+400%cpu  38%user   0%nice 147%sys  41%idle   0%iow   6%irq   0%sirq 250%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 5272 u0_a217      20   0  14G 323M 235M S 70.5   2.0   0:00.00 AppOpsManagerNo com.google.android.gms
+ 3828 u0_a239      16  -4  14G 419M 150M R 41.1   2.6   0:30.03 RenderThread    com.behnoud.spicylyrics.debug
+ 6193 u0_a217      30  10  14G 323M 235M S 38.2   2.0   0:00.03 lowpool[27]     com.google.android.gms
+ 6250 u0_a217      30  10  14G 323M 235M S 29.4   2.0   0:00.00 SplitInstallSer com.google.android.gms
+ 1463 u0_a198      10 -10  14G 275M 179M R 29.4   1.7   0:09.29 RenderThread    com.android.systemui
+ 5857 mediacodec   10 -10  11G  70M  30M R 26.4   0.4   0:06.81 oid.avc.decoder media.swcodec
+ 6802 shell        20   0  10G 7.0M 4.7M R 20.5   0.0   0:00.06 top             top
+  484 system       -3  -8  10G  17M  10M S 20.5   0.1   0:21.58 android.hardwar android.hardware.graphics.composer3-service.ranchu
+ 5697 u0_a239      20   0  14G 419M 150M R 17.6   2.6   0:01.96 MotionCoverGL   com.behnoud.spicylyrics.debug
+ 6358 u0_a217      30  10  14G 323M 235M S 14.7   2.0   0:00.01 lowpool[28]     com.google.android.gms
+ 5435 u0_a217      20   0  14G 323M 235M S 14.7   2.0   0:00.24 -Executor] idle com.google.android.gms
+ 3307 u0_a239      20   0  14G 419M 150M S 14.7   2.6   0:01.69 HeapTaskDaemon  com.behnoud.spicylyrics.debug

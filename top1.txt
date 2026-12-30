@@ -1,0 +1,17 @@
+Threads: 1868 total,  29 running, 1839 sleeping,   0 stopped,   0 zombie
+  Mem:  4001476K total,  3920996K used,    80480K free,    33956K buffers
+ Swap:   750272K total,    92024K used,   658248K free,  2371584K cached
+400%cpu  78%user   4%nice  96%sys  69%idle   0%iow  11%irq   2%sirq 140%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+  763 system       22   2  16G 468M 317M R 26.6   2.9   0:03.33 CachedAppOptimi system_server
+ 3592 u0_a239      20   0  14G 381M 147M R 24.4   2.4   0:00.22 DefaultDispatch com.behnoud.spicylyrics.debug
+ 3757 u0_a153      20   0  14G 199M 138M S 22.2   1.2   0:00.89 superpacks-task com.google.android.as
+  484 system       -3  -8  10G  17M  10M R 22.2   0.1   0:15.57 android.hardwar android.hardware.graphics.composer3-service.ranchu
+ 3296 u0_a239      10 -10  14G 381M 147M S 17.7   2.4   0:07.96 icylyrics.debug com.behnoud.spicylyrics.debug
+ 5923 shell        20   0  10G 7.0M 4.6M R 15.5   0.0   0:00.08 top             top
+ 3594 u0_a239      20   0  14G 381M 147M R  8.8   2.4   0:00.29 DefaultDispatch com.behnoud.spicylyrics.debug
+ 3828 u0_a239      10 -10  14G 381M 147M S  6.6   2.4   0:17.03 RenderThread    com.behnoud.spicylyrics.debug
+ 2341 u0_a171      20   0  14G 242M 180M R  6.6   1.5   0:00.86 mdd-control-1   com.google.android.inputmethod.latin
+ 2080 u0_a171      24   4  14G 242M 180M R  6.6   1.5   0:00.36 HeapTaskDaemon  com.google.android.inputmethod.latin
+ 3629 u0_a159      20   0  14G 147M  97M R  4.4   0.9   0:00.94 .googleapis.com com.google.android.as.oss
+ 3622 u0_a153      39  19  14G 199M 138M R  4.4   1.2   0:00.33 aiai-dl-0       com.google.android.as
