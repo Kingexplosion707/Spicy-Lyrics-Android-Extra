@@ -154,9 +154,10 @@ class ShadeService : AccessibilityService() {
             return
         }
         if (keepout.covered || seen.pinned) strip?.hide() else strip?.show()
-        // The phone's own panel on its way down covers the bar too: that's no app hiding it, and
-        // taken for one, the panel would be shut before it could be the cue for ours.
-        if (seen.shadeMoving && movingLooks++ < MOVING_LOOKS) main.postDelayed(check, MOVING_MS)
+        // Ours covers the bar while it's open, and the phone's own does on its way down: that's no app
+        // hiding it, and taken for one, that panel would be shut before it could be the cue for ours.
+        if (panel.onScreen && !seen.statusBar) Unit
+        else if (seen.shadeMoving && movingLooks++ < MOVING_LOOKS) main.postDelayed(check, MOVING_MS)
         else {
             movingLooks = 0
             strip?.barShown(seen.statusBar || seen.home)
@@ -241,10 +242,11 @@ class ShadeService : AccessibilityService() {
 
     /** Something changed in what the phone's own panel is kept shut for. Main thread. */
     internal fun latch(change: (Latch) -> Latch) {
-        latched = change(latched)
-        val held = latched.held
-        // A touch Android took for itself goes on for a moment, so it's freed a little later; at once where ours has no place.
-        PhoneBar.holdPanel(held, after = if (held || latched.theirs) 0 else LATCH_REST_MS)
+        val was = latched
+        latched = change(was)
+        if (latched.held == was.held && latched.theirs == was.theirs) return
+        // A touch Android took for itself goes on for a moment, so it's freed a little later; at once where there was none, or ours has no place.
+        PhoneBar.holdPanel(latched.held, after = if (latched.rests(was)) LATCH_REST_MS else 0)
     }
 
     /**

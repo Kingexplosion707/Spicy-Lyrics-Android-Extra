@@ -140,6 +140,8 @@ internal class ShadeController(private val service: ShadeService, private val se
     private var goneAt = -PLAYER_REST_MS
 
     val isOpen: Boolean get() = window.shown && !closing
+    /** Its window is there, also while it closes. */
+    val onScreen: Boolean get() = window.shown
     val replaces: Boolean get() = settings.shadeReplace
 
     val screenWidth: Int get() = bounds().first
