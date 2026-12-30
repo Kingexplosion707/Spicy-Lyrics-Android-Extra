@@ -1,0 +1,11 @@
+[02:55:24] 7 this app's always-on display
+[02:55:36] always-on: PANEL_THERE   mCurrentFocus=Window{1e2303d u0 NotificationShade} 12-30 02:55:31.982 I/LockLog ( 2697): Dark -> Dark LockFacts(on=true, locked=true, light=Off, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 02:55:34.119 I/LockLog ( 2697): Dark -> Dark LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=true, alwaysOn=false)
+12-30 02:55:34.802 I/LockLog ( 2697): Dark -> Clear LockFacts(on=true, locked=true, light=On, covered=true, aside=false, coming=false, alwaysOn=true)
+12-30 02:55:34.805 I/LockLog ( 2697): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:55:39] tapped away | PANEL_THERE   mCurrentFocus=Window{1e2303d u0 NotificationShade} | 12-30 02:55:34.805 I/LockLog ( 2697): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:55:51] always-on again | PANEL_THERE   mCurrentFocus=Window{1e2303d u0 NotificationShade} | 12-30 02:55:48.948 I/LockLog ( 2697): Shown -> Dark LockFacts(on=true, locked=true, light=Off, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:55:54] off for real | PANEL_THERE   mCurrentFocus=Window{1e2303d u0 NotificationShade} | 12-30 02:55:50.538 I/LockLog ( 2697): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:55:59] woken | PANEL_THERE   mCurrentFocus=Window{1e2303d u0 NotificationShade} | 12-30 02:55:50.538 I/LockLog ( 2697): Dark -> Shown LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=false)
+[02:56:16] timed out to always-on | PANEL_THERE   mCurrentFocus=Window{dbd7da0 u0 com.behnoud.spicylyrics.debug/com.tx24.spicyplayer.aod.AlwaysOnActivity} | 12-30 02:56:04.659 I/LockLog ( 2697): Clear -> Clear LockFacts(on=true, locked=true, light=On, covered=false, aside=false, coming=false, alwaysOn=true)
+[02:56:28] unlocked out of it | no_panel   mCurrentFocus=Window{1e2303d u0 NotificationShade} | 12-30 02:56:22.179 I/LockLog ( 2697): Shown -> Gone LockFacts(on=true, locked=true, light=On, covered=false, aside=true, coming=false, alwaysOn=false)
