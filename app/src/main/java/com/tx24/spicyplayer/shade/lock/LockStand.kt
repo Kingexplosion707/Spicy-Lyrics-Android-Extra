@@ -355,7 +355,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         LockCovering.on = next != LockStance.Gone && next != LockStance.Clear
         if (next == before && !leaving) return
         if (next == LockStance.Gone) return leave()
-        leaving = false
+        if (leaving) { leaving = false; motion?.cancel(); shown = if (model.open) 1f else 0f }
         there = 1f
         if (before == LockStance.Gone) { place(); shown = 0f; lift = 0f }
         window.take(next)
