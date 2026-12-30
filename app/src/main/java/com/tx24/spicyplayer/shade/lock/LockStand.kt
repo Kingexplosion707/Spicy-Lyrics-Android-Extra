@@ -364,7 +364,7 @@ internal class LockStand(private val service: ShadeService, private val settings
 
     /** What's on the panel comes in, out of the black. */
     private fun arrive() {
-        if (model.open) return
+        if (model.open || leaving) return
         model.open = true
         lift = 0f
         ShadeNoteFeed.onChanged = notesTold
@@ -403,7 +403,8 @@ internal class LockStand(private val service: ShadeService, private val settings
     /** Out of the way: with a short fade where it was to be seen, so what's under it doesn't jump out. */
     private fun leave() {
         if (leaving) return
-        if (window.stance != LockStance.Shown) { rest(); window.take(LockStance.Gone); return }
+        // Nothing but black, or not even that: there's nothing to fade.
+        if (window.stance != LockStance.Shown || !model.open) { motion?.cancel(); rest(); window.take(LockStance.Gone); return }
         leaving = true
         window.letGo()
         val quick = facts.covered || facts.alwaysOn
