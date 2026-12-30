@@ -1,0 +1,17 @@
+Threads: 1945 total,  17 running, 1928 sleeping,   0 stopped,   0 zombie
+  Mem:  4001472K total,  3918964K used,    82508K free,    43612K buffers
+ Swap:   750272K total,   145512K used,   604760K free,  2515500K cached
+400%cpu  24%user   4%nice  52%sys 216%idle   1%iow   5%irq   0%sirq  98%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+  503 system       -3  -8  10G  16M  10M S 26.2   0.1   0:17.93 binder:487_1    android.hardware.graphics.composer3-service.ranchu
+  768 system       22   2  16G 443M 303M R 24.2   2.8   0:04.52 CachedAppOptimi system_server
+ 1420 u0_a198      10 -10  14G 286M 176M R 19.4   1.8   0:10.67 RenderThread    com.android.systemui
+ 6948 shell        20   0  10G 7.1M 4.7M R 10.6   0.0   0:00.14 top             top
+ 6201 u0_a239      20   0  14G 234M 175M R 10.6   1.4   0:02.92 icylyrics.debug com.behnoud.spicylyrics.debug
+ 1472 u0_a200      16  -4  14G 215M 143M R  8.7   1.3   0:13.17 RenderThread    com.google.android.apps.nexuslauncher
+ 1136 u0_a198      10 -10  14G 286M 176M S  8.7   1.8   0:07.02 ndroid.systemui com.android.systemui
+ 6206 u0_a239      29   9  14G 234M 175M R  5.8   1.4   0:02.83 Jit thread pool com.behnoud.spicylyrics.debug
+ 6289 u0_a239      16  -4  14G 234M 175M R  4.8   1.4   0:02.54 RenderThread    com.behnoud.spicylyrics.debug
+  343 keystore     20   0  10G  15M  12M S  3.8   0.0   0:00.00 keystore2       keystore2
+   39 root         20   0    0    0    0 I  3.8   0.0   0:00.84 kworker/3:0-events [kworker/3:0-events]
+   38 root         20   0    0    0    0 S  3.8   0.0   0:03.31 ksoftirqd/3     [ksoftirqd/3]
