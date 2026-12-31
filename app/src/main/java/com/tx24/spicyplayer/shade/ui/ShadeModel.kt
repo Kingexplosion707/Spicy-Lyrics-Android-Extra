@@ -126,7 +126,14 @@ class ShadeModel {
     var canvasShowing by mutableStateOf(false)
     var queue by mutableStateOf<List<QueueSong>>(emptyList())
 
-    var sections by mutableStateOf<List<NoteSection>>(emptyList())
+    private var sorted by mutableStateOf<List<NoteSection>>(emptyList())
+    var sections: List<NoteSection>
+        get() = sorted
+        set(value) {
+            sorted = value
+            // The last of the one kind that shows has gone: all show again, and the next one doesn't come up alone.
+            if (value.none { it.kind == only }) only = null
+        }
     /** The apps the user keeps on top and has made quiet here, by package. */
     var pinned by mutableStateOf(emptySet<String>())
     var quieted by mutableStateOf(emptySet<String>())
@@ -165,6 +172,9 @@ class ShadeModel {
             val kind = only?.takeIf { k -> all.any { it.kind == k } } ?: return all
             return all.filter { it.kind == kind }
         }
+
+    /** Whether the kinds are offered to choose from: where there are a few, and always while just one shows, for the way back. */
+    val offersKinds: Boolean get() = only != null || listed.count { it.kind != null } >= 3
 
     /** What clearing them all would clear: nothing that isn't in the list. */
     fun clearable(): List<ShadeNote> = showing.flatMap { s -> s.stacks.flatMap { it.notes } }.filter { it.clearable }

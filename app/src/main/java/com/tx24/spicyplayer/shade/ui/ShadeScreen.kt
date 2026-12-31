@@ -334,7 +334,7 @@ internal fun LazyListScope.notes(from: Int, model: ShadeModel, actions: ShadeAct
         piece("none", at++, model, pull) { NoNotes(model, actions) }
         return at
     }
-    if (tune.shows(NoteBit.Chips) && sections.count { it.kind != null } >= 3) piece("chips", at++, model, pull) { KindChips(model, actions, Modifier.padding(top = 4.dp)) }
+    if (tune.shows(NoteBit.Chips) && model.offersKinds) piece("chips", at++, model, pull) { KindChips(model, actions, Modifier.padding(top = 4.dp)) }
     model.showing.forEach { section ->
         val quiet = section.kind == NoteKind.Quiet
         val folds = quiet && tune.quiet == QuietNotes.Folded && model.only == null

@@ -162,6 +162,27 @@ class ShadeTest {
         assertEquals(model.listed, model.showing)
     }
 
+    @Test fun `with the last of the one kind that shows gone, all show again`() {
+        val model = ShadeModel()
+        val chat = note("p", "chat") { it.copy(conversation = true) }
+        val mail = note("m", "com.google.android.gm")
+        val food = note("f", "food") { it.copy(ongoing = true, progress = 0.4f) }
+        fun show(vararg notes: ShadeNote) { model.sections = NoteSorter.sort(notes.toList(), NoteOrder.Smart) }
+        show(chat, mail, food)
+        assertTrue(model.offersKinds)
+        model.only = NoteKind.Mail
+        show(chat, mail)
+        assertEquals(NoteKind.Mail, model.only)
+        // Two kinds are too few to choose from, but there has to be a way back.
+        assertTrue(model.offersKinds)
+        show(chat, food)
+        assertNull(model.only)
+        assertFalse(model.offersKinds)
+        // The next one of that kind doesn't come up alone.
+        show(chat, mail, food)
+        assertEquals(model.listed, model.showing)
+    }
+
     @Test fun `a blocked camera doesn't make the microphone look blocked`() {
         fun dump(mic: Int, camera: Int) = """
             SENSOR PRIVACY MANAGER STATE (dumpsys sensor_privacy)

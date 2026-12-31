@@ -939,10 +939,7 @@ internal class ShadeController(private val service: ShadeService, private val se
         val rules = noteApps.rules
         model.pinned = rules.pinned
         model.quieted = rules.quiet
-        val sections = NoteSorter.sort(NoteSorter.without(allNotes, leaving.keys + cleared.keys), settings.shadeNoteOrder, rules)
-        model.sections = sections
-        // The last of that kind has gone: the next one doesn't come up alone.
-        if (model.only != null && sections.none { it.kind == model.only }) model.only = null
+        model.sections = NoteSorter.sort(NoteSorter.without(allNotes, leaving.keys + cleared.keys), settings.shadeNoteOrder, rules)
     }
 
     override fun openNote(note: ShadeNote) { if (ShadeNoteFeed.open(service, note.key)) close() else say("This one doesn't open anything") }
