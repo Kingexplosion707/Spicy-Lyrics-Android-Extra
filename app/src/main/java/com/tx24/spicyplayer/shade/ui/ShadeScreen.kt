@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -230,11 +232,23 @@ internal fun closing(model: ShadeModel, pull: ShadePull): NestedScrollConnection
     }
 }
 
+/**
+ * A list of the panel's, with the rows ahead of a scroll made ready in the time between frames. By
+ * itself Compose looks one row ahead, which a hard flick outruns: the rest would be put together
+ * in the middle of a frame.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun rememberShadeListState(): LazyListState = rememberLazyListState(ReadyRows)
+
+@OptIn(ExperimentalFoundationApi::class)
+private val ReadyRows = LazyLayoutCacheWindow(ahead = 360.dp, behind = 120.dp)
+
 /** The list itself, for one layout or the other. */
 @Composable
 private fun Panel(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets) {
-    val list = rememberLazyListState()
-    val controls = rememberLazyListState()
+    val list = rememberShadeListState()
+    val controls = rememberShadeListState()
     BackToTop(model, list, controls)
     LaunchedEffect(model.editing, model.page) { if (model.editing) { list.animateScrollToItem(0); controls.animateScrollToItem(0) } }
     val nested = closing(model, pull)
@@ -315,16 +329,15 @@ internal val Dragged = NestedScrollSource.Drag
 internal fun LazyListScope.notes(from: Int, model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull): Int {
     var at = from
     val tune = model.tune
-    val sections = if (tune.quiet == QuietNotes.Hidden) model.sections.filter { it.kind != NoteKind.Quiet } else model.sections
+    val sections = model.listed
     if (!model.notesAllowed || sections.isEmpty()) {
         piece("none", at++, model, pull) { NoNotes(model, actions) }
         return at
     }
-    if (tune.shows(NoteBit.Chips) && sections.count { it.kind != null } >= 3) piece("chips", at++, model, pull) { KindChips(model, actions, Modifier.padding(top = 4.dp)) }
-    val only = model.only?.takeIf { k -> sections.any { it.kind == k } }
-    sections.filter { only == null || it.kind == only }.forEach { section ->
+    if (tune.shows(NoteBit.Chips) && model.offersKinds) piece("chips", at++, model, pull) { KindChips(model, actions, Modifier.padding(top = 4.dp)) }
+    model.showing.forEach { section ->
         val quiet = section.kind == NoteKind.Quiet
-        val folds = quiet && tune.quiet == QuietNotes.Folded && only == null
+        val folds = quiet && tune.quiet == QuietNotes.Folded && model.only == null
         val folded = folds && !model.quietOpen
         // A folded one needs its heading: that's what opens it.
         if (folds || tune.shows(NoteBit.Titles)) piece("title:${section.title}", at++, model, pull) {
@@ -361,7 +374,7 @@ internal fun LazyListScope.piece(id: String, index: Int, model: ShadeModel, pull
 @Composable
 private fun Pages(model: ShadeModel, actions: ShadeActions) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val count = model.sections.sumOf { it.count }
+        val count = model.listed.sumOf { it.count }
         (if (model.tune.swapped) listOf(ShadePage.Controls, ShadePage.Notes) else listOf(ShadePage.Notes, ShadePage.Controls)).forEach { page ->
             val words = if (page == ShadePage.Controls) "Controls" else if (count > 0) "Notifications $count" else "Notifications"
             Pill(words, on = model.page == page) { actions.haptic(ShadeHaptic.Tick); model.page = page }
@@ -372,12 +385,11 @@ private fun Pages(model: ShadeModel, actions: ShadeActions) {
 @Composable
 internal fun Foot(model: ShadeModel, actions: ShadeActions, clear: Boolean = true) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.Rounded.Dashboard, "Open the Pixel's own panel", size = 40.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); actions.openSystemPanel() }
+        RoundButton(Icons.Rounded.Dashboard, "Open the phone's own panel", size = 40.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); actions.openSystemPanel() }
         RoundButton(Icons.Rounded.Tune, "Control centre settings", size = 40.dp, glyph = 19.dp) { actions.haptic(ShadeHaptic.Tap); actions.openOwnSettings() }
         RoundButton(Icons.Rounded.History, "Cleared lately", size = 40.dp, glyph = 19.dp, on = model.showHistory) { actions.haptic(ShadeHaptic.Tap); model.showHistory = !model.showHistory }
         Box(Modifier.weight(1f))
-        val any = model.sections.any { s -> s.stacks.any { t -> t.notes.any { it.clearable } } }
-        if (clear && any && model.shown(ShadePart.Notes) && model.tune.shows(NoteBit.ClearAll)) Pill("Clear all", icon = Icons.Rounded.ClearAll) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
+        if (clear && model.shown(ShadePart.Notes) && model.tune.shows(NoteBit.ClearAll) && model.clearable().isNotEmpty()) Pill(if (model.only == null) "Clear all" else "Clear these", icon = Icons.Rounded.ClearAll) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
     }
 }
 

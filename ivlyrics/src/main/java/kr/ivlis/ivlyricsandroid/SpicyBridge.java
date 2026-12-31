@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,9 +18,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Spicy Lyrics Plus's door into ivLyrics. Everything else in this module is ivLyrics' own code,
@@ -168,41 +168,83 @@ public final class SpicyBridge {
 
     // ---- lyrics source: ivLyrics' whole lookup (its sources and community syncs) ----
 
-    /** Looks the song up the way ivLyrics does; null when it has nothing. Blocks: call off the main thread. */
-    public static Lookup lookUp(Context context, String title, String artist, String album, long durationMs,
-                                String spotifyId, long timeoutMs) {
-        if (!supported()) return null;
-        init(context);
-        TrackSnapshot track = track(title, artist, album, spotifyId, durationMs, 0L, false, null);
-        if (!track.hasUsableMetadata()) return null;
-        LyricsRepository repository = new LyricsRepository(context);
-        CountDownLatch done = new CountDownLatch(1);
-        AtomicReference<LyricsResult> found = new AtomicReference<>();
-        repository.loadLyrics(track, new LyricsRepository.Callback() {
-            @Override public void onLyricsLoaded(String trackKey, LyricsResult result) {
-                if (result != null && !result.loading && !result.lines.isEmpty()) {
-                    found.compareAndSet(null, result);
-                    done.countDown();
-                } else if (result != null && !result.loading) {
-                    done.countDown();
-                }
-            }
-            @Override public void onLyricsError(String trackKey, String message) { done.countDown(); }
-            @Override public void onLyricsProviderLoading(String trackKey, String providerName) {}
-            @Override public void onLyricsLog(String trackKey, String message) {}
-            @Override public void onLyricsArtworkLoaded(String trackKey, Bitmap artwork, String artworkKey) {}
-            @Override public void onLyricsMetadataResolved(String trackKey, String isrc, String spotifyTrackId) {}
-        });
-        try {
-            done.await(timeoutMs, TimeUnit.MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+    /** How long a lookup may go on behind its answer: for the next time, it checks the song's sync again or has its words timed. */
+    private static final long AFTER_ANSWER_MS = 120_000L;
+
+    /** Told what a lookup found, null for nothing. */
+    public interface Answer {
+        void found(Lookup lookup);
+    }
+
+    /**
+     * Looks the song up the way ivLyrics does and tells {@code answer} once, with null when it has
+     * nothing or {@code timeoutMs} have passed. It doesn't wait for that, but call it off the main
+     * thread: setting the lookup up reads files. Running what it returns gives the lookup up with
+     * its requests, and {@code answer} isn't told any more.
+     */
+    public static Runnable lookUp(Context context, String title, String artist, String album, long durationMs,
+                                  String spotifyId, long timeoutMs, Answer answer) {
+        TrackSnapshot track = supported() ? track(title, artist, album, spotifyId, durationMs, 0L, false, null) : null;
+        if (track == null || !track.hasUsableMetadata()) {
+            answer.found(null);
+            return () -> {};
         }
-        LyricsResult result = found.get();
-        if (result == null) return null;
-        boolean timed = false;
-        for (LyricsLine line : result.lines) if (line.startTimeMs > 0L) { timed = true; break; }
-        return new Lookup(lines(result), result.karaoke, timed, result.providerLabel == null ? "" : result.providerLabel);
+        init(context);
+        Search search = new Search(new LyricsRepository(context), answer);
+        try {
+            search.start(track, timeoutMs);
+        } catch (RuntimeException e) {
+            search.run();
+            throw e;
+        }
+        return search;
+    }
+
+    /** One lookup, answered once or given up ({@link #run}). Its repository has threads of its own, which stay until it's shut down. */
+    private static final class Search implements LyricsRepository.Callback, Runnable {
+        private final LyricsRepository repository;
+        private final Answer answer;
+        private final Handler main = new Handler(Looper.getMainLooper());
+        private final Runnable tooLong = () -> tell(null);
+        private final AtomicBoolean over = new AtomicBoolean();
+
+        Search(LyricsRepository repository, Answer answer) {
+            this.repository = repository;
+            this.answer = answer;
+        }
+
+        void start(TrackSnapshot track, long timeoutMs) {
+            main.postDelayed(tooLong, timeoutMs);
+            repository.loadLyrics(track, this);
+        }
+
+        @Override public void run() {
+            if (!over.compareAndSet(false, true)) return;
+            main.removeCallbacks(tooLong);
+            repository.shutdown();
+        }
+
+        private void tell(LyricsResult result) {
+            if (!over.compareAndSet(false, true)) return;
+            main.removeCallbacks(tooLong);
+            main.postDelayed(repository::shutdown, AFTER_ANSWER_MS);
+            answer.found(result == null || result.lines.isEmpty() ? null : lookup(result));
+        }
+
+        private static Lookup lookup(LyricsResult result) {
+            boolean timed = false;
+            for (LyricsLine line : result.lines) if (line.startTimeMs > 0L) { timed = true; break; }
+            return new Lookup(lines(result), result.karaoke, timed, result.providerLabel == null ? "" : result.providerLabel);
+        }
+
+        @Override public void onLyricsLoaded(String trackKey, LyricsResult result) {
+            if (result != null && !result.loading) tell(result);
+        }
+        @Override public void onLyricsError(String trackKey, String message) { tell(null); }
+        @Override public void onLyricsProviderLoading(String trackKey, String providerName) {}
+        @Override public void onLyricsLog(String trackKey, String message) {}
+        @Override public void onLyricsArtworkLoaded(String trackKey, Bitmap artwork, String artworkKey) {}
+        @Override public void onLyricsMetadataResolved(String trackKey, String isrc, String spotifyTrackId) {}
     }
 
     // ---- motion lyrics: ivLyrics' moving-type page ----
@@ -478,7 +520,7 @@ public final class SpicyBridge {
                                 FuriganaCallback callback) {
         if (!supported()) return;
         init(context);
-        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+        new Handler(Looper.getMainLooper()).post(() -> {
             if (furigana == null) furigana = new FuriganaRepository(context.getApplicationContext());
             List<Line> plain = new ArrayList<>(lines.size());
             for (Line line : lines) plain.add(new Line(line.text, line.startMs, line.endMs, line.syllables, false, "", ""));

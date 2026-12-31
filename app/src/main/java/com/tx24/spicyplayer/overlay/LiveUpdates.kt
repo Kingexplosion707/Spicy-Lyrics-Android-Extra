@@ -18,7 +18,8 @@ import timber.log.Timber
  *
  * Unlike the rest of what [PhoneBar] asks, those switches outlast this process. So what was turned
  * is written down before it is, and a small script in Android's shell keeps watch: when this app
- * ends, however it ends (removed, too), it turns them back. All on [PhoneBar]'s own thread.
+ * ends, however it ends (removed, too), it turns them back. All on a thread of its own: [PhoneBar]
+ * has it, and what a pull waits for isn't on it.
  */
 internal class LiveUpdates(private val app: Context, private val setCode: Int, private val mayCode: Int) {
     private val prefs = app.getSharedPreferences("phoneBar", Context.MODE_PRIVATE)

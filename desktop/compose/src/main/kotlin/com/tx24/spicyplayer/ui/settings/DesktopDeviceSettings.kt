@@ -28,7 +28,19 @@ internal fun LyricsOverlaySection(settings: AppSettings) {}
 internal fun StatusBarLyricsContent(settings: AppSettings) {}
 
 @Composable
+internal fun OverlayLookContent(settings: AppSettings) {}
+
+@Composable
+internal fun OverlayTouchContent(settings: AppSettings) {}
+
+@Composable
 internal fun EdgeContent(settings: AppSettings) {}
+
+@Composable
+internal fun smoothCheckSummary(): String = ""
+
+@Composable
+internal fun SmoothCheckContent(settings: AppSettings) {}
 
 internal fun askOverlayPermission(context: Context) {}
 

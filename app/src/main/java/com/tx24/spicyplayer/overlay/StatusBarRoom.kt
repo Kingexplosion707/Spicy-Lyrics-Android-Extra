@@ -78,6 +78,12 @@ private fun room(parts: List<Pair<Int, Int>>): BarRoom {
     return BarRoom(x, (parts.last().second - x).coerceAtLeast(1), parts.map { (l, r) -> BarSegment(l - x, r - x) })
 }
 
+/** [segments] with [by] px less at the outer ends, for what's drawn around the text there. */
+internal fun inset(segments: List<BarSegment>, by: Int): List<BarSegment> = if (by <= 0) segments else segments.mapIndexed { i, s ->
+    val left = if (i == 0) (s.left + by).coerceAtMost(s.right - 1) else s.left
+    BarSegment(left, if (i == segments.lastIndex) (s.right - by).coerceAtLeast(left + 1) else s.right)
+}
+
 /** Words [first] to [last] of a line, drawn in segment [segment]. */
 internal data class BarPiece(val segment: Int, val first: Int, val last: Int)
 

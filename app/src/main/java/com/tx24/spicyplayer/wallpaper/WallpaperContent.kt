@@ -47,8 +47,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.tx24.spicyplayer.lyrics.LyricsState
+import com.tx24.spicyplayer.lyrics.SongPanels
+import com.tx24.spicyplayer.lyrics.keep
 import com.tx24.spicyplayer.lyrics.lyricsTint
 import com.tx24.spicyplayer.lyrics.rememberLyricsTint
+import com.tx24.spicyplayer.lyrics.rememberSongTransition
 import com.tx24.spicyplayer.lyrics.spicy.RenderConfig
 import com.tx24.spicyplayer.lyrics.spicy.ScrollConfig
 import com.tx24.spicyplayer.lyrics.spicy.canvas.LyricsLayoutCalculator
@@ -289,7 +292,7 @@ internal fun WallpaperContent(
         val textPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.LEFT } }
         val ready = ui.lyrics
         // On a song change the last song's lyrics stay, fading out over the new song's.
-        val transition = com.tx24.spicyplayer.lyrics.rememberSongTransition(
+        val transition = rememberSongTransition(
             ready ?: if (track == null || ui.notice != null) LyricsState.Idle else LyricsState.Loading,
             ui.translation, track?.key, positionMs,
             settings.lyricsSongTransition, settings.lyricsHoldUntilFirstLine,
@@ -328,35 +331,19 @@ internal fun WallpaperContent(
                 // Line by line when power saving asks: each line lights as a whole.
                 if (saving.lineByLine && lyrics.lyricsType == LyricsType.Syllable) lyrics.copy(lyricsType = LyricsType.Line) else lyrics
             Box(Modifier.offset { IntOffset(lyricsLeft, lyricsTop) }.size(widthDp, heightDp)) {
-                if (outgoing != null) {
-                    WallpaperLyrics(
+                SongPanels(transition) { leaving ->
+                    val shown = leaving?.lyrics ?: ready
+                    if (shown != null && shown.lines.isNotEmpty()) WallpaperLyrics(
                         motion = settings.motionOnWallpaper,
-                        lyrics = shaped(outgoing.lyrics),
+                        lyrics = shaped(shown),
                         reduced = saving.simplerAnimation,
-                        translation = outgoing.translation,
+                        translation = if (leaving != null) leaving.translation else ui.translation,
                         settings = settings,
-                        positionMs = outgoing::timeMs,
-                        isPlaying = ui.playing && outgoing.runs,
+                        positionMs = if (leaving != null) leaving::timeMs else transition::timeMs,
+                        isPlaying = ui.playing && (leaving == null || leaving.runs),
                         visible = { ui.visible },
-                        durationMs = Long.MAX_VALUE / 4,
-                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = transition.outgoingAlpha() },
-                        focusAnchorFraction = if (beside) 0.5f else LYRICS_FOCUS_FRACTION,
-                        fontSizeScale = settings.lyricsScale(landscape) * settings.wallpaperLyricsSize / 100f,
-                        tint = tint,
-                    )
-                }
-                if (ready != null && ready.lines.isNotEmpty()) {
-                    WallpaperLyrics(
-                        motion = settings.motionOnWallpaper,
-                        lyrics = shaped(ready),
-                        reduced = saving.simplerAnimation,
-                        translation = ui.translation,
-                        settings = settings,
-                        positionMs = positionMs,
-                        isPlaying = ui.playing,
-                        visible = { ui.visible },
-                        durationMs = track.durationMs,
-                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = transition.incomingAlpha() },
+                        durationMs = leaving.keep(track.durationMs),
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = transition.alpha(leaving) },
                         focusAnchorFraction = if (beside) 0.5f else LYRICS_FOCUS_FRACTION,
                         fontSizeScale = settings.lyricsScale(landscape) * settings.wallpaperLyricsSize / 100f,
                         tint = tint,

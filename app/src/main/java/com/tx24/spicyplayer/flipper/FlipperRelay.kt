@@ -8,6 +8,8 @@ import android.os.SystemClock
 internal interface FlipperLink {
     /** Starts looking for the Flipper; [onLine] hears each line it sends, [onConnected] when it comes and goes. */
     fun start(onLine: (String) -> Unit, onConnected: (Boolean) -> Unit)
+    /** Looks for the Flipper now rather than when the next look is due, unless it's connected. */
+    fun lookNow() {}
     /** Sends text to the Flipper, when connected. Any thread. */
     fun send(text: String)
     fun stop()
@@ -52,6 +54,11 @@ internal class FlipperRelay(
         main.removeCallbacks(tick)
         link.stop()
         connected = false
+    }
+
+    /** Looks for a Flipper now, unless one is connected. */
+    fun lookNow() {
+        if (running && !connected) link.lookNow()
     }
 
     /** Sends a change at once, without waiting for the next tick (a new song, new lyrics). */

@@ -51,14 +51,30 @@ internal fun bestSession(
         val state = it.playbackState?.state
         stickiness.keep(state == PlaybackState.STATE_PLAYING || state in IN_BETWEEN_STATES, nowMs)
     }
-    return kept ?: sessions.firstOrNull {
-        it.playbackState?.state == PlaybackState.STATE_PLAYING &&
-            it.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL
-    } ?: sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-        ?: current
-        ?: sessions.firstOrNull {
-            it.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL
-        } ?: sessions.firstOrNull()
+    if (kept != null) return kept
+    fun local(player: MediaController) = player.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL
+    val playing = sessions.filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+    return playing.firstOrNull(::local) ?: playing.firstOrNull() ?: current ?: sessions.firstOrNull(::local) ?: sessions.firstOrNull()
+}
+
+/**
+ * The next [count] songs in the player's queue. It sends the whole queue for this, so it isn't
+ * asked on the thread that draws.
+ */
+internal fun MediaController.comingUp(count: Int): List<MediaSession.QueueItem> {
+    val queue = runCatching { queue }.getOrNull().orEmpty()
+    if (queue.isEmpty()) return emptyList()
+    val playing = playbackState?.activeQueueItemId ?: return emptyList()
+    val at = queue.indexOfFirst { it.queueId == playing }
+    return if (at < 0) emptyList() else queue.drop(at + 1).take(count)
+}
+
+/** What the sources are asked for a queued song (no album: queues don't say), or null when it has no name or artist. */
+internal fun MediaSession.QueueItem.lookupRequest(): LyricsLookupRequest? {
+    val names = TrackNameCleaner.clean(description.title?.toString().orEmpty(), description.subtitle?.toString().orEmpty())
+    if (names.title.isBlank() || names.artist.isBlank()) return null
+    val durationMs = description.extras?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+    return LyricsLookupRequest(artist = names.artist, title = names.title, album = "", durationSeconds = (durationMs / 1_000L).toInt())
 }
 
 /**

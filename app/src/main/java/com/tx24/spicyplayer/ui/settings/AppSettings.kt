@@ -25,7 +25,9 @@ import com.tx24.spicyplayer.lyrics.PREF_TIDY_ENDS
 import com.tx24.spicyplayer.lyrics.StrongWords
 import com.tx24.spicyplayer.lyrics.spicy.SyllableMerge
 import com.tx24.spicyplayer.lyrics.spicy.canvas.PinnedFooterMode
+import com.tx24.spicyplayer.nearby.NearbyCheck
 import com.tx24.spicyplayer.nearby.NearbyService
+import com.tx24.spicyplayer.nearby.NearbyStop
 import com.tx24.spicyplayer.playback.SleepTimerService
 import com.tx24.spicyplayer.stats.ListeningLog
 import com.tx24.spicyplayer.ui.components.ChromeTheme
@@ -383,6 +385,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     var nearbyNudge by int(NearbyService.PREF_NUDGE, 0, NEARBY_NUDGE)
     /** Ask the phone's own recognizer for the song nearby, where Shizuku allows it. */
     var nearbyAsk by boolean(NearbyService.PREF_ASK, true)
+    /** Lists the songs heard nearby ([com.tx24.spicyplayer.nearby.HeardSongs]). */
+    var nearbyKeep by boolean(NearbyService.PREF_KEEP, true)
+    /** How long the listening goes on without music, and how often it checks that the lyrics are in time. */
+    internal var nearbyStop by enum(NearbyStop.PREF, NearbyStop.HalfHour)
+    internal var nearbyCheck by enum(NearbyCheck.PREF, NearbyCheck.Usual)
     var edgeInset by int("edgeInset", 0, EDGE_INSET)
     /** The glow round it, its brightness and how strongly it moves, in percent. */
     var edgeGlow by int("edgeGlow", 100, EDGE_GLOW)
@@ -392,6 +399,14 @@ class AppSettings(private val prefs: SharedPreferences) {
     var edgeAutoCorners by boolean("edgeAutoCorners", true)
     var edgeCorner by int("edgeCorner", 36, EDGE_CORNER)
     var edgeCameraRing by boolean("edgeCameraRing", false)
+    var edgeSides by enum("edgeSides", com.tx24.spicyplayer.edge.EdgeSides.All)
+    /** How slowly its swells settle and how fast its colours drift, in percent of the usual. */
+    var edgeSoftness by int("edgeSoftness", 100, EDGE_SOFTNESS)
+    var edgeDrift by int("edgeDrift", 100, EDGE_DRIFT)
+    /** The colour of [com.tx24.spicyplayer.edge.EdgeColor.Own], as `#RRGGBB`. */
+    var edgeOwnColor by string("edgeOwnColor", "#FF4FA3")
+    /** The most frames a second it draws over every app. */
+    var edgeFrames by enum("edgeFrames", FrameLimit.Usual)
     /** It moves to the sound playing where Android shares it; else to the lyrics' timing. */
     var edgeSound by boolean("edgeSound", true)
 
@@ -412,6 +427,10 @@ class AppSettings(private val prefs: SharedPreferences) {
         corner = if (edgeAutoCorners) null else edgeCorner.toFloat(),
         cameraRing = edgeCameraRing,
         sound = edgeSound,
+        sides = edgeSides,
+        softness = edgeSoftness / 100f,
+        drift = edgeDrift / 100f,
+        own = parseHexColor(edgeOwnColor) ?: 0xFFFFFFFF.toInt(),
     )
 
     /** The song's Canvas behind the always-on display, blurred and darkened. */
@@ -543,11 +562,14 @@ class AppSettings(private val prefs: SharedPreferences) {
     var wallpaperLyricsSize by int("wallpaperLyricsSize", 100, 60..160)
     /** How dark the veil over the wallpaper's picture is, in percent of the usual one. */
     var wallpaperDim by int("wallpaperDim", 100, 0..200)
+    /** The most frames a second the wallpaper draws, whatever moves on it. */
+    var wallpaperFrames by enum(com.tx24.spicyplayer.wallpaper.PowerSaving.PREF_FRAMES, FrameLimit.Usual)
     /** When the wallpaper saves power, and what it cuts then. */
     internal var wallpaperPowerSaving by enum("wallpaperPowerSaving", com.tx24.spicyplayer.wallpaper.PowerSaving.BatterySaver)
     var wallpaperSaveNoCanvas by boolean("wallpaperSaveNoCanvas", true)
     var wallpaperSaveNoAnimatedCover by boolean("wallpaperSaveNoAnimatedCover", true)
     var wallpaperSaveNoEdge by boolean("wallpaperSaveNoEdge", true)
+    var wallpaperSaveFrames by boolean(com.tx24.spicyplayer.wallpaper.PowerSaving.PREF_FEWER_FRAMES, true)
     var wallpaperSaveSimpler by boolean("wallpaperSaveSimpler", true)
     var wallpaperSaveLineByLine by boolean("wallpaperSaveLineByLine", false)
     var wallpaperSaveStopAll by boolean("wallpaperSaveStopAll", false)
@@ -564,6 +586,8 @@ class AppSettings(private val prefs: SharedPreferences) {
     var saverStopsListening by boolean("saverStopsListening", true)
     var saverStopsHeardAudio by boolean("saverStopsHeardAudio", true)
     var saverStopsFetchAhead by boolean("saverStopsFetchAhead", true)
+    /** Fewer frames while the phone is hot ([com.tx24.spicyplayer.power.PhoneHeat]). */
+    var easeOffWhenHot by boolean(com.tx24.spicyplayer.power.PhoneHeat.PREF, true)
     /** Save battery all the time, or below this battery level (%) while not charging (0: never). */
     var saverAlways by boolean(com.tx24.spicyplayer.haptics.PREF_SAVER_ALWAYS, false)
     var saverBelowPercent by int(com.tx24.spicyplayer.haptics.PREF_SAVER_BELOW, 0, 0..50)
@@ -582,7 +606,14 @@ class AppSettings(private val prefs: SharedPreferences) {
     var overlayHideWhenPaused by boolean("overlayHideWhenPaused", true)
     var overlayLocked by boolean("overlayLocked", false)
     var overlayClickThrough by boolean("overlayClickThrough", false)
+    /** What a tap on the overlay does, two of them, and a swipe while it's locked in place. */
+    internal var overlayTap by enum("overlayTap", com.tx24.spicyplayer.overlay.OverlayTap.Nothing)
+    internal var overlayDoubleTap by enum("overlayDoubleTap", com.tx24.spicyplayer.overlay.OverlayTap.Nothing)
+    var overlaySwipe by boolean("overlaySwipe", false)
     var overlayBackdrop by boolean("overlayBackdrop", true)
+    /** The panel behind the lyrics in a deep shade of the song's colour instead of black, and how round it is, in dp. */
+    var overlayBackdropCover by boolean("overlayBackdropCover", false)
+    var overlayCorners by int("overlayCorners", 24, OVERLAY_CORNERS)
     internal var overlaySize by enum("overlaySize", com.tx24.spicyplayer.overlay.OverlaySize.Medium)
     var overlayWidth by int("overlayWidth", 94, 45..100)
     internal var overlayStyle by enum("overlayStyle", com.tx24.spicyplayer.overlay.OverlayStyle.Full)
@@ -595,6 +626,13 @@ class AppSettings(private val prefs: SharedPreferences) {
     var overlayBarEnd by int("overlayBarEnd", 88, BAR_EDGES)
     /** How far down the status bar lyrics are moved, in dp; under 0 is up. */
     var overlayBarDown by int("overlayBarDown", 0, BAR_DOWN)
+    /** Where a status bar line sits with all of it on one side of the camera or below it. */
+    internal var overlayBarAlign by enum("overlayBarAlign", com.tx24.spicyplayer.overlay.BarAlign.Left)
+    /** How dark the pill behind the status bar lyrics is, in percent; 0 without one. */
+    var overlayBarPill by int("overlayBarPill", 0, 0..100)
+    /** What the status bar shows between lines, and whether a song starts with its name. */
+    internal var overlayBarGap by enum("overlayBarGap", com.tx24.spicyplayer.overlay.BarGap.Note)
+    var overlayBarIntro by boolean("overlayBarIntro", false)
     /** The backing vocals, and the translation, as smaller rows under the status bar lyrics. */
     var overlayBarBacking by boolean("overlayBarBacking", true)
     var overlayBarTranslation by boolean("overlayBarTranslation", true)
@@ -692,6 +730,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     var shadeQuietNotes by enum("shadeQuietNotes", com.tx24.spicyplayer.shade.QuietNotes.Shown)
     var shadeSwipeLeft by enum("shadeSwipeLeft", com.tx24.spicyplayer.shade.NoteSwipe.Clear)
     var shadeSwipeRight by enum("shadeSwipeRight", com.tx24.spicyplayer.shade.NoteSwipe.Clear)
+    var shadeSnooze by enum("shadeSnooze", com.tx24.spicyplayer.shade.SnoozeFor.Hour)
     var shadePrivate by boolean("shadePrivate", false)
     var shadeOpenOut by boolean("shadeOpenOut", false)
     var shadeSpeed by int("shadeSpeed", 100, 50..200)
@@ -981,6 +1020,7 @@ enum class ControlsHideDelay(val label: String, val millis: Long) {
 }
 
 /** What the status bar lyrics' size (percent), edges and height (dp) can be set to. */
+internal val OVERLAY_CORNERS = 0..40
 internal val BAR_SIZES = 50..175
 internal val BAR_EDGES = 0..200
 internal val BAR_DOWN = -20..80
@@ -1001,6 +1041,8 @@ internal val EDGE_CORNER = 0..100
 internal val EDGE_GLOW = 0..200
 internal val EDGE_BRIGHTNESS = 10..100
 internal val EDGE_STRENGTH = 30..200
+internal val EDGE_SOFTNESS = 30..300
+internal val EDGE_DRIFT = 0..400
 internal val EDGE_LAPTOP_DELAY = 0..600
 
 /** The always-on display's layout. */

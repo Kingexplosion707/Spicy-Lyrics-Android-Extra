@@ -6,8 +6,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.os.Build
@@ -15,14 +17,22 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.R
+import com.tx24.spicyplayer.aod.AlwaysOnActivity
 import com.tx24.spicyplayer.haptics.BatterySaverReceiver
 import com.tx24.spicyplayer.power.SaverRule
 import com.tx24.spicyplayer.playback.LiveLyrics
+import com.tx24.spicyplayer.shade.ShadeCover
+import com.tx24.spicyplayer.shade.lock.LockCovering
 import com.tx24.spicyplayer.wallpaper.WallpaperPresence
 
 /**
@@ -33,6 +43,8 @@ import com.tx24.spicyplayer.wallpaper.WallpaperPresence
  * the song has no lyrics. Its notification hides or shows it, locks it in place, and stops it.
  * Settings → Device → Lyrics overlay turns it on. While the phone's battery saver is on it
  * rests (Settings → Device → Battery saver): hidden, and not following the player or looking up lyrics.
+ * Where nobody can see it (the screen off, the lock panel, an always-on display or the control
+ * centre over it) it stays as it is and only stops moving: Android would go on giving it frames.
  */
 class LyricsOverlayService : Service() {
     private lateinit var prefs: SharedPreferences
@@ -59,6 +71,17 @@ class LyricsOverlayService : Service() {
     private val batterySaver = BatterySaverReceiver { update() }
 
     private val wallpaperListener: (Boolean) -> Unit = { update() }
+
+    private var screenOff = false
+    /** The screen is off, or the lock panel over everything. Compose state, for what draws inside. */
+    private var unseen by mutableStateOf(false)
+    private val onScreen = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            screenOff = intent.action == Intent.ACTION_SCREEN_OFF
+            onCovering()
+        }
+    }
+    private val onCovering: () -> Unit = { unseen = screenOff || LockCovering.on }
 
     private val pauseTimeout = Runnable {
         pausedLongEnough = true
@@ -100,12 +123,21 @@ class LyricsOverlayService : Service() {
         prefs = getSharedPreferences("ui", MODE_PRIVATE)
         createChannel()
         live = LiveLyrics(this).apply { onChange = { update() } }
-        window = LyricsOverlayWindow(this) {
-            OverlayContent(live, prefs, visible = { window.isShown }, barSegments = { window.barSegments })
+        window = LyricsOverlayWindow(this, ::act) {
+            OverlayContent(
+                live, prefs,
+                visible = { window.isShown && !unseen && !ShadeCover.covers && !AlwaysOnActivity.showing },
+                barSegments = { window.barSegments },
+            )
         }
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         (application as Application).registerActivityLifecycleCallbacks(activityCallbacks)
         WallpaperPresence.addListener(wallpaperListener)
+        screenOff = getSystemService(PowerManager::class.java)?.isInteractive == false
+        val screen = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }
+        ContextCompat.registerReceiver(this, onScreen, screen, ContextCompat.RECEIVER_NOT_EXPORTED)
+        LockCovering.addListener(onCovering)
+        onCovering()
         batterySaver.register(this)
         resting = SaverRule.Overlay.stopsNow(this, prefs)
         // Without the battery and signal in the bar, the lyrics have their room too.
@@ -148,6 +180,8 @@ class LyricsOverlayService : Service() {
         prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         (application as Application).unregisterActivityLifecycleCallbacks(activityCallbacks)
         WallpaperPresence.removeListener(wallpaperListener)
+        unregisterReceiver(onScreen)
+        LockCovering.removeListener(onCovering)
         batterySaver.unregister(this)
         window.destroy()
         StatusBarClock.restore(this)
@@ -158,6 +192,29 @@ class LyricsOverlayService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /** A tap or a swipe on the overlay. */
+    private fun act(what: OverlayTap) {
+        when (what) {
+            OverlayTap.Nothing -> Unit
+            OverlayTap.Lyrics -> runCatching { startActivity(lyricsScreen()) }
+            OverlayTap.PlayPause -> live.playPause()
+            OverlayTap.Next -> live.skipNext()
+            OverlayTap.Previous -> live.skipPrevious()
+            OverlayTap.Size -> OverlaySize.from(prefs).let { size ->
+                prefs.edit().putString(OverlaySize.PREF, OverlaySize.entries[(size.ordinal + 1) % OverlaySize.entries.size].name).apply()
+            }
+            OverlayTap.Hide -> {
+                userHidden = true
+                hiddenFor = live.track?.key
+                update()
+                Toast.makeText(this, "Lyrics hidden until the next song", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun lyricsScreen() =
+        Intent(this, LyricsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** Shows or hides the window for what plays now, and keeps the notification's buttons true. */
     private fun update() {
@@ -233,11 +290,7 @@ class LyricsOverlayService : Service() {
             ),
         )
         .setContentIntent(
-            PendingIntent.getActivity(
-                this, 0,
-                Intent(this, LyricsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            ),
+            PendingIntent.getActivity(this, 0, lyricsScreen(), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
         )
         .addAction(R.drawable.app_glyph, getString(if (window.isShown) R.string.lyrics_overlay_hide else R.string.lyrics_overlay_show), action(ACTION_TOGGLE, 1))
         .addAction(

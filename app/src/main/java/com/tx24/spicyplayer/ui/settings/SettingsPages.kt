@@ -1359,6 +1359,8 @@ internal fun DeviceContent(settings: AppSettings) {
             Icons.Rounded.BatterySaver,
             batterySaverSummary(settings, com.tx24.spicyplayer.power.rememberBatterySaverOn()),
         )
+        GroupDivider()
+        SubPageRow(SettingsPage.SmoothCheck, Icons.Rounded.Speed, smoothCheckSummary())
     }
     ToggleRow(
         label = "Flip to pause",

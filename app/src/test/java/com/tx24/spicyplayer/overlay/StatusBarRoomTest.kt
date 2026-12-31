@@ -26,6 +26,16 @@ class StatusBarRoomTest {
     }
 
     @Test
+    fun `room for the pill comes off the outer ends only`() {
+        val two = listOf(BarSegment(0, 420), BarSegment(560, 830))
+        assertEquals(listOf(BarSegment(16, 420), BarSegment(560, 814)), inset(two, 16))
+        assertEquals(listOf(BarSegment(16, 284)), inset(listOf(BarSegment(0, 300)), 16))
+        assertEquals(two, inset(two, 0))
+        // However little there is, something is left.
+        assertTrue(inset(listOf(BarSegment(0, 10)), 16).single().width > 0)
+    }
+
+    @Test
     fun `with no camera in the way it is one stretch`() {
         for (side in BarSide.entries) assertEquals(listOf(50 to 880), room(side, cut = null).onScreen())
     }

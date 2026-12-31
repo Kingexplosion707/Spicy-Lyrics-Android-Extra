@@ -61,8 +61,10 @@ enum class BarSwipe(val label: String) { Off("Nothing"), Brightness("Brightness"
 
 /** What a double tap or a hold on the status bar does. */
 enum class BarTap(val label: String) {
-    Off("Nothing"), Lock("Lock the phone"), Lyrics("Open the lyrics"), PlayPause("Play or pause"), NextSong("Next song"), Flashlight("Flashlight"),
-    Screenshot("Screenshot"), Mute("Mute the music"), ControlCentre("Open the control centre"), PhonePanel("Open the phone's own panel"), PowerMenu("Power menu")
+    Off("Nothing"), Lock("Lock the phone"), Lyrics("Open the lyrics"), PlayPause("Play or pause"), NextSong("Next song"), PreviousSong("Previous song"),
+    Mute("Mute the music"), Nearby("Listen for music nearby"), Flashlight("Flashlight"), Screenshot("Screenshot"),
+    Sound("Ring, vibrate or silent"), DoNotDisturb("Do Not Disturb"), Rotation("Auto-rotate"), DarkTheme("Dark theme"),
+    ControlCentre("Open the control centre"), Notifications("Open the notifications"), PhonePanel("Open the phone's own panel"), PowerMenu("Power menu")
 }
 
 /** A soft light under what's switched on. */
@@ -134,7 +136,22 @@ enum class QuietNotes(val label: String, val description: String) {
 }
 
 /** What swiping a notification away does. */
-enum class NoteSwipe(val label: String) { Clear("Clear it"), Snooze("Snooze it for an hour"), Nothing("Nothing") }
+enum class NoteSwipe(val label: String) { Clear("Clear it"), Snooze("Snooze it"), Nothing("Nothing") }
+
+/** How long a swipe that snoozes puts a notification away for. */
+enum class SnoozeFor(val label: String, val minutes: Int) {
+    Quarter("15 minutes", 15), Half("Half an hour", 30), Hour("An hour", 60), TwoHours("2 hours", 120), FourHours("4 hours", 240), Day("A day", 24 * 60);
+
+    companion object {
+        /** When one put away for [minutes] is back, as the panels say it. */
+        fun told(minutes: Int): String = when {
+            minutes < 60 -> "Back in $minutes minutes"
+            minutes < 120 -> "Back in an hour"
+            minutes < 24 * 60 -> "Back in ${minutes / 60} hours"
+            else -> "Back tomorrow"
+        }
+    }
+}
 
 enum class HapticStrength(val label: String) { Light("Light"), Normal("Normal"), Strong("Strong") }
 

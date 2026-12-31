@@ -19,6 +19,7 @@ import com.tx24.spicyplayer.LyricsActivity
 import com.tx24.spicyplayer.R
 import com.tx24.spicyplayer.network.data.spotify.LocalTrackMetadata
 import com.tx24.spicyplayer.network.data.spotify.SharedSpotify
+import com.tx24.spicyplayer.platform.ServiceNote
 import com.tx24.spicyplayer.playback.BackgroundSession
 import com.tx24.spicyplayer.power.SaverRule
 import com.tx24.spicyplayer.wallpaper.PowerSaving
@@ -57,6 +58,27 @@ class BackgroundHapticsService : Service() {
     /** Whether the lyrics screen is up: its own loop vibrates then, not this service. */
     private var lyricsResumed = false
     private var foreground = false
+    /** What the notification says, to post it again only when that changes. */
+    private var said: String? = null
+    private val note = ServiceNote(this, NOTIFICATION_ID)
+    private val open by lazy {
+        PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, LyricsActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+    private val stop by lazy {
+        PendingIntent.getService(
+            this,
+            0,
+            Intent(this, BackgroundHapticsService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
     /** Power saving can stop the haptics: they follow its setting and the phone's battery saver. */
     private val batterySaver = BatterySaverReceiver { updateHaptics() }
     private val savingSettings = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -118,7 +140,9 @@ class BackgroundHapticsService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, buildNotification())
+        val text = statusText()
+        said = text
+        startForeground(NOTIFICATION_ID, notification(text))
         foreground = true
         updateHaptics()
         return START_STICKY
@@ -133,6 +157,7 @@ class BackgroundHapticsService : Service() {
         prefs.unregisterOnSharedPreferenceChangeListener(savingSettings)
         (application as? Application)?.unregisterActivityLifecycleCallbacks(activityCallbacks)
         scope.cancel()
+        note.clear()
         super.onDestroy()
     }
 
@@ -289,43 +314,31 @@ class BackgroundHapticsService : Service() {
 
     private fun updateNotification() {
         if (!foreground) return
-        runCatching {
-            getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, buildNotification())
-        }
+        val text = statusText()
+        if (text == said) return
+        said = text
+        note.post { notification(text) }
     }
 
-    private fun buildNotification(): Notification {
+    private fun statusText(): String {
         val track = session.track
-        val text = when {
+        return when {
             track == null -> getString(R.string.background_haptics_nothing)
             stoppedBySaving() -> getString(R.string.background_haptics_power_saving)
             session.isPlaying -> "${track.title} — ${track.artist}"
             else -> getString(R.string.background_haptics_paused)
         }
-        val open = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, LyricsActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val stop = PendingIntent.getService(
-            this,
-            0,
-            Intent(this, BackgroundHapticsService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.app_glyph)
-            .setContentTitle(getString(R.string.background_haptics_title))
-            .setContentText(text)
-            .setContentIntent(open)
-            .addAction(R.drawable.app_glyph, getString(R.string.background_haptics_stop), stop)
-            .setOngoing(true)
-            .setSilent(true)
-            .build()
     }
+
+    private fun notification(text: String): Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        .setSmallIcon(R.drawable.app_glyph)
+        .setContentTitle(getString(R.string.background_haptics_title))
+        .setContentText(text)
+        .setContentIntent(open)
+        .addAction(R.drawable.app_glyph, getString(R.string.background_haptics_stop), stop)
+        .setOngoing(true)
+        .setSilent(true)
+        .build()
 
     companion object {
         private const val CHANNEL_ID = "background_haptics"

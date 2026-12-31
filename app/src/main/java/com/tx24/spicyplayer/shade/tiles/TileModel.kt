@@ -24,6 +24,7 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     Hotspot("Hotspot", TileGroup.Connect, shell = true),
     Nfc("NFC", TileGroup.Connect, shell = true),
     DataSaver("Data Saver", TileGroup.Connect, shell = true),
+    Vpn("VPN", TileGroup.Connect),
     Cast("Cast", TileGroup.Connect),
     Location("Location", TileGroup.Privacy, shell = true),
 
@@ -34,6 +35,8 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     DarkTheme("Dark theme", TileGroup.Screen, shell = true),
     NightLight("Night Light", TileGroup.Screen, shell = true),
     ExtraDim("Extra dim", TileGroup.Screen, shell = true),
+    AutoBrightness("Auto brightness", TileGroup.Screen),
+    AlwaysOnDisplay("Always-on display", TileGroup.Screen, shell = true),
     AutoRotate("Auto-rotate", TileGroup.Screen),
     KeepAwake("Keep awake", TileGroup.Screen),
     ScreenTimeout("Screen timeout", TileGroup.Screen),
@@ -50,7 +53,10 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     EdgeLight("Edge visualizer", TileGroup.Music),
     Nearby("Music nearby", TileGroup.Music),
     SleepTimer("Sleep timer", TileGroup.Music),
+    LyricsNotification("Lyrics notification", TileGroup.Music),
     OpenLyrics("Lyrics screen", TileGroup.Music),
+    SavedLines("Saved lines", TileGroup.Music),
+    Stats("Listening stats", TileGroup.Music),
 
     Flashlight("Flashlight", TileGroup.Tools),
     BatterySaver("Battery Saver", TileGroup.Tools, shell = true),
@@ -63,9 +69,10 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     QrScanner("Scan QR code", TileGroup.Tools),
     Wallet("Wallet", TileGroup.Tools),
     Home("Home controls", TileGroup.Tools),
+    Assistant("Assistant", TileGroup.Tools),
     Lock("Lock", TileGroup.Tools),
     Power("Power menu", TileGroup.Tools),
-    PixelPanel("Pixel's panel", TileGroup.Tools),
+    PixelPanel("Phone's panel", TileGroup.Tools),
 
     CameraAccess("Camera access", TileGroup.Privacy, shell = true),
     MicAccess("Mic access", TileGroup.Privacy, shell = true);
@@ -75,13 +82,16 @@ enum class TileId(val label: String, val group: TileGroup, val shell: Boolean = 
     }
 }
 
-/** A tile on the grid: one of ours by name, or another app's (`app:package/class`). */
+/** A tile on the grid: one of ours by name, another app's (`app:package/class`), or an app to open (`launch:package`). */
 data class TilePlace(val id: String, val size: TileSize) {
     val own: TileId? get() = TileId.of(id)
     val foreign: String? get() = id.removePrefix(FOREIGN).takeIf { id.startsWith(FOREIGN) }
+    /** The app that a tap opens, by package. */
+    val app: String? get() = id.removePrefix(LAUNCH).takeIf { id.startsWith(LAUNCH) }
 
     companion object {
         const val FOREIGN = "app:"
+        const val LAUNCH = "launch:"
     }
 }
 
@@ -114,7 +124,7 @@ object TileLayout {
             if (at <= 0) return@mapNotNull null
             val place = TilePlace(raw.substring(0, at).trim(), TileSize.of(raw.getOrNull(at + 1)))
             // One this version doesn't have is dropped.
-            place.takeIf { it.own != null || !it.foreign.isNullOrBlank() || DuoPiece.of(it.id)?.sizes?.contains(it.size) == true }
+            place.takeIf { it.own != null || !it.foreign.isNullOrBlank() || !it.app.isNullOrBlank() || DuoPiece.of(it.id)?.sizes?.contains(it.size) == true }
         }.distinctBy { it.id }
         return read
     }

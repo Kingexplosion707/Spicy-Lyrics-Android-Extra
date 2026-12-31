@@ -126,6 +126,13 @@ internal class MotionCoverStream(val url: String, create: () -> ExoPlayer) {
     fun removeView(texture: SurfaceTexture) = fanOut.removeOutput(texture)
 
     /**
+     * [texture]'s view can't be seen, or can again: until then it keeps the picture it has (its first
+     * one still comes), however many more the loop plays for others. Each one drawn into it would have
+     * its whole window drawn anew.
+     */
+    fun holdView(texture: SurfaceTexture, held: Boolean) = fanOut.holdOutput(texture, held)
+
+    /**
      * Hands [onFrame] a small copy of a frame (ARGB, rows top first, no more than [longSide] on its
      * longer side, the video's shape) at most every [intervalMs], on the stream's own thread, with how
      * long the copy took. Returns what stops it.
@@ -192,6 +199,9 @@ private class VideoFanOut {
 
     private class Output(val surface: EGLSurface, val onFirstFrame: () -> Unit) {
         var drawn = false
+        /** Out of sight: it stays as it is, and [behind] says that there has been a newer frame since. */
+        var held = false
+        var behind = false
     }
 
     private class Sampler(val longSide: Int, val intervalMs: Long, val onFrame: (MotionSample) -> Unit) {
@@ -256,6 +266,14 @@ private class VideoFanOut {
         handler.post { if (videoWidth > 0 && texture in outputs) texture.setDefaultBufferSize(videoWidth, videoHeight) }
     }
 
+    fun holdOutput(texture: SurfaceTexture, held: Boolean) {
+        handler.post {
+            val output = outputs[texture] ?: return@post
+            output.held = held
+            if (!held && output.behind && !dead) draw(texture, output)
+        }
+    }
+
     fun removeOutput(texture: SurfaceTexture) {
         val posted = handler.post {
             outputs.remove(texture)?.let { destroySurface(it.surface) }
@@ -303,7 +321,10 @@ private class VideoFanOut {
         texture.getTransformMatrix(texMatrix)
         hasFrame = true
         val lost = ArrayList<SurfaceTexture>(0)
-        for ((view, output) in outputs) if (!draw(view, output)) lost += view
+        for ((view, output) in outputs) {
+            if (output.held && output.drawn) output.behind = true
+            else if (!draw(view, output)) lost += view
+        }
         // A view that went away without saying (its window gone): stop drawing into it.
         for (view in lost) outputs.remove(view)?.let { destroySurface(it.surface) }
         sample()
@@ -322,6 +343,7 @@ private class VideoFanOut {
             Log.w(TAG, "View surface lost (EGL error ${EGL14.eglGetError()}) for $view")
             return false
         }
+        output.behind = false
         if (!output.drawn) {
             output.drawn = true
             val callback = output.onFirstFrame

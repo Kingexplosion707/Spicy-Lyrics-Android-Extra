@@ -32,10 +32,13 @@ import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
 import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.BackgroundSession
 import com.tx24.spicyplayer.playback.BackgroundTranslation
+import com.tx24.spicyplayer.shade.ShadeCover
 import com.tx24.spicyplayer.shade.lock.LockCovering
+import com.tx24.spicyplayer.ui.FramePace
 import com.tx24.spicyplayer.ui.nowplaying.MotionCoverStream
 import com.tx24.spicyplayer.ui.nowplaying.MotionCovers
 import com.tx24.spicyplayer.ui.nowplaying.leadArtist
+import com.tx24.spicyplayer.ui.settings.FrameLimit
 import com.tx24.spicyplayer.widget.BackgroundLyrics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -125,6 +128,10 @@ class SpicyWallpaperService : WallpaperService() {
          */
         private val ui = WallpaperUi()
         private var host: WallpaperHost? = null
+        /** The most frames a second it draws (Settings → Device → Live wallpaper, or power saving). */
+        private var frames = FrameLimit.Usual
+        /** The control centre is over the whole screen: nobody sees the wallpaper. */
+        private var covered = false
         /** Until when (uptime) the host draws with nothing playing: the unlock animation, or its locked look. */
         private var drawUntil = 0L
         private val unlock = UnlockTracker(SystemClock::uptimeMillis)
@@ -172,6 +179,9 @@ class SpicyWallpaperService : WallpaperService() {
             // Power saving can follow the phone's battery saver.
             ui.batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(app)
             batterySaverReceiver.register(app)
+            readFrames()
+            covered = ShadeCover.covers
+            ShadeCover.listen(onCover)
             // The unlock animation: locked with the screen off, unlocked once the phone is.
             ui.unlockStyle = readUnlockStyle()
             // The picker's preview always shows the usual look.
@@ -189,6 +199,18 @@ class SpicyWallpaperService : WallpaperService() {
         private val unlockStyleListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == PREF_UNLOCK_ANIMATION) ui.unlockStyle = readUnlockStyle()
             if (key == PREF_EDGE) followLaptop()
+            if (key != null && key.startsWith("wallpaper")) readFrames()
+        }
+
+        private fun readFrames() { frames = PowerSaving.frames(prefs, ui.batterySaver) }
+
+        /** Under the open control centre it rests, and the panel has the drawing to itself. */
+        private val onCover: () -> Unit = {
+            if (ShadeCover.covers != covered) {
+                covered = ShadeCover.covers
+                // Paused under it, the last frame is from while it played: a few more put it right.
+                if (!covered && visible && !session.isPlaying) drawFor(CATCH_UP_MS) else syncHost()
+            }
         }
 
         private fun readUnlockStyle() = runCatching {
@@ -244,7 +266,7 @@ class SpicyWallpaperService : WallpaperService() {
         private fun syncHost() {
             val left = drawUntil - SystemClock.uptimeMillis()
             main.removeCallbacks(settleHost)
-            host?.setActive(visible && (session.isPlaying || ui.laptopSounding || left > 0L))
+            host?.setActive(visible && !covered && (session.isPlaying || ui.laptopSounding || left > 0L))
             if (visible && left > 0L) main.postDelayed(settleHost, left)
         }
 
@@ -252,9 +274,11 @@ class SpicyWallpaperService : WallpaperService() {
 
         private val batterySaverReceiver = com.tx24.spicyplayer.haptics.BatterySaverReceiver {
             ui.batterySaver = com.tx24.spicyplayer.haptics.batterySaverOn(app)
+            readFrames()
         }
 
         override fun onDestroy() {
+            ShadeCover.forget(onCover)
             LockCovering.removeListener(coveringChanged)
             if (visible && !isPreview) WallpaperPresence.engineVisible(false)
             visible = false
@@ -405,7 +429,10 @@ class SpicyWallpaperService : WallpaperService() {
                 // Romanized on the device when the app romanizes, as the lyrics screen does.
                 val romanize = prefs.getBoolean("romanize", false)
                 val result = withContext(Dispatchers.IO) {
-                    lookup.lookUpUntilAnswered(track.request, romanize = romanize, track.spotifyId) {
+                    lookup.lookUpUntilAnswered(
+                        track.request, romanize = romanize, track.spotifyId,
+                        onSoFar = { found -> withContext(Dispatchers.Main) { if (currentKey == track.key) take(found.lyrics, null) } },
+                    ) {
                         withContext(Dispatchers.Main) {
                             if (currentKey == track.key) {
                                 lyricsNotice = LOOKUP_FAILED
@@ -416,15 +443,14 @@ class SpicyWallpaperService : WallpaperService() {
                     }
                 }
                 if (currentKey != track.key) return@launch
-                wording.take((result as? BackgroundLyrics.Result.Found)?.lyrics)
-                showWritten()
-                lyricsNotice = when (result) {
-                    is BackgroundLyrics.Result.Found -> null
-                    BackgroundLyrics.Result.None -> NO_LYRICS
-                    BackgroundLyrics.Result.Failed -> LOOKUP_FAILED
-                }
-                ui.notice = lyricsNotice
-                requestDraw()
+                take(
+                    (result as? BackgroundLyrics.Result.Found)?.lyrics,
+                    notice = when (result) {
+                        is BackgroundLyrics.Result.Found -> null
+                        BackgroundLyrics.Result.None -> NO_LYRICS
+                        BackgroundLyrics.Result.Failed -> LOOKUP_FAILED
+                    },
+                )
                 // Translated as the lyrics screen would (Translate automatically), from its cache
                 // when it has translated the song already.
                 if (result is BackgroundLyrics.Result.Found) {
@@ -438,6 +464,14 @@ class SpicyWallpaperService : WallpaperService() {
                     ui.translation = wording.translation
                 }
             }
+        }
+
+        /** Shows the song's lyrics (the best so far, or the answer), or [notice] in their place. */
+        private fun take(found: LyricsState.Ready?, notice: String?) {
+            if (wording.take(found)) showWritten()
+            lyricsNotice = notice
+            ui.notice = notice
+            requestDraw()
         }
 
         private fun showWritten() {
@@ -646,7 +680,8 @@ class SpicyWallpaperService : WallpaperService() {
         private fun createHost(holder: SurfaceHolder, width: Int, height: Int) {
             if (width <= 0 || height <= 0) return
             val created = runCatching {
-                WallpaperHost(app, holder.surface, width, height, app.resources.displayMetrics.densityDpi) {
+                val pace = FramePace { ShadeCover.step(com.tx24.spicyplayer.power.PhoneHeat.behind(frames.stepNs)) }
+                WallpaperHost(app, holder.surface, width, height, app.resources.displayMetrics.densityDpi, pace) {
                     UnlockMotion(ui.unlockStyle, ui.locked, ui.unlockPlays) {
                         WallpaperContent(
                             ui = ui,

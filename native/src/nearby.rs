@@ -203,11 +203,13 @@ pub fn peaks(samples: &mut dyn Samples, rate: u32) -> Option<Vec<i32>> {
     Some(out)
 }
 
-/// Each peak paired with the ones after it: the pair (two bins and the gap) and the first's frame.
-fn pairs(peaks: &[i32]) -> Vec<(u32, u32)> {
+/// Each peak paired with the ones after it, in order: the pair (two bins and the gap) and the
+/// first's frame, for those `keep` says yes to; and how many there were in all.
+fn pairs(peaks: &[i32], keep: impl Fn(u32) -> bool) -> (Vec<(u32, u32)>, usize) {
     let bin = |p: i32| p & ((1 << BIN_BITS) - 1);
     let frame = |p: i32| (p >> BIN_BITS) as usize;
-    let mut out = Vec::with_capacity(peaks.len() * PAIRS);
+    let mut out = Vec::new();
+    let mut all = 0;
     for (i, &a) in peaks.iter().enumerate() {
         let mut made = 0;
         for &b in &peaks[i + 1..] {
@@ -218,37 +220,79 @@ fn pairs(peaks: &[i32]) -> Vec<(u32, u32)> {
             if gap < 2 || (bin(b) - bin(a)).abs() > MAX_LEAP {
                 continue;
             }
-            out.push((((bin(a) as u32) << 16) | ((bin(b) as u32) << 6) | gap as u32, frame(a) as u32));
+            let pair = ((bin(a) as u32) << 16) | ((bin(b) as u32) << 6) | gap as u32;
+            if keep(pair) {
+                out.push((pair, frame(a) as u32));
+            }
             made += 1;
         }
+        all += made;
     }
-    out
+    (out, all)
+}
+
+/// The song's pairs that a heard one counts for: its own, first, and those a bin off either way,
+/// since a peak between two bins falls either side.
+fn wanted(pair: u32) -> [u32; 7] {
+    [(0i64, 0i64), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1)].map(|(da, db)| (pair as i64 + (da << 16) + (db << 6)) as u32)
+}
+
+/// Remembers pairs in a few bits each: it never says no to one it was given, and seldom yes to another.
+struct Sieve(Vec<u64>);
+
+impl Sieve {
+    const BITS: u32 = 18;
+
+    fn new() -> Self {
+        Sieve(vec![0; 1 << (Self::BITS - 6)])
+    }
+
+    fn place(pair: u32) -> (usize, u64) {
+        let at = pair.wrapping_mul(0x9E37_79B1) >> (32 - Self::BITS);
+        ((at >> 6) as usize, 1 << (at & 63))
+    }
+
+    fn add(&mut self, pair: u32) {
+        let (word, bit) = Self::place(pair);
+        self.0[word] |= bit;
+    }
+
+    fn may_have(&self, pair: u32) -> bool {
+        let (word, bit) = Self::place(pair);
+        self.0[word] & bit != 0
+    }
 }
 
 /// Where in the song (its [`peaks`]) the recording (its own) began; None when either has too
 /// little in it to say. The caller judges the scores: a true place stands far over the second.
 pub fn place(recording: &[i32], song: &[i32]) -> Option<Place> {
-    let heard = pairs(recording);
-    let mut known = pairs(song);
-    if heard.is_empty() || known.is_empty() {
+    let (heard, _) = pairs(recording, |_| true);
+    // Most of a song's pairs come up nowhere in a few seconds of sound: only the others are sorted and looked through.
+    let mut asked = Sieve::new();
+    heard.iter().flat_map(|h| wanted(h.0)).for_each(|w| asked.add(w));
+    let (mut known, all) = pairs(song, |pair| asked.may_have(pair));
+    if heard.is_empty() || all == 0 {
         return None;
     }
     known.sort_unstable();
+    let mut there = Sieve::new();
+    known.iter().for_each(|k| there.add(k.0));
     let last = |peaks: &[i32]| peaks.last().map_or(0, |p| (p >> BIN_BITS) as usize);
     // How often each shift between the two comes up; a recording may begin before the song does.
     let lead = last(recording) + 1;
     let mut votes = vec![0f32; lead + last(song) + 3];
     for &(pair, at) in &heard {
-        // The song's pairs a bin off either way count too: a peak between two bins falls either side.
-        for (da, db) in [(0i64, 0i64), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1)] {
-            let wanted = (pair as i64 + (da << 16) + (db << 6)) as u32;
+        for (n, wanted) in wanted(pair).into_iter().enumerate() {
+            if !there.may_have(wanted) {
+                continue;
+            }
             let from = known.partition_point(|k| k.0 < wanted);
             let same = known[from..].iter().take(TOO_COMMON + 1).take_while(|k| k.0 == wanted).count();
             if same == 0 || same > TOO_COMMON {
                 continue;
             }
             // The rarer the pair, the more it says; an exact one says more than one a bin off.
-            let weight = (if da == 0 && db == 0 { 1.0 } else { 0.5 }) / (same as f32).sqrt();
+            let weight = (if n == 0 { 1.0 } else { 0.5 }) / (same as f32).sqrt();
             for k in &known[from..from + same] {
                 votes[(k.1 as usize + lead) - at as usize] += weight;
             }
@@ -349,6 +393,45 @@ mod tests {
         mic.extend_from_slice(&song[..6 * 16_000]);
         let place = place(&peaks(&mut &mic[..], 16_000).unwrap(), &known).unwrap();
         assert!((place.offset_ms + 2_000.0).abs() < 30.0, "{place:?}");
+    }
+
+    /// [`place`]'s votes worked out the plain way, over every pair there is.
+    fn plain_place(recording: &[i32], song: &[i32]) -> Option<[f32; 5]> {
+        let ((heard, _), (known, _)) = (pairs(recording, |_| true), pairs(song, |_| true));
+        let last = |peaks: &[i32]| (peaks[peaks.len() - 1] >> BIN_BITS) as usize;
+        let lead = last(recording) + 1;
+        let mut votes = vec![0f32; lead + last(song) + 3];
+        for &(pair, at) in &heard {
+            for (n, w) in wanted(pair).into_iter().enumerate() {
+                let same: Vec<u32> = known.iter().filter(|k| k.0 == w).map(|k| k.1).collect();
+                if same.is_empty() || same.len() > TOO_COMMON {
+                    continue;
+                }
+                let weight = (if n == 0 { 1.0 } else { 0.5 }) / (same.len() as f32).sqrt();
+                same.iter().for_each(|&s| votes[(s as usize + lead) - at as usize] += weight);
+            }
+        }
+        let near = |i: usize| [if i > 0 { votes[i - 1] } else { 0.0 }, votes[i], *votes.get(i + 1).unwrap_or(&0.0)];
+        let around = |i: usize| near(i).iter().sum::<f32>();
+        let best = (0..votes.len()).max_by(|&a, &b| around(a).total_cmp(&around(b)))?;
+        let second = (0..votes.len()).filter(|i| i.abs_diff(best) > 6).max_by(|&a, &b| around(a).total_cmp(&around(b)))?;
+        let ms = |i: usize| {
+            let nudge = if around(i) > 0.0 { (near(i)[2] - near(i)[0]) / around(i) } else { 0.0 };
+            ((i as f64 - lead as f64 + nudge as f64) * STEP_MS) as f32
+        };
+        Some([ms(best), around(best), ms(second), around(second), heard.len() as f32])
+    }
+
+    #[test]
+    fn looking_through_part_of_the_pairs_finds_the_same_place() {
+        let song = tune(7, 40, 16_000);
+        let known = peaks(&mut &song[..], 16_000).unwrap();
+        let sounds = [heard(&song, 16_000, 12.3, 4.0, 0.01), heard(&song, 16_000, 30.0, 6.0, 0.05), tune(31, 5, 16_000)];
+        for (i, sound) in sounds.iter().enumerate() {
+            let recording = peaks(&mut &sound[..], 16_000).unwrap();
+            let found = place(&recording, &known).map(|p| [p.offset_ms, p.score, p.second_ms, p.second_score, p.pairs]);
+            assert_eq!(found, plain_place(&recording, &known), "{i}");
+        }
     }
 
     #[test]

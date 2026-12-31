@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tx24.spicyplayer.shade.PlayerSize
+import com.tx24.spicyplayer.shade.QuietNotes
 import com.tx24.spicyplayer.shade.ShadeLayout
 import com.tx24.spicyplayer.shade.ShadeMotion
 import com.tx24.spicyplayer.shade.ShadePart
@@ -73,7 +74,7 @@ data class HeaderFace(
 @Immutable
 data class VolumeFace(val id: Int, val label: String, val level: Float)
 
-/** Another app's tile that can be added. */
+/** Another app's tile that can be added, or an app that can be one; [id] is its place's. */
 @Immutable
 data class ForeignTile(val id: String, val label: String, val icon: ImageBitmap? = null)
 
@@ -108,11 +109,15 @@ class ShadeModel {
     var tiles by mutableStateOf(TileLayout.Default)
     val faces = mutableStateMapOf<String, TileFace>()
     val foreignTiles = mutableStateMapOf<String, ForeignTile>()
+    /** Every app on the phone, by name, for [ShadeSheet.Apps]; null until they've been read. Their icons are asked for one by one. */
+    var apps by mutableStateOf<List<ForeignTile>?>(null)
 
     /** 0 to 1, as the phone's own slider would show it. */
     var brightness by mutableStateOf(0.5f)
     var autoBrightness by mutableStateOf(true)
     var volume by mutableStateOf(0.4f)
+    /** How bright the flashlight is, as its sheet opens. */
+    var flashlight by mutableStateOf(1f)
     var volumes by mutableStateOf<List<VolumeFace>>(emptyList())
     fun volumeOf(stream: Int): Float = volumes.firstOrNull { it.id == stream }?.level ?: 0f
 
@@ -121,7 +126,17 @@ class ShadeModel {
     var canvasShowing by mutableStateOf(false)
     var queue by mutableStateOf<List<QueueSong>>(emptyList())
 
-    var sections by mutableStateOf<List<NoteSection>>(emptyList())
+    private var sorted by mutableStateOf<List<NoteSection>>(emptyList())
+    var sections: List<NoteSection>
+        get() = sorted
+        set(value) {
+            sorted = value
+            // The last of the one kind that shows has gone: all show again, and the next one doesn't come up alone.
+            if (value.none { it.kind == only }) only = null
+        }
+    /** The apps the user keeps on top and has made quiet here, by package. */
+    var pinned by mutableStateOf(emptySet<String>())
+    var quieted by mutableStateOf(emptySet<String>())
     /** Lately dismissed, newest first; kept only in memory. */
     var history by mutableStateOf<List<ShadeNote>>(emptyList())
     /** Notifications can't be read until the app is allowed to. */
@@ -146,6 +161,23 @@ class ShadeModel {
     var only by mutableStateOf<NoteKind?>(null)
 
     fun shown(part: ShadePart): Boolean = parts.any { it.first == part && it.second }
+
+    /** The notifications' sections, without the quiet ones where those are left out. */
+    val listed: List<NoteSection> get() = if (tune.quiet == QuietNotes.Hidden) sections.filter { it.kind != NoteKind.Quiet } else sections
+
+    /** Those that show now: just the one kind after a tap on its chip. */
+    val showing: List<NoteSection>
+        get() {
+            val all = listed
+            val kind = only?.takeIf { k -> all.any { it.kind == k } } ?: return all
+            return all.filter { it.kind == kind }
+        }
+
+    /** Whether the kinds are offered to choose from: where there are a few, and always while just one shows, for the way back. */
+    val offersKinds: Boolean get() = only != null || listed.count { it.kind != null } >= 3
+
+    /** What clearing them all would clear: nothing that isn't in the list. */
+    fun clearable(): List<ShadeNote> = showing.flatMap { s -> s.stacks.flatMap { it.notes } }.filter { it.clearable }
 
     fun closed() {
         editing = false
@@ -175,7 +207,7 @@ internal suspend fun ShadeModel.ticking(everyMs: Long, step: () -> Boolean) {
 enum class ShadePage { Notes, Controls }
 
 /** What can open over the panel. */
-enum class ShadeSheet { Connections, Brightness, Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue, Power }
+enum class ShadeSheet { Connections, Brightness, Volume, Flashlight, Timer, KeepAwake, SleepTimer, Queue, Power, Apps }
 
 /** What the control centre asks of the phone. Everything does nothing by default, for previews. */
 interface ShadeActions {
@@ -189,6 +221,9 @@ interface ShadeActions {
     fun saveDuo(tiles: List<TilePlace>) = Unit
     /** The edit page is up: other apps' tiles are wanted. */
     fun loadStore() = Unit
+    /** [ShadeSheet.Apps] is up: every app on the phone is wanted. */
+    fun loadApps() = Unit
+    suspend fun appIcon(pkg: String): ImageBitmap? = null
     fun brightness(level: Float, done: Boolean) = Unit
     fun toggleAutoBrightness() = Unit
     fun volume(level: Float, done: Boolean) = Unit
@@ -215,7 +250,8 @@ interface ShadeActions {
     fun noteAction(note: ShadeNote, action: NoteAction, reply: String? = null) = Unit
     fun dismiss(notes: List<ShadeNote>) = Unit
     fun undoDismiss() = Unit
-    fun clearAll(quietOnly: Boolean = false) = Unit
+    /** Clears every notification that shows. */
+    fun clearAll() = Unit
     fun snooze(note: ShadeNote, minutes: Int) = Unit
     fun pinApp(pkg: String) = Unit
     fun quietApp(pkg: String) = Unit

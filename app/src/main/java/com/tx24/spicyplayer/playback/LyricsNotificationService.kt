@@ -25,6 +25,7 @@ import com.tx24.spicyplayer.lyrics.SongWording
 import com.tx24.spicyplayer.lyrics.TimedLine
 import com.tx24.spicyplayer.lyrics.spicy.models.LineRole
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
+import com.tx24.spicyplayer.platform.ServiceNote
 import com.tx24.spicyplayer.power.SaverRule
 import com.tx24.spicyplayer.widget.BackgroundLyrics
 import kotlinx.coroutines.CoroutineScope
@@ -62,6 +63,22 @@ class LyricsNotificationService : Service() {
     private var shownPlaying: Boolean? = null
     private var shownTrack: String? = null
     private var foreground = false
+
+    private val note = ServiceNote(this, NOTIFICATION_ID)
+    private val open by lazy {
+        PendingIntent.getActivity(
+            this, 0,
+            Intent(this, LyricsActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+    private val stop by lazy {
+        PendingIntent.getService(
+            this, 1,
+            Intent(this, LyricsNotificationService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
 
     private val tick = Runnable { refresh() }
     /** Whether the screen is on: with it off, the line isn't followed (see the class comment). */
@@ -109,7 +126,7 @@ class LyricsNotificationService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, if (resting) restingNotification() else build(currentLine(), session.isPlaying))
+        startForeground(NOTIFICATION_ID, if (resting) restingNotification() else build(words(currentLine(), session.isPlaying)))
         foreground = true
         refresh()
         return START_STICKY
@@ -123,6 +140,7 @@ class LyricsNotificationService : Service() {
         wording.stop()
         session.stop()
         scope.cancel()
+        note.clear()
         super.onDestroy()
     }
 
@@ -141,12 +159,17 @@ class LyricsNotificationService : Service() {
         if (track == null) return
         lookupJob = scope.launch {
             val found = withContext(Dispatchers.IO) {
-                lookup.lookUpUntilAnswered(track.request, romanize = false, track.spotifyId) {}
+                lookup.lookUpUntilAnswered(
+                    track.request, romanize = false, track.spotifyId,
+                    onSoFar = { found -> withContext(Dispatchers.Main) { if (trackKey == track.key) take(found) } },
+                ) {}
             }
-            if (trackKey != track.key) return@launch
-            wording.take((found as? BackgroundLyrics.Result.Found)?.lyrics)
-            showWritten()
+            if (trackKey == track.key) take(found as? BackgroundLyrics.Result.Found)
         }
+    }
+
+    private fun take(found: BackgroundLyrics.Result.Found?) {
+        if (wording.take(found?.lyrics)) showWritten()
     }
 
     private fun showWritten() {
@@ -177,7 +200,7 @@ class LyricsNotificationService : Service() {
         main.removeCallbacks(tick)
         if (rest) {
             session.stop()
-            if (foreground) runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, restingNotification()) }
+            if (foreground) note.post { restingNotification() }
         } else {
             shownLine = Int.MIN_VALUE
             shownPlaying = null
@@ -198,7 +221,8 @@ class LyricsNotificationService : Service() {
             shownLine = line
             shownPlaying = playing
             shownTrack = title
-            runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(line, playing)) }
+            val words = words(line, playing)
+            note.post { build(words) }
         }
         if (!playing || sung.isEmpty() || !screenOn) return
         // Woken at the next line's start (or its end, for a gap), never sooner than a frame.
@@ -214,13 +238,7 @@ class LyricsNotificationService : Service() {
         .setSmallIcon(R.drawable.app_glyph)
         .setContentTitle(getString(R.string.lyrics_notification_channel))
         .setContentText(getString(R.string.battery_saver_resting))
-        .setContentIntent(
-            PendingIntent.getActivity(
-                this, 0,
-                Intent(this, LyricsActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP },
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            ),
-        )
+        .setContentIntent(open)
         .setCategory(NotificationCompat.CATEGORY_STATUS)
         .setOngoing(true)
         .setOnlyAlertOnce(true)
@@ -228,45 +246,40 @@ class LyricsNotificationService : Service() {
         .setShowWhen(false)
         .build()
 
-    private fun build(line: Int, playing: Boolean): Notification {
+    /** What the notification says: the line, and the song under it. */
+    private class Words(val line: String, val song: String)
+
+    private fun words(line: Int, playing: Boolean): Words {
         val track = session.track
         val text = when {
             track == null -> getString(R.string.lyrics_notification_nothing)
             wording.lyrics == null -> track.title
             line >= 0 -> sung[line].words.joinToString("") { word ->
                 if (word.attached) word.text else " " + word.text
-            }.trim().replace(Regex("\\s+"), " ")
+            }.trim().replace(SPACES, " ")
             else -> INSTRUMENTAL
         }
         val song = track?.let { "${it.title} — ${it.artist}" }.orEmpty()
-        val open = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, LyricsActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val stop = PendingIntent.getService(
-            this, 1,
-            Intent(this, LyricsNotificationService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.app_glyph)
-            .setContentTitle(text)
-            .setContentText(if (playing || track == null) song else getString(R.string.background_haptics_paused))
-            .setContentIntent(open)
-            .addAction(R.drawable.app_glyph, getString(R.string.background_haptics_stop), stop)
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setSilent(true)
-            .setShowWhen(false)
-            // Android 16's Live Updates: asked to be promoted, with the line as its chip's text.
-            .addExtras(Bundle().apply {
-                putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true)
-                putCharSequence(EXTRA_SHORT_CRITICAL_TEXT, text.take(SHORT_TEXT_CHARS))
-            })
-            .build()
+        return Words(text, if (playing || track == null) song else getString(R.string.background_haptics_paused))
     }
+
+    private fun build(words: Words): Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        .setSmallIcon(R.drawable.app_glyph)
+        .setContentTitle(words.line)
+        .setContentText(words.song)
+        .setContentIntent(open)
+        .addAction(R.drawable.app_glyph, getString(R.string.background_haptics_stop), stop)
+        .setCategory(NotificationCompat.CATEGORY_STATUS)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .setShowWhen(false)
+        // Android 16's Live Updates: asked to be promoted, with the line as its chip's text.
+        .addExtras(Bundle().apply {
+            putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true)
+            putCharSequence(EXTRA_SHORT_CRITICAL_TEXT, words.line.take(SHORT_TEXT_CHARS))
+        })
+        .build()
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -284,6 +297,7 @@ class LyricsNotificationService : Service() {
         private const val NOTIFICATION_ID = 4202
         private const val ACTION_STOP = "com.tx24.spicyplayer.lyrics.STOP_NOTIFICATION"
         private const val INSTRUMENTAL = "♪"
+        private val SPACES = Regex("\\s+")
         /** `Notification.EXTRA_REQUEST_PROMOTED_ONGOING` and `EXTRA_SHORT_CRITICAL_TEXT` (Android 16). */
         private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
         private const val EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText"

@@ -14,6 +14,7 @@ internal fun TileId.icon(on: Boolean): ImageVector = when (this) {
     TileId.Hotspot -> Icons.Rounded.WifiTethering
     TileId.Nfc -> Icons.Rounded.Nfc
     TileId.DataSaver -> Icons.Rounded.DataSaverOn
+    TileId.Vpn -> Icons.Rounded.VpnKey
     TileId.Cast -> Icons.Rounded.Cast
     TileId.Location -> Icons.Rounded.LocationOn
     TileId.Sound -> if (on) Icons.Rounded.Notifications else Icons.Rounded.Vibration
@@ -22,6 +23,8 @@ internal fun TileId.icon(on: Boolean): ImageVector = when (this) {
     TileId.DarkTheme -> Icons.Rounded.Contrast
     TileId.NightLight -> Icons.Rounded.Bedtime
     TileId.ExtraDim -> Icons.Rounded.BrightnessLow
+    TileId.AutoBrightness -> Icons.Rounded.BrightnessAuto
+    TileId.AlwaysOnDisplay -> Icons.Rounded.Smartphone
     TileId.AutoRotate -> Icons.Rounded.ScreenRotation
     TileId.KeepAwake -> Icons.Rounded.Coffee
     TileId.ScreenTimeout -> Icons.Rounded.HourglassBottom
@@ -37,7 +40,10 @@ internal fun TileId.icon(on: Boolean): ImageVector = when (this) {
     TileId.EdgeLight -> Icons.Rounded.GraphicEq
     TileId.Nearby -> Icons.Rounded.Hearing
     TileId.SleepTimer -> Icons.Rounded.Snooze
+    TileId.LyricsNotification -> Icons.Rounded.NotificationsActive
     TileId.OpenLyrics -> Icons.Rounded.MusicNote
+    TileId.SavedLines -> Icons.Rounded.Bookmark
+    TileId.Stats -> Icons.Rounded.BarChart
     TileId.Flashlight -> if (on) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff
     TileId.BatterySaver -> Icons.Rounded.BatterySaver
     TileId.Screenshot -> Icons.Rounded.Screenshot
@@ -49,6 +55,7 @@ internal fun TileId.icon(on: Boolean): ImageVector = when (this) {
     TileId.QrScanner -> Icons.Rounded.QrCodeScanner
     TileId.Wallet -> Icons.Rounded.Wallet
     TileId.Home -> Icons.Rounded.Home
+    TileId.Assistant -> Icons.Rounded.Assistant
     TileId.Lock -> Icons.Rounded.Lock
     TileId.Power -> Icons.Rounded.PowerSettingsNew
     TileId.PixelPanel -> Icons.Rounded.Dashboard

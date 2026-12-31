@@ -1,15 +1,14 @@
-HSPLcom/tx24/spicyplayer/lyrics/**->**(**)**
-HSPLcom/tx24/spicyplayer/ui/**->**(**)**
-HSPLcom/tx24/spicyplayer/playback/**->**(**)**
-HSPLcom/tx24/spicyplayer/MainActivity**->**(**)**
-HSPLcom/tx24/spicyplayer/LyricsActivity**->**(**)**
-HSPLcom/tx24/spicyplayer/SpicyLyricsApplication**->**(**)**
-HSPLcom/tx24/spicyplayer/shade/**->**(**)**
-HPLcom/tx24/spicyplayer/overlay/**->**(**)**
-HPLcom/tx24/spicyplayer/wallpaper/**->**(**)**
-HPLcom/tx24/spicyplayer/aod/**->**(**)**
-HPLcom/tx24/spicyplayer/haptics/**->**(**)**
-HPLcom/tx24/spicyplayer/network/**->**(**)**
-HPLcom/tx24/spicyplayer/widget/**->**(**)**
-HPLcom/tx24/spicyplayer/power/**->**(**)**
-HPLcom/tx24/spicyplayer/spotify/**->**(**)**
+# The code Android compiles ahead of time: as the app is installed or updated (see EmbedProfile in
+# app/build.gradle.kts), else some night on the charger. Until then it's interpreted, and stutters.
+#
+# The whole app: its wallpaper, edge light and lyrics run all day, and anything else in it may be
+# the first thing opened after an update.
+HSPLcom/tx24/spicyplayer/**->**(**)**
+# What it calls for every frame. Compose brings rules of its own, but leaves out a third of itself.
+HPLkotlin/**->**(**)**
+HPLkotlinx/coroutines/**->**(**)**
+HPLandroidx/collection/**->**(**)**
+HPLandroidx/compose/animation/**->**(**)**
+HPLandroidx/compose/foundation/**->**(**)**
+HPLandroidx/compose/runtime/**->**(**)**
+HPLandroidx/compose/ui/**->**(**)**

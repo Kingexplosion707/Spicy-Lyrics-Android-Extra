@@ -39,6 +39,11 @@ import androidx.compose.runtime.setValue
 import com.tx24.spicyplayer.ui.components.LocalGroupedControls
 import com.tx24.spicyplayer.playback.ExternalPlaybackViewModel
 import com.tx24.spicyplayer.playback.SessionAccessService
+import com.tx24.spicyplayer.shade.LocalBehindShade
+import com.tx24.spicyplayer.shade.ShadeCover
+import com.tx24.spicyplayer.ui.FramePace
+import com.tx24.spicyplayer.ui.paced
+import com.tx24.spicyplayer.ui.pacedComposition
 import com.tx24.spicyplayer.ui.controls.KeyInput
 import com.tx24.spicyplayer.ui.controls.LyricsKey
 import com.tx24.spicyplayer.ui.components.LocalUiAnimations
@@ -164,7 +169,11 @@ class LyricsActivity : ComponentActivity() {
                 }
             }
         }
-        setContent {
+        // With the control centre over it, it leaves the drawing to the panel: one thread does both.
+        val pace = FramePace { ShadeCover.step(com.tx24.spicyplayer.power.PhoneHeat.front(0L)) }
+        window.decorView.paced(pace)
+        com.tx24.spicyplayer.smooth.SmoothCheck.watch(com.tx24.spicyplayer.smooth.SmoothWindow.App, window.decorView, window)
+        setContent(window.decorView.pacedComposition(pace, lifecycle)) {
             val settings = remember { AppSettings(getSharedPreferences("ui", Context.MODE_PRIVATE)) }
             // A Quick Settings tile (ivLyrics) may change a setting while this screen is up.
             DisposableEffect(settings) {
@@ -191,6 +200,7 @@ class LyricsActivity : ComponentActivity() {
                         LocalGroupedControls provides settings.groupedControls,
                         LocalPopupPalette provides settings.popupTheme.palette,
                         LocalAppIcon provides settings.appIcon,
+                        LocalBehindShade provides true,
                     ) {
                     LyricsApp(
                         viewModel = playbackViewModel,

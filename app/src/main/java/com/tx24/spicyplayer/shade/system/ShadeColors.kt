@@ -74,7 +74,7 @@ internal object ShadeColors {
         canvasDim = s.shadeCanvasDim, cover = s.shadeCover, coverSize = s.shadeCoverSize, coverOpensLyrics = s.shadeCoverLyrics, seek = s.shadeSeek,
         playerHidden = HiddenBits.parse(s.shadePlayerHidden, PlayerBit.entries), playerBack = s.shadePlayerBack, lyrics = s.shadeLyrics, stageHeight = s.shadeStageHeight,
         density = s.shadeNoteDensity, noteLines = s.shadeNoteLines, noteIcon = s.shadeNoteIcon, noteTint = s.shadeNoteTint,
-        noteHidden = HiddenBits.parse(s.shadeNoteHidden, NoteBit.entries), quiet = s.shadeQuietNotes, swipeLeft = s.shadeSwipeLeft, swipeRight = s.shadeSwipeRight,
+        noteHidden = HiddenBits.parse(s.shadeNoteHidden, NoteBit.entries), quiet = s.shadeQuietNotes, swipeLeft = s.shadeSwipeLeft, swipeRight = s.shadeSwipeRight, snooze = s.shadeSnooze.minutes,
         private = s.shadePrivate, openOut = s.shadeOpenOut,
         duo = DuoTune(
             notesMusic = s.shadeDuoNotesMusic, controlsMusic = s.shadeDuoControlsMusic, notesLyrics = s.shadeDuoLyrics, notesPlayer = s.shadeDuoPlayer,

@@ -24,6 +24,7 @@ import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.tx24.spicyplayer.R
+import com.tx24.spicyplayer.platform.ServiceNote
 import com.tx24.spicyplayer.playback.BackgroundSession
 import com.tx24.spicyplayer.power.SaverRule
 import kotlinx.coroutines.MainScope
@@ -64,7 +65,22 @@ class LiveHapticsService : Service() {
     /** What it's hearing, for its notification: hits felt, and whether its source works. */
     @Volatile private var hits = 0
     @Volatile private var problem: String? = null
-    private var lastStatus = ""
+    /** What the notification says, to post it again only when that changes. */
+    private var said: Pair<Mode, String>? = null
+    private val note = ServiceNote(this, NOTIFICATION_ID)
+    private val stop by lazy {
+        PendingIntent.getService(
+            this, 1, Intent(this, LiveHapticsService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+    /** Tapped, it asks to capture again (Android's prompt), then carries on. */
+    private val askAgain by lazy {
+        PendingIntent.getActivity(
+            this, 2, Intent(this, CaptureConsentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
     /** When the source last handed over a block: a source that goes quiet this way has stalled. */
     @Volatile private var lastBlockAt = 0L
     /** When it last heard sound: it stays awake for a while after, not for silence. */
@@ -133,6 +149,8 @@ class LiveHapticsService : Service() {
         // A capture just allowed in settings comes with this start, once.
         val grant = takeGrant()
         val capture = mode == Mode.DeviceAudio && grant != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        val text = statusText(mode, resting = false)
+        said = mode to text
         val started = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val type = when {
@@ -140,9 +158,9 @@ class LiveHapticsService : Service() {
                     capture || projection != null -> ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
                     else -> ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
                 }
-                startForeground(NOTIFICATION_ID, notification(mode, resting = false), type)
+                startForeground(NOTIFICATION_ID, notification(mode, text), type)
             } else {
-                startForeground(NOTIFICATION_ID, notification(mode, resting = false))
+                startForeground(NOTIFICATION_ID, notification(mode, text))
             }
         }.isSuccess
         // Android lets the microphone start only while the app is in front.
@@ -177,10 +195,6 @@ class LiveHapticsService : Service() {
         }
         foreground = true
         update()
-        main.removeCallbacks(refresh)
-        main.postDelayed(refresh, STATUS_MS)
-        main.removeCallbacks(watchdog)
-        main.postDelayed(watchdog, WATCHDOG_MS)
         return START_STICKY
     }
 
@@ -204,6 +218,7 @@ class LiveHapticsService : Service() {
         prefs.unregisterOnSharedPreferenceChangeListener(settings)
         batterySaver.unregister(this)
         thread.quitSafely()
+        note.clear()
         super.onDestroy()
     }
 
@@ -226,6 +241,13 @@ class LiveHapticsService : Service() {
             source = wanted?.let { start(it) }
         }
         holdAwake(source != null)
+        // Resting, there's nothing to look after.
+        main.removeCallbacks(refresh)
+        main.removeCallbacks(watchdog)
+        if (source != null) {
+            main.postDelayed(refresh, STATUS_MS)
+            main.postDelayed(watchdog, WATCHDOG_MS)
+        }
         // How the phone lies while a source runs, so lying on its screen can quiet the haptics.
         if ((source != null) != postureHeld) {
             postureHeld = source != null
@@ -278,11 +300,10 @@ class LiveHapticsService : Service() {
 
     private fun postNotification() {
         val mode = wantedMode(this) ?: return
-        val built = notification(mode, resting())
-        val status = built.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-        if (status == lastStatus) return
-        lastStatus = status
-        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, built) }
+        val text = statusText(mode, resting())
+        if (said == mode to text) return
+        said = mode to text
+        note.post { notification(mode, text) }
     }
 
     private fun tune() {
@@ -561,36 +582,17 @@ class LiveHapticsService : Service() {
         getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
     }
 
-    private fun notification(mode: Mode, resting: Boolean): Notification {
-        val stop = PendingIntent.getService(
-            this, 1, Intent(this, LiveHapticsService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val title = if (mode == Mode.Microphone) "Haptics from the microphone" else "Haptics from the phone's sound"
-        val text = statusText(mode, resting)
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.app_glyph)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .apply {
-                // Tapped, it asks to capture again (Android's prompt), then carries on.
-                if (mode == Mode.DeviceAudio) {
-                    setContentIntent(
-                        PendingIntent.getActivity(
-                            this@LiveHapticsService, 2, Intent(this@LiveHapticsService, CaptureConsentActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                        ),
-                    )
-                }
-            }
-            .addAction(R.drawable.app_glyph, "Stop", stop)
-            .setOngoing(true)
-            .setSilent(true)
-            .setOnlyAlertOnce(true)
-            .build()
-    }
+    private fun notification(mode: Mode, text: String): Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        .setSmallIcon(R.drawable.app_glyph)
+        .setContentTitle(if (mode == Mode.Microphone) "Haptics from the microphone" else "Haptics from the phone's sound")
+        .setContentText(text)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+        .apply { if (mode == Mode.DeviceAudio) setContentIntent(askAgain) }
+        .addAction(R.drawable.app_glyph, "Stop", stop)
+        .setOngoing(true)
+        .setSilent(true)
+        .setOnlyAlertOnce(true)
+        .build()
 
     private fun statusText(mode: Mode, resting: Boolean): String {
         return when {

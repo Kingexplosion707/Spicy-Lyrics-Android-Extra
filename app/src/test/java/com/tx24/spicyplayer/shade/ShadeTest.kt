@@ -8,12 +8,14 @@ import com.tx24.spicyplayer.shade.notes.ShadeNote
 import com.tx24.spicyplayer.shade.system.Keepout
 import com.tx24.spicyplayer.shade.tiles.PhoneTiles
 import com.tx24.spicyplayer.shade.tiles.TileFace
+import com.tx24.spicyplayer.shade.tiles.TileId
 import com.tx24.spicyplayer.shade.tiles.DuoLayout
 import com.tx24.spicyplayer.shade.tiles.DuoPiece
 import com.tx24.spicyplayer.shade.tiles.TileLayout
 import com.tx24.spicyplayer.shade.tiles.TilePlace
 import com.tx24.spicyplayer.shade.tiles.TileSize
 import com.tx24.spicyplayer.shade.tiles.packTiles
+import com.tx24.spicyplayer.shade.ui.ShadeModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -102,6 +104,24 @@ class ShadeTest {
         assertEquals(TileLayout.Default, TileLayout.parse(""))
     }
 
+    @Test fun `an app is a tile too, in either layout`() {
+        val app = TilePlace("launch:com.example.player", TileSize.Wide)
+        assertEquals("com.example.player", app.app)
+        assertNull(app.own)
+        assertNull(app.foreign)
+        assertNull(TilePlace("app:com.example/.Tile", TileSize.Small).app)
+        val tiles = listOf(TilePlace("Internet", TileSize.Wide), app)
+        assertEquals(tiles, TileLayout.parse(TileLayout.store(tiles)))
+        assertEquals(tiles, DuoLayout.parse(TileLayout.store(tiles)))
+        assertEquals(TileSize.Large, TileLayout.nextSize(app))
+        // Nothing to open.
+        assertEquals(listOf("Internet"), TileLayout.parse("Internet:W,launch::S").map { it.id })
+    }
+
+    @Test fun `every tile has a name of its own`() {
+        assertEquals(TileId.entries.size, TileId.entries.map { it.label }.toSet().size)
+    }
+
     @Test fun `other apps' tiles are read from Android's own panel`() {
         // As Android 17 prints them.
         fun line(kind: String, spec: String, second: String, state: Int) =
@@ -118,6 +138,49 @@ class ShadeTest {
         assertEquals(TileFace(), faces["com.other/.Two"])
         assertTrue(faces.getValue("com.gone/.Three").missing)
         assertEquals(3, faces.size)
+    }
+
+    @Test fun `the network's name is read from what the shell says`() {
+        assertEquals("Home \"5G\" net", PhoneTiles.network("Wifi is enabled\nWifi is connected to \"Home \"5G\" net\"\nWifiInfo: SSID"))
+        assertEquals("Café 2", PhoneTiles.network("Wifi is connected to \"Café 2\""))
+        assertNull(PhoneTiles.network("Wifi is enabled\nWifi is not connected"))
+    }
+
+    @Test fun `clearing them all takes only what shows`() {
+        val model = ShadeModel()
+        model.sections = NoteSorter.sort(
+            listOf(note("p", "chat") { it.copy(conversation = true) }, note("m", "com.google.android.gm"), note("q", "noisy") { it.copy(silent = true) }, note("o", "other") { it.copy(clearable = false) }),
+            NoteOrder.Smart,
+        )
+        assertEquals(setOf("p", "m", "q"), model.clearable().map { it.key }.toSet())
+        model.only = NoteKind.Mail
+        assertEquals(listOf("m"), model.clearable().map { it.key })
+        // Quiet ones that are left out aren't cleared unseen, and can't be the one kind that shows.
+        model.tune = ShadeTune(quiet = QuietNotes.Hidden)
+        model.only = NoteKind.Quiet
+        assertEquals(setOf("p", "m"), model.clearable().map { it.key }.toSet())
+        assertEquals(model.listed, model.showing)
+    }
+
+    @Test fun `with the last of the one kind that shows gone, all show again`() {
+        val model = ShadeModel()
+        val chat = note("p", "chat") { it.copy(conversation = true) }
+        val mail = note("m", "com.google.android.gm")
+        val food = note("f", "food") { it.copy(ongoing = true, progress = 0.4f) }
+        fun show(vararg notes: ShadeNote) { model.sections = NoteSorter.sort(notes.toList(), NoteOrder.Smart) }
+        show(chat, mail, food)
+        assertTrue(model.offersKinds)
+        model.only = NoteKind.Mail
+        show(chat, mail)
+        assertEquals(NoteKind.Mail, model.only)
+        // Two kinds are too few to choose from, but there has to be a way back.
+        assertTrue(model.offersKinds)
+        show(chat, food)
+        assertNull(model.only)
+        assertFalse(model.offersKinds)
+        // The next one of that kind doesn't come up alone.
+        show(chat, mail, food)
+        assertEquals(model.listed, model.showing)
     }
 
     @Test fun `a blocked camera doesn't make the microphone look blocked`() {

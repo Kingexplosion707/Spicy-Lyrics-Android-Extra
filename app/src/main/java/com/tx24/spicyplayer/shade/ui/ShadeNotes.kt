@@ -29,9 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Close
@@ -46,7 +43,6 @@ import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -61,12 +57,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -75,7 +68,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -101,7 +93,7 @@ import kotlinx.coroutines.launch
 internal fun KindChips(model: ShadeModel, actions: ShadeActions, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill("All", on = model.only == null) { actions.haptic(ShadeHaptic.Tick); model.only = null }
-        model.sections.forEach { s ->
+        model.listed.forEach { s ->
             val kind = s.kind ?: return@forEach
             Pill("${kind.chip} ${s.count}", on = model.only == kind) { actions.haptic(ShadeHaptic.Tick); model.only = if (model.only == kind) null else kind }
         }
@@ -147,7 +139,7 @@ internal fun StackCard(stack: NoteStack, model: ShadeModel, actions: ShadeAction
     val card = if (!tune.noteTint) look.card else slots.appColour(stack.pkg)?.let { tone(it, if (look.dark) 0.52f else 0.78f, 1.1f).copy(alpha = 0.34f).compositeOver(look.card) } ?: look.card
     fun gone(notes: List<ShadeNote>, right: Boolean) {
         val clear = notes.filter { it.clearable }
-        if ((if (right) tune.swipeRight else tune.swipeLeft) == NoteSwipe.Snooze) clear.forEach { actions.snooze(it, 60) } else actions.dismiss(clear)
+        if ((if (right) tune.swipeRight else tune.swipeLeft) == NoteSwipe.Snooze) clear.forEach { actions.snooze(it, tune.snooze) } else actions.dismiss(clear)
     }
     Column(modifier.fillMaxWidth()) {
         SwipeAway(
@@ -330,7 +322,7 @@ private fun NoteRow(
                     if (first) Words(" · ", size = 12.sp, color = look.inkFaint)
                     Age(note, model, slots)
                 }
-                if (note.hidden) Words("Android keeps this one's text to itself. Open it in the Pixel's panel.", size = 14.sp, color = look.inkSoft, lines = 3)
+                if (note.hidden) Words("Android keeps this one's text to itself. Open it in the phone's own panel.", size = 14.sp, color = look.inkSoft, lines = 3)
                 else if (!bare) Words("Tap to show it", size = 14.sp, color = look.inkSoft)
                 else {
                     Words(note.title, size = 15.sp, weight = FontWeight.SemiBold, lines = if (expanded) 3 else 1)
@@ -389,8 +381,12 @@ private fun NoteRow(
                     SmallPill("1 h", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 60) }
                     SmallPill("Tomorrow", Icons.Rounded.Snooze) { tools = false; actions.snooze(note, 24 * 60) }
                 }
-                SmallPill("Keep ${note.app} on top", Icons.Rounded.PushPin) { tools = false; actions.pinApp(note.pkg) }
-                SmallPill(if (quiet) "Not quiet" else "Make quiet", if (quiet) Icons.Rounded.Notifications else Icons.Rounded.NotificationsOff) { tools = false; actions.quietApp(note.pkg) }
+                SmallPill(if (note.pkg in model.pinned) "No longer on top" else "Keep ${note.app} on top", Icons.Rounded.PushPin) { tools = false; actions.pinApp(note.pkg) }
+                // One that's quiet by itself is Android's to change, behind Settings.
+                val quieted = note.pkg in model.quieted
+                if (quieted || !quiet) SmallPill(if (quieted) "Not quiet" else "Make quiet", if (quieted) Icons.Rounded.Notifications else Icons.Rounded.NotificationsOff) {
+                    tools = false; actions.quietApp(note.pkg)
+                }
                 SmallPill("Settings", Icons.Rounded.Settings) { tools = false; actions.noteSettings(note) }
             }
         }
@@ -472,29 +468,15 @@ private fun SmallPill(text: String, icon: androidx.compose.ui.graphics.vector.Im
 private fun Reply(action: NoteAction, actions: ShadeActions, onSend: (String) -> Unit) {
     val look = LocalShadeLook.current
     var text by remember { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    DisposableEffect(Unit) { actions.typing(true); onDispose { actions.typing(false) } }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val send = { if (text.isNotBlank()) { actions.haptic(ShadeHaptic.On); onSend(text) } }
     Column(Modifier.padding(start = 14.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (action.choices.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             action.choices.forEach { SmallPill(it) { actions.haptic(ShadeHaptic.On); onSend(it) } }
         }
-        Row(
-            Modifier.fillMaxWidth().background(look.ink.copy(alpha = 0.10f), RoundedCornerShape(22.dp)).padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
-                if (text.isEmpty()) Words(action.label, size = 15.sp, color = look.inkFaint)
-                BasicTextField(
-                    text, { text = it }, Modifier.fillMaxWidth().focusRequester(focus),
-                    textStyle = TextStyle(color = look.ink, fontSize = 15.sp), cursorBrush = SolidColor(look.accent), maxLines = 4,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { if (text.isNotBlank()) onSend(text) }),
-                )
-            }
-            RoundButton(Icons.Rounded.Send, "Send", size = 38.dp, glyph = 18.dp, bare = true, tint = if (text.isBlank()) look.inkFaint else look.ink) {
-                if (text.isNotBlank()) { actions.haptic(ShadeHaptic.On); onSend(text) }
-            }
-        }
+        TypeBox(
+            text, action.label, actions, ImeAction.Send, send, lines = 4,
+            end = { RoundButton(Icons.Rounded.Send, "Send", size = 38.dp, glyph = 18.dp, bare = true, tint = if (text.isBlank()) look.inkFaint else look.ink) { send() } },
+        ) { text = it }
     }
 }
 
@@ -522,7 +504,7 @@ internal fun HistoryCard(model: ShadeModel, slots: ShadeSlots, actions: ShadeAct
             Gap(8.dp)
             Words("Cleared lately", size = 14.sp, weight = FontWeight.SemiBold, color = look.inkSoft)
         }
-        if (model.history.isEmpty()) Words("Nothing yet. What you clear shows here until the phone restarts.", Modifier.padding(16.dp), size = 14.sp, color = look.inkFaint, lines = 2)
+        if (model.history.isEmpty()) Words("Nothing yet. What you clear shows here for a while.", Modifier.padding(16.dp), size = 14.sp, color = look.inkFaint, lines = 2)
         model.history.take(30).forEach { note ->
             Row(Modifier.fillMaxWidth().pressable("${note.app}. ${note.title}", shrink = 0.985f) { actions.openNote(note) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 NoteIcon(note, slots, 28)

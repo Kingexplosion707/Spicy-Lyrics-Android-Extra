@@ -1,5 +1,6 @@
 package com.tx24.spicyplayer.shade.system
 
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntSize
 import com.tx24.spicyplayer.lyrics.LyricsInk
+import com.tx24.spicyplayer.power.rememberBatterySaverOn
 import com.tx24.spicyplayer.shade.PlayerBack
 import com.tx24.spicyplayer.shade.ShadeBackdrop
 import com.tx24.spicyplayer.shade.ui.androidGlass
@@ -36,6 +38,7 @@ import com.tx24.spicyplayer.shade.ui.GlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassBack
 import com.tx24.spicyplayer.shade.ui.LocalGlassPainter
 import com.tx24.spicyplayer.shade.ui.LocalShowing
+import com.tx24.spicyplayer.shade.ui.LocalStrips
 import com.tx24.spicyplayer.shade.ui.ShadePage
 import com.tx24.spicyplayer.shade.ui.ShadeScreen
 import com.tx24.spicyplayer.shade.ui.ShadeSlots
@@ -79,6 +82,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
         CompositionLocalProvider(
             LocalGlassBack provides glass,
             LocalGlassPainter provides painter,
+            LocalStrips provides (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q),
             LocalTextStyle provides SpicyType.Body,
         ) {
             ShadeScreen(
@@ -131,6 +135,8 @@ internal class ShadeStage(private val controller: ShadeController, private val s
         val model = controller.model
         val dark = if (model.duo) model.musicBehind else model.canvasShowing && model.playerCanvas || model.tune.playerBack == PlayerBack.Song && model.songColour != null
         val ink = if (dark) Color.White else look.ink
+        // As many frames as the lyrics screen draws them with: half the work on a fast screen, which the rest of the panel has better use for.
+        val fullRate = settings.highRefreshRate && !(settings.saverStopsHighRefreshRate && rememberBatterySaverOn())
         Box(modifier.clipToBounds()) {
             WallpaperLyrics(
                 lyrics = lyrics, translation = live.translation, settings = settings, positionMs = live::positionMs,
@@ -138,6 +144,7 @@ internal class ShadeStage(private val controller: ShadeController, private val s
                 modifier = Modifier.fillMaxSize(), fontSizeScale = settings.lyricsScale(false) * scale, tint = LyricsInk(ink), motion = false,
                 // Three lines or so: the one being sung in the middle, with next to no fade.
                 focusAnchorFraction = if (room) 0.46f else 0.53f, maskScale = if (room) 0.5f else 0.22f,
+                maxFrameRate = if (fullRate) 0f else LYRICS_FPS,
             )
         }
     }
@@ -186,5 +193,6 @@ internal class ShadeStage(private val controller: ShadeController, private val s
     private companion object {
         const val BACKDROP_BLUR_PX = 70f
         const val SHEET_BLUR_PX = 8f
+        const val LYRICS_FPS = 60f
     }
 }

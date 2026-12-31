@@ -38,11 +38,13 @@ import com.tx24.spicyplayer.lyrics.SongWording
 import com.tx24.spicyplayer.lyrics.spicy.models.LyricsType
 import com.tx24.spicyplayer.network.data.LyricsLookupRequest
 import com.tx24.spicyplayer.playback.AudioOutputProfiles
+import com.tx24.spicyplayer.playback.HeldSession
 import com.tx24.spicyplayer.playback.LyricClock
 import com.tx24.spicyplayer.playback.SessionAccessService
 import com.tx24.spicyplayer.playback.SessionStickiness
 import com.tx24.spicyplayer.playback.PlayerDelays
 import com.tx24.spicyplayer.playback.SongDelays
+import com.tx24.spicyplayer.playback.UpdateBurst
 import com.tx24.spicyplayer.playback.bestSession
 import com.tx24.spicyplayer.playback.lookupRequest
 import com.tx24.spicyplayer.playback.lyricPositionMs
@@ -142,9 +144,20 @@ internal object NowPlayingHolder {
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { follow(it.orEmpty()) }
 
+    private val held = HeldSession()
+    private val updates = UpdateBurst(main, ::update)
+
     private val controllerCallback = object : MediaController.Callback() {
-        override fun onMetadataChanged(metadata: MediaMetadata?) = update()
-        override fun onPlaybackStateChanged(state: PlaybackState?) = refreshSessions()
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            held.take(metadata)
+            updates.ask()
+        }
+        // The session observers ([follow]) look at the sessions again when its state changes.
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            held.take(state)
+            updates.ask()
+        }
+        override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) = held.take(info)
         override fun onSessionDestroyed() = refreshSessions()
     }
 
@@ -161,7 +174,14 @@ internal object NowPlayingHolder {
         }
     }
 
-    private val tick = Runnable { refreshSessions() }
+    private var lookedAt = 0L
+    /** A line or step is due. Now and then the player is asked again too, so a missed report can't leave a line up for long. */
+    private val tick = Runnable { if (SystemClock.elapsedRealtime() - lookedAt >= MAX_SLEEP_MS) lookAgain() else show() }
+
+    private fun lookAgain() {
+        controller?.let { held.take(it.playbackState) }
+        refreshSessions()
+    }
 
     /** The lyrics screen in front at full size hides the home screen; in the floating window it doesn't. */
     private val activityCallbacks = object : Application.ActivityLifecycleCallbacks {
@@ -188,9 +208,9 @@ internal object NowPlayingHolder {
         if (covering) main.removeCallbacks(tick) else catchUp()
     }
 
-    /** Seen again: reads the player afresh (with the screen back on, the cover too) and sends what was missed in full. */
+    /** Seen again: asks the player afresh (with the screen back on, the cover is taken too) and sends what was missed in full. */
     private fun catchUp() {
-        refreshSessions()
+        lookAgain()
         if (visibility.missed) show(full = true)
     }
 
@@ -278,6 +298,7 @@ internal object NowPlayingHolder {
         com.tx24.spicyplayer.playback.PlayerFilter.removeListener(playersChanged)
         runCatching { sessionManager?.removeOnActiveSessionsChangedListener(sessionsListener) }
         controller?.unregisterCallback(controllerCallback)
+        forgetHeld()
         observedSessions.forEach { (token, session) -> observedCallbacks[token]?.let(session::unregisterCallback) }
         observedSessions.clear()
         observedCallbacks.clear()
@@ -354,6 +375,7 @@ internal object NowPlayingHolder {
         runCatching { sessionManager?.removeOnActiveSessionsChangedListener(sessionsListener) }
         sessionManager = null
         controller?.unregisterCallback(controllerCallback)
+        forgetHeld()
         controller = null
         observedSessions.forEach { (token, session) -> observedCallbacks[token]?.let(session::unregisterCallback) }
         observedSessions.clear()
@@ -365,7 +387,13 @@ internal object NowPlayingHolder {
         show(full = true)
     }
 
+    private fun forgetHeld() {
+        updates.cancel()
+        held.clear()
+    }
+
     private fun follow(sessions: List<MediaController>) {
+        lookedAt = SystemClock.elapsedRealtime()
         // Session-list changes do not report a paused player starting again. Watch every
         // player, just as the main screen does, including those we are not following yet.
         val tokens = sessions.map { it.sessionToken }.toSet()
@@ -376,7 +404,14 @@ internal object NowPlayingHolder {
             val token = session.sessionToken
             if (token !in observedSessions) {
                 val callback = object : MediaController.Callback() {
-                    override fun onPlaybackStateChanged(state: PlaybackState?) = refreshSessions()
+                    // Which session to follow turns on whether each plays, not on where it is.
+                    private var lastState = Int.MIN_VALUE
+                    override fun onPlaybackStateChanged(state: PlaybackState?) {
+                        val code = state?.state ?: -1
+                        if (code == lastState) return
+                        lastState = code
+                        refreshSessions()
+                    }
                     override fun onSessionDestroyed() = refreshSessions()
                 }
                 observedSessions[token] = session
@@ -392,6 +427,7 @@ internal object NowPlayingHolder {
         } else {
             stickiness.reset()
             controller?.unregisterCallback(controllerCallback)
+            forgetHeld()
             controller = best
             clock.reset(now)
             awaitingReport = true
@@ -402,7 +438,7 @@ internal object NowPlayingHolder {
 
     private fun update() {
         val session = controller
-        val metadata = session?.metadata
+        val metadata = session?.let(held::metadata)
         val key = metadata.lyricsKey()
         if (session == null || metadata == null || key == null) {
             songKey = null
@@ -472,20 +508,32 @@ internal object NowPlayingHolder {
         val manual = manualSpotifyId
         lookupJob?.cancel()
         lookupJob = scope?.launch {
-            val result = lookup.lookUpUntilAnswered(request, romanize, manual) {
+            // The best this lookup had so far, once it shows.
+            var soFar: LyricsState.Ready? = null
+            val result = lookup.lookUpUntilAnswered(
+                request, romanize, manual,
+                onSoFar = { found ->
+                    if (songKey == key && (soFar != null || leads.isEmpty())) {
+                        soFar = found.lyrics
+                        takeReady(found.lyrics)
+                        lookedUpPlain = !romanize
+                        show()
+                    }
+                },
+            ) {
                 if (songKey == key && leads.isEmpty()) {
                     notice = LOOKUP_FAILED
                     show()
                 }
             }
-            if (songKey != key || leads.isNotEmpty()) return@launch
-            when (result) {
-                is BackgroundLyrics.Result.Found -> {
-                    take(result.lyrics)
-                    lookedUpPlain = !romanize
-                }
-                BackgroundLyrics.Result.None -> notice = NO_LYRICS
-                BackgroundLyrics.Result.Failed -> notice = LOOKUP_FAILED
+            val found = (result as? BackgroundLyrics.Result.Found)?.lyrics
+            // Lyrics that show already stay, unless better ones came than this lookup had so far.
+            if (songKey != key || (leads.isNotEmpty() && (soFar == null || found == null || found === soFar))) return@launch
+            if (found != null) {
+                takeReady(found)
+                lookedUpPlain = !romanize
+            } else {
+                notice = if (result == BackgroundLyrics.Result.None) NO_LYRICS else LOOKUP_FAILED
             }
             show()
         }
@@ -495,21 +543,26 @@ internal object NowPlayingHolder {
         when (lyrics) {
             is LyricsState.Ready -> {
                 lookupJob?.cancel()
-                screenOffLookup.clear()
-                wording?.take(lyrics)
-                leads = WidgetLines.leads((wording?.lyrics ?: lyrics).lines)
-                synced = lyrics.lyricsType != LyricsType.Static
-                credit = LyricsFooter(
-                    provenance = LyricsProvenance(lyrics.source ?: lyrics.provider),
-                    maker = lyrics.maker?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
-                    uploader = lyrics.uploader?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
-                ).miniCredit()?.text
-                lookedUpPlain = false
-                notice = if (leads.isEmpty()) NO_LYRICS else null
+                takeReady(lyrics)
             }
             is LyricsState.Error -> if (leads.isEmpty()) notice = NO_LYRICS
             else -> Unit
         }
+        shown = null
+    }
+
+    private fun takeReady(lyrics: LyricsState.Ready) {
+        screenOffLookup.clear()
+        wording?.take(lyrics)
+        leads = WidgetLines.leads((wording?.lyrics ?: lyrics).lines)
+        synced = lyrics.lyricsType != LyricsType.Static
+        credit = LyricsFooter(
+            provenance = LyricsProvenance(lyrics.source ?: lyrics.provider),
+            maker = lyrics.maker?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
+            uploader = lyrics.uploader?.let { LyricsCredit(it.username, it.profileUrl, it.avatarUrl) },
+        ).miniCredit()?.text
+        lookedUpPlain = false
+        notice = if (leads.isEmpty()) NO_LYRICS else null
         shown = null
     }
 
@@ -532,14 +585,14 @@ internal object NowPlayingHolder {
     /** Takes the session's latest position report, as the lyrics screen does but without its corrections for seeks. */
     private fun report(session: MediaController, newSong: Boolean) {
         val now = SystemClock.elapsedRealtime()
-        val playback = session.playbackState
+        val playback = held.playback(session)
         if (playback == null || playback.position < 0L) {
             if (newSong) clock.reset(now)
             return
         }
         val playing = playback.state == PlaybackState.STATE_PLAYING
         val speed = LyricClock.playingSpeed(playing, playback.playbackSpeed)
-        val relayed = session.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
+        val relayed = held.remote(session)
         val report = LyricClock.Report(playback.state, playing, playback.position, playback.lastPositionUpdateTime, speed, relayed)
         val fresh = clock.isFresh(report)
         // The report is the last song's, and the new one starts from 0 until the player reports,

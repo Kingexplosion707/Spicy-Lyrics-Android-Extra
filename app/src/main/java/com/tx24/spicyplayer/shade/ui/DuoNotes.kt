@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -48,7 +47,7 @@ import com.tx24.spicyplayer.shade.tiles.TileSize
 @Composable
 internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots, pull: ShadePull, insets: ShadeInsets, closing: NestedScrollConnection, lock: DuoLock? = null) {
     val look = LocalShadeLook.current
-    val list = rememberLazyListState()
+    val list = rememberShadeListState()
     BackToTop(model, list)
     val duo = model.tune.duo
     val face = model.player
@@ -76,7 +75,7 @@ internal fun DuoNotes(model: ShadeModel, actions: ShadeActions, slots: ShadeSlot
                     if (lyrics) piece("lyrics", at++, model, pull) { Sung(model, actions, slots) }
                     if (player) piece("player", at++, model, pull) { PlayerCard(model, actions, slots, plain = true) }
                 }
-                if (model.sections.isNotEmpty()) piece("heading", at++, model, pull) { Heading(model, actions) }
+                if (model.listed.isNotEmpty()) piece("heading", at++, model, pull) { Heading(model, actions) }
                 at = notes(at, model, actions, slots, pull)
                 if (model.tune.foot) piece("foot", at++, model, pull) { Foot(model, actions, clear = false) }
                 if (model.showHistory) piece("history", at, model, pull) { HistoryCard(model, slots, actions) }
@@ -155,6 +154,6 @@ private fun Sung(model: ShadeModel, actions: ShadeActions, slots: ShadeSlots) {
 private fun Heading(model: ShadeModel, actions: ShadeActions) {
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 2.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Words("Notifications", Modifier.weight(1f), size = 21.sp, weight = FontWeight.Bold)
-        if (model.sections.any { s -> s.stacks.any { t -> t.notes.any { it.clearable } } }) RoundButton(Icons.Rounded.Close, "Clear all", size = 34.dp, glyph = 18.dp) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
+        if (model.clearable().isNotEmpty()) RoundButton(Icons.Rounded.Close, if (model.only == null) "Clear all" else "Clear these", size = 34.dp, glyph = 18.dp) { actions.haptic(ShadeHaptic.Off); actions.clearAll() }
     }
 }

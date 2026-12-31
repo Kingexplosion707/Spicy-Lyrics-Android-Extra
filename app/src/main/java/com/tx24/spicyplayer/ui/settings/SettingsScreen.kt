@@ -184,6 +184,7 @@ internal enum class SettingsPage(
 ) {
     ThisSong("This song"),
     Nearby("Music nearby"),
+    NearbySongs("Songs heard", parent = Nearby),
     Lyrics("Lyrics"),
     Fonts("Fonts", parent = Lyrics),
     MotionLyrics("Motion lyrics", parent = Lyrics),
@@ -203,8 +204,11 @@ internal enum class SettingsPage(
     Wallpaper("Live wallpaper", parent = Device),
     BatterySaver("Battery saver", parent = Device),
     StatusBarLyrics("Status bar lyrics", parent = Device),
+    OverlayLook("Overlay look", parent = Device),
+    OverlayTouch("Overlay touches", parent = Device),
     AlwaysOn("Always-on display", parent = Device),
     ScreenEdge("Screen edge visualizer", parent = Device),
+    SmoothCheck("Smoothness check", parent = Device),
     ShadeLooks("Ready-made looks", parent = Shade),
     ShadeDuo("iPhone-style panels", parent = Shade),
     ShadeLock("Lock screen", parent = Shade),
@@ -228,6 +232,9 @@ internal enum class SettingsPage(
 
 /** Opens a page over the one showing; what [SubPageRow]s call. */
 internal val LocalOpenSettingsPage = staticCompositionLocalOf<(SettingsPage) -> Unit> { {} }
+
+/** Closes the settings, back to the lyrics. */
+internal val LocalCloseSettings = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
  * The settings, over the song's own background, blurred and dimmed, opening like the pop-ups
@@ -315,9 +322,22 @@ internal fun SettingsScreen(
             onClosed()
         }
     }
+    fun back() {
+        val top = stack.lastOrNull() ?: return close()
+        scope.launch {
+            top.shift.animateTo(0f, modal)
+            stack.remove(top)
+        }
+    }
     fun show(target: SettingsPage) {
-        // A second tap while the page is still sliding in, or a page already open.
-        if (stack.any { it.page == target }) return
+        val at = stack.indexOfFirst { it.page == target }
+        // A second tap while the page is still sliding in.
+        if (at >= 0 && at == stack.lastIndex) return
+        // Open already, under others: back to it.
+        if (at >= 0) {
+            stack.removeRange(at + 1, stack.lastIndex)
+            return back()
+        }
         UsageStats.count(UsageCounter.page(target.name))
         val opened = OpenPage(target)
         stack += opened
@@ -325,13 +345,6 @@ internal fun SettingsScreen(
             withFrameNanos { }
             opened.shift.animateTo(1f, modal)
             opened.ready = true
-        }
-    }
-    fun back() {
-        val top = stack.lastOrNull() ?: return close()
-        scope.launch {
-            top.shift.animateTo(0f, modal)
-            stack.remove(top)
         }
     }
 
@@ -410,6 +423,7 @@ internal fun SettingsScreen(
             LocalSpicyPalette provides palette,
             LocalSettingsBackdrop provides backdrop,
             LocalOpenSettingsPage provides ::show,
+            LocalCloseSettings provides ::close,
             LocalSettingsPeek provides peek,
         ) {
         BoxWithConstraints(
@@ -585,6 +599,7 @@ private fun PageContent(
     when (page) {
         SettingsPage.ThisSong -> ThisSongContent(state, viewModel, settings, onOpenLyricsManager, onOpenSpotifySearch)
         SettingsPage.Nearby -> NearbyContent(settings)
+        SettingsPage.NearbySongs -> NearbySongsContent(settings)
         SettingsPage.Lyrics -> LyricsContent(state, viewModel, settings)
         SettingsPage.Translation -> RomanizationTranslationContent(state, viewModel, settings)
         SettingsPage.ScrollSync -> ScrollSyncContent(state, viewModel, settings)
@@ -603,8 +618,11 @@ private fun PageContent(
         SettingsPage.Wallpaper -> WallpaperSection(settings, titled = false)
         SettingsPage.BatterySaver -> BatterySaverContent(settings)
         SettingsPage.StatusBarLyrics -> StatusBarLyricsContent(settings)
+        SettingsPage.OverlayLook -> OverlayLookContent(settings)
+        SettingsPage.OverlayTouch -> OverlayTouchContent(settings)
         SettingsPage.AlwaysOn -> AlwaysOnContent(settings)
         SettingsPage.ScreenEdge -> EdgeContent(settings)
+        SettingsPage.SmoothCheck -> SmoothCheckContent(settings)
         SettingsPage.Shade -> ShadeContent(settings)
         SettingsPage.ShadeLooks -> ShadeLooksContent(settings)
         SettingsPage.ShadeDuo -> ShadeDuoContent(settings)
@@ -698,7 +716,8 @@ private fun PageSkeleton(page: SettingsPage) {
             SettingsSkeleton(rows = 1, cards = true)
             SettingsSkeleton(rows = 5)
         }
-        SettingsPage.Nearby -> SettingsSkeleton(rows = 5)
+        SettingsPage.Nearby -> SettingsSkeleton(rows = 7)
+        SettingsPage.NearbySongs -> SettingsSkeleton(rows = 5)
         SettingsPage.Lyrics -> SettingsSkeleton(rows = 9)
         SettingsPage.Translation -> SettingsSkeleton(rows = 6)
         SettingsPage.ScrollSync -> SettingsSkeleton(rows = 9)
@@ -708,17 +727,20 @@ private fun PageSkeleton(page: SettingsPage) {
         SettingsPage.Theme -> SettingsSkeleton(rows = 4)
         SettingsPage.Sources -> SettingsSkeleton(rows = 10, cards = true)
         SettingsPage.MediaApps -> SettingsSkeleton(rows = 6)
-        SettingsPage.Device -> SettingsSkeleton(rows = 43)
+        SettingsPage.Device -> SettingsSkeleton(rows = 32)
         SettingsPage.FloatingLyrics -> SettingsSkeleton(rows = 8)
         SettingsPage.Fonts -> SettingsSkeleton(rows = 12)
         SettingsPage.MotionLyrics -> SettingsSkeleton(rows = 11)
         SettingsPage.Words -> SettingsSkeleton(rows = 4)
         SettingsPage.Looks -> SettingsSkeleton(rows = 6)
         SettingsPage.Wallpaper -> SettingsSkeleton(rows = 12)
-        SettingsPage.BatterySaver -> SettingsSkeleton(rows = 13)
-        SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 10)
+        SettingsPage.BatterySaver -> SettingsSkeleton(rows = 14)
+        SettingsPage.StatusBarLyrics -> SettingsSkeleton(rows = 14)
+        SettingsPage.OverlayLook -> SettingsSkeleton(rows = 11)
+        SettingsPage.OverlayTouch -> SettingsSkeleton(rows = 8)
         SettingsPage.AlwaysOn -> SettingsSkeleton(rows = 18)
-        SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 15)
+        SettingsPage.ScreenEdge -> SettingsSkeleton(rows = 18)
+        SettingsPage.SmoothCheck -> SettingsSkeleton(rows = 2)
         SettingsPage.Shade -> SettingsSkeleton(rows = 15)
         SettingsPage.ShadeLooks -> SettingsSkeleton(rows = 13)
         SettingsPage.ShadeDuo -> SettingsSkeleton(rows = 12)

@@ -63,6 +63,8 @@ data class ShadeTune(
     val quiet: QuietNotes = QuietNotes.Shown,
     val swipeLeft: NoteSwipe = NoteSwipe.Clear,
     val swipeRight: NoteSwipe = NoteSwipe.Clear,
+    /** How long a swipe snoozes for, in minutes. */
+    val snooze: Int = SnoozeFor.Hour.minutes,
     /** What a notification says stays covered until it's tapped. */
     val private: Boolean = false,
     val openOut: Boolean = false,

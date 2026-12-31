@@ -9,6 +9,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.LifecycleEventObserver
 import android.content.pm.ActivityInfo
+import com.tx24.spicyplayer.lyrics.SongPanels
+import com.tx24.spicyplayer.lyrics.keep
+import com.tx24.spicyplayer.lyrics.rememberSongTransition
 import com.tx24.spicyplayer.ui.settings.SettingsPage
 import com.tx24.spicyplayer.ui.settings.SettingsRequest
 import com.tx24.spicyplayer.ui.settings.StaticAutoScroll
@@ -2494,58 +2497,43 @@ private fun LyricsPanel(
     /** What touching the lyrics does. */
     gestures: LyricsGestures = LyricsGestures(),
 ) {
-    val transition = com.tx24.spicyplayer.lyrics.rememberSongTransition(
-        lyrics, translation, songKey, currentTimeMs, songTransition, holdUntilFirstLine,
-    )
+    val transition = rememberSongTransition(lyrics, translation, songKey, currentTimeMs, songTransition, holdUntilFirstLine)
     val outgoing = transition.outgoing
     // The loading skeleton: up as soon as the lookup starts, over whatever the panel
     // shows, fading in over 0.2s and out over 0.25s (ease-out).
     Box(modifier) {
-        if (outgoing != null) {
-            // The last song's lyrics, on their own time, fading out as the new ones come in.
-            val outgoingState = remember(outgoing) { LyricsViewState() }
+        SongPanels(transition) { leaving ->
+            // The last song's lyrics go on their own time, fading out as the new ones come in: the
+            // screen's own state is this song's by then, and there's nothing to go to or hold.
+            val leavingState = remember { LyricsViewState() }
             LyricsPanelContent(
-                outgoing.lyrics, { outgoing.timeMs() }, {}, romanize, isPlaying && outgoing.runs, activeLineTopPx, centredLiftPx,
-                noticeBottomPx, outgoingState, PinnedFooterMode.Off, { 0f }, config, fontSizeScale, null,
-                Modifier.fillMaxSize().graphicsLayer { alpha = transition.outgoingAlpha() },
+                leaving?.lyrics ?: lyrics,
+                if (leaving != null) leaving::timeMs else transition::timeMs,
+                if (leaving != null) { _ -> } else onSeek,
+                romanize, isPlaying && (leaving == null || leaving.runs), activeLineTopPx, centredLiftPx, noticeBottomPx,
+                if (leaving != null) leavingState else viewState,
+                pinnedFooter, maskBottomPx, leaving.keep(config), fontSizeScale,
+                noticeActions.takeIf { leaving == null },
+                Modifier.fillMaxSize().let { base ->
+                    if (outgoing != null) base.graphicsLayer { alpha = transition.alpha(leaving) } else base
+                },
                 maskScale = maskScale,
                 tint = tint,
                 motionMerge = motionMerge,
                 motionTheme = motionTheme,
-                translation = outgoing.translation,
+                translation = if (leaving != null) leaving.translation else translation,
                 translationMode = translationMode,
                 romanizationMode = romanizationMode,
+                textCredits = textCredits,
+                romanizationCredit = leaving.keep(romanizationCredit),
                 visible = visible,
                 motionLyrics = motionLyrics,
                 motionShade = motionShade,
                 furigana = furigana,
                 wordByWord = wordByWord,
-                // Another song's by now: nothing to go to or hold.
-                gestures = LyricsGestures(tapToSeek = false),
+                gestures = if (leaving != null) LyricsGestures(tapToSeek = false) else gestures,
             )
         }
-        LyricsPanelContent(
-            lyrics, currentTimeMs, onSeek, romanize, isPlaying, activeLineTopPx, centredLiftPx, noticeBottomPx,
-            viewState, pinnedFooter, maskBottomPx, config, fontSizeScale, noticeActions,
-            Modifier.fillMaxSize().let { base ->
-                if (outgoing != null) base.graphicsLayer { alpha = transition.incomingAlpha() } else base
-            },
-            maskScale = maskScale,
-            tint = tint,
-            motionMerge = motionMerge,
-            motionTheme = motionTheme,
-            translation = translation,
-            translationMode = translationMode,
-            romanizationMode = romanizationMode,
-            textCredits = textCredits,
-            romanizationCredit = romanizationCredit,
-            visible = visible,
-            motionLyrics = motionLyrics,
-            motionShade = motionShade,
-            furigana = furigana,
-            wordByWord = wordByWord,
-            gestures = gestures,
-        )
         AnimatedVisibility(
             visible = lyrics == LyricsState.Loading && outgoing == null,
             enter = fadeIn(tween(200, easing = CssEaseOut)),

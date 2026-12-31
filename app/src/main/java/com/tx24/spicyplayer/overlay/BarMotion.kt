@@ -51,6 +51,22 @@ internal fun cascadeDrop(index: Int, count: Int, t: Float): Float {
     return 1f - spring(((t - wait) / (1f - CASCADE_SPREAD)).coerceIn(0f, 1f))
 }
 
+/** Where the dark pill behind a line is, px in the bar; [alpha] 0 with no line to be behind. */
+internal data class BarPill(val left: Float, val top: Float, val right: Float, val bottom: Float, val alpha: Float = 1f)
+
+/**
+ * The pill part of the way ([t], 0 to 1) through a change of line, from where it was ([from]) to
+ * round the new one ([to]): it grows and shrinks from one to the next, and comes and goes in place
+ * where there's nothing on one side.
+ */
+internal fun pillAt(from: BarPill?, to: BarPill?, t: Float): BarPill? {
+    val end = to ?: from?.copy(alpha = 0f) ?: return null
+    val start = from?.takeIf { it.alpha > 0f } ?: end.copy(alpha = 0f)
+    val s = settle(t)
+    fun mix(a: Float, b: Float) = a + (b - a) * s
+    return BarPill(mix(start.left, end.left), mix(start.top, end.top), mix(start.right, end.right), mix(start.bottom, end.bottom), mix(start.alpha, end.alpha))
+}
+
 /** Quick off the mark, easing to a stop. */
 private fun settle(t: Float): Float = 1f - (1f - t.coerceIn(0f, 1f)).let { it * it * it }
 
@@ -77,8 +93,10 @@ internal class Span(
     val attached: Boolean = false,
 )
 
-/** A sung line with what goes under it. */
-internal class BarLine(val startMs: Long, val endMs: Long, val main: LineText, val backing: LineText?, val translation: LineText?)
+/** A sung line with what goes under it, or what shows in a [gap] between two ([BarGaps]). */
+internal class BarLine(
+    val startMs: Long, val endMs: Long, val main: LineText, val backing: LineText?, val translation: LineText?, val gap: Boolean = false,
+)
 
 /**
  * The line shown at [now], or -1 before the first or in a long gap. A line comes up to [leadMs]
@@ -96,7 +114,7 @@ internal fun currentLine(lines: List<BarLine>, now: Long, leadMs: Long = 0L): In
     val next = lines.getOrNull(i + 1)
     if (next != null && leadMs > 0L && now >= next.startMs - leadMs && (i < 0 || now >= lines[i].endMs)) return i + 1
     if (i < 0) return -1
-    return if (now > lines[i].endMs + GAP_GRACE_MS && (next == null || now < next.startMs)) -1 else i
+    return if (now > lines[i].endMs + GAP_GRACE_MS && gapAfter(lines, i, leadMs)) -1 else i
 }
 
 /**
@@ -131,5 +149,16 @@ internal fun nextChange(lines: List<BarLine>, index: Int, now: Long, leadMs: Lon
     return soonest
 }
 
-/** A line counts as sung this long after its last word, so a held note doesn't flicker to ♪. */
+/**
+ * Whether something else shows between line [index] and the next, which comes up to [leadMs] early.
+ * Where that would be gone again within [SHORTEST_GAP_MS], the line stays up instead.
+ */
+internal fun gapAfter(lines: List<BarLine>, index: Int, leadMs: Long): Boolean {
+    val line = lines.getOrNull(index) ?: return false
+    val next = lines.getOrNull(index + 1) ?: return true
+    return next.startMs - leadMs - (line.endMs + GAP_GRACE_MS) >= SHORTEST_GAP_MS
+}
+
+/** A line counts as sung this long after its last word, so a held note doesn't flicker to a gap. */
 private const val GAP_GRACE_MS = 1_500L
+private const val SHORTEST_GAP_MS = 1_000L

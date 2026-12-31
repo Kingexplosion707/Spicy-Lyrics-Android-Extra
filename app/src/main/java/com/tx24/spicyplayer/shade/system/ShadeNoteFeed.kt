@@ -4,14 +4,17 @@ import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -286,6 +289,15 @@ internal object ShadeNoteFeed {
 
     fun snooze(key: String, minutes: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { service?.snoozeNotification(key, minutes * 60_000L) }
+    }
+
+    /** Puts a login code on the clipboard, without the keyboard's preview of the clipboard showing it. */
+    fun copyCode(context: Context, code: String) {
+        val clip = ClipData.newPlainText("Code", code)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) clip.description.extras = PersistableBundle().apply {
+            putBoolean(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE", true)
+        }
+        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
     }
 
     /** Android's page for this kind of notification. */

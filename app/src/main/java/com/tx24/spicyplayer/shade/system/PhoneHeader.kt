@@ -23,7 +23,7 @@ internal class PhoneHeader(private val context: Context, private val settings: A
         val now = Date()
         val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = battery?.let { it.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / it.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1) } ?: 100
-        val charging = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val charging = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
         val locale = Locale.getDefault()
         val alarm = context.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.triggerTime?.takeIf { it - now.time < DAY_MS }
         val weather = if (AodWeather.enabled(context)) AodWeather.load(context)?.let {

@@ -8,12 +8,15 @@ playback/SleepTimerService.kt
 playback/SessionAccessService.kt
 spotify/SpotifyLoginActivity.kt
 ui/ComposeWindowOwner.kt
+ui/FramePace.kt
+update/InstallProfile.kt
 update/UpdateInstallReceiver.kt
 update/UpdateNotification.kt
 haptics/BackgroundHapticsService.kt
 haptics/LiveHapticsService.kt
 haptics/CaptureConsentActivity.kt
 haptics/heard/AudioDecoder.kt
+haptics/heard/Downmix.kt
 haptics/heard/HeardAudioStore.kt
 haptics/heard/OfficialAudio.kt
 ui/nowplaying/MotionCover.kt
@@ -23,7 +26,9 @@ ui/share/PictureSaver.kt
 ui/settings/HapticsSettings.kt
 ui/settings/WallpaperSettings.kt
 ui/settings/StatusBarLyricsSettings.kt
+ui/settings/OverlaySettings.kt
 ui/settings/EdgeSettings.kt
+ui/settings/SmoothCheckSettings.kt
 ui/settings/LaptopEdgeSettings.kt
 lyrics/spicy/canvas/kawarp/KawarpSnapshot.kt
 translation/AiTranslators.kt
@@ -31,6 +36,7 @@ translation/SystemLanguageDetector.kt
 spotify/SpotifyPlayRoute.kt
 ui/settings/AlwaysOnSettings.kt
 aod/AodFingerprint.kt
+edge/EdgeMesh.kt
 edge/EdgeOverlayService.kt
 edge/EdgeSound.kt
 edge/EdgeWindows.kt
@@ -43,5 +49,13 @@ overlay/StatusBarClock.kt
 update/UpdateViewModel.kt
 flipper/FlipperService.kt
 flipper/FlipperBleLink.kt
+flipper/FlipperSearch.kt
+platform/QuietWork.kt
+platform/ServiceNote.kt
 power/Posture.kt
 power/FlipToPause.kt
+power/PhoneHeatWatch.kt
+smooth/MainThreadLog.kt
+smooth/SmoothCheck.kt
+smooth/SmoothFacts.kt
+smooth/SmoothReport.kt

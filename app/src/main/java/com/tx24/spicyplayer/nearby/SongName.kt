@@ -5,7 +5,11 @@ internal data class SongName(val title: String, val artist: String) {
     /** The same song under slightly different spellings of the same names. */
     val key: String get() = "${plain(title)}\u001f${plain(artist)}"
 
-    private fun plain(text: String) = text.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+    private fun plain(text: String) = text.lowercase().replace(BETWEEN_WORDS, " ").trim()
+
+    private companion object {
+        val BETWEEN_WORDS = Regex("[^\\p{L}\\p{N}]+")
+    }
 }
 
 /**
@@ -26,7 +30,7 @@ internal object NowPlayingNote {
     /** Whether a notification from [packageName] on [channel] can be Now Playing's. */
     fun isFrom(packageName: String?, channel: String?): Boolean = when (packageName) {
         APP, OLD_APP -> true
-        SYSTEM_INTELLIGENCE -> channel != null && Regex("music|ambient|now.?playing", RegexOption.IGNORE_CASE).containsMatchIn(channel)
+        SYSTEM_INTELLIGENCE -> channel != null && MUSIC_CHANNEL.containsMatchIn(channel)
         else -> false
     }
 
@@ -52,6 +56,7 @@ internal object NowPlayingNote {
         return if (song.isEmpty() || artist.isEmpty()) null else SongName(song, artist)
     }
 
+    private val MUSIC_CHANNEL = Regex("music|ambient|now.?playing", RegexOption.IGNORE_CASE)
     private val APP_NAME = Regex("now playing", RegexOption.IGNORE_CASE)
     private val HINT = Regex("\\b(tap|history|settings|turn on|identif\\w+|search\\w*)\\b", RegexOption.IGNORE_CASE)
 }

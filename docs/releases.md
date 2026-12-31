@@ -41,6 +41,15 @@ base64 -w0 debug.keystore   # the secret's value
 
 Keep the keystore backed up like the release one: a build signed with another key can't update an install signed with this one.
 
+## Compiled as it's installed
+
+Android compiles an app while installing it only if the app brings a profile naming the code to compile; otherwise it waits for a night on the charger, and every update starts that over. `app/src/main/baseline-prof.txt` names the app's own code and what it calls for every frame, and the libraries add theirs. Every build but a debug one (whose compiled code Android ignores) carries the result in two formats:
+
+- `assets/art-profile/baseline.prof`, put there by the `embed…Profile` task (`EmbedProfile` in `app/build.gradle.kts`), in the format of Android 12 and later. Android 15 and later compile by it whoever installs the app.
+- `assets/dexopt/baseline.prof`, in the format of Android 9 to 11.
+
+Android 9 to 14 only take a profile as a small file beside the APK, so the app's updater makes that file from the one inside (`InstallProfile`, tested). Android CI fails when either is missing. Right after an update, `adb shell dumpsys package dexopt` should say `speed-profile` for the app, with `install` as the reason.
+
 ## Updates from Spicy Lyrics Mobile
 
 `.github/upstream.env` names the Spicy Lyrics Mobile release this code contains. `tools/upstream_sync.sh` merges a newer one in: three-way from that release, as `git merge` would, but as one ordinary commit, so this repository's history stays its own and upstream's commits (which touch workflow files the Actions token may not push) stay out. Upstream changes to `.github/workflows` are left out and named in the commit message. It takes upstream's `versionName`, moves `BASE_VERSION_CODE` past both sides' version codes, and adds a dated line to `CHANGES.md`. `tools/plus_version.py` does the version and changelog edits.

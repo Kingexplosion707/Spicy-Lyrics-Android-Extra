@@ -1,9 +1,11 @@
 package com.tx24.spicyplayer.playback
 
+import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.content.ComponentName
 import android.os.Build
+import com.tx24.spicyplayer.aod.AodNotifications
 import com.tx24.spicyplayer.widget.NowPlayingHolder
 
 /**
@@ -22,8 +24,8 @@ class SessionAccessService : NotificationListenerService() {
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.sync(this)
         // Access is (back) on: the listening stats, when they're on, follow the players from here.
         runCatching { com.tx24.spicyplayer.stats.ListeningTracker.sync(this, reconnect = true) }
-        com.tx24.spicyplayer.aod.AodNotifications.refresher = { refreshAodIcons() }
-        refreshAodIcons()
+        AodNotifications.refresher = ::lookForAod
+        lookForAod()
         com.tx24.spicyplayer.power.FlipToPause.sync(this)
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.connected(this)
     }
@@ -31,24 +33,20 @@ class SessionAccessService : NotificationListenerService() {
     // For the always-on display's notification icons and the open control centre; nothing is
     // gathered while neither shows them.
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        refreshAodIcons()
+        // Its own running services' (the line being sung, say) show in neither.
+        if (sbn != null && sbn.packageName == packageName && sbn.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0) return
+        lookForAod()
         com.tx24.spicyplayer.nearby.NowPlayingFeed.posted(sbn)
         com.tx24.spicyplayer.overlay.PhoneBar.posted(sbn)
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.changed()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        refreshAodIcons()
+        lookForAod()
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.removed(this, sbn)
     }
 
-    private fun refreshAodIcons() {
-        if (!com.tx24.spicyplayer.aod.AodNotifications.wanted(this)) {
-            com.tx24.spicyplayer.aod.AodNotifications.entries.value = emptyList()
-            return
-        }
-        com.tx24.spicyplayer.aod.AodNotifications.update(this, runCatching { activeNotifications }.getOrNull(), ::isSilent)
-    }
+    private fun lookForAod() = AodNotifications.look(this, { activeNotifications }, ::isSilent)
 
     /** Whether Android shows [sbn] without a sound or a pop-up (its channel is set to Silent). */
     private fun isSilent(sbn: StatusBarNotification): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && runCatching {
@@ -58,7 +56,7 @@ class SessionAccessService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         running = null
-        com.tx24.spicyplayer.aod.AodNotifications.refresher = null
+        AodNotifications.refresher = null
         com.tx24.spicyplayer.shade.system.ShadeNoteFeed.disconnected()
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.accessConnected = false
         com.tx24.spicyplayer.spotify.SpotifyConnectSession.sync(this)

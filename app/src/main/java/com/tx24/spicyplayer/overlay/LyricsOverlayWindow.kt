@@ -7,6 +7,7 @@ import android.graphics.Point
 import android.os.Build
 import android.provider.Settings
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -18,7 +19,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.tx24.spicyplayer.power.PhoneHeat
+import com.tx24.spicyplayer.shade.ShadeCover
+import com.tx24.spicyplayer.smooth.SmoothCheck
+import com.tx24.spicyplayer.smooth.SmoothWindow
 import com.tx24.spicyplayer.ui.ComposeWindowOwner
+import com.tx24.spicyplayer.ui.FramePace
+import com.tx24.spicyplayer.ui.pacedComposition
+import com.tx24.spicyplayer.ui.settings.AppSettings
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -31,10 +39,12 @@ import kotlin.math.roundToInt
  * again (leaving the home screen, the song playing again) doesn't lay every line out anew; only
  * after that is it removed. [destroy] removes it at once.
  *
- * [content] draws inside; [LyricsOverlayService] keeps the song and lyrics.
+ * [content] draws inside; [LyricsOverlayService] keeps the song and lyrics, and does what a tap or
+ * a swipe on it asks for ([onAct]).
  */
 internal class LyricsOverlayWindow(
     private val context: Context,
+    private val onAct: (OverlayTap) -> Unit,
     private val content: @Composable () -> Unit,
 ) {
     private val windowContext: Context = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -74,6 +84,7 @@ internal class LyricsOverlayWindow(
         val frame = DragFrame(windowContext).apply {
             addView(ComposeView(windowContext).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                setParentCompositionContext(pacedComposition(FramePace { ShadeCover.step(PhoneHeat.front(0L)) }, windowOwner.lifecycle))
                 setContent(content)
             })
         }
@@ -101,6 +112,8 @@ internal class LyricsOverlayWindow(
             params = layout
             showing.value = true
             place(layout)
+            frame.tellTap()
+            SmoothCheck.watch(if (OverlayStyle.from(prefs) == OverlayStyle.StatusBar) SmoothWindow.StatusBar else SmoothWindow.Floating, frame)
             windowManager.addView(frame, layout)
             windowOwner.setActive(true)
             true
@@ -141,6 +154,7 @@ internal class LyricsOverlayWindow(
             p.flags = flags()
             p.alpha = windowAlpha()
             place(p)
+            frame.tellTap()
             windowManager.updateViewLayout(frame, p)
         }.onFailure { destroy() }
     }
@@ -175,7 +189,7 @@ internal class LyricsOverlayWindow(
      * clear below the camera, it takes the whole stretch between the edges.
      */
     private fun placeInStatusBar(p: WindowManager.LayoutParams, availableW: Int, density: Float) {
-        val settings = com.tx24.spicyplayer.ui.settings.AppSettings(prefs)
+        val settings = AppSettings(prefs)
         val bar = statusBarArea()
         fun px(dp: Int) = (dp * density).roundToInt()
         val height = bar.heightPx.coerceAtLeast(px(24))
@@ -259,14 +273,26 @@ internal class LyricsOverlayWindow(
         } else base
     }
 
-    /** Takes every touch for itself: a drag moves the window, unless it's locked. */
+    /**
+     * Takes every touch for itself: a drag moves the window, or while it's held in place (locked, or
+     * in the status bar) skips songs if that's on; a tap, or two, does what's set for it.
+     */
     @SuppressLint("ViewConstructor")
     private inner class DragFrame(context: Context) : FrameLayout(context) {
         private var startX = 0
         private var startY = 0
         private var downX = 0f
         private var downY = 0f
+        /** The finger has gone further than a tap does. */
+        private var strayed = false
         private var dragging = false
+        private var held = false
+        /** A tap waits to see whether another one follows. */
+        private var waiting = false
+        private val oneTap = Runnable {
+            waiting = false
+            performClick()
+        }
 
         override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = true
 
@@ -276,16 +302,18 @@ internal class LyricsOverlayWindow(
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     dragging = false
+                    strayed = false
+                    held = locked() || OverlayStyle.from(prefs) == OverlayStyle.StatusBar
                     startX = p.x
                     startY = p.y
                     downX = event.rawX
                     downY = event.rawY
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (locked() || OverlayStyle.from(prefs) == OverlayStyle.StatusBar) return true
                     val dx = event.rawX - downX
                     val dy = event.rawY - downY
-                    if (!dragging && abs(dx) <= touchSlop && abs(dy) <= touchSlop) return true
+                    if (abs(dx) > touchSlop || abs(dy) > touchSlop) strayed = true
+                    if (!strayed || held) return true
                     dragging = true
                     val (availableW, availableH) = availableSize()
                     val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -293,13 +321,63 @@ internal class LyricsOverlayWindow(
                     p.y = (startY + dy.toInt()).coerceIn(0, (availableH - p.height).coerceAtLeast(0))
                     runCatching { windowManager.updateViewLayout(this, p) }.onFailure { destroy() }
                 }
-                MotionEvent.ACTION_UP -> if (dragging) savePlace(p) else performClick()
-                MotionEvent.ACTION_CANCEL -> dragging = false
+                MotionEvent.ACTION_UP -> when {
+                    dragging -> savePlace(p)
+                    strayed -> if (AppSettings(prefs).overlaySwipe) {
+                        act(swiped(event.rawX - downX, event.rawY - downY, SWIPE_DP * resources.displayMetrics.density))
+                    }
+                    event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() -> tapped()
+                }
+                // Taken over by the system halfway: it stays where it was dragged to.
+                MotionEvent.ACTION_CANCEL -> if (dragging) savePlace(p)
             }
             return true
         }
 
-        override fun performClick(): Boolean = super.performClick()
+        private fun tapped() {
+            val double = AppSettings(prefs).overlayDoubleTap
+            when {
+                double == OverlayTap.Nothing -> performClick()
+                waiting -> {
+                    forgetTap()
+                    act(double)
+                }
+                else -> {
+                    waiting = true
+                    postDelayed(oneTap, ViewConfiguration.getDoubleTapTimeout().toLong())
+                }
+            }
+        }
+
+        private fun forgetTap() {
+            removeCallbacks(oneTap)
+            waiting = false
+        }
+
+        /** One tap, a screen reader's too. */
+        override fun performClick(): Boolean {
+            super.performClick()
+            act(AppSettings(prefs).overlayTap)
+            return true
+        }
+
+        private fun act(what: OverlayTap) {
+            if (what == OverlayTap.Nothing) return
+            if (AppSettings(prefs).touchHaptics) performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+            onAct(what)
+        }
+
+        /** Has a screen reader say what a tap does. */
+        fun tellTap() {
+            val tap = AppSettings(prefs).overlayTap
+            isClickable = tap != OverlayTap.Nothing
+            contentDescription = if (isClickable) "Lyrics overlay: ${tap.label}" else null
+        }
+
+        override fun onDetachedFromWindow() {
+            forgetTap()
+            super.onDetachedFromWindow()
+        }
     }
 
     companion object {
@@ -320,6 +398,8 @@ internal class LyricsOverlayWindow(
          * 0.8, so a click-through overlay is drawn a little under it (exactly 0.8 can round over).
          */
         private const val CLICK_THROUGH_ALPHA = 0.75f
+        /** A finger that goes this far sideways over the overlay held in place skips a song. */
+        private const val SWIPE_DP = 48f
         /** How long a hidden overlay keeps its window before it's removed. */
         private const val PARK_MS = 90_000L
     }

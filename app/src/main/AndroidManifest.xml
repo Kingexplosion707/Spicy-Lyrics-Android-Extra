@@ -110,6 +110,9 @@
         android:banner="@drawable/tv_banner"
         android:theme="@style/Theme.SpicyLyricsMobile"
         android:networkSecurityConfig="@xml/network_security_config">
+        <!-- Lets a computer the phone's owner has allowed (USB debugging) see where a release build spends its time. -->
+        <profileable android:shell="true" tools:targetApi="q" />
+
         <activity
             android:name="com.tx24.spicyplayer.LyricsActivity"
             android:launchMode="singleTask"

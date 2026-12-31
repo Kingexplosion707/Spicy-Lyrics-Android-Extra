@@ -53,6 +53,40 @@ class BarMotionTest {
     }
 
     @Test
+    fun `a gap that would be over within a second isn't shown at all`() {
+        // The first line is done at 2,000: what's between would show from 3,500.
+        fun shows(nextStart: Long, leadMs: Long): Boolean {
+            val two = listOf(line(1_000L..2_000L), line(nextStart..nextStart + 500))
+            val gap = gapAfter(two, 0, leadMs)
+            assertEquals(if (gap) -1 else 0, currentLine(two, 3_501, leadMs))
+            assertEquals(if (gap) -1 else 0, currentLine(two, nextStart - leadMs - 1, leadMs))
+            assertEquals(1, currentLine(two, nextStart, leadMs))
+            return gap
+        }
+        assertEquals(false, shows(4_400, 0))
+        assertEquals(true, shows(4_500, 0))
+        assertEquals(false, shows(4_600, 200))
+        assertEquals(true, shows(4_700, 200))
+        assertEquals(true, gapAfter(lines, lines.lastIndex, 0))
+        assertEquals(false, gapAfter(lines, -1, 0))
+    }
+
+    @Test
+    fun `the pill goes from one line to the next, and comes and goes where there's nothing`() {
+        val short = BarPill(100f, 2f, 200f, 38f)
+        val long = BarPill(50f, 2f, 400f, 38f)
+        assertEquals(short, pillAt(short, long, 0f))
+        assertEquals(long, pillAt(short, long, 1f))
+        val halfway = pillAt(short, long, 0.3f)!!
+        assertTrue(halfway.left in 50f..100f && halfway.right in 200f..400f && halfway.alpha == 1f)
+        assertEquals(long.copy(alpha = 0f), pillAt(null, long, 0f))
+        assertEquals(short.copy(alpha = 0f), pillAt(short, null, 1f))
+        // It comes back round the new line, not from where it last was.
+        assertEquals(50f, pillAt(short.copy(alpha = 0f), long, 0.1f)!!.left, 1e-3f)
+        assertEquals(null, pillAt(null, null, 0.5f))
+    }
+
+    @Test
     fun `with a lead the next line comes early, but never cuts the last one short`() {
         assertEquals(0, currentLine(lines, 850, leadMs = 200))
         assertEquals(-1, currentLine(lines, 750, leadMs = 200))

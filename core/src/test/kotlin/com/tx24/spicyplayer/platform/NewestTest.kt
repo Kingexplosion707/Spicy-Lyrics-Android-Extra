@@ -1,6 +1,5 @@
-package com.tx24.spicyplayer.shade
+package com.tx24.spicyplayer.platform
 
-import com.tx24.spicyplayer.shade.system.Newest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

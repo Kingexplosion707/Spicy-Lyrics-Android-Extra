@@ -43,18 +43,17 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.os.HandlerCompat
 import com.tx24.spicyplayer.LyricsActivity
-import com.tx24.spicyplayer.aod.AlwaysOnActivity
 import com.tx24.spicyplayer.aod.AodFingerprint
 import com.tx24.spicyplayer.aod.AodWeather
 import com.tx24.spicyplayer.haptics.batterySaverOn
 import com.tx24.spicyplayer.playback.BackgroundCanvas
 import com.tx24.spicyplayer.playback.LiveLyrics
 import com.tx24.spicyplayer.shade.Heading
-import com.tx24.spicyplayer.shade.QuietNotes
+import com.tx24.spicyplayer.shade.SnoozeFor
 import com.tx24.spicyplayer.shade.notes.NoteAction
-import com.tx24.spicyplayer.shade.notes.NoteKind
 import com.tx24.spicyplayer.shade.notes.NoteSorter
 import com.tx24.spicyplayer.shade.notes.ShadeNote
+import com.tx24.spicyplayer.shade.system.NoteApps
 import com.tx24.spicyplayer.shade.system.PhoneHeader
 import com.tx24.spicyplayer.shade.system.ShadeBackdropPicture
 import com.tx24.spicyplayer.shade.system.ShadeColors
@@ -897,9 +896,12 @@ internal class LockStand(private val service: ShadeService, private val settings
     }
 
     private val going = LinkedHashMap<String, Long>()
+    private val noteApps = NoteApps(service, settings)
 
     private fun sort() {
-        val rules = NoteSorter.Rules(settings.shadePinned.split(',').filter { it.isNotBlank() }.toSet(), settings.shadeQuiet.split(',').filter { it.isNotBlank() }.toSet())
+        val rules = noteApps.rules
+        model.pinned = rules.pinned
+        model.quieted = rules.quiet
         model.sections = NoteSorter.sort(NoteSorter.without(notes, going.keys), settings.shadeNoteOrder, rules)
     }
 
@@ -913,8 +915,7 @@ internal class LockStand(private val service: ShadeService, private val settings
         main.postDelayed(flush, UNDO_MS)
     }
 
-    override fun clearAll(quietOnly: Boolean) =
-        dismiss(model.sections.filter { it.kind != NoteKind.Quiet || settings.shadeQuietNotes != QuietNotes.Hidden }.flatMap { s -> s.stacks.flatMap { it.notes } })
+    override fun clearAll() = dismiss(model.clearable())
 
     override fun undoDismiss() {
         main.removeCallbacks(flush)
@@ -934,7 +935,11 @@ internal class LockStand(private val service: ShadeService, private val settings
         main.postDelayed({ going.clear(); if (model.open) readNotes() }, CLEARED_MS)
     }
 
-    override fun snooze(note: ShadeNote, minutes: Int) { ShadeNoteFeed.snooze(note.key, minutes); say(if (minutes < 60) "Back in $minutes minutes" else "Back in ${minutes / 60} hour") }
+    override fun snooze(note: ShadeNote, minutes: Int) { ShadeNoteFeed.snooze(note.key, minutes); say(SnoozeFor.told(minutes)) }
+    override fun pinApp(pkg: String) { say(noteApps.pin(pkg)); sort() }
+    override fun quietApp(pkg: String) { say(noteApps.quiet(pkg)); sort() }
+    /** A code only shows once the phone is unlocked ([LockNotes]). */
+    override fun copy(text: String) { ShadeNoteFeed.copyCode(service, text); say("Code copied") }
 
     // ---- What needs the phone unlocked -------------------------------------------------------------
 

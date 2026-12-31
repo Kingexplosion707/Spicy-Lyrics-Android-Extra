@@ -43,9 +43,9 @@ class EdgeOutlineTest {
         assertEquals(540f, o.x[0], 0.01f)
         assertEquals(2424f, o.y[0], 0.01f)
         assertTrue(o.x[100] < 540f)
-        assertEquals(0f, EdgeOutline.climb(0, 400), 0f)
-        assertEquals(1f, EdgeOutline.climb(200, 400), 0f)
-        assertEquals(EdgeOutline.climb(40, 400), EdgeOutline.climb(360, 400), 1e-5f)
+        assertEquals(0f, EdgeOutline.climb(o.at[0]), 0f)
+        assertEquals(1f, EdgeOutline.climb(o.at[200]), 0f)
+        assertEquals(EdgeOutline.climb(o.at[40]), EdgeOutline.climb(o.at[360]), 1e-5f)
     }
 
     @Test
@@ -72,11 +72,33 @@ class EdgeOutlineTest {
     }
 
     @Test
-    fun `it is one rounded rectangle where the corners are alike`() {
-        val alike = EdgeOutline(1080f, 2424f, 4f, FloatArray(4) { 120f }, 288)
-        assertEquals(116f, alike.radius!!, 0.01f)
-        assertEquals(EdgeRect(4f, 4f, 1076f, 2420f), alike.bounds)
-        assertEquals(null, EdgeOutline(1080f, 2424f, 4f, floatArrayOf(120f, 120f, 60f, 60f), 288).radius)
+    fun `with steps round the corners it has a point at both ends of each, however tight`() {
+        for (r in listOf(0f, 40f, 160f)) {
+            val o = EdgeOutline(1080f, 2424f, 4f, FloatArray(4) { r }, 288, turns = 12)
+            val radius = (r - 4f).coerceAtLeast(0f)
+            for ((cx, cy) in listOf(4f to 2420f, 4f to 4f, 1076f to 4f, 1076f to 2420f)) {
+                val onSide = (0 until o.count).filter { i ->
+                    val alongX = kotlin.math.abs(kotlin.math.abs(o.x[i] - cx) - radius) < 0.01f && o.y[i] == cy && o.inX[i] == 0f
+                    val alongY = kotlin.math.abs(kotlin.math.abs(o.y[i] - cy) - radius) < 0.01f && o.x[i] == cx && o.inY[i] == 0f
+                    alongX || alongY
+                }
+                assertTrue("no straight point where the corner at $cx, $cy of $r starts or ends", onSide.isNotEmpty())
+            }
+            // The way in turns by a little at a time, all the way round.
+            for (i in 0 until o.count) {
+                val next = (i + 1) % o.count
+                assertTrue(o.inX[i] * o.inX[next] + o.inY[i] * o.inY[next] > 0.98f)
+                if (i > 0) assertTrue(o.at[i] >= o.at[i - 1])
+            }
+        }
+    }
+
+    @Test
+    fun `it can go round a rectangle anywhere, as the camera`() {
+        val o = EdgeOutline(90f, 90f, 0f, FloatArray(4) { 45f }, 48, turns = 12, left = 495f, top = 40f)
+        assertEquals(EdgeRect(495f, 40f, 585f, 130f), o.bounds)
+        assertEquals(45f, o.most, 0f)
+        for (i in 0 until o.count) assertEquals(45f, hypot(o.x[i] - 540f, o.y[i] - 85f), 0.01f)
     }
 
     @Test fun `the strips hold all of the light and leave the middle free`() {
@@ -104,6 +126,49 @@ class EdgeOutlineTest {
                 assertTrue(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
             }
         }
+    }
+
+    @Test fun `only the lit sides have a strip, and it holds all of their light`() {
+        val dp = 2.6f
+        val camera = EdgeRect(495f, 40f, 585f, 130f)
+        for (sides in EdgeSides.entries) for (style in EdgeStyle.entries) for (corner in listOf(0f, 120f)) {
+            val look = EdgeLook(style = style, sides = sides)
+            val out = look.ringDepth * dp
+            val ring = EdgeRect(camera.left - out, camera.top - out, camera.right + out, camera.bottom + out)
+            val strips = edgeStrips(1080, 2424, look.depth * dp, corner, ring, sides)
+            fun held(x: Float, y: Float) = strips.any { it.near(x, y, 0.01f) }
+            val o = EdgeOutline(1080f, 2424f, look.inset * dp + look.thickness * dp / 2, FloatArray(4) { corner }, 288, camera)
+            val far = look.depth * dp - (look.inset + look.thickness / 2) * dp
+            for (i in 0 until o.count) {
+                val share = sides.share(o.inX[i], o.inY[i])
+                // What's nearly out is too faint to miss.
+                if (share > 0.05f) for (part in 0..4) {
+                    val d = far * part / 4f * 0.99f
+                    assertTrue("$sides $style $corner point $i at $d", held(o.x[i] + o.inX[i] * d, o.y[i] + o.inY[i] * d))
+                }
+            }
+            // The ring too, as far as it's on the screen.
+            assertTrue(held(ring.left + 1f, maxOf(ring.top, 0f)) && held(ring.right - 1f, ring.bottom - 1f))
+            assertFalse(held(540f, 1212f))
+            assertEquals(sides.bottom, held(540f, 2423f))
+            assertEquals(sides.flanks, held(1f, 1212f) && held(1079f, 1212f))
+            for ((i, a) in strips.withIndex()) for (b in strips.drop(i + 1)) {
+                assertTrue(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
+            }
+        }
+    }
+
+    @Test fun `a side is whole along its length and gone halfway round the corner`() {
+        assertEquals(1f, EdgeSides.Sides.share(1f, 0f), 0f)
+        assertEquals(1f, EdgeSides.Sides.share(-1f, 0f), 0f)
+        assertEquals(0f, EdgeSides.Sides.share(0.7071f, 0.7071f), 1e-4f)
+        assertEquals(0f, EdgeSides.Sides.share(0f, 1f), 0f)
+        assertEquals(1f, EdgeSides.Top.share(0f, 1f), 0f)
+        assertEquals(0f, EdgeSides.Top.share(0f, -1f), 0f)
+        assertEquals(1f, EdgeSides.Bottom.share(0f, -1f), 0f)
+        assertTrue(EdgeSides.Ends.share(0f, 1f) == 1f && EdgeSides.Ends.share(0f, -1f) == 1f)
+        for (sides in EdgeSides.entries) assertTrue(sides.share(0.9f, 0.436f) in 0f..1f)
+        assertEquals(1f, EdgeSides.All.share(0.7071f, 0.7071f), 0f)
     }
 
     @Test fun `the strips never reach the middle, however big the light`() {

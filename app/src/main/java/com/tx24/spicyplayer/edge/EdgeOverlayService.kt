@@ -34,8 +34,11 @@ import com.tx24.spicyplayer.R
 import com.tx24.spicyplayer.aod.AlwaysOnActivity
 import com.tx24.spicyplayer.haptics.BatterySaverReceiver
 import com.tx24.spicyplayer.playback.BackgroundSession
+import com.tx24.spicyplayer.power.PhoneHeat
 import com.tx24.spicyplayer.power.SaverRule
+import com.tx24.spicyplayer.shade.ShadeCover
 import com.tx24.spicyplayer.ui.settings.AppSettings
+import com.tx24.spicyplayer.ui.settings.FrameLimit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,6 +67,7 @@ class EdgeOverlayService : Service() {
     private lateinit var windows: EdgeWindows
     private lateinit var sound: EdgeSound
     private var look = EdgeLook()
+    private var frames = FrameLimit.Usual
     private lateinit var show: EdgeShow
     private val stage = EdgeStage()
     private var session: BackgroundSession? = null
@@ -145,6 +149,14 @@ class EdgeOverlayService : Service() {
 
     private val frame = Choreographer.FrameCallback(::onFrame)
 
+    /** The control centre lies over these windows: all the way down, nobody sees them, and the light waits where it is. */
+    private val onCover: () -> Unit = {
+        if (drawing && !ShadeCover.covers) {
+            Choreographer.getInstance().removeFrameCallback(frame)
+            Choreographer.getInstance().postFrameCallback(frame)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         prefs = getSharedPreferences("ui", MODE_PRIVATE)
@@ -174,6 +186,7 @@ class EdgeOverlayService : Service() {
         // The always-on display can close onto the home screen with nothing else said.
         scope.launch { snapshotFlow { AlwaysOnActivity.showing }.collect { update() } }
         scope.launch { LaptopSound.sounding.drop(1).collect { onSounding() } }
+        ShadeCover.listen(onCover)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -187,6 +200,7 @@ class EdgeOverlayService : Service() {
     }
 
     override fun onDestroy() {
+        ShadeCover.forget(onCover)
         main.removeCallbacksAndMessages(null)
         audio.unregisterAudioPlaybackCallback(playback)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(screenTurned)
@@ -228,7 +242,9 @@ class EdgeOverlayService : Service() {
     }
 
     private fun readLook() {
-        look = AppSettings(prefs).edgeLook()
+        val settings = AppSettings(prefs)
+        look = settings.edgeLook()
+        frames = settings.edgeFrames
         // The cover's colour only needs following the player when it's used.
         if (look.color == EdgeColor.Cover && session == null) {
             session = BackgroundSession(this).apply {
@@ -259,7 +275,9 @@ class EdgeOverlayService : Service() {
 
     private fun refused(): Boolean = !look.sound || sound.refused
 
+    /** Asked of Android only where it matters: while the sound itself can't be heard. */
     private fun aloud(now: Long): Boolean {
+        if (show.everHeard && !refused()) return false
         if (now - aloudAt > ALOUD_CHECK_MS) {
             aloudAt = now
             aloud = audio.isMusicActive && audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
@@ -315,8 +333,8 @@ class EdgeOverlayService : Service() {
     }
 
     private fun onFrame(now: Long) {
-        if (!drawing) return
-        if (lastFrame != 0L && now - lastFrame < FRAME_STEP_NS) {
+        if (!drawing || ShadeCover.covers) return
+        if (lastFrame != 0L && now - lastFrame < ShadeCover.step(PhoneHeat.behind(frames.stepNs))) {
             Choreographer.getInstance().postFrameCallback(frame)
             return
         }
@@ -331,7 +349,7 @@ class EdgeOverlayService : Service() {
             show.deaf(at, refused(), aloud(at)) -> stage.motion.follow(at % PULSE_ROUND_MS, PULSE, dt)
             else -> stage.motion.rest(dt)
         }
-        stage.step(dt)
+        stage.step(dt, look)
         val more = !AlwaysOnActivity.showing && show.step(dt, show.wanted(at, refused(), aloud(at)))
         if (!more) {
             show.cut()
@@ -383,8 +401,6 @@ class EdgeOverlayService : Service() {
         const val CHANNEL_ID = "edge_everywhere"
         const val NOTIFICATION_ID = 4219
         const val ACTION_STOP = "com.tx24.spicyplayer.edge.STOP"
-        /** About 60 frames a second, on a faster screen too. */
-        const val FRAME_STEP_NS = 15_000_000L
         /** A block older than this is over: the light settles instead of holding it. */
         const val FRESH_MS = 160L
         /** The pulse it keeps where the sound can't be heard: twice a second. */
